@@ -462,4 +462,22 @@
     <string name="home_casual_title">Казуальные игры</string>
     <string name="category_mechanic_logic">Механическая логика</string>
     <string name="category_logic_quest">Логические квесты</string>
+    <!-- Number Logic: new mechanics container -->
+    <string name="nm_mech_water_jugs">Мерные сосуды</string>
+    <string name="nm_mech_balance_scales">Весы</string>
+    <string name="nm_mech_counterfeit">Фальшивая монета</string>
+    <string name="nm_mech_hourglasses">Песочные часы</string>
+    <string name="nm_mech_bridge_torch">Мост и фонарь</string>
+    <string name="nm_mech_hashi">Острова и мосты</string>
+    <string name="nm_mech_magic_square">Магические квадраты</string>
+    <string name="nm_mech_pyramid">Числовые пирамиды</string>
+    <string name="nm_mech_kakuro">Какуро</string>
+    <string name="nm_mech_cryptarithm">Арифметические шифры</string>
+    <string name="nm_mech_maze">Числовые лабиринты</string>
+    <string name="nm_undo">Отменить</string>
+    <string name="nm_reset">Сбросить</string>
+    <string name="nm_hint">Подсказка (%1$d)</string>
+    <string name="nm_moves">Ходов: %1$d</string>
+    <string name="nm_hint_dead_end">Отсюда решения нет. Последний ход отменён.</string>
+    <string name="nm_hint_none">Подсказка недоступна. Попробуйте сбросить.</string>
 </resources>

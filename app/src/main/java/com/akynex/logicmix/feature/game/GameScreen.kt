@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,7 +67,8 @@ import com.akynex.logicmix.core.designsystem.LogicMixTokens
 @Composable
 fun GameRoute(onBack: () -> Unit, viewModel: GameViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
-    GameScreen(state, onBack, viewModel::onInput, viewModel::submit, viewModel::useHint, viewModel::next, viewModel::restart)
+    val mech = remember(viewModel) { MechActions(viewModel::mechAct, viewModel::mechUndo, viewModel::mechReset, viewModel::mechHint) }
+    GameScreen(state, onBack, viewModel::onInput, viewModel::submit, viewModel::useHint, viewModel::next, viewModel::restart, mech)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -79,6 +81,7 @@ fun GameScreen(
     onHint: () -> Unit,
     onNext: () -> Unit,
     onRestart: () -> Unit = {},
+    mech: MechActions = MechActions.None,
 ) {
     val colors = LogicMixTokens.colors
     LogicMixScreen(Modifier.safeDrawingPadding().imePadding()) {
@@ -94,6 +97,7 @@ fun GameScreen(
             Header(state, onBack, onRestart)
             when {
                 state.loading -> Box(Modifier.fillMaxWidth().padding(LogicMixTokens.spacingL), Alignment.Center) { CircularProgressIndicator() }
+                state.mech != null -> NumMechContent(state, state.mech, mech, onNext)
                 state.finished || state.puzzle == null -> FinishedCard(onBack)
                 else -> {
                     val puzzle = state.puzzle
@@ -185,16 +189,16 @@ fun GameScreen(
 
 @Composable
 private fun Header(state: GameUiState, onBack: () -> Unit, onRestart: () -> Unit) {
-    val puzzle = state.puzzle
+    val difficulty = state.puzzle?.difficulty ?: state.mech?.entry?.difficulty
     GameHeader(
-        title = stringResource(R.string.game_title),
+        title = stringResource(state.mech?.let { mechTitle(it.entry.mechanic) } ?: R.string.game_title),
         onBack = onBack,
-        subtitle = puzzle?.let { stringResource(R.string.game_task_info, state.number, state.total, it.difficulty) },
+        subtitle = difficulty?.let { stringResource(R.string.game_task_info, state.number, state.total, it) },
     )
 }
 
 @Composable
-private fun FeedbackText(state: GameUiState) {
+internal fun FeedbackText(state: GameUiState) {
     val colors = LogicMixTokens.colors
     val target = when (state.feedback) {
         Feedback.CORRECT -> colors.success
@@ -220,12 +224,14 @@ private fun FeedbackText(state: GameUiState) {
                     color = LogicMixTokens.colors.gold,
                     textAlign = TextAlign.Center,
                 )
-                Text(
-                    stringResource(R.string.game_explanation, state.puzzle?.explanation.orEmpty()),
-                    style = LogicMixTokens.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
+                state.puzzle?.explanation?.takeIf { it.isNotEmpty() }?.let {
+                    Text(
+                        stringResource(R.string.game_explanation, it),
+                        style = LogicMixTokens.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
     }

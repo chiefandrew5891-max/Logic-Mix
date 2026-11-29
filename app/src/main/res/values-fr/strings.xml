@@ -461,4 +461,22 @@
     <string name="home_casual_title">Jeux occasionnels</string>
     <string name="category_mechanic_logic">Logique mécanique</string>
     <string name="category_logic_quest">Quêtes logiques</string>
+    <!-- Number Logic: new mechanics container -->
+    <string name="nm_mech_water_jugs">Cruches d\'eau</string>
+    <string name="nm_mech_balance_scales">Balances</string>
+    <string name="nm_mech_counterfeit">Fausse pièce</string>
+    <string name="nm_mech_hourglasses">Sabliers</string>
+    <string name="nm_mech_bridge_torch">Pont et torche</string>
+    <string name="nm_mech_hashi">Îles et ponts</string>
+    <string name="nm_mech_magic_square">Carrés magiques</string>
+    <string name="nm_mech_pyramid">Pyramides de nombres</string>
+    <string name="nm_mech_kakuro">Kakuro</string>
+    <string name="nm_mech_cryptarithm">Cryptarithmes</string>
+    <string name="nm_mech_maze">Labyrinthes numériques</string>
+    <string name="nm_undo">Annuler</string>
+    <string name="nm_reset">Réinitialiser</string>
+    <string name="nm_hint">Indice (%1$d)</string>
+    <string name="nm_moves">Coups : %1$d</string>
+    <string name="nm_hint_dead_end">Aucune solution à partir d\'ici. Le dernier coup a été annulé.</string>
+    <string name="nm_hint_none">Aucun indice disponible. Essayez de réinitialiser.</string>
 </resources>

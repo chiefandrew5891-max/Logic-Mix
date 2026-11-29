@@ -42,4 +42,22 @@ class NumberLogicCatalogTest {
         val solved = items.take(50).map { it.id }.toSet()
         assertEquals(items[50].id, NumberLogicCatalog.firstUnsolved(solved)!!.id)
     }
+
+    @Test fun unreadyMechanicsAreNeverServed() {
+        val none = NumberLogicCatalog.playable(emptySet())
+        assertEquals(113, none.size)
+        assertTrue(none.all { it is NumberLogicItem.Classic })
+        assertEquals(items.filterIsInstance<NumberLogicItem.Classic>().map { it.id }, none.map { it.id })
+        val one = NumberLogicCatalog.playable(setOf(com.akynex.logicmix.domain.game.nummech.NumMechanic.HASHI))
+        assertEquals(113 + 30, one.size)
+        assertEquals(408, NumberLogicCatalog.playable(com.akynex.logicmix.domain.game.nummech.NumMechanic.values().toSet()).size)
+    }
+
+    @Test fun legacyIdsStillResolve() {
+        for (i in 0 until NumberLogicCareer.total) {
+            val p = NumberLogicCareer.levelAt(i)!!
+            assertTrue(p.id, NumberLogicCatalog.indexOf(p.id) >= 0)
+            assertEquals(i, (items[NumberLogicCatalog.indexOf(p.id)] as NumberLogicItem.Classic).careerIndex)
+        }
+    }
 }

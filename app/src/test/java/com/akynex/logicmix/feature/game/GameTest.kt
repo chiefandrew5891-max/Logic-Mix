@@ -85,6 +85,18 @@ class GameSessionStoreTest {
         assertEquals(0, s.begin("ns-002", 200L).hintsUsed)
     }
 
+    @Test fun boardStateIsKeptForSamePuzzleAndDroppedForAnother() = runBlocking {
+        val s = store()
+        s.begin("nm-001", 1L)
+        s.setState("nm-001", "1,2|3,4")
+        s.setState("nm-002", "ignored")
+        assertEquals("1,2|3,4", s.begin("nm-001", 9L).state)
+        assertEquals("", s.begin("nm-002", 10L).state)
+        s.clear()
+        s.setState("nm-001", "late write")
+        assertNull(s.session.first())
+    }
+
     @Test fun clearEndsTheSession() = runBlocking {
         val s = store()
         s.begin("ns-001", 1L)

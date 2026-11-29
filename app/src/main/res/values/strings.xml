@@ -460,4 +460,22 @@
     <string name="home_casual_title">Casual games</string>
     <string name="category_mechanic_logic">Mechanic Logic</string>
     <string name="category_logic_quest">Logic Quest</string>
+    <!-- Number Logic: new mechanics container -->
+    <string name="nm_mech_water_jugs">Water Jugs</string>
+    <string name="nm_mech_balance_scales">Balance Scales</string>
+    <string name="nm_mech_counterfeit">Counterfeit Coin</string>
+    <string name="nm_mech_hourglasses">Hourglasses</string>
+    <string name="nm_mech_bridge_torch">Bridge and Torch</string>
+    <string name="nm_mech_hashi">Islands and Bridges</string>
+    <string name="nm_mech_magic_square">Magic Squares</string>
+    <string name="nm_mech_pyramid">Number Pyramids</string>
+    <string name="nm_mech_kakuro">Kakuro</string>
+    <string name="nm_mech_cryptarithm">Cryptarithms</string>
+    <string name="nm_mech_maze">Number Mazes</string>
+    <string name="nm_undo">Undo</string>
+    <string name="nm_reset">Reset</string>
+    <string name="nm_hint">Hint (%1$d)</string>
+    <string name="nm_moves">Moves: %1$d</string>
+    <string name="nm_hint_dead_end">No solution from here. The last move was undone.</string>
+    <string name="nm_hint_none">No hint available. Try Reset.</string>
 </resources>

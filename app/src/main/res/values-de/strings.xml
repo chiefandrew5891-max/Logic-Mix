@@ -460,4 +460,22 @@
     <string name="home_casual_title">Gelegenheitsspiele</string>
     <string name="category_mechanic_logic">Mechanik-Logik</string>
     <string name="category_logic_quest">Logik-Quests</string>
+    <!-- Number Logic: new mechanics container -->
+    <string name="nm_mech_water_jugs">Wasserkrüge</string>
+    <string name="nm_mech_balance_scales">Balkenwaage</string>
+    <string name="nm_mech_counterfeit">Falschmünze</string>
+    <string name="nm_mech_hourglasses">Sanduhren</string>
+    <string name="nm_mech_bridge_torch">Brücke und Fackel</string>
+    <string name="nm_mech_hashi">Inseln und Brücken</string>
+    <string name="nm_mech_magic_square">Magische Quadrate</string>
+    <string name="nm_mech_pyramid">Zahlenpyramiden</string>
+    <string name="nm_mech_kakuro">Kakuro</string>
+    <string name="nm_mech_cryptarithm">Kryptarithmen</string>
+    <string name="nm_mech_maze">Zahlenlabyrinthe</string>
+    <string name="nm_undo">Rückgängig</string>
+    <string name="nm_reset">Zurücksetzen</string>
+    <string name="nm_hint">Hinweis (%1$d)</string>
+    <string name="nm_moves">Züge: %1$d</string>
+    <string name="nm_hint_dead_end">Von hier gibt es keine Lösung. Der letzte Zug wurde rückgängig gemacht.</string>
+    <string name="nm_hint_none">Kein Hinweis verfügbar. Setze das Rätsel zurück.</string>
 </resources>

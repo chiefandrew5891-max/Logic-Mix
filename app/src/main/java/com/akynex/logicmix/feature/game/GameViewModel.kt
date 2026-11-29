@@ -12,6 +12,13 @@ import com.akynex.logicmix.domain.game.AttemptOutcome
 import com.akynex.logicmix.domain.game.GameMode
 import com.akynex.logicmix.domain.game.NumberSequenceEngine
 import com.akynex.logicmix.domain.game.numlogic.NumberLogicCareer
+import com.akynex.logicmix.domain.game.numlogic.NumberLogicCatalog
+import com.akynex.logicmix.domain.game.numlogic.NumberLogicItem
+import com.akynex.logicmix.domain.game.nummech.HintOutcome
+import com.akynex.logicmix.domain.game.nummech.NumMechEntry
+import com.akynex.logicmix.domain.game.nummech.NumMechSession
+import com.akynex.logicmix.domain.game.nummech.NumMechSessions
+import com.akynex.logicmix.R
 import com.akynex.logicmix.domain.game.NumberSequencePuzzle
 import com.akynex.logicmix.domain.game.SolveResult
 import com.akynex.logicmix.core.analytics.GameContext
@@ -26,12 +33,16 @@ import kotlinx.coroutines.launch
 
 enum class Feedback { NONE, CORRECT, WRONG, INVALID }
 
+/** Task of one of the new mechanics. [rev] changes after every action so the board recomposes; [notice] is a string resource. */
+data class MechUi(val entry: NumMechEntry, val session: NumMechSession, val rev: Int = 0, val notice: Int? = null)
+
 data class GameUiState(
     val loading: Boolean = true,
     val finished: Boolean = false,
     val puzzle: NumberSequencePuzzle? = null,
+    val mech: MechUi? = null,
     val number: Int = 0,
-    val total: Int = NumberLogicCareer.total,
+    val total: Int = 0,
     val hintsUsed: Int = 0,
     val input: String = "",
     val feedback: Feedback = Feedback.NONE,
@@ -56,10 +67,12 @@ class GameViewModel @Inject constructor(
     /** Non-null while hosted by Arcade: serves the next unsolved Career level and replays by stage count once the content is used up. */
     private val arcade = monetization.arcade.activeFor(com.akynex.logicmix.domain.content.GameCategory.NUMBER_SEQUENCE)
     private val genericCtx = GameContext(GameCategory.NUMBER_SEQUENCE, mode = "career")
-    private fun ctx(p: NumberSequencePuzzle) = genericCtx.copy(
-        family = p.family.name.lowercase(), difficulty = p.difficulty.toString(),
-        levelIndex = NumberLogicCareer.indexOf(p.id) + 1, contentLanguage = "en",
+    private fun ctx(family: String, difficulty: Int, id: String) = genericCtx.copy(
+        family = family, difficulty = difficulty.toString(),
+        levelIndex = NumberLogicCatalog.indexOf(id) + 1, contentLanguage = "en",
     )
+    /** One reward claim per loaded task: a repeated completion event (restored board, double tap) cannot pay twice. */
+    private var completionClaimed = false
 
     override fun onCleared() { analytics.leave() }
 
@@ -72,27 +85,120 @@ class GameViewModel @Inject constructor(
     private fun load() {
         viewModelScope.launch {
             _state.value = GameUiState(loading = true)
+            completionClaimed = false
             profiles.ensureProfile()
             progress.ensureProgress(profileId)
             val solved = progress.solvedPuzzleIds(profileId).toSet()
-            val resumed = sessions.session.first()?.puzzleId?.let(NumberLogicCareer::byId)?.takeIf { it.id !in solved }
-            val puzzle = resumed ?: NumberLogicCareer.firstUnsolved(solved)
-                ?: arcade?.let { NumberLogicCareer.levelAt(it.ordinal % NumberLogicCareer.total) }
-            if (puzzle == null) {
+            // Mechanics without a finished board stay in the catalog but are never served.
+            val queue = NumberLogicCatalog.playable(NumMechBoards.ready)
+            val stored = sessions.session.first()
+            val resumed = stored?.puzzleId?.let { id -> queue.firstOrNull { it.id == id } }?.takeIf { it.id !in solved }
+            val item = resumed ?: queue.firstOrNull { it.id !in solved }
+                ?: arcade?.let { a -> queue.getOrNull(a.ordinal % queue.size.coerceAtLeast(1)) }
+            if (item == null) {
                 sessions.clear()
                 _state.value = GameUiState(loading = false, finished = true)
                 return@launch
             }
-            val session = sessions.begin(puzzle.id, System.currentTimeMillis())
+            val session = sessions.begin(item.id, System.currentTimeMillis())
+            val number = queue.indexOfFirst { it.id == item.id } + 1
             analytics.openCategory(genericCtx)
-            analytics.puzzleStarted(puzzle.id, ctx(puzzle), resumed = resumed != null, hints = session.hintsUsed)
-            _state.value = GameUiState(
-                loading = false,
-                puzzle = puzzle,
-                number = NumberLogicCareer.indexOf(puzzle.id) + 1,
-                hintsUsed = session.hintsUsed.coerceAtMost(puzzle.hints.size),
-                startedAt = session.startedAt,
+            when (item) {
+                is NumberLogicItem.Classic -> {
+                    val puzzle = NumberLogicCareer.levelAt(item.careerIndex)!!
+                    analytics.puzzleStarted(puzzle.id, ctx(puzzle.family.name.lowercase(), puzzle.difficulty, puzzle.id), resumed = resumed != null, hints = session.hintsUsed)
+                    _state.value = GameUiState(
+                        loading = false, puzzle = puzzle, number = number, total = queue.size,
+                        hintsUsed = session.hintsUsed.coerceAtMost(puzzle.hints.size), startedAt = session.startedAt,
+                    )
+                }
+                is NumberLogicItem.Mech -> {
+                    val saved = session.state.takeIf { resumed != null }
+                    val mechSession = NumMechSessions.open(item.entry, saved)
+                    if (mechSession == null) { // cannot happen for catalog entries; never show a broken screen
+                        sessions.clear()
+                        _state.value = GameUiState(loading = false, finished = true)
+                        return@launch
+                    }
+                    analytics.puzzleStarted(item.id, ctx(item.entry.mechanic.code, item.entry.difficulty, item.id), resumed = resumed != null, hints = session.hintsUsed)
+                    _state.value = GameUiState(
+                        loading = false, mech = MechUi(item.entry, mechSession), number = number, total = queue.size,
+                        hintsUsed = session.hintsUsed, startedAt = session.startedAt,
+                    )
+                    if (mechSession.solved) claimMech(item.entry, session.hintsUsed, session.startedAt)
+                }
+            }
+        }
+    }
+
+    // ---- new mechanics ----
+
+    private fun bump(notice: Int? = null) = _state.update { st -> st.mech?.let { st.copy(mech = it.copy(rev = it.rev + 1, notice = notice)) } ?: st }
+
+    private fun saveMech() {
+        val s = _state.value.mech ?: return
+        val enc = s.session.encode()
+        viewModelScope.launch { sessions.setState(s.entry.id, enc) }
+    }
+
+    /** Runs a player action on the board; rejected actions play the error sound and change nothing. */
+    fun mechAct(block: (NumMechSession) -> Boolean) {
+        val s = _state.value
+        val m = s.mech ?: return
+        if (s.solved || completionClaimed) return
+        if (!block(m.session)) { sfx.play(Sfx.WRONG); return }
+        sfx.play(Sfx.PUZZLE_PLACE)
+        bump(); saveMech(); afterMechChange()
+    }
+
+    fun mechUndo() {
+        val s = _state.value; val m = s.mech ?: return
+        if (s.solved || !m.session.canUndo) return
+        sfx.play(Sfx.BUTTON_TAP); m.session.undo(); bump(); saveMech()
+    }
+
+    /** Clears the board; the hint counter is kept so a restart cannot win back the no-hint bonus. */
+    fun mechReset() {
+        val s = _state.value; val m = s.mech ?: return
+        if (s.solved) return
+        sfx.play(Sfx.BUTTON_TAP); analytics.restarted(); m.session.reset(); bump(); saveMech()
+    }
+
+    fun mechHint() {
+        val s = _state.value; val m = s.mech ?: return
+        if (s.solved || completionClaimed) return
+        val outcome = m.session.hint()
+        if (outcome == HintOutcome.UNAVAILABLE) { bump(R.string.nm_hint_none); return }
+        sfx.play(Sfx.HINT)
+        analytics.hintRequested(); analytics.hintUsed()
+        val used = s.hintsUsed + 1
+        _state.update { it.copy(hintsUsed = used) }
+        bump(if (outcome == HintOutcome.UNDONE) R.string.nm_hint_dead_end else null)
+        viewModelScope.launch { sessions.setHintsUsed(m.entry.id, used) }
+        saveMech(); afterMechChange()
+    }
+
+    private fun afterMechChange() {
+        val st = _state.value; val m = st.mech ?: return
+        if (m.session.solved) claimMech(m.entry, st.hintsUsed, st.startedAt)
+    }
+
+    private fun claimMech(entry: NumMechEntry, hints: Int, startedAt: Long) {
+        if (completionClaimed) return
+        completionClaimed = true
+        sfx.play(Sfx.CORRECT)
+        _state.update { it.copy(feedback = Feedback.CORRECT) }
+        viewModelScope.launch {
+            val result = progress.recordAttempt(
+                profileId, entry.id, GameMode.CAREER, AttemptOutcome.CORRECT,
+                startedAt, System.currentTimeMillis(), hints,
+                GameCategory.NUMBER_SEQUENCE, entry.difficulty.toString(),
             )
+            sessions.clear()
+            _state.update { it.copy(xpAwarded = result.xpAwarded) }
+            analytics.completed(result.xpAwarded)
+            if (result.xpAwarded > 0) sfx.play(Sfx.XP_GAIN)
+            sfx.play(Sfx.LEVEL_COMPLETE)
         }
     }
 

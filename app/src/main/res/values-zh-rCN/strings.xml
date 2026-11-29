@@ -459,4 +459,22 @@
     <string name="home_casual_title">休闲游戏</string>
     <string name="category_mechanic_logic">机械逻辑</string>
     <string name="category_logic_quest">逻辑任务</string>
+    <!-- Number Logic: new mechanics container -->
+    <string name="nm_mech_water_jugs">量水壶</string>
+    <string name="nm_mech_balance_scales">天平</string>
+    <string name="nm_mech_counterfeit">假币</string>
+    <string name="nm_mech_hourglasses">沙漏</string>
+    <string name="nm_mech_bridge_torch">过桥与火把</string>
+    <string name="nm_mech_hashi">连岛成桥</string>
+    <string name="nm_mech_magic_square">幻方</string>
+    <string name="nm_mech_pyramid">数字金字塔</string>
+    <string name="nm_mech_kakuro">Kakuro</string>
+    <string name="nm_mech_cryptarithm">字母算式</string>
+    <string name="nm_mech_maze">数字迷宫</string>
+    <string name="nm_undo">撤销</string>
+    <string name="nm_reset">重置</string>
+    <string name="nm_hint">提示（%1$d）</string>
+    <string name="nm_moves">步数：%1$d</string>
+    <string name="nm_hint_dead_end">从这里无法解出。已撤销上一步。</string>
+    <string name="nm_hint_none">暂无可用提示，请尝试重置。</string>
 </resources>

@@ -2,6 +2,7 @@ package com.akynex.logicmix.domain.game.numlogic
 
 import com.akynex.logicmix.domain.game.nummech.NumMechCatalog
 import com.akynex.logicmix.domain.game.nummech.NumMechEntry
+import com.akynex.logicmix.domain.game.nummech.NumMechanic
 
 /** Элемент единого каталога Number Logic: старое задание-последовательность или задание новой механики. */
 sealed interface NumberLogicItem {
@@ -31,6 +32,11 @@ object NumberLogicCatalog {
         tagged.sortedWith(compareBy({ it.first }, { it.second })).map { it.third }
     }
     val total get() = items.size
+
+    /** Задания, которые можно показать игроку: механики без готового игрового поля остаются в каталоге, но в очередь не попадают. */
+    fun playable(ready: Set<NumMechanic>): List<NumberLogicItem> =
+        items.filter { it is NumberLogicItem.Classic || (it as NumberLogicItem.Mech).entry.mechanic in ready }
+
     private val index by lazy { items.withIndex().associate { it.value.id to it.index } }
     fun indexOf(id: String) = index[id] ?: -1
     fun itemAt(i: Int) = items.getOrNull(i)

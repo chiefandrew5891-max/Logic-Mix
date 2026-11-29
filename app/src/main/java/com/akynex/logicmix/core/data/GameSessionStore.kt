@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.map
 
 private val Context.gameSessionDataStore by preferencesDataStore(name = "game_session")
 
-data class StoredSession(val puzzleId: String, val hintsUsed: Int, val startedAt: Long)
+data class StoredSession(val puzzleId: String, val hintsUsed: Int, val startedAt: Long, val state: String = "")
 
 /** Persists the unfinished puzzle and its used hints, so a restart cannot reset the no-hint bonus. */
 @Singleton
@@ -25,7 +25,7 @@ class GameSessionStore internal constructor(private val store: DataStore<Prefere
     @Inject constructor(@ApplicationContext context: Context) : this(context.gameSessionDataStore)
 
     val session: Flow<StoredSession?> = store.data.map { p ->
-        p[PUZZLE_ID]?.let { StoredSession(it, (p[HINTS] ?: 0).coerceAtLeast(0), p[STARTED_AT] ?: 0L) }
+        p[PUZZLE_ID]?.let { StoredSession(it, (p[HINTS] ?: 0).coerceAtLeast(0), p[STARTED_AT] ?: 0L, p[STATE].orEmpty()) }
     }
 
     override val hasActiveSession: Flow<Boolean> = session.map { it != null }
@@ -37,6 +37,7 @@ class GameSessionStore internal constructor(private val store: DataStore<Prefere
                 it[PUZZLE_ID] = puzzleId
                 it[HINTS] = 0
                 it[STARTED_AT] = now
+                it.remove(STATE)
             }
         }
         return session.first()!!
@@ -44,6 +45,11 @@ class GameSessionStore internal constructor(private val store: DataStore<Prefere
 
     suspend fun setHintsUsed(puzzleId: String, hintsUsed: Int) {
         store.edit { if (it[PUZZLE_ID] == puzzleId) it[HINTS] = hintsUsed.coerceAtLeast(0) }
+    }
+
+    /** Serialized in-progress board of a Number Logic mechanic; ignored by other categories. */
+    suspend fun setState(puzzleId: String, state: String) {
+        store.edit { if (it[PUZZLE_ID] == puzzleId) it[STATE] = state }
     }
 
     suspend fun clear() {
@@ -54,5 +60,6 @@ class GameSessionStore internal constructor(private val store: DataStore<Prefere
         val PUZZLE_ID = stringPreferencesKey("puzzle_id")
         val HINTS = intPreferencesKey("hints_used")
         val STARTED_AT = longPreferencesKey("started_at")
+        val STATE = stringPreferencesKey("board_state")
     }
 }

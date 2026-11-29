@@ -462,4 +462,22 @@
     <string name="home_casual_title">Казуальні ігри</string>
     <string name="category_mechanic_logic">Механічна логіка</string>
     <string name="category_logic_quest">Логічні квести</string>
+    <!-- Number Logic: new mechanics container -->
+    <string name="nm_mech_water_jugs">Мірні посудини</string>
+    <string name="nm_mech_balance_scales">Ваги</string>
+    <string name="nm_mech_counterfeit">Фальшива монета</string>
+    <string name="nm_mech_hourglasses">Пісочний годинник</string>
+    <string name="nm_mech_bridge_torch">Міст і ліхтар</string>
+    <string name="nm_mech_hashi">Острови й мости</string>
+    <string name="nm_mech_magic_square">Магічні квадрати</string>
+    <string name="nm_mech_pyramid">Числові піраміди</string>
+    <string name="nm_mech_kakuro">Какуро</string>
+    <string name="nm_mech_cryptarithm">Арифметичні шифри</string>
+    <string name="nm_mech_maze">Числові лабіринти</string>
+    <string name="nm_undo">Скасувати</string>
+    <string name="nm_reset">Скинути</string>
+    <string name="nm_hint">Підказка (%1$d)</string>
+    <string name="nm_moves">Ходів: %1$d</string>
+    <string name="nm_hint_dead_end">Звідси розв\'язку немає. Останній хід скасовано.</string>
+    <string name="nm_hint_none">Підказка недоступна. Спробуйте скинути.</string>
 </resources>

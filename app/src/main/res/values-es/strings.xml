@@ -461,4 +461,22 @@
     <string name="home_casual_title">Juegos casuales</string>
     <string name="category_mechanic_logic">Lógica mecánica</string>
     <string name="category_logic_quest">Misiones lógicas</string>
+    <!-- Number Logic: new mechanics container -->
+    <string name="nm_mech_water_jugs">Jarras de agua</string>
+    <string name="nm_mech_balance_scales">Balanzas</string>
+    <string name="nm_mech_counterfeit">Moneda falsa</string>
+    <string name="nm_mech_hourglasses">Relojes de arena</string>
+    <string name="nm_mech_bridge_torch">Puente y antorcha</string>
+    <string name="nm_mech_hashi">Islas y puentes</string>
+    <string name="nm_mech_magic_square">Cuadrados mágicos</string>
+    <string name="nm_mech_pyramid">Pirámides numéricas</string>
+    <string name="nm_mech_kakuro">Kakuro</string>
+    <string name="nm_mech_cryptarithm">Criptoaritmos</string>
+    <string name="nm_mech_maze">Laberintos numéricos</string>
+    <string name="nm_undo">Deshacer</string>
+    <string name="nm_reset">Reiniciar</string>
+    <string name="nm_hint">Pista (%1$d)</string>
+    <string name="nm_moves">Movimientos: %1$d</string>
+    <string name="nm_hint_dead_end">Desde aquí no hay solución. Se deshizo el último movimiento.</string>
+    <string name="nm_hint_none">No hay pista disponible. Prueba a reiniciar.</string>
 </resources>

@@ -461,4 +461,22 @@
     <string name="home_casual_title">Giochi casual</string>
     <string name="category_mechanic_logic">Logica meccanica</string>
     <string name="category_logic_quest">Missioni logiche</string>
+    <!-- Number Logic: new mechanics container -->
+    <string name="nm_mech_water_jugs">Brocche d\'acqua</string>
+    <string name="nm_mech_balance_scales">Bilance</string>
+    <string name="nm_mech_counterfeit">Moneta falsa</string>
+    <string name="nm_mech_hourglasses">Clessidre</string>
+    <string name="nm_mech_bridge_torch">Ponte e torcia</string>
+    <string name="nm_mech_hashi">Isole e ponti</string>
+    <string name="nm_mech_magic_square">Quadrati magici</string>
+    <string name="nm_mech_pyramid">Piramidi numeriche</string>
+    <string name="nm_mech_kakuro">Kakuro</string>
+    <string name="nm_mech_cryptarithm">Crittoaritmi</string>
+    <string name="nm_mech_maze">Labirinti numerici</string>
+    <string name="nm_undo">Annulla</string>
+    <string name="nm_reset">Ricomincia</string>
+    <string name="nm_hint">Suggerimento (%1$d)</string>
+    <string name="nm_moves">Mosse: %1$d</string>
+    <string name="nm_hint_dead_end">Da qui non c\'è soluzione. L\'ultima mossa è stata annullata.</string>
+    <string name="nm_hint_none">Nessun suggerimento disponibile. Prova a ricominciare.</string>
 </resources>
