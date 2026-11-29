@@ -56,15 +56,15 @@ import com.akynex.logicmix.core.designsystem.GameToolRow
 import com.akynex.logicmix.core.designsystem.LogicMixIcon
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.domain.matchstick.MatchGame
-import com.akynex.logicmix.domain.matchstick.MatchPuzzles
+import com.akynex.logicmix.domain.matchstick.MatchLevels
 import com.akynex.logicmix.domain.matchstick.MatchSlots
 import com.akynex.logicmix.feature.game.ActionButton
 import com.akynex.logicmix.feature.game.Card
 import kotlin.math.hypot
 
-private val Wood = Color(0xFFE2B66B)
-private val WoodDark = Color(0xFFB98A45)
-private val Head = Color(0xFFD9433B)
+internal val Wood = Color(0xFFE2B66B)
+internal val WoodDark = Color(0xFFB98A45)
+internal val Head = Color(0xFFD9433B)
 
 internal class Stick(val center: Offset, val horizontal: Boolean)
 
@@ -164,11 +164,12 @@ private fun MatchstickScreen(state: MatchUiState, onBack: () -> Unit, vm: Matchs
             GameHeader(
                 title = stringResource(R.string.match_title),
                 onBack = onBack,
-                subtitle = game?.let { stringResource(R.string.match_level, it.puzzle.index + 1, MatchPuzzles.COUNT) },
+                subtitle = if (state.levelNo > 0) stringResource(R.string.match_level, state.levelNo, MatchLevels.total) else null,
             )
             if (state.allDone) {
                 Card { Text(stringResource(R.string.match_all_done), color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center) }
             }
+            if (state.fig != null) FigureContent(state, state.fig, vm)
             if (game != null) {
                 Text(
                     stringResource(R.string.match_instruction, game.puzzle.maxMoves),

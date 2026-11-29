@@ -420,4 +420,15 @@
     <string name="vi_moves">Mosse: %d</string>
     <string name="vi_paradox_title">Dov\'è finita l\'area?</string>
     <string name="vi_paradox_body">I pezzi coprono %1$d caselle, mentre questo tabellone ne ha %2$d. Una casella resta vuota: l\'area non è comparsa né sparita, lo spazio in più è nascosto in una fessura sottile.</string>
+
+    <!-- Matchsticks: figure puzzles -->
+    <string name="mf_goal_picture">Forma l\'immagine mostrata qui sotto spostando dei fiammiferi (mosse: %1$d). Trascina un fiammifero in uno spazio libero.</string>
+    <string name="mf_goal_move_sq">Sposta dei fiammiferi in modo da ottenere esattamente %2$d quadrati (mosse: %1$d). Contano i quadrati di ogni dimensione. Trascina un fiammifero in uno spazio libero.</string>
+    <string name="mf_goal_move_tr">Sposta dei fiammiferi in modo da ottenere esattamente %2$d triangoli (mosse: %1$d). Contano i triangoli di ogni dimensione. Trascina un fiammifero in uno spazio libero.</string>
+    <string name="mf_goal_remove_sq">Togli dei fiammiferi in modo che restino esattamente %2$d quadrati (fiammiferi da togliere: %1$d). Contano i quadrati di ogni dimensione. Tocca un fiammifero per toglierlo.</string>
+    <string name="mf_goal_remove_tr">Togli dei fiammiferi in modo che restino esattamente %2$d triangoli (fiammiferi da togliere: %1$d). Contano i triangoli di ogni dimensione. Tocca un fiammifero per toglierlo.</string>
+    <string name="mf_target">Immagine da formare</string>
+    <string name="mf_now_sq">Quadrati ora: %1$d</string>
+    <string name="mf_now_tr">Triangoli ora: %1$d</string>
+    <string name="mf_solved">Figura risolta!</string>
 </resources>

@@ -420,4 +420,15 @@
     <string name="vi_moves">Movimientos: %d</string>
     <string name="vi_paradox_title">¿Adónde fue el área?</string>
     <string name="vi_paradox_body">Las piezas cubren %1$d casillas y este tablero tiene %2$d. Una casilla queda vacía: el área no apareció ni desapareció, el espacio extra está escondido en una rendija fina.</string>
+
+    <!-- Matchsticks: figure puzzles -->
+    <string name="mf_goal_picture">Forma la imagen mostrada abajo moviendo cerillas (movimientos: %1$d). Arrastra una cerilla a un hueco libre.</string>
+    <string name="mf_goal_move_sq">Mueve cerillas para que aparezcan exactamente %2$d cuadrados (movimientos: %1$d). Cuentan los cuadrados de cualquier tamaño. Arrastra una cerilla a un hueco libre.</string>
+    <string name="mf_goal_move_tr">Mueve cerillas para que aparezcan exactamente %2$d triángulos (movimientos: %1$d). Cuentan los triángulos de cualquier tamaño. Arrastra una cerilla a un hueco libre.</string>
+    <string name="mf_goal_remove_sq">Quita cerillas para que queden exactamente %2$d cuadrados (cerillas a quitar: %1$d). Cuentan los cuadrados de cualquier tamaño. Toca una cerilla para quitarla.</string>
+    <string name="mf_goal_remove_tr">Quita cerillas para que queden exactamente %2$d triángulos (cerillas a quitar: %1$d). Cuentan los triángulos de cualquier tamaño. Toca una cerilla para quitarla.</string>
+    <string name="mf_target">Imagen objetivo</string>
+    <string name="mf_now_sq">Cuadrados ahora: %1$d</string>
+    <string name="mf_now_tr">Triángulos ahora: %1$d</string>
+    <string name="mf_solved">¡Figura resuelta!</string>
 </resources>

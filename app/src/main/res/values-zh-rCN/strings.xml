@@ -418,4 +418,15 @@
     <string name="vi_moves">步数：%d</string>
     <string name="vi_paradox_title">面积去哪儿了？</string>
     <string name="vi_paradox_body">拼块共覆盖 %1$d 格，而这块棋盘有 %2$d 格。多出的一格只是空着：面积既没有凭空出现也没有消失，多出的空间藏在一条细缝里。</string>
+
+    <!-- Matchsticks: figure puzzles -->
+    <string name="mf_goal_picture">通过移动火柴拼出下方所示的图案（步数：%1$d）。将火柴拖到空位上。</string>
+    <string name="mf_goal_move_sq">移动火柴，使图中恰好有 %2$d 个正方形（步数：%1$d）。各种大小的正方形都计入。将火柴拖到空位上。</string>
+    <string name="mf_goal_move_tr">移动火柴，使图中恰好有 %2$d 个三角形（步数：%1$d）。各种大小的三角形都计入。将火柴拖到空位上。</string>
+    <string name="mf_goal_remove_sq">拿走火柴，使图中恰好剩下 %2$d 个正方形（需拿走：%1$d 根）。各种大小的正方形都计入。点按火柴即可拿走。</string>
+    <string name="mf_goal_remove_tr">拿走火柴，使图中恰好剩下 %2$d 个三角形（需拿走：%1$d 根）。各种大小的三角形都计入。点按火柴即可拿走。</string>
+    <string name="mf_target">目标图案</string>
+    <string name="mf_now_sq">当前正方形：%1$d</string>
+    <string name="mf_now_tr">当前三角形：%1$d</string>
+    <string name="mf_solved">图形完成！</string>
 </resources>

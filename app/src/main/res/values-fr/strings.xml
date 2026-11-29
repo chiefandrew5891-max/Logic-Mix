@@ -420,4 +420,15 @@
     <string name="vi_moves">Coups : %d</string>
     <string name="vi_paradox_title">Où est passée l\'aire ?</string>
     <string name="vi_paradox_body">Les pièces couvrent %1$d cases, alors que ce plateau en a %2$d. Une case reste vide : aucune aire n\'est apparue ni disparue, l\'espace en plus est caché dans une fine fente.</string>
+
+    <!-- Matchsticks: figure puzzles -->
+    <string name="mf_goal_picture">Reproduisez l\'image ci-dessous en déplaçant des allumettes (coups : %1$d). Faites glisser une allumette vers un emplacement libre.</string>
+    <string name="mf_goal_move_sq">Déplacez des allumettes pour obtenir exactement %2$d carrés (coups : %1$d). Les carrés de toute taille comptent. Faites glisser une allumette vers un emplacement libre.</string>
+    <string name="mf_goal_move_tr">Déplacez des allumettes pour obtenir exactement %2$d triangles (coups : %1$d). Les triangles de toute taille comptent. Faites glisser une allumette vers un emplacement libre.</string>
+    <string name="mf_goal_remove_sq">Retirez des allumettes pour qu\'il reste exactement %2$d carrés (allumettes à retirer : %1$d). Les carrés de toute taille comptent. Touchez une allumette pour la retirer.</string>
+    <string name="mf_goal_remove_tr">Retirez des allumettes pour qu\'il reste exactement %2$d triangles (allumettes à retirer : %1$d). Les triangles de toute taille comptent. Touchez une allumette pour la retirer.</string>
+    <string name="mf_target">Image à reproduire</string>
+    <string name="mf_now_sq">Carrés actuels : %1$d</string>
+    <string name="mf_now_tr">Triangles actuels : %1$d</string>
+    <string name="mf_solved">Figure résolue !</string>
 </resources>

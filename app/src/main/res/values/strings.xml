@@ -419,4 +419,15 @@
     <string name="vi_moves">Moves: %d</string>
     <string name="vi_paradox_title">Where did the area go?</string>
     <string name="vi_paradox_body">The pieces cover %1$d cells, while this board has %2$d. One cell simply stays empty, so no area appeared or vanished: the extra space was hidden in a gap that is spread thin.</string>
+
+    <!-- Matchsticks: figure puzzles -->
+    <string name="mf_goal_picture">Build the picture shown below by moving matches (moves: %1$d). Drag a match to an empty spot.</string>
+    <string name="mf_goal_move_sq">Move matches so that exactly %2$d squares appear (moves: %1$d). Squares of every size count. Drag a match to an empty spot.</string>
+    <string name="mf_goal_move_tr">Move matches so that exactly %2$d triangles appear (moves: %1$d). Triangles of every size count. Drag a match to an empty spot.</string>
+    <string name="mf_goal_remove_sq">Remove matches so that exactly %2$d squares remain (matches to remove: %1$d). Squares of every size count. Tap a match to remove it.</string>
+    <string name="mf_goal_remove_tr">Remove matches so that exactly %2$d triangles remain (matches to remove: %1$d). Triangles of every size count. Tap a match to remove it.</string>
+    <string name="mf_target">Target picture</string>
+    <string name="mf_now_sq">Squares now: %1$d</string>
+    <string name="mf_now_tr">Triangles now: %1$d</string>
+    <string name="mf_solved">Figure solved!</string>
 </resources>

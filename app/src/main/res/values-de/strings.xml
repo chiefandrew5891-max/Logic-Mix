@@ -419,4 +419,15 @@
     <string name="vi_moves">Züge: %d</string>
     <string name="vi_paradox_title">Wo ist die Fläche geblieben?</string>
     <string name="vi_paradox_body">Die Teile bedecken %1$d Felder, dieses Feld hat %2$d. Ein Feld bleibt leer: Es ist keine Fläche entstanden oder verschwunden, der Platz steckt in einem dünnen Spalt.</string>
+
+    <!-- Matchsticks: figure puzzles -->
+    <string name="mf_goal_picture">Bilde das unten gezeigte Bild, indem du Streichhölzer verschiebst (Züge: %1$d). Ziehe ein Streichholz auf einen freien Platz.</string>
+    <string name="mf_goal_move_sq">Verschiebe Streichhölzer so, dass genau %2$d Quadrate entstehen (Züge: %1$d). Quadrate jeder Größe zählen. Ziehe ein Streichholz auf einen freien Platz.</string>
+    <string name="mf_goal_move_tr">Verschiebe Streichhölzer so, dass genau %2$d Dreiecke entstehen (Züge: %1$d). Dreiecke jeder Größe zählen. Ziehe ein Streichholz auf einen freien Platz.</string>
+    <string name="mf_goal_remove_sq">Entferne Streichhölzer so, dass genau %2$d Quadrate übrig bleiben (zu entfernen: %1$d). Quadrate jeder Größe zählen. Tippe auf ein Streichholz, um es zu entfernen.</string>
+    <string name="mf_goal_remove_tr">Entferne Streichhölzer so, dass genau %2$d Dreiecke übrig bleiben (zu entfernen: %1$d). Dreiecke jeder Größe zählen. Tippe auf ein Streichholz, um es zu entfernen.</string>
+    <string name="mf_target">Zielbild</string>
+    <string name="mf_now_sq">Quadrate jetzt: %1$d</string>
+    <string name="mf_now_tr">Dreiecke jetzt: %1$d</string>
+    <string name="mf_solved">Figur gelöst!</string>
 </resources>

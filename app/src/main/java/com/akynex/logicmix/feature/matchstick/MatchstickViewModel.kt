@@ -12,7 +12,10 @@ import com.akynex.logicmix.domain.game.AttemptOutcome
 import com.akynex.logicmix.domain.game.GameMode
 import com.akynex.logicmix.domain.matchstick.MatchGame
 import com.akynex.logicmix.domain.matchstick.MatchMove
-import com.akynex.logicmix.domain.matchstick.MatchPuzzles
+import com.akynex.logicmix.domain.matchstick.FigMove
+import com.akynex.logicmix.domain.matchstick.FigureGame
+import com.akynex.logicmix.domain.matchstick.MatchLevel
+import com.akynex.logicmix.domain.matchstick.MatchLevels
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +25,9 @@ import kotlinx.coroutines.launch
 
 data class MatchUiState(
     val game: MatchGame? = null,
+    val fig: FigureGame? = null,
+    val figHint: FigMove? = null,
+    val levelNo: Int = 0,
     val allDone: Boolean = false,
     val hint: MatchMove? = null,
     val noHint: Boolean = false,
@@ -54,14 +60,25 @@ class MatchstickViewModel @Inject constructor(
     private suspend fun loadNext() {
         profiles.ensureProfile()
         progress.ensureProgress(profileId)
-        val puzzle = MatchPuzzles.firstUnsolved(progress.solvedPuzzleIds(profileId).toSet())
-            ?: arcade?.let { MatchPuzzles.build(it.ordinal % MatchPuzzles.COUNT) }
-        _state.value = if (puzzle == null) MatchUiState(allDone = true)
-        else MatchUiState(game = MatchGame(puzzle), startedAt = System.currentTimeMillis())
-        if (puzzle != null) {
-            analytics.openCategory(baseCtx)
-            analytics.puzzleStarted(puzzle.id, baseCtx)
+        val position = MatchLevels.firstUnsolvedPosition(progress.solvedPuzzleIds(profileId).toSet())
+            ?: arcade?.let { it.ordinal % MatchLevels.total }
+        if (position == null) {
+            _state.value = MatchUiState(allDone = true)
+            return
         }
+        val now = System.currentTimeMillis()
+        val (id, family) = when (val level = MatchLevels.levelAt(position)) {
+            is MatchLevel.Equation -> {
+                _state.value = MatchUiState(game = MatchGame(level.puzzle), levelNo = position + 1, startedAt = now)
+                level.puzzle.id to "matchstick"
+            }
+            is MatchLevel.Figure -> {
+                _state.value = MatchUiState(fig = FigureGame(level.puzzle), levelNo = position + 1, startedAt = now)
+                level.puzzle.id to "matchstick_${level.puzzle.rule.name.lowercase()}"
+            }
+        }
+        analytics.openCategory(baseCtx.copy(family = family))
+        analytics.puzzleStarted(id, baseCtx.copy(family = family))
     }
 
     fun next() {
@@ -86,7 +103,30 @@ class MatchstickViewModel @Inject constructor(
         return true
     }
 
+    /** Move or (to < 0) remove a stick of a figure level; true when the figure changed. */
+    fun figPlace(from: Int, to: Int): Boolean {
+        val game = _state.value.fig ?: return false
+        val next = if (to < 0) game.remove(from) else game.move(from, to)
+        if (next === game) return false
+        _state.update { it.copy(fig = next, figHint = null, noHint = false) }
+        sfx.play(Sfx.MATCHSTICK_PLACE)
+        when {
+            next.solved -> finishFigure(next)
+            next.failed -> { sfx.play(Sfx.WRONG); analytics.attemptFailed() }
+        }
+        return true
+    }
+
+    private fun figUpdate(next: FigureGame, hint: FigMove? = null, noHint: Boolean = false) =
+        _state.update { it.copy(fig = next, figHint = hint, noHint = noHint) }
+
     fun undo() {
+        _state.value.fig?.let { g ->
+            if (g.solved || !g.canUndo) return
+            sfx.play(Sfx.BUTTON_TAP)
+            figUpdate(g.undo())
+            return
+        }
         val game = _state.value.game ?: return
         if (game.solved || !game.canUndo) return
         sfx.play(Sfx.BUTTON_TAP)
@@ -94,6 +134,13 @@ class MatchstickViewModel @Inject constructor(
     }
 
     fun reset() {
+        _state.value.fig?.let { g ->
+            if (g.solved) return
+            sfx.play(Sfx.BUTTON_TAP)
+            analytics.restarted()
+            figUpdate(g.reset())
+            return
+        }
         val game = _state.value.game ?: return
         if (game.solved) return
         sfx.play(Sfx.BUTTON_TAP)
@@ -102,6 +149,17 @@ class MatchstickViewModel @Inject constructor(
     }
 
     fun hint() {
+        _state.value.fig?.let { g ->
+            if (g.solved) return
+            val base = if (g.hintMove() == null) g.reset() else g
+            val move = base.hintMove()
+            sfx.play(Sfx.HINT)
+            analytics.hintRequested()
+            if (move == null) { _state.update { it.copy(noHint = true) }; return }
+            analytics.hintUsed()
+            figUpdate(base.withHint(), move)
+            return
+        }
         val game = _state.value.game ?: return
         if (game.solved) return
         // If the player already strayed from every solution, restart from the beginning for the hint.
@@ -114,6 +172,21 @@ class MatchstickViewModel @Inject constructor(
             _state.update { it.copy(noHint = true) }
         } else {
             _state.update { it.copy(game = base.withHint(), hint = move, noHint = false) }
+        }
+    }
+
+    private fun finishFigure(game: FigureGame) {
+        val started = _state.value.startedAt
+        viewModelScope.launch {
+            val result = progress.recordAttempt(
+                profileId, game.puzzle.id, GameMode.CAREER, AttemptOutcome.CORRECT,
+                started, System.currentTimeMillis(), game.hintsUsed, GameCategory.MATCHSTICK,
+            )
+            _state.update { it.copy(xpAwarded = result.xpAwarded) }
+            analytics.completed(result.xpAwarded)
+            sfx.play(Sfx.CORRECT)
+            if (result.xpAwarded > 0) sfx.play(Sfx.XP_GAIN)
+            sfx.play(Sfx.LEVEL_COMPLETE)
         }
     }
 
