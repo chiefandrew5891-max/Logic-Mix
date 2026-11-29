@@ -31,6 +31,11 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import kotlin.math.cos
@@ -107,7 +112,7 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
         if (kind == HgAnim.NONE) { shown = state; return@LaunchedEffect }
         p.snapTo(0f)
         animatedFor = state
-        val ms = if (kind == HgAnim.FLIP) 600 else (350 + 60 * (state.time - from.time)).coerceAtMost(900)
+        val ms = if (kind == HgAnim.FLIP) 600 else (700 + 450 * (state.time - from.time)).coerceAtMost(3000)
         p.animateTo(1f, tween(ms, easing = if (kind == HgAnim.FLIP) FastOutSlowInEasing else LinearEasing))
         shown = state
         kind = HgAnim.NONE
@@ -161,6 +166,7 @@ private fun GlassView(
     val measurer = rememberTextMeasurer()
     val tap by rememberUpdatedState(onTap)
     val label = stringResource(R.string.nm_hg_cd, cap)
+    val flow by rememberInfiniteTransition(label = "sand").animateFloat(0f, 1f, infiniteRepeatable(androidx.compose.animation.core.tween(600, easing = androidx.compose.animation.core.LinearEasing), RepeatMode.Restart), label = "flow")
     val grains = remember(cap) {
         val r = kotlin.random.Random(cap * 7919L)
         List(70) { Triple(r.nextFloat(), r.nextFloat(), r.nextFloat()) }
@@ -183,7 +189,8 @@ private fun GlassView(
             val angle = if (anim == HgAnim.FLIP && isFlipped) 180f * t else 0f
             val upFrac = (upper / cap).coerceIn(0f, 1f)
             val lowFrac = 1f - upFrac
-            val streaming = anim == HgAnim.ADVANCE && running && upper > 0.01f
+            // a started glass keeps trickling (looping stream) until the next event, so it is visible that it is running
+            val streaming = (anim == HgAnim.ADVANCE || anim == HgAnim.NONE) && running && upper > 0.01f
             drawIntoCanvas { c ->
                 c.saveLayer(Rect(0f, 0f, w, h), Paint())
                 // The mask only erases inside its own rectangle (DstIn leaves everything outside it untouched), so the sand
@@ -223,7 +230,11 @@ private fun GlassView(
                     val y = if (inUp) upTop + (neckY - upTop) * (gy * 2f) else lowTop + (botY - lowTop) * ((gy - 0.5f) * 2f)
                     if ((inUp && upFrac > 0.001f) || (!inUp && lowFrac > 0.001f)) drawCircle(if (gv > 0.5f) Color(0x55FFF3C4) else Color(0x558A5A12), w * 0.006f + gv * w * 0.004f, Offset(x, y))
                 }
-                if (streaming) drawLine(SandColor, Offset(w / 2, neckY - h * 0.03f), Offset(w / 2, lowTop), strokeWidth = (w * 0.012f).coerceAtLeast(2f), cap = StrokeCap.Round)
+                if (streaming) {
+                    val sw = (w * 0.016f).coerceAtLeast(2.5f)
+                    drawLine(SandColor, Offset(w / 2, neckY - h * 0.03f), Offset(w / 2, lowTop), strokeWidth = sw, cap = StrokeCap.Round,
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(h * 0.03f, h * 0.02f), -flow * h * 0.05f))
+                }
                 withTransform({ rotate(angle, Offset(w * GLASS_CX / 256f, h * GLASS_CY / 448f)) }) { sprite(mask, gl, gt, gw, gh, blend = BlendMode.DstIn) }
                 }
                 c.restore()
@@ -234,8 +245,12 @@ private fun GlassView(
             }
         }
         Text(
-            stringResource(R.string.nm_hg_cap, cap), style = LogicMixTokens.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface,
+            "${upperLabel(fromUpper, toUpper, t, anim)} / " + stringResource(R.string.nm_hg_cap, cap), style = LogicMixTokens.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center, maxLines = 1,
         )
     }
 }
+
+/** Sand still in the upper bulb (virtual minutes), following the animation so the number counts down with the sand. */
+private fun upperLabel(from: Float, to: Float, t: Float, anim: HgAnim): Int =
+    Math.round(if (anim == HgAnim.NONE) from else from + (to - from) * t)
