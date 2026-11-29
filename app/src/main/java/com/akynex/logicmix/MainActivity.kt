@@ -64,7 +64,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) monetization.gatherConsent(this)
         // Cold start only: a recreated activity (rotation, process restore) has a saved state and skips the splash.
         val showSplashInitially = savedInstanceState == null
         if (!showSplashInitially) music.releaseAfterSplash()
@@ -87,6 +86,8 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+        // After setContent: the consent form needs the window's content container to exist.
+        if (savedInstanceState == null) monetization.gatherConsent(this)
     }
 
     // The review flow may only start while this screen is in front (no ad, consent form or other activity on top).
