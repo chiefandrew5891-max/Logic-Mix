@@ -186,3 +186,7 @@ object CounterfeitGenerator : PuzzleGenerator<CounterfeitDef> {
         return null
     }
 }
+
+/** New (left, right) coin sets after putting coin [c] on [pan] (1 left, 2 right, 0 off the scales); a coin is never on two pans. */
+fun coinPlacement(left: Set<Int>, right: Set<Int>, c: Int, pan: Int): Pair<Set<Int>, Set<Int>> =
+    (if (pan == 1) left + c else left - c) to (if (pan == 2) right + c else right - c)

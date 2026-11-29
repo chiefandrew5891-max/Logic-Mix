@@ -65,11 +65,9 @@ private const val KNOB_DX = 354f * K // distance from pivot to the hanging knob 
 private const val KNOB_DY = -5f * K
 private const val PAN_SIZE = 156f // was 260: pans with chains are 0.6x, beam and base unchanged
 private const val PAN_HANG_Y = 0.07f
-private const val ITEM_SIZE = 76f // was 50: objects on a pan are 1.5x
+private const val ITEM_SIZE = 91f // 76 * 1.2
 private const val BOWL_FLOOR = 0.82f // item bottoms sink slightly below the front rim
 private const val BOWL_RIM_FRONT = 0.78f
-private const val ITEMS_W = 0.9f
-private const val ITEMS_H = 88f
 private const val MAX_TILT = 10f
 
 private class PanGeo(val topLeftX: Float, val topLeftY: Float)
@@ -82,32 +80,31 @@ private fun panGeo(angleDeg: Float, side: Int): PanGeo {
     return PanGeo(PIVOT_X + kx - PAN_SIZE / 2, PIVOT_Y + ky - PAN_SIZE * PAN_HANG_Y)
 }
 
-private const val ROW_STEP = 0.82f
+private fun perRow(n: Int) = when { n <= 2 -> n; n == 3 -> 2; n <= 6 -> 3; n <= 12 -> 5; else -> 7 }
 
-private fun perRow(size: Float) = max(1, (PAN_SIZE * ITEMS_W / (size * ROW_STEP)).toInt())
-
-/** Item size shrinks when many objects share a pan, so that a few weights stay large and ~20 coins still fit. */
-private fun itemSize(n: Int): Float {
-    var s = ITEM_SIZE
-    while (s > 26f) {
-        val rows = (n + perRow(s) - 1) / perRow(s)
-        if (rows * s * ROW_STEP <= ITEMS_H) return s
-        s -= 2f
-    }
-    return 26f
+/** Item size shrinks as a pan fills up; a few weights stay large and ~20 coins still fit. */
+private fun itemSize(n: Int) = when {
+    n <= 1 -> ITEM_SIZE; n == 2 -> ITEM_SIZE * 0.95f; n <= 4 -> ITEM_SIZE * 0.8f
+    n <= 6 -> ITEM_SIZE * 0.62f; n <= 12 -> 44f; else -> 32f
 }
 
-/** Centre of item [i] of [n] on a pan whose top-left corner is [g]; rows are centred and stack upwards from the bowl. */
+/** Centre of item [i] of [n] on a pan whose top-left corner is [g]: 1 item in the middle, 2 side by side, 3 as a pair plus one on top. */
 private fun itemCenter(g: PanGeo, i: Int, n: Int): Offset {
-    val s = itemSize(n)
-    val per = perRow(s)
-    val row = i / per
-    val inRow = min(per, n - row * per)
-    val col = i % per
-    val step = if (inRow * s <= PAN_SIZE * ITEMS_W) s else PAN_SIZE * ITEMS_W / inRow
+    val s = itemSize(n); val per = perRow(n)
+    val row = i / per; val inRow = min(per, n - row * per); val col = i % per
+    val step = if (inRow == 1) 0f else min(s * 0.78f, (PAN_SIZE - s) / (inRow - 1))
     val x = g.topLeftX + PAN_SIZE / 2 + (col - (inRow - 1) / 2f) * step
-    val y = g.topLeftY + PAN_SIZE * BOWL_FLOOR - s / 2 - row * (s * ROW_STEP)
+    val y = g.topLeftY + PAN_SIZE * BOWL_FLOOR - s / 2 - row * s * 0.62f
     return Offset(x, y)
+}
+
+/** Generous touch zone of a pan (bowl, the space above it, margins); it follows the tilted pan and the two zones never overlap. */
+private fun panSideAt(sx: Float, sy: Float, angle: Float): Int? {
+    val side = if (sx < PIVOT_X) 1 else 2
+    val g = panGeo(angle, side)
+    val inX = abs(sx - (g.topLeftX + PAN_SIZE / 2)) <= PAN_SIZE / 2 + 30f && (if (side == 1) sx <= PIVOT_X - 8f else sx >= PIVOT_X + 8f)
+    val inY = sy in (g.topLeftY - 140f)..(g.topLeftY + PAN_SIZE + 30f)
+    return if (inX && inY) side else null
 }
 
 /**
@@ -127,6 +124,8 @@ internal fun ScalesView(
     val leftNow by rememberUpdatedState(left)
     val rightNow by rememberUpdatedState(right)
     val angleNow by rememberUpdatedState(angle)
+    val onPanNow by rememberUpdatedState(onPan)
+    val onItemNow by rememberUpdatedState(onItem)
     // an object that has just arrived on a pan drops in from above; restored boards start settled
     val keys = left.map { it.key to 1 }.toSet() + right.map { it.key to 2 }.toSet()
     var knownKeys by remember { mutableStateOf(keys) }
@@ -152,14 +151,11 @@ internal fun ScalesView(
                         val items = if (side == 1) leftNow else rightNow
                         val g = panGeo(angleNow, side)
                         for (i in items.indices.reversed()) {
-                            val c = itemCenter(g, i, items.size)
-                            if (abs(sx - c.x) <= itemSize(items.size) / 2 && abs(sy - c.y) <= itemSize(items.size) / 2) { onItem(items[i].key, side); return@detectTapGestures }
+                            val c = itemCenter(g, i, items.size); val h = itemSize(items.size) / 2
+                            if (abs(sx - c.x) <= h && abs(sy - c.y) <= h) { onItemNow(items[i].key, side); return@detectTapGestures }
                         }
                     }
-                    for (side in 1..2) {
-                        val g = panGeo(angleNow, side)
-                        if (sx in g.topLeftX..g.topLeftX + PAN_SIZE && sy in g.topLeftY..g.topLeftY + PAN_SIZE) { onPan(side); return@detectTapGestures }
-                    }
+                    panSideAt(sx, sy, angleNow)?.let { onPanNow(it) }
                 }
             },
     ) {

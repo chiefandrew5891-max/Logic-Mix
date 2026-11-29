@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +29,7 @@ import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.domain.game.nummech.CoinAction
 import com.akynex.logicmix.domain.game.nummech.CoinMode
 import com.akynex.logicmix.domain.game.nummech.CounterfeitGame
+import com.akynex.logicmix.domain.game.nummech.coinPlacement
 import com.akynex.logicmix.domain.game.nummech.NumMechSession
 import com.akynex.logicmix.feature.game.ActionButton
 
@@ -55,10 +57,12 @@ internal fun CounterfeitBoard(session: NumMechSession, rev: Int, act: ((NumMechS
     fun item(c: Int, side: Int) = PanItem(c, (c + 1).toString(), coin, selected = c == sel,
         glow = if (game.solved && c == def.hiddenCoin) glow else null)
 
-    fun put(c: Int, pan: Int) {
-        val l = if (pan == 1) onLeft + c else onLeft - c
-        val r = if (pan == 2) onRight + c else onRight - c
-        act { it.typed<CoinAction, CounterfeitGame>().act(CoinAction.Arrange(l, r)) }
+    val selNow by rememberUpdatedState(sel)
+    fun put(c: Int, pan: Int) = act { s ->
+        // the placement is read from the live session, never from a possibly stale composition
+        val d = s.typed<CoinAction, CounterfeitGame>().game.draft
+        val (l, r) = coinPlacement(d.first, d.second, c, pan)
+        s.typed<CoinAction, CounterfeitGame>().act(CoinAction.Arrange(l, r))
     }
 
     val lean = when (shown) { 1 -> -0.6f; -1 -> 0.6f; else -> 0f }
@@ -74,13 +78,14 @@ internal fun CounterfeitBoard(session: NumMechSession, rev: Int, act: ((NumMechS
             lean = lean,
             left = onLeft.sorted().map { item(it, 1) }, right = onRight.sorted().map { item(it, 2) },
             highlightPans = sel != null && !locked,
-            onPan = { side -> if (sel != null && !locked) { put(sel, side); selected = null } },
+            onPan = { side -> selNow?.let { c -> if (!locked) { put(c, side); selected = null } } },
             onItem = { c, side ->
                 if (!locked) {
                     feedback.tap()
+                    val s = selNow
                     // a selected coin goes to the tapped pan even if the tap lands on a coin already lying there
-                    if (sel != null && sel != c && (if (side == 1) sel !in onLeft else sel !in onRight)) { put(sel, side); selected = null }
-                    else if (c in onLeft || c in onRight) put(c, 0)
+                    if (s != null && s != c) { if (s !in (if (side == 1) onLeft else onRight)) { put(s, side); selected = null } else selected = c }
+                    else if (s == null && (c in onLeft || c in onRight)) put(c, 0)
                 }
             },
             modifier = Modifier.widthIn(max = 520.dp), description = stringResource(resultRes),

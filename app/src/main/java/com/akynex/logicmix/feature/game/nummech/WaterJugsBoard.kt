@@ -222,12 +222,6 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
                         }
                         sprite(body, r.left, r.top, r.width, r.height)
                         if (!def.closed) sprite(ticks, r.left, r.top, r.width, r.height, alpha = 0.8f)
-                        // target mark
-                        def.goal[i]?.let { g ->
-                            val gy = r.top + r.height * (FILL_BOTTOM - (g.toFloat() / def.caps[i]) * (FILL_BOTTOM - FILL_TOP))
-                            val x0 = r.left + r.width * 0.17f; val x1 = r.left + r.width * 0.71f
-                            drawLine(Gold, Offset(x0, gy), Offset(x1, gy), strokeWidth = 3f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 7f)))
-                        }
                         if (def.goal[i] != null && def.goal[i] == levels[i] && p >= 1f) {
                             drawRoundRect(Gold, r.topLeft - Offset(4f, 4f), Size(r.width + 8f, r.height + 8f), CornerRadius(20f), style = Stroke(3f))
                         }

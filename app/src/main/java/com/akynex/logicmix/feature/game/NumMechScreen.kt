@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -89,7 +90,17 @@ internal fun NumMechContent(state: GameUiState, mech: MechUi, actions: MechActio
             CompactButton("▶", { actions.testStep(1) }, Modifier.width(48.dp), enabled = t.index < t.total - 1)
         }
     }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    // the playfield: own opaque fill, coloured outline and rounded corners, as in Matchsticks, in both themes
+    val fieldShape = LogicMixTokens.radii.medium
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(fieldShape)
+            .background(if (LogicMixTokens.colors.isDark) Color(0xFF14264F) else Color(0xFFF7F5FF))
+            .border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)), fieldShape)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Text(stringResource(R.string.nm_moves, mech.session.moves), style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // Поле неизвестной механики не показывается: такие задания в очередь не попадают.
         board?.invoke(mech.session, mech.rev, actions.act)
