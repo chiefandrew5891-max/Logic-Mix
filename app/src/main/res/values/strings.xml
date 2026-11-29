@@ -528,4 +528,7 @@
         <item quantity="other">%d coins: one of them is counterfeit, lighter or heavier. Find it and say which.</item>
     </plurals>
     <string name="nm_hg_cap">%1$d min</string>
+    <string name="nm_hg_st_idle">Waiting to start</string>
+    <string name="nm_hg_st_run">Running…</string>
+    <string name="nm_hg_st_done">Sand is at the bottom</string>
 </resources>

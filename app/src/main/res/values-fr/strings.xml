@@ -532,4 +532,7 @@
         <item quantity="other">%d pièces : une d’elles est fausse, plus légère ou plus lourde. Trouvez-la et dites laquelle.</item>
     </plurals>
     <string name="nm_hg_cap">%1$d min</string>
+    <string name="nm_hg_st_idle">En attente</string>
+    <string name="nm_hg_st_run">En cours…</string>
+    <string name="nm_hg_st_done">Le sable est en bas</string>
 </resources>

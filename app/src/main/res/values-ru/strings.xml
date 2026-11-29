@@ -536,4 +536,7 @@
         <item quantity="other">%d монеты: одна из них фальшивая, легче или тяжелее остальных. Найдите её и скажите, какая она.</item>
     </plurals>
     <string name="nm_hg_cap">%1$d мин.</string>
+    <string name="nm_hg_st_idle">Ждут запуска</string>
+    <string name="nm_hg_st_run">Идут…</string>
+    <string name="nm_hg_st_done">Песок внизу</string>
 </resources>

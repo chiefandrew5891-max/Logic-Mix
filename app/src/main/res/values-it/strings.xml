@@ -532,4 +532,7 @@
         <item quantity="other">%d monete: una di esse è falsa, più leggera o più pesante. Trovala e dì quale.</item>
     </plurals>
     <string name="nm_hg_cap">%1$d min</string>
+    <string name="nm_hg_st_idle">In attesa</string>
+    <string name="nm_hg_st_run">In corso…</string>
+    <string name="nm_hg_st_done">La sabbia è in basso</string>
 </resources>

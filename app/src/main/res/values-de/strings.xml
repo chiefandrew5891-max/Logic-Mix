@@ -528,4 +528,7 @@
         <item quantity="other">%d Münzen: eine davon ist falsch, leichter oder schwerer. Finde sie und nenne die Richtung.</item>
     </plurals>
     <string name="nm_hg_cap">%1$d Min.</string>
+    <string name="nm_hg_st_idle">Wartet auf Start</string>
+    <string name="nm_hg_st_run">Läuft …</string>
+    <string name="nm_hg_st_done">Sand liegt unten</string>
 </resources>

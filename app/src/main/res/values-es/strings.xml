@@ -529,4 +529,7 @@
         <item quantity="other">%d monedas: una de ellas es falsa, más ligera o más pesada. Encuéntrala y di cuál.</item>
     </plurals>
     <string name="nm_hg_cap">%1$d min</string>
+    <string name="nm_hg_st_idle">Esperando inicio</string>
+    <string name="nm_hg_st_run">En marcha…</string>
+    <string name="nm_hg_st_done">La arena está abajo</string>
 </resources>

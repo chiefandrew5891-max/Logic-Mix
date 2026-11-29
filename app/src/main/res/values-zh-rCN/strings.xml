@@ -524,4 +524,7 @@
         <item quantity="other">共 %d 枚硬币，其中一枚是假币，可能更轻或更重。找出它并说明轻重。</item>
     </plurals>
     <string name="nm_hg_cap">%1$d 分钟</string>
+    <string name="nm_hg_st_idle">等待开始</string>
+    <string name="nm_hg_st_run">进行中…</string>
+    <string name="nm_hg_st_done">沙子已在下方</string>
 </resources>

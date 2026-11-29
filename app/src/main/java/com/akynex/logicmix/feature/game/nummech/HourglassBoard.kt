@@ -133,7 +133,7 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
             def.caps.indices.forEach { i ->
                 Box(Modifier.weight(1f)) {
                     GlassView(
-                        cap = def.caps[i], started = state.started[i],
+                        cap = def.caps[i], started = state.started[i], status = if (!state.started[i]) 0 else if (state.upper[i] > 0) 1 else 2,
                         fromUpper = from.upper[i].toFloat(), toUpper = state.upper[i].toFloat(),
                         t = t, anim = kind.takeIf { animating } ?: HgAnim.NONE, isFlipped = flipped == i,
                         running = state.started[i] && from.upper[i] > 0,
@@ -157,7 +157,7 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
 
 @Composable
 private fun GlassView(
-    cap: Int, started: Boolean, fromUpper: Float, toUpper: Float, t: Float, anim: HgAnim, isFlipped: Boolean, running: Boolean,
+    cap: Int, started: Boolean, status: Int, fromUpper: Float, toUpper: Float, t: Float, anim: HgAnim, isFlipped: Boolean, running: Boolean,
     frame: androidx.compose.ui.graphics.ImageBitmap, glass: androidx.compose.ui.graphics.ImageBitmap, mask: androidx.compose.ui.graphics.ImageBitmap,
     onTap: () -> Unit,
 ) {
@@ -245,6 +245,11 @@ private fun GlassView(
         Text(
             "${upperLabel(fromUpper, toUpper, t, anim)} / " + stringResource(R.string.nm_hg_cap, cap), style = LogicMixTokens.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center, maxLines = 1,
+        )
+        Text(
+            stringResource(when (status) { 0 -> R.string.nm_hg_st_idle; 1 -> R.string.nm_hg_st_run; else -> R.string.nm_hg_st_done }),
+            style = LogicMixTokens.typography.bodyMedium, textAlign = TextAlign.Center,
+            color = if (status == 1) LogicMixTokens.colors.gold else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
