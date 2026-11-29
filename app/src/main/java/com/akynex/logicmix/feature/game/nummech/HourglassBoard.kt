@@ -35,7 +35,15 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawscope.Stroke
+import kotlin.math.abs
+import kotlin.math.exp
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import kotlin.math.cos
@@ -62,22 +70,30 @@ import com.akynex.logicmix.domain.game.nummech.NumMechSession
 import com.akynex.logicmix.feature.game.ActionButton
 
 private val SandColor = Color(0xFFE8B84A)
-private val SandDark = Color(0xFFB98524)
+private val SandHighlight = Color(0x77FFF0B0)
+private val SandShade = Color(0x59402000)
 
-// bulb geometry inside nl_hourglass_sand_mask (256x448): upper bulb 40..220, neck ~220, lower bulb 220..413
-// the glass and the mask are scaled to fit between the frame's posts (clear width ~150 px) and plates (y 70..362); all in 256x448 units
-private const val BULB_TOP_SRC = 40f
-private const val NECK_SRC = 220f
-private const val BULB_BOTTOM_SRC = 413f
-// opaque box of nl_hourglass_sand_mask.png (fractions of the sprite), a hair inset; the sand is clipped to it
-private const val MASK_X0 = 0.08f
-private const val MASK_X1 = 0.912f
-private const val MASK_Y0 = 0.095f
-private const val MASK_Y1 = 0.918f
-private const val GLASS_SX = 0.68f // was 1.0: the glass stuck out past the posts
-private const val GLASS_SY = 0.78f
-private const val GLASS_CX = 127.5f
-private const val GLASS_CY = 219f // also the rotation centre: the frame bbox is y 14..424
+// All geometry below is in the units of nl_hourglass_body.png / nl_hourglass_sand_mask.png (384x592, same canvas, same transform).
+// Produced by assets_source/number_logic/hourglass_3c5/build.py.
+private const val CW = 384f
+private const val CH = 592f
+private const val PIVOT_X = 192.3f // centre of the glass (the neck); the whole construction turns around it
+private const val PIVOT_Y = 305.1f
+private const val CAV_L = 76f
+private const val CAV_R = 308f
+private const val CAV_TOP = 98f
+private const val CAV_BOT = 512f
+/** Distance from the neck at which the cumulative cross-section area of one chamber reaches k/32 of its total: sand volume is not linear in height. */
+private val LEVEL_FROM_NECK = floatArrayOf(
+    0f, 28f, 41f, 51f, 59f, 67f, 73f, 80f, 85f, 91f, 97f, 102f, 107f, 112f, 117f, 122f, 126f, 131f, 136f, 141f, 145f,
+    150f, 155f, 159f, 164f, 169f, 174f, 179f, 184f, 189f, 194f, 200f, 207f,
+)
+
+private fun levelFromNeck(fraction: Float): Float {
+    val x = fraction.coerceIn(0f, 1f) * (LEVEL_FROM_NECK.size - 1)
+    val i = x.toInt().coerceAtMost(LEVEL_FROM_NECK.size - 2)
+    return LEVEL_FROM_NECK[i] + (LEVEL_FROM_NECK[i + 1] - LEVEL_FROM_NECK[i]) * (x - i)
+}
 
 private enum class HgAnim { NONE, FLIP, ADVANCE }
 
@@ -90,7 +106,7 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
     val game = session.typed<HourAction, HourglassGame>().game
     val def = game.def
     val state = game.state
-    val frame = NumArt.hourFrame(); val glass = NumArt.hourGlass(); val mask = NumArt.hourMask()
+    val body = NumArt.hourBody(); val mask = NumArt.hourMask(); val sand = NumArt.hourSand()
     val colors = LogicMixTokens.colors
     val feedback = LocalUiFeedback.current
 
@@ -98,25 +114,37 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
     var animatedFor by remember(def) { mutableStateOf<HourglassState?>(null) }
     var kind by remember(def) { mutableStateOf(HgAnim.NONE) }
     var flipped by remember(def) { mutableStateOf(-1) }
+    var busy by remember(def) { mutableStateOf(false) }
+    var seenMoves by remember(def) { mutableStateOf(game.moves) }
     val p = remember(def) { Animatable(1f) }
 
-    LaunchedEffect(state) {
-        if (state == shown) return@LaunchedEffect
+    LaunchedEffect(state, game.moves) {
+        val moves = game.moves
+        val last = game.log.lastOrNull()
         val from = shown
-        val (k, flip) = classify(def, from, state)
+        var (k, flip) = classify(def, from, state)
+        // turning a glass whose sand is split exactly in half leaves the domain state unchanged: animate the turn anyway
+        if (k == HgAnim.NONE && state == from && moves == seenMoves + 1 && last != null && last.startsWith("f")) {
+            val i = last.drop(1).toIntOrNull()
+            if (i != null && i in state.started.indices && state.started[i]) { k = HgAnim.FLIP; flip = i }
+        }
+        seenMoves = moves
         kind = k
         flipped = if (k == HgAnim.FLIP) flip else -1
-        if (kind == HgAnim.NONE) { shown = state; return@LaunchedEffect }
+        if (k == HgAnim.NONE) { shown = state; return@LaunchedEffect }
         p.snapTo(0f)
         animatedFor = state
-        val ms = if (kind == HgAnim.FLIP) 600 else (700 + 450 * (state.time - from.time)).coerceAtMost(3000)
-        p.animateTo(1f, tween(ms, easing = if (kind == HgAnim.FLIP) FastOutSlowInEasing else LinearEasing))
-        shown = state
-        kind = HgAnim.NONE
+        busy = true
+        try {
+            // a turn takes ~550 ms; skipping time takes 600..1200 ms, one shared timeline for every glass
+            val ms = if (k == HgAnim.FLIP) 550 else (500 + 150 * (state.time - from.time)).coerceIn(600, 1200)
+            p.animateTo(1f, tween(ms, easing = if (k == HgAnim.FLIP) FastOutSlowInEasing else LinearEasing))
+            shown = state
+            kind = HgAnim.NONE
+        } finally { busy = false }
     }
 
-    // only real animations (pour / flip) hold the board; a plain "start this glass" tap is applied at once, with no effect round-trip
-    val animating = state != shown && classify(def, shown, state).first != HgAnim.NONE
+    val animating = busy || (state != shown && classify(def, shown, state).first != HgAnim.NONE)
     // until the effect has restarted the animation, hold the previous frame instead of flashing the new state
     val t = if (animating) (if (animatedFor == state) p.value else 0f) else 1f
     val from = if (animating) shown else state
@@ -137,7 +165,7 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
                         fromUpper = from.upper[i].toFloat(), toUpper = state.upper[i].toFloat(),
                         t = t, anim = kind.takeIf { animating } ?: HgAnim.NONE, isFlipped = flipped == i,
                         running = state.started[i] && from.upper[i] > 0,
-                        frame = frame, glass = glass, mask = mask,
+                        body = body, mask = mask, sand = sand,
                         onTap = {
                             if (!locked) { feedback.tap(); act { it.typed<HourAction, HourglassGame>().act(HourAction.Flip(i)) } }
                         },
@@ -158,88 +186,103 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
 @Composable
 private fun GlassView(
     cap: Int, started: Boolean, status: Int, fromUpper: Float, toUpper: Float, t: Float, anim: HgAnim, isFlipped: Boolean, running: Boolean,
-    frame: androidx.compose.ui.graphics.ImageBitmap, glass: androidx.compose.ui.graphics.ImageBitmap, mask: androidx.compose.ui.graphics.ImageBitmap,
+    body: ImageBitmap, mask: ImageBitmap, sand: ImageBitmap,
     onTap: () -> Unit,
 ) {
-    val measurer = rememberTextMeasurer()
     val tap by rememberUpdatedState(onTap)
     val label = stringResource(R.string.nm_hg_cd, cap)
-    val flow by rememberInfiniteTransition(label = "sand").animateFloat(0f, 1f, infiniteRepeatable(androidx.compose.animation.core.tween(600, easing = androidx.compose.animation.core.LinearEasing), RepeatMode.Restart), label = "flow")
-    val grains = remember(cap) {
-        val r = kotlin.random.Random(cap * 7919L)
-        List(70) { Triple(r.nextFloat(), r.nextFloat(), r.nextFloat()) }
-    }
+    val flow by rememberInfiniteTransition(label = "sand").animateFloat(
+        0f, 1f, infiniteRepeatable(tween(700, easing = LinearEasing), RepeatMode.Restart), label = "flow",
+    )
+    val sandBrush = remember(sand) { ShaderBrush(ImageShader(sand, TileMode.Repeated, TileMode.Repeated)) }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(
-            Modifier.fillMaxWidth().aspectRatio(256f / 448f)
+            Modifier.fillMaxWidth().aspectRatio(CW / CH)
                 .semantics { contentDescription = label }
                 .pointerInput(Unit) { detectTapGestures { tap() } },
         ) {
-            val w = size.width; val h = size.height
-            // the glass and the sand mask share one transform (they come from the same canvas), fitted into the frame's clear space
-            val gl = w * (GLASS_CX - 128f * GLASS_SX) / 256f
-            val gt = h * (GLASS_CY - 224f * GLASS_SY) / 448f
-            val gw = w * GLASS_SX; val gh = h * GLASS_SY
-            fun yOf(src: Float) = (GLASS_CY + GLASS_SY * (src - 224f)) / 448f * h
-            val topY = yOf(BULB_TOP_SRC); val neckY = yOf(NECK_SRC); val botY = yOf(BULB_BOTTOM_SRC)
-            // sand is drawn in gravity-aligned coordinates and only clipped by the (rotating) mask, so there is no jump when the flip ends
+            val k = size.width / CW
+            // sand is described by two normalised fractions of the glass' content; their sum is always 1 (nothing is lost while pouring)
             val upper = if (anim == HgAnim.NONE) fromUpper else fromUpper + (toUpper - fromUpper) * t
-            val angle = if (anim == HgAnim.FLIP && isFlipped) 180f * t else 0f
-            val upFrac = (upper / cap).coerceIn(0f, 1f)
-            val lowFrac = 1f - upFrac
-            // a started glass keeps trickling (looping stream) until the next event, so it is visible that it is running
-            val streaming = (anim == HgAnim.ADVANCE || anim == HgAnim.NONE) && running && upper > 0.01f
-            drawIntoCanvas { c ->
-                c.saveLayer(Rect(0f, 0f, w, h), Paint())
-                // The mask only erases inside its own rectangle (DstIn leaves everything outside it untouched), so the sand
-                // must never be drawn beyond that rectangle: clip to the mask's content box, rotated like the mask itself.
-                val pivot = Offset(w * GLASS_CX / 256f, h * GLASS_CY / 448f)
+            val upperFraction = (upper / cap).coerceIn(0f, 1f)
+            val lowerFraction = 1f - upperFraction
+            val turning = anim == HgAnim.FLIP && isFlipped
+            val angle = if (turning) 180f * t else 0f
+            // while turning, the construction shrinks a little so that it never sticks out of its cell sideways
+            val zoom = if (turning) 1f - 0.3f * sin(Math.PI.toFloat() * t) else 1f
+            val streaming = running && (anim == HgAnim.ADVANCE || anim == HgAnim.NONE) && upperFraction > 0.002f
+
+            withTransform({ scale(k, k, Offset.Zero); scale(zoom, zoom, Offset(PIVOT_X, PIVOT_Y)) }) {
+                val pivot = Offset(PIVOT_X, PIVOT_Y)
+                // sand level is derived from the volume table, in screen (gravity) coordinates; the glass turns over it
+                val upperLevel = PIVOT_Y - levelFromNeck(upperFraction)
+                val lowerLevel = PIVOT_Y + levelFromNeck(1f - lowerFraction)
+                val dip = if (streaming) 10f * (upperFraction * 8f).coerceAtMost(1f) else 0f
+                val depth = (CAV_BOT - lowerLevel).coerceAtLeast(0f)
+                val mound = minOf(46f * (1f - lowerFraction * lowerFraction), 2.2f * depth)
+                fun upperY(x: Float) = minOf(upperLevel + dip * exp(-sq((x - PIVOT_X) / 38f)), PIVOT_Y + 6f)
+                fun lowerY(x: Float): Float {
+                    val g = (1f - abs(x - PIVOT_X) / 112f).coerceAtLeast(0f)
+                    return (lowerLevel - mound * (g - 0.5f)).coerceIn(PIVOT_Y + 2f, CAV_BOT + 6f)
+                }
+                // clip for the sand = the cavity's bounding box turned together with the mask. DstIn only touches the area the mask sprite
+                // covers, so nothing may be drawn outside the (turned) mask rectangle: this is what produced rectangular sand before.
                 val rad = Math.toRadians(angle.toDouble()); val cs = cos(rad).toFloat(); val sn = sin(rad).toFloat()
-                fun rot(x: Float, y: Float) = Offset(pivot.x + (x - pivot.x) * cs - (y - pivot.y) * sn, pivot.y + (x - pivot.x) * sn + (y - pivot.y) * cs)
-                val cl = gl + gw * MASK_X0; val cr = gl + gw * MASK_X1; val ct = gt + gh * MASK_Y0; val cb = gt + gh * MASK_Y1
-                val sandClip = Path().apply {
-                    val a = rot(cl, ct); moveTo(a.x, a.y)
-                    val b = rot(cr, ct); lineTo(b.x, b.y)
-                    val d = rot(cr, cb); lineTo(d.x, d.y)
-                    val e = rot(cl, cb); lineTo(e.x, e.y)
+                fun rot(x: Float, y: Float) = Offset(PIVOT_X + (x - PIVOT_X) * cs - (y - PIVOT_Y) * sn, PIVOT_Y + (x - PIVOT_X) * sn + (y - PIVOT_Y) * cs)
+                val clip = Path().apply {
+                    val m = 3f
+                    val a = rot(CAV_L - m, CAV_TOP - m); moveTo(a.x, a.y)
+                    val b = rot(CAV_R + m, CAV_TOP - m); lineTo(b.x, b.y)
+                    val c = rot(CAV_R + m, CAV_BOT + m); lineTo(c.x, c.y)
+                    val d = rot(CAV_L - m, CAV_BOT + m); lineTo(d.x, d.y)
                     close()
                 }
-                clipPath(sandClip) {
-                val upTop = neckY - (neckY - topY) * upFrac
-                if (upFrac > 0.001f) {
-                    val dip = h * 0.012f
-                    val path = Path().apply {
-                        moveTo(0f, neckY + 4f); lineTo(0f, upTop); quadraticTo(w / 2, upTop + dip * 2f, w, upTop); lineTo(w, neckY + 4f); close()
+                drawIntoCanvas { c ->
+                    c.saveLayer(Rect(0f, 0f, CW, CH), Paint())
+                    clipPath(clip) {
+                        val x0 = CAV_L - 4f; val x1 = CAV_R + 4f; val steps = 28
+                        fun fillPath(y: (Float) -> Float, end: Float) = Path().apply {
+                            moveTo(x0, y(x0))
+                            for (i in 1..steps) { val x = x0 + (x1 - x0) * i / steps; lineTo(x, y(x)) }
+                            lineTo(x1, end); lineTo(x0, end); close()
+                        }
+                        fun edge(y: (Float) -> Float) = Path().apply {
+                            moveTo(x0, y(x0))
+                            for (i in 1..steps) { val x = x0 + (x1 - x0) * i / steps; lineTo(x, y(x)) }
+                        }
+                        if (upperFraction > 0.001f) {
+                            drawPath(fillPath(::upperY, PIVOT_Y + 6f), sandBrush)
+                            drawPath(edge(::upperY), SandHighlight, style = Stroke(2.4f), blendMode = BlendMode.SrcAtop)
+                        }
+                        if (lowerFraction > 0.001f) {
+                            drawPath(fillPath(::lowerY, CAV_BOT + 6f), sandBrush)
+                            drawPath(edge(::lowerY), SandHighlight, style = Stroke(2.4f), blendMode = BlendMode.SrcAtop)
+                        }
+                        // volume: the sand is darker towards the glass walls
+                        drawRect(
+                            Brush.horizontalGradient(0f to SandShade, 0.25f to Color.Transparent, 0.75f to Color.Transparent, 1f to SandShade, startX = CAV_L, endX = CAV_R),
+                            Offset(CAV_L - 4f, CAV_TOP - 4f), Size(CAV_R - CAV_L + 8f, CAV_BOT - CAV_TOP + 8f), blendMode = BlendMode.SrcAtop,
+                        )
+                        if (streaming) {
+                            // the stream starts in the neck and ends on top of the growing pile
+                            val top = PIVOT_Y - 12f
+                            val end = lowerY(PIVOT_X).coerceAtLeast(top + 4f)
+                            val fade = (upperFraction * 25f).coerceAtMost(1f)
+                            drawLine(sandBrush, Offset(PIVOT_X, top), Offset(PIVOT_X, end), strokeWidth = 3.6f, cap = StrokeCap.Round, alpha = fade)
+                            for (g in 0 until 6) {
+                                val ph = (flow + g / 6f) % 1f
+                                drawCircle(Color(0xFFF6D77A).copy(alpha = fade), 1.7f, Offset(PIVOT_X + sin((g * 2.1f + ph * 6f)) * 2.2f, top + (end - top) * ph))
+                            }
+                        }
                     }
-                    drawPath(path, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(SandColor, SandDark), startY = upTop, endY = neckY))
+                    withTransform({ rotate(angle, pivot) }) { sprite(mask, 0f, 0f, CW, CH, blend = BlendMode.DstIn) }
+                    c.restore()
                 }
-                val lowTop = botY - (botY - neckY) * lowFrac
-                if (lowFrac > 0.001f) {
-                    val mound = h * (if (streaming) 0.035f else 0.018f) * lowFrac.coerceAtMost(0.5f) * 2f
-                    val path = Path().apply {
-                        moveTo(0f, botY + 4f); lineTo(0f, lowTop + mound); lineTo(w / 2, lowTop); lineTo(w, lowTop + mound); lineTo(w, botY + 4f); close()
-                    }
-                    drawPath(path, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(SandColor, SandDark), startY = lowTop, endY = botY))
-                }
-                // grains: fixed pseudo-random speckles over both sand bodies
-                grains.forEach { (gx, gy, gv) ->
-                    val x = gx * w
-                    val inUp = upFrac > 0.001f && gy < 0.5f
-                    val y = if (inUp) upTop + (neckY - upTop) * (gy * 2f) else lowTop + (botY - lowTop) * ((gy - 0.5f) * 2f)
-                    if ((inUp && upFrac > 0.001f) || (!inUp && lowFrac > 0.001f)) drawCircle(if (gv > 0.5f) Color(0x55FFF3C4) else Color(0x558A5A12), w * 0.006f + gv * w * 0.004f, Offset(x, y))
-                }
-                if (streaming) {
-                    val sw = (w * 0.016f).coerceAtLeast(2.5f)
-                    drawLine(SandColor, Offset(w / 2, neckY - h * 0.03f), Offset(w / 2, lowTop), strokeWidth = sw, cap = StrokeCap.Round,
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(h * 0.03f, h * 0.02f), -flow * h * 0.05f))
-                }
-                withTransform({ rotate(angle, Offset(w * GLASS_CX / 256f, h * GLASS_CY / 448f)) }) { sprite(mask, gl, gt, gw, gh, blend = BlendMode.DstIn) }
-                }
-                c.restore()
-            }
-            withTransform({ rotate(angle, Offset(w * GLASS_CX / 256f, h * GLASS_CY / 448f)) }) {
-                sprite(glass, gl, gt, gw, gh, alpha = 0.6f)
-                sprite(frame, 0f, 0f, w, h)
+                // golden body with the empty glass goes on top: the glass reflections lie over the sand. Near the end of a turn the
+                // turned art cross-fades into the upright one, so the (slightly asymmetric) body does not pop.
+                val blend = if (turning) ((t - 0.85f) / 0.15f).coerceIn(0f, 1f) else 0f
+                withTransform({ rotate(angle, pivot) }) { sprite(body, 0f, 0f, CW, CH, alpha = 1f - blend) }
+                if (blend > 0f) sprite(body, 0f, 0f, CW, CH, alpha = blend)
             }
         }
         Text(
@@ -253,6 +296,8 @@ private fun GlassView(
         )
     }
 }
+
+private fun sq(x: Float) = x * x
 
 /** Sand still in the upper bulb (virtual minutes), following the animation so the number counts down with the sand. */
 private fun upperLabel(from: Float, to: Float, t: Float, anim: HgAnim): Int =

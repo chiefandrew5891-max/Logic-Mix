@@ -11,9 +11,6 @@
 | `nl_weight_mystery.png` | 160×160 | Гиря с пустым полем под «?» | один | центр |
 | `nl_coin.png` | 128×128 | Золотая монета, вид анфас, без номера | обычная; `nl_coin_glow.png` — подсветка найденной | центр |
 | `nl_jug_body.png` | 256×384 | Прозрачный стеклянный сосуд, блики | отдельно: `nl_jug_liquid_mask.png` — маска внутреннего объёма, `nl_jug_ticks.png` — деления | низ по центру |
-| `nl_hourglass_frame.png` | 256×448 | Металлические основания и колонны | отдельно от стекла | центр (128,224), вращение при перевороте |
-| `nl_hourglass_glass.png` | 256×448 | Прозрачные колбы | — | центр |
-| `nl_hourglass_sand_mask.png` | 256×448 | Маска полостей колб для песка | песок рисуется кодом | центр |
 | `nl_char_{1..5}.png` | 256×384 | 5 различимых персонажей Bridge and Torch (разный возраст, одежда) | `idle`, `walk_1`, `walk_2` → `nl_char_N_{idle,walk1,walk2}.png`; ошибки лицом вправо | низ по центру (ступни) |
 | `nl_torch.png` | 96×160 | Фонарь | `nl_torch_glow.png` — ореол (аддитивный) | низ по центру |
 | `nl_bridge_plank.png` | 256×96 | Деревянный секционный мост, тайлится по X | — | левый край |
@@ -32,9 +29,6 @@
 |---|---|---|---|
 | nl_coin | 1269×1240 | 128×128 | 1675 → 28 КБ |
 | nl_coin_glow | 1312×1199 | 128×128 | 1593 → 33 КБ |
-| nl_hourglass_frame | 948×1659 | 256×448 | 1054 → 90 КБ |
-| nl_hourglass_glass | 948×1659 | 256×448 | 1526 → 136 КБ |
-| nl_hourglass_sand_mask | 948×1659 | 256×448 | 671 → 58 КБ |
 | nl_jug_body | 1024×1536 | 256×384 | 1548 → 87 КБ |
 | nl_jug_liquid_mask | 1142×1378 | 256×384 | 1305 → 1,5 КБ |
 | nl_jug_ticks | 1024×1536 | 256×384 | 838 → 7 КБ |
@@ -64,3 +58,8 @@
 ## Stage 3C.4
 
 No PNG was changed. Water Jugs stripes and Hourglass sand outside the flask were geometry bugs: the liquid/sand shapes were wider than the opaque box of their `DstIn` mask sprites, and `DstIn` leaves pixels outside the sprite rectangle untouched. The liquid is now limited to the mask's opaque x-range and the sand is clipped to the mask's (rotated) content box.
+
+
+## Stage 3C.5 — песочные часы
+Заменены на: `nl_hourglass_body.png` (384×592, золотой корпус и пустая стеклянная колба одним PNG), `nl_hourglass_sand_mask.png` (384×592, та же система координат, точная симметричная маска полостей), `nl_hourglass_sand_texture.png` (256×256, бесшовная текстура песка). Старые `nl_hourglass_frame/glass` удалены. Источник и скрипт: `assets_source/number_logic/hourglass_3c5/` (`build.py`).
+Песок рисуется в Canvas: форма по таблице объёмов (площади сечений маски), текстура через ShaderBrush, маска DstIn в изолированном слое, корпус поверх.

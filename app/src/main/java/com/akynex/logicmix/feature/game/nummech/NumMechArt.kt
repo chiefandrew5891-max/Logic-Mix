@@ -51,9 +51,9 @@ internal object NumArt {
     @Composable fun jugBody(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_jug_body)
     @Composable fun jugMask(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_jug_liquid_mask)
     @Composable fun jugTicks(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_jug_ticks)
-    @Composable fun hourFrame(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_hourglass_frame)
-    @Composable fun hourGlass(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_hourglass_glass)
+    @Composable fun hourBody(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_hourglass_body)
     @Composable fun hourMask(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_hourglass_sand_mask)
+    @Composable fun hourSand(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_hourglass_sand_texture)
 }
 
 /** Weight sprite tier (0 light, 1 medium, 2 heavy) from the weight's share of the heaviest one. */
