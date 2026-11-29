@@ -1,5 +1,6 @@
 package com.akynex.logicmix.core.audio
 
+import com.akynex.logicmix.domain.content.GameCategory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -61,5 +62,28 @@ class MusicPlaylistTest {
     @Test fun entriesKeepNamesForPersistence() {
         val ids = mapOf("music_01" to 11, "music_04" to 14)
         assertEquals(listOf("music_01", "music_04"), MusicPlaylist.resolveEntries { ids[it] ?: 0 }.map { it.name })
+    }
+
+    private val all = listOf("music_01", "music_02", "matchstick_music01", "matchstick_music02").mapIndexed { i, n -> MusicEntry(n, i + 1) }
+
+    @Test fun matchsticksPlaysItsOwnTracksInOrderAndOthersUseTheGeneralList() {
+        val m = MusicPlans.plan(MusicScope.Category(GameCategory.MATCHSTICK), all)
+        assertEquals(listOf("matchstick_music01", "matchstick_music02"), m.entries.map { it.name })
+        assertFalse(m.shuffle)
+        assertEquals(all, MusicPlans.plan(MusicScope.Category(GameCategory.SUDOKU), all).entries)
+        assertEquals(MusicPlans.plan(MusicScope.General, all).key, MusicPlans.plan(MusicScope.Category(GameCategory.TWO_DOTS), all).key)
+    }
+
+    @Test fun arcadeShufflesEverythingAndMissingThemedFilesFallBack() {
+        val a = MusicPlans.plan(MusicScope.ArcadeShuffle, all)
+        assertTrue(a.shuffle)
+        assertEquals(4, a.entries.size)
+        assertEquals(all.take(2), MusicPlans.plan(MusicScope.Category(GameCategory.MATCHSTICK), all.take(2)).entries)
+    }
+
+    @Test fun routesMapToScopes() {
+        assertEquals(MusicScope.ArcadeShuffle, MusicPlans.scopeForRoute("arcade", null))
+        assertEquals(MusicScope.Category(GameCategory.MATCHSTICK), MusicPlans.scopeForRoute("matchsticks", GameCategory.MATCHSTICK))
+        assertEquals(MusicScope.General, MusicPlans.scopeForRoute("home", null))
     }
 }

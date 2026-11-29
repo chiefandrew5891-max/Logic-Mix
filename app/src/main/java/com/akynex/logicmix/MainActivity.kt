@@ -76,7 +76,7 @@ class MainActivity : AppCompatActivity() {
                 val gameStyle by settings.gameStyle.collectAsState(initial = null)
                 CompositionLocalProvider(LocalUiFeedback provides sfx) {
                     androidx.compose.foundation.layout.Box {
-                        LogicMixNavigation(rememberNavController(), gameStyle, sfx, review)
+                        LogicMixNavigation(rememberNavController(), gameStyle, sfx, review, music)
                         com.akynex.logicmix.feature.levelup.LevelUpHost()
                         if (showSplash) {
                             BackHandler { }
@@ -141,6 +141,20 @@ object Routes {
         else -> "category_soon/${category.name}"
     }
 
+    /** Category whose screen a route shows, for per-category music; null for menus and other screens. */
+    fun categoryOf(route: String?): GameCategory? = when (route) {
+        GAME -> GameCategory.NUMBER_SEQUENCE
+        WORD_SEARCH -> GameCategory.WORD_SEARCH
+        SUDOKU -> GameCategory.SUDOKU
+        MATCHSTICKS -> GameCategory.MATCHSTICK
+        ORB_LINES -> GameCategory.ORB_LINES
+        TWO_DOTS -> GameCategory.TWO_DOTS
+        WORD_LOGIC -> GameCategory.WORD_LOGIC
+        MINI_CROSSWORD -> GameCategory.MINI_CROSSWORD
+        VISUAL_LOGIC -> GameCategory.VISUAL_LOGIC
+        else -> null
+    }
+
     fun forTarget(target: StartTarget): String = when (target) {
         StartTarget.Default -> GAME
         is StartTarget.Category -> forCategory(target.category)
@@ -150,7 +164,7 @@ object Routes {
 }
 
 @Composable
-private fun LogicMixNavigation(navController: NavHostController, gameStyle: GameStylePrefs?, sfx: SoundEffectsController, review: com.akynex.logicmix.core.review.ReviewCoordinator) {
+private fun LogicMixNavigation(navController: NavHostController, gameStyle: GameStylePrefs?, sfx: SoundEffectsController, review: com.akynex.logicmix.core.review.ReviewCoordinator, music: com.akynex.logicmix.core.audio.MusicController) {
     // The selector is pushed once per launch for installs that have not completed it yet.
     var onboardingShown by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(gameStyle?.onboardingDone) {
@@ -170,6 +184,9 @@ private fun LogicMixNavigation(navController: NavHostController, gameStyle: Game
     // Keyed by the route, so recomposition and rotation (same route) never re-trigger it.
     val route = current?.destination?.route
     LaunchedEffect(route) { if (route == Routes.HOME) review.onMainMenu() }
+    LaunchedEffect(route) {
+        music.setScope(com.akynex.logicmix.core.audio.MusicPlans.scopeForRoute(route, Routes.categoryOf(route)))
+    }
     BackHandler(enabled = current?.destination?.route != Routes.HOME && navController.previousBackStackEntry != null, onBack = goBack)
     NavHost(navController = navController, startDestination = Routes.HOME) {
         composable(Routes.HOME) {

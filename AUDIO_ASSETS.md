@@ -14,6 +14,14 @@ automatically, in numeric order. Gaps are fine. For a name outside this pattern,
 Original (Suno) file names are NOT picked up: rename the files to `music_01.m4a`, `music_02.m4a`, ... Order of play is
 the numeric order of the names; the playlist then loops.
 
+## Music per category
+
+`MusicPlaylist.categoryTracks` maps a category to raw resource names. Matchsticks: `matchstick_music01.m4a`,
+`matchstick_music02.m4a` in `res/raw` (lowercase: Android rejects `Matchstick_music01`). Entering the category fades to
+its list (first track, then the second, looping); moving between levels does not restart it. Menus use the general
+list; Arcade shuffles everything, themed tracks included. Categories without an entry use the general list. To theme
+another category, add its files and one line to `categoryTracks`.
+
 ## Sound effects
 
 Put the 34 WAV files directly into `app/src/main/assets/sfx/` (no subfolders) with the exact names below.

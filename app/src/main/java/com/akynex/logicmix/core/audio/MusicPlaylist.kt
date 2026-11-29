@@ -1,5 +1,7 @@
 package com.akynex.logicmix.core.audio
 
+import com.akynex.logicmix.domain.content.GameCategory
+
 /**
  * Background-music tracks are optional raw resources named music_01, music_02, ... (see AUDIO_ASSETS.md).
  * Tracks are found by name at runtime, so the app compiles and runs with none of them present.
@@ -7,6 +9,14 @@ package com.akynex.logicmix.core.audio
 object MusicPlaylist {
     const val PREFIX = "music_"
     private const val MAX_NUMBERED = 50
+
+    /**
+     * Themed tracks per category (raw resource names: lowercase, no extension). To theme another category, add its
+     * files to res/raw and list the names here; nothing else changes. Categories without an entry use the general list.
+     */
+    val categoryTracks: Map<GameCategory, List<String>> = mapOf(
+        GameCategory.MATCHSTICK to listOf("matchstick_music01", "matchstick_music02"),
+    )
 
     /** Extra names can be appended here to register tracks that do not follow the music_NN pattern. */
     val extraTrackNames: List<String> = emptyList()
@@ -48,3 +58,35 @@ fun shouldPlayMusic(enabled: Boolean, inForeground: Boolean, trackCount: Int): B
 
 /** Music and effects have independent volume paths; this is the single place the music one is mapped. */
 fun musicPlayerVolume(settingsVolume: Float): Float = volumeGain(settingsVolume)
+
+/** Which playlist the player should follow: everything (menus), one category in order, or everything shuffled (Arcade). */
+sealed interface MusicScope {
+    data object General : MusicScope
+    data class Category(val category: GameCategory) : MusicScope
+    data object ArcadeShuffle : MusicScope
+}
+
+/** The tracks to play for a scope; [key] is equal for equal plans, so an unchanged plan never restarts the music. */
+data class MusicPlan(val entries: List<MusicEntry>, val shuffle: Boolean) {
+    val key: String get() = (if (shuffle) "S:" else "O:") + entries.joinToString(",") { it.name }
+}
+
+object MusicPlans {
+    /** [all] is every resolved bundled track: numbered ones first, then the themed ones. */
+    fun plan(scope: MusicScope, all: List<MusicEntry>): MusicPlan = when (scope) {
+        MusicScope.General -> MusicPlan(all, false)
+        MusicScope.ArcadeShuffle -> MusicPlan(all, true)
+        is MusicScope.Category -> {
+            val themed = MusicPlaylist.categoryTracks[scope.category].orEmpty().mapNotNull { n -> all.firstOrNull { it.name == n } }
+            if (themed.isEmpty()) MusicPlan(all, false) else MusicPlan(themed, false)
+        }
+    }
+
+    fun allNames(): List<String> = (MusicPlaylist.candidates + MusicPlaylist.categoryTracks.values.flatten()).distinct()
+
+    fun scopeForRoute(route: String?, category: GameCategory?): MusicScope = when {
+        route == "arcade" -> MusicScope.ArcadeShuffle
+        category != null -> MusicScope.Category(category)
+        else -> MusicScope.General
+    }
+}

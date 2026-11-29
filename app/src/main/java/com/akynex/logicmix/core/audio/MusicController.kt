@@ -38,7 +38,7 @@ class MusicController @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settings: SettingsRepository,
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val scopeJobs = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val foreground = MutableStateFlow(false)
     private val splashDone = MutableStateFlow(false)
     private var fadePending = false
@@ -47,7 +47,50 @@ class MusicController @Inject constructor(
     private var started = false
     private val prefs = context.getSharedPreferences("music_state", Context.MODE_PRIVATE)
     private val entries: List<MusicEntry> by lazy {
-        MusicPlaylist.resolveEntries { name -> context.resources.getIdentifier(name, "raw", context.packageName) }
+        MusicPlaylist.resolveEntries(MusicPlans.allNames()) { name -> context.resources.getIdentifier(name, "raw", context.packageName) }
+    }
+
+    private var plan: MusicPlan? = null
+    private var scope: MusicScope = MusicScope.General
+    private val activePlan: MusicPlan get() = plan ?: MusicPlans.plan(scope, entries).also { plan = it }
+
+    /**
+     * Follows the playlist of the current screen. An unchanged plan (moving between levels, menu to menu) does nothing;
+     * a different one fades out, swaps the items in the same player and fades back in.
+     */
+    fun setScope(next: MusicScope) {
+        scope = next
+        val newPlan = MusicPlans.plan(next, entries)
+        if (newPlan.key == plan?.key) return
+        plan = newPlan
+        val exo = player ?: return
+        if (newPlan.entries.isEmpty()) return
+        fadeJob?.cancel()
+        fadeJob = this.scopeJobs.launch {
+            if (exo.isPlaying) {
+                val target = musicPlayerVolume(settings.audio.first().musicVolume)
+                for (i in 5 downTo 0) { exo.volume = target * i / 5; delay(FADE_STEP_MS) }
+            }
+            loadPlan(exo, newPlan)
+            val target = musicPlayerVolume(settings.audio.first().musicVolume)
+            if (exo.isPlaying || exo.playWhenReady) for (i in 1..5) { exo.volume = target * i / 5; delay(FADE_STEP_MS) }
+            exo.volume = target
+            fadeJob = null
+        }
+    }
+
+    private fun loadPlan(exo: ExoPlayer, p: MusicPlan) {
+        val start = if (p.shuffle || p.entries.size > 1 && scope is MusicScope.General) {
+            MusicNavigation.startIndex(p.entries.map { it.name }, prefs.getString(KEY_LAST, null), Random.Default)
+        } else 0
+        exo.shuffleModeEnabled = p.shuffle
+        exo.setMediaItems(
+            p.entries.map { MediaItem.fromUri(Uri.parse("android.resource://${context.packageName}/${it.id}")) },
+            start,
+            0L,
+        )
+        prefs.edit().putString(KEY_LAST, p.entries[start].name).apply()
+        exo.prepare()
     }
 
     /** Whether any music_NN file is bundled; the player buttons are disabled otherwise. */
@@ -61,7 +104,7 @@ class MusicController @Inject constructor(
             override fun onStart(owner: LifecycleOwner) { foreground.value = true }
             override fun onStop(owner: LifecycleOwner) { foreground.value = false }
         })
-        scope.launch {
+        scopeJobs.launch {
             // Nothing plays until the startup splash is over; the existing settings still decide afterwards.
             combine(settings.audio, foreground, splashDone) { audio, fg, done -> audio to (fg && done) }
                 .collect { (audio, fg) -> apply(audio, fg) }
@@ -77,7 +120,7 @@ class MusicController @Inject constructor(
 
     /** Play/Pause is the existing music switch, so the settings screen and the player never disagree. */
     fun togglePlayback() {
-        scope.launch { settings.setMusicEnabled(!settings.audio.first().musicEnabled) }
+        scopeJobs.launch { settings.setMusicEnabled(!settings.audio.first().musicEnabled) }
     }
 
     fun skipToNext() = skip(forward = true)
@@ -87,7 +130,7 @@ class MusicController @Inject constructor(
     // One player and an explicit seek: the old track stops as the new one starts, so nothing overlaps.
     private fun skip(forward: Boolean) {
         if (!hasTracks) return
-        scope.launch {
+        scopeJobs.launch {
             if (!settings.audio.first().musicEnabled) settings.setMusicEnabled(true)
             val exo = player ?: createPlayer().also { player = it }
             val i = exo.currentMediaItemIndex
@@ -115,7 +158,7 @@ class MusicController @Inject constructor(
             fadePending = false
             exo.volume = 0f
             exo.play()
-            fadeJob = scope.launch {
+            fadeJob = scopeJobs.launch {
                 val steps = FADE_MS / FADE_STEP_MS
                 for (i in 1..steps) {
                     delay(FADE_STEP_MS)
@@ -140,17 +183,9 @@ class MusicController @Inject constructor(
             )
             setHandleAudioBecomingNoisy(true)
             repeatMode = Player.REPEAT_MODE_ALL
-            shuffleModeEnabled = false
-            val start = MusicNavigation.startIndex(entries.map { it.name }, prefs.getString(KEY_LAST, null), Random.Default)
-            setMediaItems(
-                entries.map { MediaItem.fromUri(Uri.parse("android.resource://${context.packageName}/${it.id}")) },
-                start,
-                0L,
-            )
-            prefs.edit().putString(KEY_LAST, entries[start].name).apply()
             addListener(object : Player.Listener {
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-                    entries.getOrNull(currentMediaItemIndex)?.let { prefs.edit().putString(KEY_LAST, it.name).apply() }
+                    activePlan.entries.getOrNull(currentMediaItemIndex)?.let { prefs.edit().putString(KEY_LAST, it.name).apply() }
                 }
 
                 override fun onPlayerError(error: PlaybackException) {
@@ -162,7 +197,7 @@ class MusicController @Inject constructor(
                     }
                 }
             })
-            prepare()
+            loadPlan(this, activePlan)
         }
 
     private companion object {
