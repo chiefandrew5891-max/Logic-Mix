@@ -148,9 +148,9 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
             Text(stringResource(R.string.nm_wj_limit, game.moves, it), style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            val w = min(maxWidth, 520.dp)
+            val w = minOf(maxWidth, 520.dp)
             val slot = w / n
-            val jugW = min(slot * 0.9f, 150.dp)
+            val jugW = minOf(slot * 0.9f, 150.dp)
             val h = jugW * 1.5f + 74.dp
             Canvas(
                 Modifier
