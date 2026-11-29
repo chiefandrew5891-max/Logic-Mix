@@ -185,7 +185,12 @@ fun HomeScreen(
                     )
                 }
                 PremiumSectionHeader(stringResource(R.string.home_categories_title))
-                CategoryGrid(categories = GameCategory.entries.filter { it in state.categories }, onClick = onCategory)
+                CategoryGrid(categories = GameCategory.puzzles.filter { it in state.categories }, onClick = onCategory)
+                val casual = GameCategory.casual.filter { it in state.categories }
+                if (casual.isNotEmpty()) {
+                    PremiumSectionHeader(stringResource(R.string.home_casual_title))
+                    CategoryGrid(categories = casual, onClick = onCategory)
+                }
                 BrandFooter()
             }
         }

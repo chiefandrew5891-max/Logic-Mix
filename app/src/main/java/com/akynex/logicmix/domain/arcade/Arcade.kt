@@ -171,7 +171,7 @@ object ArcadeEngine {
             if (newRecord) add(ArcadeAchievement.NEW_RECORD)
             if (cleanCycleEnds) {
                 add(ArcadeAchievement.FIRST_CYCLE)
-                if (run.categories.size == GameCategory.entries.size) add(ArcadeAchievement.FULL_SET_CYCLE)
+                if (run.categories.size == GameCategory.puzzles.size) add(ArcadeAchievement.FULL_SET_CYCLE)
             }
         }.filter { it !in stats.achievements }
         val nextStats = stats.copy(

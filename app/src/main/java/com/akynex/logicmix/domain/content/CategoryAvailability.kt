@@ -6,6 +6,9 @@ import com.akynex.logicmix.core.locale.AppLanguage
 enum class GameCategory {
     MATCHSTICK, NUMBER_SEQUENCE, WORD_LOGIC, MINI_CROSSWORD, VISUAL_LOGIC, WORD_SEARCH, SUDOKU, ORB_LINES, TWO_DOTS;
 
+    /** Casual games live in their own home block and never take part in Arcade. */
+    val isCasual: Boolean get() = this == ORB_LINES || this == TWO_DOTS
+
     /** Name of the optional PNG in res/drawable-nodpi; see IMAGE_ASSETS.md. */
     val imageName: String
         get() = when (this) {
@@ -19,6 +22,14 @@ enum class GameCategory {
             ORB_LINES -> "game_orb_lines"
             TWO_DOTS -> "game_two_dots"
         }
+
+    companion object {
+        /** Logic puzzle categories in display order. */
+        val puzzles: List<GameCategory> get() = entries.filterNot { it.isCasual }
+
+        /** Casual games in display order; add a new casual game by marking it in [isCasual]. */
+        val casual: List<GameCategory> get() = entries.filter { it.isCasual }
+    }
 
     /** Categories with a real playable screen; the rest open the localized coming-soon screen. */
     val isPlayable: Boolean get() = this == NUMBER_SEQUENCE || this == WORD_LOGIC || this == MINI_CROSSWORD || this == VISUAL_LOGIC || this == WORD_SEARCH || this == SUDOKU || this == MATCHSTICK || this == ORB_LINES || this == TWO_DOTS
@@ -40,6 +51,10 @@ object CategoryAvailability {
 
     fun available(language: AppLanguage): Set<GameCategory> =
         GameCategory.entries.filter { isAvailable(it, language) }.toSet()
+
+    /** Categories Arcade may use: available in the language and not casual. */
+    fun arcadeAvailable(language: AppLanguage): Set<GameCategory> =
+        available(language).filterNot { it.isCasual }.toSet()
 
     /** Available categories in display order. */
     fun ordered(language: AppLanguage): List<GameCategory> =

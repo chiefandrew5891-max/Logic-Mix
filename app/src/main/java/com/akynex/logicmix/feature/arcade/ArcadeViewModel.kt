@@ -75,14 +75,15 @@ class ArcadeViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val saved = store.run()
+            // A marathon saved before casual games left Arcade loses them; one made only of casual games is dropped.
+            val saved = store.run()?.let { ArcadeEngine.restrictTo(it, GameCategory.puzzles.toSet()) }
             _state.update { it.copy(saved = saved, stats = store.stats(), loading = false) }
         }
         viewModelScope.launch {
             settings.gameStyle.collect { prefs ->
-                if (!firstSelection && prefs.arcadeCategories != _state.value.selected) analytics.configurationChanged(prefs.arcadeCategories)
+                if (!firstSelection && prefs.arcadeCategories.filterNot { it.isCasual }.toSet() != _state.value.selected) analytics.configurationChanged(prefs.arcadeCategories)
                 firstSelection = false
-                _state.update { it.copy(selected = prefs.arcadeCategories) }
+                _state.update { it.copy(selected = prefs.arcadeCategories.filterNot { c -> c.isCasual }.toSet()) }
                 refreshAvailability()
             }
         }
@@ -98,7 +99,7 @@ class ArcadeViewModel @Inject constructor(
 
     private fun refreshAvailability() {
         val lang = language ?: return
-        val available = CategoryAvailability.available(lang)
+        val available = CategoryAvailability.arcadeAvailable(lang)
         _state.update { it.copy(unavailable = it.selected.filterNot(available::contains).toSet()) }
         // A marathon in progress keeps its own set, minus whatever cannot be played in the current language.
         val run = _state.value.run
@@ -121,7 +122,7 @@ class ArcadeViewModel @Inject constructor(
     fun resume() {
         val saved = _state.value.saved ?: return
         val lang = language
-        val run = if (lang != null) ArcadeEngine.restrictTo(saved, CategoryAvailability.available(lang)) else saved
+        val run = if (lang != null) ArcadeEngine.restrictTo(saved, CategoryAvailability.arcadeAvailable(lang)) else saved
         if (run == null) return
         analytics.resume(run)
         _state.update { it.copy(saved = null, finished = false) }

@@ -100,7 +100,8 @@ internal fun GameStyleFlow(
     var arcade by rememberSaveable { mutableStateOf(prefs.arcadeCategories.map { it.name }) }
     var single by rememberSaveable { mutableStateOf(prefs.preferredCategory?.name) }
     val selectedTrainer = categories.filter { it.name in trainer }.toSet()
-    val selectedArcade = categories.filter { it.name in arcade }.toSet()
+    val arcadePool = categories.filterNot { it.isCasual }
+    val selectedArcade = arcadePool.filter { it.name in arcade }.toSet()
     val selectedSingle = categories.firstOrNull { it.name == single }
 
     // Back from a second step returns to the style cards when the flow started there.
@@ -152,16 +153,16 @@ internal fun GameStyleFlow(
                 StyleStep.ARCADE -> {
                     Header(R.string.style_arcade_title, R.string.style_arcade_hint)
                     CategoryGrid(
-                        categories, onClick = { c ->
+                        arcadePool, onClick = { c ->
                             arcade = if (c.name in arcade) arcade - c.name else arcade + c.name
                         },
                         selected = selectedArcade, multi = true,
                     )
                     OutlinedButton(
-                        { arcade = if (selectedArcade.size == categories.size) emptyList() else categories.map { it.name } },
+                        { arcade = if (selectedArcade.size == arcadePool.size) emptyList() else arcadePool.map { it.name } },
                         Modifier.fillMaxWidth().heightIn(min = LogicMixTokens.minTouchTarget),
                     ) {
-                        Text(stringResource(if (selectedArcade.size == categories.size) R.string.style_arcade_clear_all else R.string.style_arcade_select_all))
+                        Text(stringResource(if (selectedArcade.size == arcadePool.size) R.string.style_arcade_clear_all else R.string.style_arcade_select_all))
                     }
                     if (selectedArcade.isEmpty()) {
                         Text(
