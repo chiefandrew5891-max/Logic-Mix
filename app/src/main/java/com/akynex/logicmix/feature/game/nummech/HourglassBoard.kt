@@ -102,13 +102,9 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
     LaunchedEffect(state) {
         if (state == shown) return@LaunchedEffect
         val from = shown
-        val flip = state.upper.indices.singleOrNull { state.upper[it] != from.upper[it] }
-        kind = when {
-            state.time > from.time -> HgAnim.ADVANCE
-            flip != null && state.time == from.time && state.started == from.started && state.upper[flip] == def.caps[flip] - from.upper[flip] -> HgAnim.FLIP
-            else -> HgAnim.NONE
-        }
-        flipped = if (kind == HgAnim.FLIP) flip!! else -1
+        val (k, flip) = classify(def, from, state)
+        kind = k
+        flipped = if (k == HgAnim.FLIP) flip else -1
         if (kind == HgAnim.NONE) { shown = state; return@LaunchedEffect }
         p.snapTo(0f)
         animatedFor = state
@@ -118,10 +114,11 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
         kind = HgAnim.NONE
     }
 
-    val animating = state != shown
+    // only real animations (pour / flip) hold the board; a plain "start this glass" tap is applied at once, with no effect round-trip
+    val animating = state != shown && classify(def, shown, state).first != HgAnim.NONE
     // until the effect has restarted the animation, hold the previous frame instead of flashing the new state
     val t = if (animating) (if (animatedFor == state) p.value else 0f) else 1f
-    val from = shown
+    val from = if (animating) shown else state
     val locked = game.solved || animating
     val timeNow = if (animating && kind == HgAnim.ADVANCE) from.time + ((state.time - from.time) * t).toInt() else if (animating) from.time else state.time
     val canAdvance = HourglassRules.running(state).isNotEmpty()
@@ -254,3 +251,12 @@ private fun GlassView(
 /** Sand still in the upper bulb (virtual minutes), following the animation so the number counts down with the sand. */
 private fun upperLabel(from: Float, to: Float, t: Float, anim: HgAnim): Int =
     Math.round(if (anim == HgAnim.NONE) from else from + (to - from) * t)
+
+private fun classify(def: HourglassDef, from: HourglassState, to: HourglassState): Pair<HgAnim, Int> {
+    val flip = to.upper.indices.singleOrNull { to.upper[it] != from.upper[it] }
+    return when {
+        to.time > from.time -> HgAnim.ADVANCE to -1
+        flip != null && to.time == from.time && to.started == from.started && to.upper[flip] == def.caps[flip] - from.upper[flip] -> HgAnim.FLIP to flip
+        else -> HgAnim.NONE to -1
+    }
+}
