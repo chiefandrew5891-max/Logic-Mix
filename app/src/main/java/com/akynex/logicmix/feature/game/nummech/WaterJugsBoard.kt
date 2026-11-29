@@ -131,7 +131,8 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
     val violet = MaterialTheme.colorScheme.primary
     val unit = stringResource(R.string.nm_unit_l)
     val colors = LogicMixTokens.colors
-    val description = (0 until n).joinToString(". ") { stringResource(R.string.nm_cd_jug, it + 1, levels[it], def.caps[it]) }
+    val res = androidx.compose.ui.platform.LocalContext.current.resources
+    val description = (0 until n).joinToString(". ") { res.getString(R.string.nm_cd_jug, it + 1, levels[it], def.caps[it]) }
     val density = LocalDensity.current
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS), horizontalAlignment = Alignment.CenterHorizontally) {
