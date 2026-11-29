@@ -54,6 +54,7 @@ import com.akynex.logicmix.R
 import com.akynex.logicmix.core.audio.LocalUiFeedback
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.domain.game.nummech.HourAction
+import com.akynex.logicmix.domain.game.nummech.HourglassDef
 import com.akynex.logicmix.domain.game.nummech.HourglassGame
 import com.akynex.logicmix.domain.game.nummech.HourglassRules
 import com.akynex.logicmix.domain.game.nummech.HourglassState
