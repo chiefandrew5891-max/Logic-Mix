@@ -458,4 +458,6 @@
     <string name="sh_hexagon">Sechseck</string>
     <string name="sh_glass">Glas mit Kirsche</string>
     <string name="home_casual_title">Gelegenheitsspiele</string>
+    <string name="category_mechanic_logic">Mechanik-Logik</string>
+    <string name="category_logic_quest">Logik-Quests</string>
 </resources>

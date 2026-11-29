@@ -26,6 +26,8 @@ fun GameCategory.titleRes(): Int = when (this) {
     GameCategory.VISUAL_LOGIC -> R.string.category_visual_logic
     GameCategory.WORD_SEARCH -> R.string.category_word_search
     GameCategory.SUDOKU -> R.string.category_sudoku
+    GameCategory.MECHANIC_LOGIC -> R.string.category_mechanic_logic
+    GameCategory.LOGIC_QUEST -> R.string.category_logic_quest
     GameCategory.ORB_LINES -> R.string.category_orb_lines
     GameCategory.TWO_DOTS -> R.string.category_two_dots
 }

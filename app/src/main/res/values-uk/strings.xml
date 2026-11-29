@@ -460,4 +460,6 @@
     <string name="sh_hexagon">Шестикутник</string>
     <string name="sh_glass">Келих із вишенькою</string>
     <string name="home_casual_title">Казуальні ігри</string>
+    <string name="category_mechanic_logic">Механічна логіка</string>
+    <string name="category_logic_quest">Логічні квести</string>
 </resources>

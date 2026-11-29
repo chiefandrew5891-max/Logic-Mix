@@ -459,4 +459,6 @@
     <string name="sh_hexagon">Hexagone</string>
     <string name="sh_glass">Verre avec une cerise</string>
     <string name="home_casual_title">Jeux occasionnels</string>
+    <string name="category_mechanic_logic">Logique mécanique</string>
+    <string name="category_logic_quest">Quêtes logiques</string>
 </resources>

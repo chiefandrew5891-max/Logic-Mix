@@ -76,14 +76,14 @@ class ArcadeViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             // A marathon saved before casual games left Arcade loses them; one made only of casual games is dropped.
-            val saved = store.run()?.let { ArcadeEngine.restrictTo(it, GameCategory.puzzles.toSet()) }
+            val saved = store.run()?.let { ArcadeEngine.restrictTo(it, GameCategory.arcade.toSet()) }
             _state.update { it.copy(saved = saved, stats = store.stats(), loading = false) }
         }
         viewModelScope.launch {
             settings.gameStyle.collect { prefs ->
-                if (!firstSelection && prefs.arcadeCategories.filterNot { it.isCasual }.toSet() != _state.value.selected) analytics.configurationChanged(prefs.arcadeCategories)
+                if (!firstSelection && prefs.arcadeCategories.filter { it in GameCategory.arcade }.toSet() != _state.value.selected) analytics.configurationChanged(prefs.arcadeCategories)
                 firstSelection = false
-                _state.update { it.copy(selected = prefs.arcadeCategories.filterNot { c -> c.isCasual }.toSet()) }
+                _state.update { it.copy(selected = prefs.arcadeCategories.filter { c -> c in GameCategory.arcade }.toSet()) }
                 refreshAvailability()
             }
         }

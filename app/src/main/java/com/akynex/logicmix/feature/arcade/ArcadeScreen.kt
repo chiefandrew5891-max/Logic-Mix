@@ -98,6 +98,8 @@ private fun StageContent(stage: ArcadeStage, onBack: () -> Unit) {
         GameCategory.VISUAL_LOGIC -> VisualRoute(onBack, hiltViewModel(key = key))
         GameCategory.WORD_SEARCH -> WordSearchRoute(onBack, hiltViewModel(key = key))
         GameCategory.SUDOKU -> SudokuRoute(onBack, hiltViewModel(key = key))
+        // Not playable yet and never scheduled by Arcade; a stale stage simply shows nothing.
+        GameCategory.MECHANIC_LOGIC, GameCategory.LOGIC_QUEST -> Unit
         GameCategory.ORB_LINES -> OrbRoute(onBack, hiltViewModel(key = key))
         GameCategory.TWO_DOTS -> TwoDotsRoute(onBack, hiltViewModel(key = key))
     }

@@ -459,4 +459,6 @@
     <string name="sh_hexagon">Hexágono</string>
     <string name="sh_glass">Copa con cereza</string>
     <string name="home_casual_title">Juegos casuales</string>
+    <string name="category_mechanic_logic">Lógica mecánica</string>
+    <string name="category_logic_quest">Misiones lógicas</string>
 </resources>

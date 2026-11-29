@@ -20,6 +20,8 @@ the real image is used automatically — no Kotlin changes are needed. Lookup is
 | Visual logic | `game_visual_logic.png` |
 | Fillwords | `game_fillwords.png` |
 | Sudoku | `game_sudoku.png` |
+| Mechanic Logic (placeholder until provided) | `game_mechanic_logic.png` |
+| Logic Quest (placeholder until provided) | `game_logic_quest.png` |
 | Orb Lines | `game_orb_lines.png` |
 | Two Dots | `game_two_dots.png` |
 | Arcade style | `mode_arcade.png` |

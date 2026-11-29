@@ -459,4 +459,6 @@
     <string name="sh_hexagon">Esagono</string>
     <string name="sh_glass">Bicchiere con ciliegia</string>
     <string name="home_casual_title">Giochi casual</string>
+    <string name="category_mechanic_logic">Logica meccanica</string>
+    <string name="category_logic_quest">Missioni logiche</string>
 </resources>

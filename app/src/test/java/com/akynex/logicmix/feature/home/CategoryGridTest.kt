@@ -14,14 +14,15 @@ class CategoryGridTest {
     @Test fun nineCategoriesInApprovedOrderUseThreeColumnsWithoutFiller() {
         val all = CategoryAvailability.ordered(AppLanguage.ENGLISH)
         assertEquals(
-            listOf("MATCHSTICK", "NUMBER_SEQUENCE", "WORD_LOGIC", "MINI_CROSSWORD", "VISUAL_LOGIC", "WORD_SEARCH", "SUDOKU", "ORB_LINES", "TWO_DOTS"),
+            listOf("MATCHSTICK", "NUMBER_SEQUENCE", "WORD_LOGIC", "MINI_CROSSWORD", "VISUAL_LOGIC", "WORD_SEARCH", "SUDOKU", "MECHANIC_LOGIC", "LOGIC_QUEST", "ORB_LINES", "TWO_DOTS"),
             all.map { it.name },
         )
-        assertEquals(listOf(3, 3, 3), categoryRows(all).map { it.size })
+        assertEquals(listOf(3, 3, 3), categoryRows(GameCategory.puzzles).map { it.size })
+        assertEquals(9, GameCategory.puzzles.size)
     }
 
     @Test fun chineseHidesLetterGamesAndOthersRemain() {
-        val zh = CategoryAvailability.ordered(AppLanguage.CHINESE_SIMPLIFIED)
+        val zh = CategoryAvailability.ordered(AppLanguage.CHINESE_SIMPLIFIED).filter { !it.isCasual }
         assertTrue(GameCategory.WORD_SEARCH !in zh)
         assertTrue(GameCategory.MINI_CROSSWORD !in zh)
         assertEquals(7, zh.size)
@@ -35,7 +36,7 @@ class CategoryGridTest {
         assertEquals(
             setOf(
                 "game_matchsticks", "game_number_sequences", "game_word_logic", "game_mini_crosswords",
-                "game_visual_logic", "game_fillwords", "game_sudoku", "game_orb_lines", "game_two_dots", "mode_arcade", "mode_trainer", "mode_categories",
+                "game_visual_logic", "game_fillwords", "game_sudoku", "game_mechanic_logic", "game_logic_quest", "game_orb_lines", "game_two_dots", "mode_arcade", "mode_trainer", "mode_categories",
             ),
             names.toSet(),
         )

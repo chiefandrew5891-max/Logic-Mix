@@ -100,7 +100,7 @@ internal fun GameStyleFlow(
     var arcade by rememberSaveable { mutableStateOf(prefs.arcadeCategories.map { it.name }) }
     var single by rememberSaveable { mutableStateOf(prefs.preferredCategory?.name) }
     val selectedTrainer = categories.filter { it.name in trainer }.toSet()
-    val arcadePool = categories.filterNot { it.isCasual }
+    val arcadePool = categories.filter { it in GameCategory.arcade }
     val selectedArcade = arcadePool.filter { it.name in arcade }.toSet()
     val selectedSingle = categories.firstOrNull { it.name == single }
 

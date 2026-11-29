@@ -458,4 +458,6 @@
     <string name="sh_hexagon">Hexagon</string>
     <string name="sh_glass">Glass with a cherry</string>
     <string name="home_casual_title">Casual games</string>
+    <string name="category_mechanic_logic">Mechanic Logic</string>
+    <string name="category_logic_quest">Logic Quest</string>
 </resources>

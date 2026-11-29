@@ -12,12 +12,14 @@ class ArcadeCasualTest {
         assertEquals(listOf(GameCategory.ORB_LINES, GameCategory.TWO_DOTS), GameCategory.casual)
         assertEquals(GameCategory.entries.size, GameCategory.puzzles.size + GameCategory.casual.size)
         assertTrue(GameCategory.puzzles.none { it.isCasual })
+        assertEquals(7, GameCategory.arcade.size)
+        assertTrue(GameCategory.MECHANIC_LOGIC !in GameCategory.arcade && GameCategory.LOGIC_QUEST !in GameCategory.arcade)
     }
 
     @Test
     fun oldRunLosesCasualCategories() {
         val run = ArcadeEngine.start(GameCategory.entries, 7L)!!
-        val cleaned = ArcadeEngine.restrictTo(run, GameCategory.puzzles.toSet())!!
+        val cleaned = ArcadeEngine.restrictTo(run, GameCategory.arcade.toSet())!!
         assertTrue(cleaned.categories.none { it.isCasual })
         assertTrue(cleaned.queue.none { it.isCasual })
         assertTrue(cleaned.queue.isNotEmpty())
@@ -26,6 +28,6 @@ class ArcadeCasualTest {
     @Test
     fun casualOnlyRunIsDropped() {
         val run = ArcadeEngine.start(GameCategory.casual, 3L)!!
-        assertNull(ArcadeEngine.restrictTo(run, GameCategory.puzzles.toSet()))
+        assertNull(ArcadeEngine.restrictTo(run, GameCategory.arcade.toSet()))
     }
 }

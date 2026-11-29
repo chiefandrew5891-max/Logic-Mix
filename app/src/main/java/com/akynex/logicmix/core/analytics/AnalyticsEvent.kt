@@ -12,6 +12,8 @@ val GameCategory.analyticsKey: String
         GameCategory.WORD_LOGIC -> "word_logic"
         GameCategory.SUDOKU -> "sudoku"
         GameCategory.MATCHSTICK -> "matchstick"
+        GameCategory.MECHANIC_LOGIC -> "mechanic_logic"
+        GameCategory.LOGIC_QUEST -> "logic_quest"
         GameCategory.ORB_LINES -> "orb_lines"
         GameCategory.TWO_DOTS -> "two_dots"
     }

@@ -460,4 +460,6 @@
     <string name="sh_hexagon">Шестиугольник</string>
     <string name="sh_glass">Бокал с вишенкой</string>
     <string name="home_casual_title">Казуальные игры</string>
+    <string name="category_mechanic_logic">Механическая логика</string>
+    <string name="category_logic_quest">Логические квесты</string>
 </resources>

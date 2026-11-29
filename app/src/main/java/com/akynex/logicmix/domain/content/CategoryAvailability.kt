@@ -4,7 +4,7 @@ import com.akynex.logicmix.core.locale.AppLanguage
 
 /** Declaration order is the display order on the home screen; ids are persisted by name. */
 enum class GameCategory {
-    MATCHSTICK, NUMBER_SEQUENCE, WORD_LOGIC, MINI_CROSSWORD, VISUAL_LOGIC, WORD_SEARCH, SUDOKU, ORB_LINES, TWO_DOTS;
+    MATCHSTICK, NUMBER_SEQUENCE, WORD_LOGIC, MINI_CROSSWORD, VISUAL_LOGIC, WORD_SEARCH, SUDOKU, MECHANIC_LOGIC, LOGIC_QUEST, ORB_LINES, TWO_DOTS;
 
     /** Casual games live in their own home block and never take part in Arcade. */
     val isCasual: Boolean get() = this == ORB_LINES || this == TWO_DOTS
@@ -19,6 +19,8 @@ enum class GameCategory {
             VISUAL_LOGIC -> "game_visual_logic"
             WORD_SEARCH -> "game_fillwords"
             SUDOKU -> "game_sudoku"
+            MECHANIC_LOGIC -> "game_mechanic_logic"
+            LOGIC_QUEST -> "game_logic_quest"
             ORB_LINES -> "game_orb_lines"
             TWO_DOTS -> "game_two_dots"
         }
@@ -26,6 +28,9 @@ enum class GameCategory {
     companion object {
         /** Logic puzzle categories in display order. */
         val puzzles: List<GameCategory> get() = entries.filterNot { it.isCasual }
+
+        /** Categories Arcade may draw from: playable logic puzzles only. */
+        val arcade: List<GameCategory> get() = entries.filter { it.isPlayable && !it.isCasual }
 
         /** Casual games in display order; add a new casual game by marking it in [isCasual]. */
         val casual: List<GameCategory> get() = entries.filter { it.isCasual }
@@ -52,11 +57,15 @@ object CategoryAvailability {
     fun available(language: AppLanguage): Set<GameCategory> =
         GameCategory.entries.filter { isAvailable(it, language) }.toSet()
 
-    /** Categories Arcade may use: available in the language and not casual. */
+    /** Categories Arcade may use: available in the language, playable and not casual. */
     fun arcadeAvailable(language: AppLanguage): Set<GameCategory> =
-        available(language).filterNot { it.isCasual }.toSet()
+        available(language).filter { it in GameCategory.arcade }.toSet()
 
     /** Available categories in display order. */
     fun ordered(language: AppLanguage): List<GameCategory> =
         GameCategory.entries.filter { isAvailable(it, language) }
+
+    /** Same as [ordered] without announced-but-unplayable categories; used by selection lists. */
+    fun orderedPlayable(language: AppLanguage): List<GameCategory> =
+        ordered(language).filter { it.isPlayable }
 }
