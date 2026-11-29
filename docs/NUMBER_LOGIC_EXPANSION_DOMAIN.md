@@ -17,3 +17,14 @@ Gradle/Android не проверялись, тесты запускались а
 - `NumMechScreen.kt`: контейнер (ходы, Hint/Undo/Reset, результат) и реестр `NumMechBoards`. Он пуст, поэтому новые механики пока не показываются; добавление поля в реестр включает механику.
 - Строки контейнера и названия механик — на 8 языках (`nm_*`).
 - Не проверено: компиляция Compose/Hilt-слоя, Gradle, устройство, обе темы.
+
+## 3B.1 — Integration verification
+
+Environment: Gradle wrapper present (8.13, AGP 8.13.2, JDK 17), but the Android SDK cannot be downloaded (`dl.google.com` unresolvable), so no Gradle build, Compose/Hilt compilation, `GameSessionStoreTest`/`GameTest` or instrumented tests were run.
+
+Verified offline: 69 standalone JUnit tests (domain, catalog 408, pyramid duplicates, sessions); all `nm_*`/`game_*` strings exist in 8 locales; Arcade hosts Number Logic via `GameRoute` and shared `monetization.arcade`, so existing Arcade achievements apply; duplicate XP is blocked by `solvedDao.insertIfAbsent` and `completionClaimed`; progress is keyed by id, so the reordered classic tasks keep progress.
+
+Run locally (macOS, JDK 17):
+`./gradlew assembleDebug testDebugUnitTest lintDebug`
+`./gradlew :app:testDebugUnitTest --tests "*GameSessionStoreTest*"`
+`./gradlew connectedDebugAndroidTest` (emulator required)
