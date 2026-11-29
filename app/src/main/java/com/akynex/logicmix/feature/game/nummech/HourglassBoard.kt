@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.graphics.Path
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,9 +56,14 @@ private val SandColor = Color(0xFFE8B84A)
 private val SandDark = Color(0xFFB98524)
 
 // bulb geometry inside nl_hourglass_sand_mask (256x448): upper bulb 40..220, neck ~220, lower bulb 220..413
-private const val BULB_TOP = 40f / 448f
-private const val NECK = 220f / 448f
-private const val BULB_BOTTOM = 413f / 448f
+// the glass and the mask are scaled to fit between the frame's posts (clear width ~150 px) and plates (y 70..362); all in 256x448 units
+private const val BULB_TOP_SRC = 40f
+private const val NECK_SRC = 220f
+private const val BULB_BOTTOM_SRC = 413f
+private const val GLASS_SX = 0.68f // was 1.0: the glass stuck out past the posts
+private const val GLASS_SY = 0.78f
+private const val GLASS_CX = 127.5f
+private const val GLASS_CY = 219f // also the rotation centre: the frame bbox is y 14..424
 
 private enum class HgAnim { NONE, FLIP, ADVANCE }
 
@@ -144,34 +150,66 @@ private fun GlassView(
     val measurer = rememberTextMeasurer()
     val tap by rememberUpdatedState(onTap)
     val label = stringResource(R.string.nm_hg_cd, cap)
-    Canvas(
-        Modifier.fillMaxWidth().aspectRatio(256f / 448f)
-            .semantics { contentDescription = label }
-            .pointerInput(Unit) { detectTapGestures { tap() } },
-    ) {
-        val w = size.width; val h = size.height
-        val upper = if (anim == HgAnim.ADVANCE) fromUpper + (toUpper - fromUpper) * t else fromUpper
-        val angle = if (anim == HgAnim.FLIP && isFlipped) 180f * t else 0f
-        val topY = h * BULB_TOP; val neckY = h * NECK; val botY = h * BULB_BOTTOM
-        withTransform({ rotate(angle, Offset(w / 2, h / 2)) }) {
+    val grains = remember(cap) {
+        val r = kotlin.random.Random(cap * 7919L)
+        List(70) { Triple(r.nextFloat(), r.nextFloat(), r.nextFloat()) }
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Canvas(
+            Modifier.fillMaxWidth().aspectRatio(256f / 448f)
+                .semantics { contentDescription = label }
+                .pointerInput(Unit) { detectTapGestures { tap() } },
+        ) {
+            val w = size.width; val h = size.height
+            // the glass and the sand mask share one transform (they come from the same canvas), fitted into the frame's clear space
+            val gl = w * (GLASS_CX - 128f * GLASS_SX) / 256f
+            val gt = h * (GLASS_CY - 224f * GLASS_SY) / 448f
+            val gw = w * GLASS_SX; val gh = h * GLASS_SY
+            fun yOf(src: Float) = (GLASS_CY + GLASS_SY * (src - 224f)) / 448f * h
+            val topY = yOf(BULB_TOP_SRC); val neckY = yOf(NECK_SRC); val botY = yOf(BULB_BOTTOM_SRC)
+            // sand is drawn in gravity-aligned coordinates and only clipped by the (rotating) mask, so there is no jump when the flip ends
+            val upper = if (anim == HgAnim.NONE) fromUpper else fromUpper + (toUpper - fromUpper) * t
+            val angle = if (anim == HgAnim.FLIP && isFlipped) 180f * t else 0f
+            val upFrac = (upper / cap).coerceIn(0f, 1f)
+            val lowFrac = 1f - upFrac
+            val streaming = anim == HgAnim.ADVANCE && running && upper > 0.01f
             drawIntoCanvas { c ->
                 c.saveLayer(Rect(0f, 0f, w, h), Paint())
-                // upper sand rests on the neck and falls as the glass drains; lower sand grows from the bottom
-                val upFrac = (upper / cap).coerceIn(0f, 1f)
-                val lowFrac = 1f - upFrac
-                if (upFrac > 0f) drawRect(SandColor, Offset(0f, neckY - (neckY - topY) * upFrac), androidx.compose.ui.geometry.Size(w, (neckY - topY) * upFrac + 2f))
-                if (lowFrac > 0f) drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(SandColor, SandDark), startY = botY - (botY - neckY) * lowFrac, endY = botY), Offset(0f, botY - (botY - neckY) * lowFrac), androidx.compose.ui.geometry.Size(w, (botY - neckY) * lowFrac + 2f))
-                sprite(mask, 0f, 0f, w, h, blend = BlendMode.DstIn)
+                val upTop = neckY - (neckY - topY) * upFrac
+                if (upFrac > 0.001f) {
+                    val dip = h * 0.012f
+                    val path = Path().apply {
+                        moveTo(0f, neckY + 4f); lineTo(0f, upTop); quadraticTo(w / 2, upTop + dip * 2f, w, upTop); lineTo(w, neckY + 4f); close()
+                    }
+                    drawPath(path, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(SandColor, SandDark), startY = upTop, endY = neckY))
+                }
+                val lowTop = botY - (botY - neckY) * lowFrac
+                if (lowFrac > 0.001f) {
+                    val mound = h * (if (streaming) 0.035f else 0.018f) * lowFrac.coerceAtMost(0.5f) * 2f
+                    val path = Path().apply {
+                        moveTo(0f, botY + 4f); lineTo(0f, lowTop + mound); lineTo(w / 2, lowTop); lineTo(w, lowTop + mound); lineTo(w, botY + 4f); close()
+                    }
+                    drawPath(path, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(SandColor, SandDark), startY = lowTop, endY = botY))
+                }
+                // grains: fixed pseudo-random speckles over both sand bodies
+                grains.forEach { (gx, gy, gv) ->
+                    val x = gx * w
+                    val inUp = upFrac > 0.001f && gy < 0.5f
+                    val y = if (inUp) upTop + (neckY - upTop) * (gy * 2f) else lowTop + (botY - lowTop) * ((gy - 0.5f) * 2f)
+                    if ((inUp && upFrac > 0.001f) || (!inUp && lowFrac > 0.001f)) drawCircle(if (gv > 0.5f) Color(0x55FFF3C4) else Color(0x558A5A12), w * 0.006f + gv * w * 0.004f, Offset(x, y))
+                }
+                if (streaming) drawLine(SandColor, Offset(w / 2, neckY - h * 0.03f), Offset(w / 2, lowTop), strokeWidth = (w * 0.012f).coerceAtLeast(2f), cap = StrokeCap.Round)
+                withTransform({ rotate(angle, Offset(w * GLASS_CX / 256f, h * GLASS_CY / 448f)) }) { sprite(mask, gl, gt, gw, gh, blend = BlendMode.DstIn) }
                 c.restore()
             }
-            sprite(glass, 0f, 0f, w, h, alpha = 0.55f)
-            sprite(frame, 0f, 0f, w, h)
-            if (anim == HgAnim.ADVANCE && running && upper > 0.01f) {
-                val lowTop = botY - (botY - neckY) * (1f - (upper / cap).coerceIn(0f, 1f))
-                drawLine(SandColor, Offset(w / 2, neckY - h * 0.02f), Offset(w / 2, lowTop), strokeWidth = (w * 0.012f).coerceAtLeast(2f), cap = StrokeCap.Round)
+            withTransform({ rotate(angle, Offset(w * GLASS_CX / 256f, h * GLASS_CY / 448f)) }) {
+                sprite(glass, gl, gt, gw, gh, alpha = 0.6f)
+                sprite(frame, 0f, 0f, w, h)
             }
         }
-        val txt = TextStyle(fontSize = (w * 0.13f).toSp(), fontWeight = FontWeight.Bold)
-        centredText(measurer, cap.toString(), w / 2, h * 0.94f, txt, Color.White)
+        Text(
+            stringResource(R.string.nm_hg_cap, cap), style = LogicMixTokens.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center, maxLines = 1,
+        )
     }
 }

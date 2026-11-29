@@ -486,7 +486,7 @@
     <string name="nm_cd_jug">Кувшин %1$d: %2$d из %3$d</string>
     <string name="nm_wj_rule_closed">Кувшины без делений. Наполняйте, выливайте или переливайте, чтобы достичь нужного уровня.</string>
     <string name="nm_wj_rule_open">Наполняйте, выливайте или переливайте воду, чтобы получить ровно столько, сколько указано в цели.</string>
-    <string name="nm_wj_goal">Цель</string>
+    <string name="nm_wj_goal">Цель: %1$s</string>
     <string name="nm_wj_limit">Ходы: %1$d / %2$d</string>
     <string name="nm_wj_fill">Наполнить</string>
     <string name="nm_wj_empty">Вылить</string>
@@ -503,9 +503,6 @@
     <string name="nm_bs_rule_hidden">Масса предмета скрыта. Используйте подсказки и уравновесьте весы.</string>
     <string name="nm_bs_rule_use_all">Уравновесьте весы, использовав все гири. Предмет весит %1$d.</string>
     <string name="nm_bs_rule_minimal">Уравновесьте весы (предмет: %1$d), использовав как можно меньше гирь, не более %2$d.</string>
-    <string name="nm_cc_rule_light">%1$d монет, одна фальшивая и легче. Найдите её.</string>
-    <string name="nm_cc_rule_heavy">%1$d монет, одна фальшивая и тяжелее. Найдите её.</string>
-    <string name="nm_cc_rule_unknown">%1$d монет, одна фальшивая, легче или тяжелее. Найдите её и скажите, какая она.</string>
     <string name="nm_cc_left">Взвешиваний осталось: %1$d из %2$d</string>
     <string name="nm_cc_place">Положите одинаковое число монет на обе чаши</string>
     <string name="nm_cc_weigh">Взвесить</string>
@@ -520,4 +517,23 @@
     <string name="nm_hg_time">Время: %1$d / %2$d мин</string>
     <string name="nm_hg_advance">К следующему событию</string>
     <string name="nm_hg_cd">Песочные часы, %1$d мин</string>
+    <plurals name="nmp_cc_rule_light">
+        <item quantity="one">%d монета: одна из них фальшивая и легче остальных. Найдите её.</item>
+        <item quantity="few">%d монеты: одна из них фальшивая и легче остальных. Найдите её.</item>
+        <item quantity="many">%d монет: одна из них фальшивая и легче остальных. Найдите её.</item>
+        <item quantity="other">%d монеты: одна из них фальшивая и легче остальных. Найдите её.</item>
+    </plurals>
+    <plurals name="nmp_cc_rule_heavy">
+        <item quantity="one">%d монета: одна из них фальшивая и тяжелее остальных. Найдите её.</item>
+        <item quantity="few">%d монеты: одна из них фальшивая и тяжелее остальных. Найдите её.</item>
+        <item quantity="many">%d монет: одна из них фальшивая и тяжелее остальных. Найдите её.</item>
+        <item quantity="other">%d монеты: одна из них фальшивая и тяжелее остальных. Найдите её.</item>
+    </plurals>
+    <plurals name="nmp_cc_rule_unknown">
+        <item quantity="one">%d монета: одна из них фальшивая, легче или тяжелее остальных. Найдите её и скажите, какая она.</item>
+        <item quantity="few">%d монеты: одна из них фальшивая, легче или тяжелее остальных. Найдите её и скажите, какая она.</item>
+        <item quantity="many">%d монет: одна из них фальшивая, легче или тяжелее остальных. Найдите её и скажите, какая она.</item>
+        <item quantity="other">%d монеты: одна из них фальшивая, легче или тяжелее остальных. Найдите её и скажите, какая она.</item>
+    </plurals>
+    <string name="nm_hg_cap">%1$d мин.</string>
 </resources>

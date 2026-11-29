@@ -15,6 +15,8 @@ data class CounterfeitDef(
 
 sealed interface CoinAction {
     data class Weigh(val left: Set<Int>, val right: Set<Int>) : CoinAction
+    /** Предварительная расстановка монет на чашах: не ход, не взвешивание и не меняет гипотезы; только сохраняется с партией. */
+    data class Arrange(val left: Set<Int>, val right: Set<Int>) : CoinAction
     data class Mark(val coin: Int) : CoinAction
     /** diff: null для режимов LIGHT/HEAVY; true — тяжелее, false — легче. */
     data class Accuse(val coin: Int, val heavy: Boolean?) : CoinAction
@@ -71,6 +73,7 @@ data class CounterfeitGame(
     val def: CounterfeitDef, val hyps: Set<Int> = CoinRules.initial(def),
     val weighings: List<Triple<Set<Int>, Set<Int>, Int>> = emptyList(), val excluded: Set<Int> = emptySet(),
     val log: List<String> = emptyList(), val answered: Boolean = false,
+    val draft: Pair<Set<Int>, Set<Int>> = emptySet<Int>() to emptySet(),
 ) : PuzzleGame<CoinAction, CounterfeitGame> {
     override val moves get() = weighings.size
     override val solved get() = answered
@@ -85,9 +88,14 @@ data class CounterfeitGame(
                 val res = CoinRules.outcome(CoinRules.truth(def), action.left, action.right)
                 copy(hyps = hyps.filter { CoinRules.outcome(it, action.left, action.right) == res }.toSet(),
                     weighings = weighings + Triple(action.left, action.right, res),
+                    draft = action.left to action.right,
                     log = log + "w:${action.left.sorted().joinToString(".")}/${action.right.sorted().joinToString(".")}")
             }
         }
+        is CoinAction.Arrange ->
+            if (answered || action.left.intersect(action.right).isNotEmpty() || (action.left + action.right).any { it !in 0 until def.n } ||
+                draft == (action.left to action.right)) null
+            else copy(draft = action.left to action.right)
         is CoinAction.Mark ->
             if (answered || action.coin !in 0 until def.n) null
             else copy(excluded = if (action.coin in excluded) excluded - action.coin else excluded + action.coin, log = log + "m:${action.coin}")
@@ -128,14 +136,17 @@ data class CounterfeitGame(
         return CoinAction.Weigh(left.toSet(), right.toSet())
     }
 
-    override fun encode() = log.joinToString(",")
+    override fun encode() = log.joinToString(",") +
+        if (draft.first.isEmpty() && draft.second.isEmpty()) "" else ";d:${draft.first.sorted().joinToString(".")}/${draft.second.sorted().joinToString(".")}"
     companion object {
         private fun parseSet(x: String): Set<Int>? =
             if (x.isEmpty()) emptySet() else x.split(".").map { it.toIntOrNull() ?: return null }.toSet()
         fun restore(def: CounterfeitDef, s: String): CounterfeitGame? {
             var g = CounterfeitGame(def)
             if (s.isEmpty()) return g
-            for (p in s.split(",")) {
+            val parts = s.split(";")
+            if (parts.size > 2) return null
+            for (p in parts[0].split(",").filter { it.isNotEmpty() }) {
                 val a: CoinAction = when {
                     p.startsWith("m:") -> CoinAction.Mark(p.substring(2).toIntOrNull() ?: return null)
                     p.startsWith("a:") -> { val c = p.substring(2).toIntOrNull() ?: return null; CoinAction.Accuse(c / 2, c % 2 == 1) }
@@ -147,6 +158,10 @@ data class CounterfeitGame(
                     else -> return null
                 }
                 g = g.apply(a) ?: return null
+            }
+            if (parts.size == 2) {
+                val d = parts[1].takeIf { it.startsWith("d:") }?.substring(2)?.split("/")?.takeIf { it.size == 2 } ?: return null
+                g = g.apply(CoinAction.Arrange(parseSet(d[0]) ?: return null, parseSet(d[1]) ?: return null)) ?: g
             }
             return g
         }

@@ -485,7 +485,7 @@
     <string name="nm_cd_jug">Jarra %1$d: %2$d de %3$d</string>
     <string name="nm_wj_rule_closed">Las jarras no tienen marcas. Llena, vacía o trasvasa hasta alcanzar el nivel objetivo.</string>
     <string name="nm_wj_rule_open">Llena, vacía o trasvasa agua para obtener exactamente la cantidad indicada como objetivo.</string>
-    <string name="nm_wj_goal">Objetivo</string>
+    <string name="nm_wj_goal">Objetivo: %1$s</string>
     <string name="nm_wj_limit">Movimientos: %1$d / %2$d</string>
     <string name="nm_wj_fill">Llenar</string>
     <string name="nm_wj_empty">Vaciar</string>
@@ -502,9 +502,6 @@
     <string name="nm_bs_rule_hidden">La masa del objeto está oculta. Usa las pistas y equilibra la balanza.</string>
     <string name="nm_bs_rule_use_all">Equilibra la balanza usando todas las pesas. El objeto pesa %1$d.</string>
     <string name="nm_bs_rule_minimal">Equilibra la balanza (objeto: %1$d) con el menor número de pesas posible, como máximo %2$d.</string>
-    <string name="nm_cc_rule_light">%1$d monedas, una es falsa y más ligera. Encuéntrala.</string>
-    <string name="nm_cc_rule_heavy">%1$d monedas, una es falsa y más pesada. Encuéntrala.</string>
-    <string name="nm_cc_rule_unknown">%1$d monedas, una es falsa, más ligera o más pesada. Encuéntrala y di cuál.</string>
     <string name="nm_cc_left">Pesadas restantes: %1$d de %2$d</string>
     <string name="nm_cc_place">Coloca el mismo número de monedas en ambos platillos</string>
     <string name="nm_cc_weigh">Pesar</string>
@@ -519,4 +516,17 @@
     <string name="nm_hg_time">Tiempo: %1$d / %2$d min</string>
     <string name="nm_hg_advance">Al siguiente evento</string>
     <string name="nm_hg_cd">Reloj de arena de %1$d min</string>
+    <plurals name="nmp_cc_rule_light">
+        <item quantity="one">%d moneda: una de ellas es falsa y más ligera. Encuéntrala.</item>
+        <item quantity="other">%d monedas: una de ellas es falsa y más ligera. Encuéntrala.</item>
+    </plurals>
+    <plurals name="nmp_cc_rule_heavy">
+        <item quantity="one">%d moneda: una de ellas es falsa y más pesada. Encuéntrala.</item>
+        <item quantity="other">%d monedas: una de ellas es falsa y más pesada. Encuéntrala.</item>
+    </plurals>
+    <plurals name="nmp_cc_rule_unknown">
+        <item quantity="one">%d moneda: una de ellas es falsa, más ligera o más pesada. Encuéntrala y di cuál.</item>
+        <item quantity="other">%d monedas: una de ellas es falsa, más ligera o más pesada. Encuéntrala y di cuál.</item>
+    </plurals>
+    <string name="nm_hg_cap">%1$d min</string>
 </resources>

@@ -69,6 +69,20 @@ class NumMech2Test {
         assertNull(g.apply(CoinAction.Accuse(1, null)))
         assertTrue(g.apply(CoinAction.Accuse(2, null))!!.solved)
     }
+    @Test fun coinDraftArrangementIsSavedAndNotAMove() {
+        val d = CounterfeitDef(6, CoinMode.LIGHT, 2, 4, false, 1, 0)
+        var g = CounterfeitGame(d)
+        assertNull(g.apply(CoinAction.Arrange(setOf(0, 1), setOf(1))))
+        g = g.apply(CoinAction.Arrange(setOf(0, 1), setOf(2)))!!
+        assertEquals(0, g.moves); assertFalse(g.undo() != g)
+        val r = CounterfeitGame.restore(d, g.encode())!!
+        assertEquals(setOf(0, 1) to setOf(2), r.draft)
+        g = g.apply(CoinAction.Arrange(setOf(0), setOf(2)))!!.apply(CoinAction.Weigh(setOf(0), setOf(2)))!!
+        val w = CounterfeitGame.restore(d, g.encode())!!
+        assertEquals(1, w.moves); assertEquals(g.draft, w.draft)
+        assertEquals(CounterfeitGame(d), g.reset()) // reset clears the placement but never returns a weighing through undo
+        assertEquals(1, g.undo().moves)
+    }
     @Test fun coinFailedAndHintNull() {
         val d = CounterfeitDef(9, CoinMode.LIGHT, 2, 4, false, 1, 0)
         val g = CounterfeitGame(d).apply(CoinAction.Weigh(setOf(0), setOf(1)))!!.apply(CoinAction.Weigh(setOf(2), setOf(3)))!!

@@ -485,7 +485,7 @@
     <string name="nm_cd_jug">Brocca %1$d: %2$d di %3$d</string>
     <string name="nm_wj_rule_closed">Le brocche non hanno tacche. Riempi, svuota o travasa per raggiungere il livello obiettivo.</string>
     <string name="nm_wj_rule_open">Riempi, svuota o travasa l’acqua per ottenere esattamente la quantità indicata come obiettivo.</string>
-    <string name="nm_wj_goal">Obiettivo</string>
+    <string name="nm_wj_goal">Obiettivo: %1$s</string>
     <string name="nm_wj_limit">Mosse: %1$d / %2$d</string>
     <string name="nm_wj_fill">Riempi</string>
     <string name="nm_wj_empty">Svuota</string>
@@ -502,9 +502,6 @@
     <string name="nm_bs_rule_hidden">La massa dell’oggetto è nascosta. Usa gli indizi ed equilibra la bilancia.</string>
     <string name="nm_bs_rule_use_all">Equilibra la bilancia usando tutti i pesi. L’oggetto pesa %1$d.</string>
     <string name="nm_bs_rule_minimal">Equilibra la bilancia (oggetto: %1$d) con meno pesi possibile, al massimo %2$d.</string>
-    <string name="nm_cc_rule_light">%1$d monete, una è falsa e più leggera. Trovala.</string>
-    <string name="nm_cc_rule_heavy">%1$d monete, una è falsa e più pesante. Trovala.</string>
-    <string name="nm_cc_rule_unknown">%1$d monete, una è falsa, più leggera o più pesante. Trovala e dì quale.</string>
     <string name="nm_cc_left">Pesate rimaste: %1$d su %2$d</string>
     <string name="nm_cc_place">Metti lo stesso numero di monete su entrambi i piatti</string>
     <string name="nm_cc_weigh">Pesa</string>
@@ -519,4 +516,20 @@
     <string name="nm_hg_time">Tempo: %1$d / %2$d min</string>
     <string name="nm_hg_advance">Al prossimo evento</string>
     <string name="nm_hg_cd">Clessidra da %1$d min</string>
+    <plurals name="nmp_cc_rule_light">
+        <item quantity="one">%d moneta: una di esse è falsa e più leggera. Trovala.</item>
+        <item quantity="many">%d di monete: una di esse è falsa e più leggera. Trovala.</item>
+        <item quantity="other">%d monete: una di esse è falsa e più leggera. Trovala.</item>
+    </plurals>
+    <plurals name="nmp_cc_rule_heavy">
+        <item quantity="one">%d moneta: una di esse è falsa e più pesante. Trovala.</item>
+        <item quantity="many">%d di monete: una di esse è falsa e più pesante. Trovala.</item>
+        <item quantity="other">%d monete: una di esse è falsa e più pesante. Trovala.</item>
+    </plurals>
+    <plurals name="nmp_cc_rule_unknown">
+        <item quantity="one">%d moneta: una di esse è falsa, più leggera o più pesante. Trovala e dì quale.</item>
+        <item quantity="many">%d di monete: una di esse è falsa, più leggera o più pesante. Trovala e dì quale.</item>
+        <item quantity="other">%d monete: una di esse è falsa, più leggera o più pesante. Trovala e dì quale.</item>
+    </plurals>
+    <string name="nm_hg_cap">%1$d min</string>
 </resources>

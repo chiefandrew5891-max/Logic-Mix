@@ -1,6 +1,17 @@
 package com.akynex.logicmix.feature.game
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -71,17 +82,15 @@ internal fun NumMechContent(state: GameUiState, mech: MechUi, actions: MechActio
     val board = NumMechBoards.boards[mech.entry.mechanic]
     val solved = state.solved
     state.visualTest?.let { t ->
-        Card {
-            Text("TEST ${t.index + 1}/${t.total} · ${t.id}", style = LogicMixTokens.typography.titleMedium, color = LogicMixTokens.colors.gold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS)) {
-                Box(Modifier.weight(1f)) { ActionButton("◀", { actions.testStep(-1) }, filled = false, enabled = t.index > 0) }
-                Box(Modifier.weight(1f)) { ActionButton("↻", actions.testRestart, filled = false) }
-                Box(Modifier.weight(1f)) { ActionButton("▶", { actions.testStep(1) }, filled = true, enabled = t.index < t.total - 1) }
-            }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            CompactButton("◀", { actions.testStep(-1) }, Modifier.width(48.dp), enabled = t.index > 0)
+            Text("TEST ${t.index + 1}/${t.total} · ${t.id}", style = LogicMixTokens.typography.bodyMedium, color = LogicMixTokens.colors.gold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            CompactButton("↻", actions.testRestart, Modifier.width(48.dp))
+            CompactButton("▶", { actions.testStep(1) }, Modifier.width(48.dp), enabled = t.index < t.total - 1)
         }
     }
-    Card {
-        Text(stringResource(R.string.nm_moves, mech.session.moves), style = LogicMixTokens.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(stringResource(R.string.nm_moves, mech.session.moves), style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // Поле неизвестной механики не показывается: такие задания в очередь не попадают.
         board?.invoke(mech.session, mech.rev, actions.act)
     }
@@ -92,10 +101,31 @@ internal fun NumMechContent(state: GameUiState, mech: MechUi, actions: MechActio
     if (solved) {
         ActionButton(stringResource(R.string.game_next), onNext, filled = true)
     } else {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS), horizontalAlignment = Alignment.CenterHorizontally) {
-            ActionButton(stringResource(R.string.nm_hint, state.hintsUsed), actions.hint, filled = false, icon = R.drawable.ic_info)
-            ActionButton(stringResource(R.string.nm_undo), actions.undo, filled = false, enabled = mech.session.canUndo)
-            ActionButton(stringResource(R.string.nm_reset), actions.reset, filled = false, enabled = mech.session.moves > 0 || mech.session.canUndo)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            CompactButton(stringResource(R.string.nm_hint, state.hintsUsed), actions.hint, Modifier.weight(1f))
+            CompactButton(stringResource(R.string.nm_undo), actions.undo, Modifier.weight(1f), enabled = mech.session.canUndo)
+            CompactButton(stringResource(R.string.nm_reset), actions.reset, Modifier.weight(1f), enabled = mech.session.moves > 0 || mech.session.canUndo)
         }
+    }
+}
+
+@Composable
+private fun CompactButton(label: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true) {
+    val colors = LogicMixTokens.colors
+    val shape = LogicMixTokens.radii.large
+    Box(
+        modifier
+            .heightIn(min = 44.dp)
+            .clip(shape)
+            .background(colors.cardBrush)
+            .border(BorderStroke(1.dp, colors.cardBorder), shape)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label, style = LogicMixTokens.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.4f),
+        )
     }
 }

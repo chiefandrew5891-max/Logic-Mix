@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
@@ -52,7 +53,7 @@ internal fun leanOf(left: Int, right: Int): Float {
 }
 
 private const val SCENE_W = 700f
-private const val SCENE_H = 360f
+private const val SCENE_H = 300f
 private const val K = 0.5f // beam and base share one scale so their hubs match
 private const val PIVOT_X = 350f
 private const val PIVOT_Y = 80f
@@ -62,9 +63,13 @@ private const val BASE_HUB_X = 255f * K
 private const val BASE_HUB_Y = 115f * K
 private const val KNOB_DX = 354f * K // distance from pivot to the hanging knob of the beam
 private const val KNOB_DY = -5f * K
-private const val PAN_SIZE = 260f
+private const val PAN_SIZE = 156f // was 260: pans with chains are 0.6x, beam and base unchanged
 private const val PAN_HANG_Y = 0.07f
-private const val ITEM_SIZE = 50f
+private const val ITEM_SIZE = 76f // was 50: objects on a pan are 1.5x
+private const val BOWL_FLOOR = 0.82f // item bottoms sink slightly below the front rim
+private const val BOWL_RIM_FRONT = 0.78f
+private const val ITEMS_W = 0.9f
+private const val ITEMS_H = 88f
 private const val MAX_TILT = 10f
 
 private class PanGeo(val topLeftX: Float, val topLeftY: Float)
@@ -77,27 +82,31 @@ private fun panGeo(angleDeg: Float, side: Int): PanGeo {
     return PanGeo(PIVOT_X + kx - PAN_SIZE / 2, PIVOT_Y + ky - PAN_SIZE * PAN_HANG_Y)
 }
 
-/** Item size shrinks when many objects share a pan, so that up to ~20 coins still fit above the bowl. */
+private const val ROW_STEP = 0.82f
+
+private fun perRow(size: Float) = max(1, (PAN_SIZE * ITEMS_W / (size * ROW_STEP)).toInt())
+
+/** Item size shrinks when many objects share a pan, so that a few weights stay large and ~20 coins still fit. */
 private fun itemSize(n: Int): Float {
     var s = ITEM_SIZE
-    while (s > 24f) {
-        val per = (PAN_SIZE * 0.8f / s).toInt()
-        val rows = (n + per - 1) / per
-        if (rows * s * 0.84f <= 150f) return s
+    while (s > 26f) {
+        val rows = (n + perRow(s) - 1) / perRow(s)
+        if (rows * s * ROW_STEP <= ITEMS_H) return s
         s -= 2f
     }
-    return 24f
+    return 26f
 }
 
-/** Centre of item [i] of [n] on a pan whose top-left corner is [g]; rows stack upwards from the bowl. */
+/** Centre of item [i] of [n] on a pan whose top-left corner is [g]; rows are centred and stack upwards from the bowl. */
 private fun itemCenter(g: PanGeo, i: Int, n: Int): Offset {
     val s = itemSize(n)
-    val per = max(1, (PAN_SIZE * 0.8f / s).toInt())
+    val per = perRow(s)
     val row = i / per
     val inRow = min(per, n - row * per)
     val col = i % per
-    val x = g.topLeftX + (PAN_SIZE - inRow * s) / 2 + col * s + s / 2
-    val y = g.topLeftY + PAN_SIZE * 0.8f - s / 2 - row * (s * 0.84f)
+    val step = if (inRow * s <= PAN_SIZE * ITEMS_W) s else PAN_SIZE * ITEMS_W / inRow
+    val x = g.topLeftX + PAN_SIZE / 2 + (col - (inRow - 1) / 2f) * step
+    val y = g.topLeftY + PAN_SIZE * BOWL_FLOOR - s / 2 - row * (s * ROW_STEP)
     return Offset(x, y)
 }
 
@@ -109,7 +118,7 @@ private fun itemCenter(g: PanGeo, i: Int, n: Int): Offset {
 @Composable
 internal fun ScalesView(
     lean: Float, left: List<PanItem>, right: List<PanItem>, highlightPans: Boolean,
-    onPan: (Int) -> Unit, onItem: (Int) -> Unit, modifier: Modifier = Modifier, description: String = "",
+    onPan: (Int) -> Unit, onItem: (key: Int, side: Int) -> Unit, modifier: Modifier = Modifier, description: String = "",
 ) {
     val base = NumArt.scaleBase(); val beam = NumArt.scaleBeam(); val pan = NumArt.scalePan()
     val angle by animateFloatAsState(lean.coerceIn(-1f, 1f) * MAX_TILT, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessLow * 1.6f), label = "beam")
@@ -144,7 +153,7 @@ internal fun ScalesView(
                         val g = panGeo(angleNow, side)
                         for (i in items.indices.reversed()) {
                             val c = itemCenter(g, i, items.size)
-                            if (abs(sx - c.x) <= itemSize(items.size) / 2 && abs(sy - c.y) <= itemSize(items.size) / 2) { onItem(items[i].key); return@detectTapGestures }
+                            if (abs(sx - c.x) <= itemSize(items.size) / 2 && abs(sy - c.y) <= itemSize(items.size) / 2) { onItem(items[i].key, side); return@detectTapGestures }
                         }
                     }
                     for (side in 1..2) {
@@ -160,8 +169,8 @@ internal fun ScalesView(
             for (side in 1..2) {
                 val g = panGeo(angle, side)
                 if (highlightPans) {
-                    drawRoundRect(violet.copy(alpha = 0.22f), Offset(g.topLeftX + 14, g.topLeftY + PAN_SIZE * 0.62f), Size(PAN_SIZE - 28, PAN_SIZE * 0.34f), CornerRadius(26f))
-                    drawRoundRect(violet.copy(alpha = 0.75f), Offset(g.topLeftX + 14, g.topLeftY + PAN_SIZE * 0.62f), Size(PAN_SIZE - 28, PAN_SIZE * 0.34f), CornerRadius(26f), style = Stroke(2.5f))
+                    drawRoundRect(violet.copy(alpha = 0.22f), Offset(g.topLeftX + 8, g.topLeftY + PAN_SIZE * 0.66f), Size(PAN_SIZE - 16, PAN_SIZE * 0.3f), CornerRadius(26f))
+                    drawRoundRect(violet.copy(alpha = 0.75f), Offset(g.topLeftX + 8, g.topLeftY + PAN_SIZE * 0.66f), Size(PAN_SIZE - 16, PAN_SIZE * 0.3f), CornerRadius(26f), style = Stroke(2.5f))
                 }
                 sprite(pan, g.topLeftX, g.topLeftY, PAN_SIZE, PAN_SIZE)
                 val items = if (side == 1) left else right
@@ -175,6 +184,10 @@ internal fun ScalesView(
                     sprite(it.sprite, c.x - s / 2, c.y - s / 2, s, s, alpha = if (it.dim) 0.7f else 1f, filter = dimFilter)
                     if (it.selected) drawCircle(violet, s * 0.56f, c, style = Stroke(3f))
                     centredText(measurer, it.label, c.x, c.y + s * 0.06f, TextStyle(fontSize = (s * 0.34f).toSp(), fontWeight = FontWeight.Bold), Color.White, s * 0.9f)
+                }
+                // the front rim of the bowl covers the lower edge of the objects
+                clipRect(g.topLeftX, g.topLeftY + PAN_SIZE * BOWL_RIM_FRONT, g.topLeftX + PAN_SIZE, g.topLeftY + PAN_SIZE) {
+                    sprite(pan, g.topLeftX, g.topLeftY, PAN_SIZE, PAN_SIZE)
                 }
             }
             rotate(angle, Offset(PIVOT_X, PIVOT_Y)) {

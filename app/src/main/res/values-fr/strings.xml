@@ -485,7 +485,7 @@
     <string name="nm_cd_jug">Pichet %1$d : %2$d sur %3$d</string>
     <string name="nm_wj_rule_closed">Les pichets n’ont pas de graduations. Remplissez, videz ou versez pour atteindre le niveau cible.</string>
     <string name="nm_wj_rule_open">Remplissez, videz ou versez l’eau pour obtenir exactement la quantité indiquée comme objectif.</string>
-    <string name="nm_wj_goal">Objectif</string>
+    <string name="nm_wj_goal">Objectif: %1$s</string>
     <string name="nm_wj_limit">Coups : %1$d / %2$d</string>
     <string name="nm_wj_fill">Remplir</string>
     <string name="nm_wj_empty">Vider</string>
@@ -502,9 +502,6 @@
     <string name="nm_bs_rule_hidden">La masse de l’objet est cachée. Utilisez les indices et équilibrez la balance.</string>
     <string name="nm_bs_rule_use_all">Équilibrez la balance en utilisant tous les poids. L’objet pèse %1$d.</string>
     <string name="nm_bs_rule_minimal">Équilibrez la balance (objet : %1$d) avec le moins de poids possible, au maximum %2$d.</string>
-    <string name="nm_cc_rule_light">%1$d pièces, une est fausse et plus légère. Trouvez-la.</string>
-    <string name="nm_cc_rule_heavy">%1$d pièces, une est fausse et plus lourde. Trouvez-la.</string>
-    <string name="nm_cc_rule_unknown">%1$d pièces, une est fausse, plus légère ou plus lourde. Trouvez-la et dites laquelle.</string>
     <string name="nm_cc_left">Pesées restantes : %1$d sur %2$d</string>
     <string name="nm_cc_place">Placez le même nombre de pièces sur chaque plateau</string>
     <string name="nm_cc_weigh">Peser</string>
@@ -519,4 +516,20 @@
     <string name="nm_hg_time">Temps : %1$d / %2$d min</string>
     <string name="nm_hg_advance">À l’événement suivant</string>
     <string name="nm_hg_cd">Sablier de %1$d min</string>
+    <plurals name="nmp_cc_rule_light">
+        <item quantity="one">%d pièce : une d’elles est fausse et plus légère. Trouvez-la.</item>
+        <item quantity="many">%d de pièces : une d’elles est fausse et plus légère. Trouvez-la.</item>
+        <item quantity="other">%d pièces : une d’elles est fausse et plus légère. Trouvez-la.</item>
+    </plurals>
+    <plurals name="nmp_cc_rule_heavy">
+        <item quantity="one">%d pièce : une d’elles est fausse et plus lourde. Trouvez-la.</item>
+        <item quantity="many">%d de pièces : une d’elles est fausse et plus lourde. Trouvez-la.</item>
+        <item quantity="other">%d pièces : une d’elles est fausse et plus lourde. Trouvez-la.</item>
+    </plurals>
+    <plurals name="nmp_cc_rule_unknown">
+        <item quantity="one">%d pièce : une d’elles est fausse, plus légère ou plus lourde. Trouvez-la et dites laquelle.</item>
+        <item quantity="many">%d de pièces : une d’elles est fausse, plus légère ou plus lourde. Trouvez-la et dites laquelle.</item>
+        <item quantity="other">%d pièces : une d’elles est fausse, plus légère ou plus lourde. Trouvez-la et dites laquelle.</item>
+    </plurals>
+    <string name="nm_hg_cap">%1$d min</string>
 </resources>

@@ -51,8 +51,8 @@ private object BackdropBitmapCache {
  * and reports its [ScrollState] to the enclosing [LogicMixScreen] so the backdrop can follow proportionally.
  */
 @Composable
-fun Modifier.backdropVerticalScroll(): Modifier {
-    val scroll = rememberScrollState()
+fun Modifier.backdropVerticalScroll(resetKey: Any? = null): Modifier {
+    val scroll = androidx.compose.runtime.key(resetKey) { rememberScrollState() }
     val holder = LocalBackdropScroll.current
     DisposableEffect(holder, scroll) {
         holder?.state = scroll

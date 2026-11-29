@@ -484,7 +484,7 @@
     <string name="nm_cd_jug">Krug %1$d: %2$d von %3$d</string>
     <string name="nm_wj_rule_closed">Die Krüge haben keine Markierungen. Fülle, leere oder gieße um, bis der Zielstand erreicht ist.</string>
     <string name="nm_wj_rule_open">Fülle, leere oder gieße Wasser um, bis genau die Zielmenge erreicht ist.</string>
-    <string name="nm_wj_goal">Ziel</string>
+    <string name="nm_wj_goal">Ziel: %1$s</string>
     <string name="nm_wj_limit">Züge: %1$d / %2$d</string>
     <string name="nm_wj_fill">Füllen</string>
     <string name="nm_wj_empty">Leeren</string>
@@ -501,9 +501,6 @@
     <string name="nm_bs_rule_hidden">Die Masse des Gegenstands ist verborgen. Nutze die Hinweise und gleiche die Waage aus.</string>
     <string name="nm_bs_rule_use_all">Gleiche die Waage aus und nutze alle Gewichte. Der Gegenstand wiegt %1$d.</string>
     <string name="nm_bs_rule_minimal">Gleiche die Waage aus (Gegenstand: %1$d) mit möglichst wenigen Gewichten, höchstens %2$d.</string>
-    <string name="nm_cc_rule_light">%1$d Münzen, eine ist falsch und leichter. Finde sie.</string>
-    <string name="nm_cc_rule_heavy">%1$d Münzen, eine ist falsch und schwerer. Finde sie.</string>
-    <string name="nm_cc_rule_unknown">%1$d Münzen, eine ist falsch, leichter oder schwerer. Finde sie und nenne die Richtung.</string>
     <string name="nm_cc_left">Wägungen übrig: %1$d von %2$d</string>
     <string name="nm_cc_place">Lege auf beide Schalen gleich viele Münzen</string>
     <string name="nm_cc_weigh">Wiegen</string>
@@ -518,4 +515,17 @@
     <string name="nm_hg_time">Zeit: %1$d / %2$d Min.</string>
     <string name="nm_hg_advance">Zum nächsten Ereignis</string>
     <string name="nm_hg_cd">Sanduhr, %1$d Min.</string>
+    <plurals name="nmp_cc_rule_light">
+        <item quantity="one">%d Münze: eine davon ist falsch und leichter. Finde sie.</item>
+        <item quantity="other">%d Münzen: eine davon ist falsch und leichter. Finde sie.</item>
+    </plurals>
+    <plurals name="nmp_cc_rule_heavy">
+        <item quantity="one">%d Münze: eine davon ist falsch und schwerer. Finde sie.</item>
+        <item quantity="other">%d Münzen: eine davon ist falsch und schwerer. Finde sie.</item>
+    </plurals>
+    <plurals name="nmp_cc_rule_unknown">
+        <item quantity="one">%d Münze: eine davon ist falsch, leichter oder schwerer. Finde sie und nenne die Richtung.</item>
+        <item quantity="other">%d Münzen: eine davon ist falsch, leichter oder schwerer. Finde sie und nenne die Richtung.</item>
+    </plurals>
+    <string name="nm_hg_cap">%1$d Min.</string>
 </resources>

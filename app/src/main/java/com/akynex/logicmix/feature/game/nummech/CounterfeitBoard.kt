@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -42,8 +43,9 @@ internal fun CounterfeitBoard(session: NumMechSession, rev: Int, act: ((NumMechS
     val coin = NumArt.coin(); val glow = NumArt.coinGlow()
     val colors = LogicMixTokens.colors
     val feedback = LocalUiFeedback.current
-    var onLeft by remember(def) { mutableStateOf(emptySet<Int>()) }
-    var onRight by remember(def) { mutableStateOf(emptySet<Int>()) }
+    // the placement lives in the game state (saved with the session); it is not a move and not a weighing
+    val onLeft = game.draft.first
+    val onRight = game.draft.second
     var selected by remember(def) { mutableStateOf<Int?>(null) }
     // the scale shows the domain result only while the placement equals the newest weighing
     val shown = game.weighings.lastOrNull()?.takeIf { it.first == onLeft && it.second == onRight }?.third
@@ -54,8 +56,9 @@ internal fun CounterfeitBoard(session: NumMechSession, rev: Int, act: ((NumMechS
         glow = if (game.solved && c == def.hiddenCoin) glow else null)
 
     fun put(c: Int, pan: Int) {
-        onLeft = onLeft - c; onRight = onRight - c
-        if (pan == 1) onLeft = onLeft + c else if (pan == 2) onRight = onRight + c
+        val l = if (pan == 1) onLeft + c else onLeft - c
+        val r = if (pan == 2) onRight + c else onRight - c
+        act { it.typed<CoinAction, CounterfeitGame>().act(CoinAction.Arrange(l, r)) }
     }
 
     val lean = when (shown) { 1 -> -0.6f; -1 -> 0.6f; else -> 0f }
@@ -63,7 +66,7 @@ internal fun CounterfeitBoard(session: NumMechSession, rev: Int, act: ((NumMechS
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            stringResource(when (def.mode) { CoinMode.LIGHT -> R.string.nm_cc_rule_light; CoinMode.HEAVY -> R.string.nm_cc_rule_heavy; CoinMode.UNKNOWN -> R.string.nm_cc_rule_unknown }, def.n),
+            pluralStringResource(when (def.mode) { CoinMode.LIGHT -> R.plurals.nmp_cc_rule_light; CoinMode.HEAVY -> R.plurals.nmp_cc_rule_heavy; CoinMode.UNKNOWN -> R.plurals.nmp_cc_rule_unknown }, def.n, def.n),
             style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
         )
         Text(stringResource(R.string.nm_cc_left, game.remaining.coerceAtLeast(0), def.maxWeighings), style = LogicMixTokens.typography.titleMedium, color = colors.gold)
@@ -72,7 +75,14 @@ internal fun CounterfeitBoard(session: NumMechSession, rev: Int, act: ((NumMechS
             left = onLeft.sorted().map { item(it, 1) }, right = onRight.sorted().map { item(it, 2) },
             highlightPans = sel != null && !locked,
             onPan = { side -> if (sel != null && !locked) { put(sel, side); selected = null } },
-            onItem = { c -> if (!locked) { feedback.tap(); if (c in onLeft || c in onRight) put(c, 0) else selected = if (selected == c) null else c } },
+            onItem = { c, side ->
+                if (!locked) {
+                    feedback.tap()
+                    // a selected coin goes to the tapped pan even if the tap lands on a coin already lying there
+                    if (sel != null && sel != c && (if (side == 1) sel !in onLeft else sel !in onRight)) { put(sel, side); selected = null }
+                    else if (c in onLeft || c in onRight) put(c, 0)
+                }
+            },
             modifier = Modifier.widthIn(max = 520.dp), description = stringResource(resultRes),
         )
         Text(stringResource(resultRes), style = LogicMixTokens.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)

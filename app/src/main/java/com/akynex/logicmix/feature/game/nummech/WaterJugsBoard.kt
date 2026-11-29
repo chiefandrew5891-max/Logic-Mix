@@ -134,14 +134,16 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
     val res = androidx.compose.ui.platform.LocalContext.current.resources
     val description = (0 until n).joinToString(". ") { res.getString(R.string.nm_cd_jug, it + 1, levels[it], def.caps[it]) }
     val density = LocalDensity.current
+    val goals = def.goal.withIndex().filter { it.value != null }
+    val goalText = if (goals.size == 1) "${goals[0].value} $unit" else goals.joinToString(" · ") { "${it.index + 1}: ${it.value} $unit" }
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             stringResource(if (def.closed) R.string.nm_wj_rule_closed else R.string.nm_wj_rule_open),
             style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
         )
         Text(
-            stringResource(R.string.nm_wj_goal),
+            stringResource(R.string.nm_wj_goal, goalText),
             style = LogicMixTokens.typography.titleMedium, color = colors.gold, textAlign = TextAlign.Center,
         )
         def.maxMoves?.let {
@@ -151,7 +153,7 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
             val w = minOf(maxWidth, 520.dp)
             val slot = w / n
             val jugW = minOf(slot * 0.9f, 150.dp)
-            val h = jugW * 1.5f + 74.dp
+            val h = jugW * 1.5f + 52.dp
             Canvas(
                 Modifier
                     .widthIn(max = w).fillMaxWidth().height(h)
@@ -219,21 +221,18 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
                             c.restore()
                         }
                         sprite(body, r.left, r.top, r.width, r.height)
-                        sprite(ticks, r.left, r.top, r.width, r.height, alpha = 0.8f)
+                        if (!def.closed) sprite(ticks, r.left, r.top, r.width, r.height, alpha = 0.8f)
                         // target mark
                         def.goal[i]?.let { g ->
                             val gy = r.top + r.height * (FILL_BOTTOM - (g.toFloat() / def.caps[i]) * (FILL_BOTTOM - FILL_TOP))
                             val x0 = r.left + r.width * 0.17f; val x1 = r.left + r.width * 0.71f
                             drawLine(Gold, Offset(x0, gy), Offset(x1, gy), strokeWidth = 3f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 7f)))
-                            centredText(measurer, "→ $g", r.right - r.width * 0.04f, gy - r.width * 0.09f, TextStyle(fontSize = (r.width * 0.11f).toSp(), fontWeight = FontWeight.Bold), Gold, r.width)
                         }
                         if (def.goal[i] != null && def.goal[i] == levels[i] && p >= 1f) {
                             drawRoundRect(Gold, r.topLeft - Offset(4f, 4f), Size(r.width + 8f, r.height + 8f), CornerRadius(20f), style = Stroke(3f))
                         }
-                        val shownVol = Math.round(levelAt(i)).toString()
-                        centredText(measurer, shownVol, r.center.x - r.width * 0.02f, r.top + r.height * 0.55f, TextStyle(fontSize = (r.width * 0.24f).toSp(), fontWeight = FontWeight.Bold), Color.White, r.width)
                     }
-                    centredText(measurer, "${def.caps[i]} $unit", r.center.x, size.height - 14f, TextStyle(fontSize = (baseW * 0.13f).toSp(), fontWeight = FontWeight.SemiBold), if (selected == i) violet else Color(0xFFE6ECFF), slotPx)
+                    centredText(measurer, "${Math.round(levelAt(i))} / ${def.caps[i]} $unit", r.center.x, size.height - 14f, TextStyle(fontSize = (baseW * 0.13f).toSp(), fontWeight = FontWeight.SemiBold), if (selected == i) violet else Color(0xFFE6ECFF), slotPx)
                 }
                 // streams
                 val strokeW = baseW * 0.05f

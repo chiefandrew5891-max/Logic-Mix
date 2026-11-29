@@ -80,7 +80,14 @@ internal fun BalanceScalesBoard(session: NumMechSession, rev: Int, act: ((NumMec
         ScalesView(
             lean = lean, left = left, right = right, highlightPans = sel != null && !locked,
             onPan = { side -> sel?.let { place(it, side) } },
-            onItem = { key -> if (key >= 0 && !locked) { feedback.tap(); selected = if (selected == key) null else key } },
+            onItem = { key, side ->
+                if (!locked) {
+                    feedback.tap()
+                    // with a weight selected, a tap on a pan puts it there even if it lands on another object
+                    if (sel != null && sel != key && assign[sel] != side) place(sel, side)
+                    else if (key >= 0) selected = if (selected == key) null else key
+                }
+            },
             modifier = Modifier.widthIn(max = 520.dp),
             description = stringResource(statusRes),
         )
