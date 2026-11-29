@@ -1,0 +1,38 @@
+package com.akynex.logicmix.domain.matchstick
+
+object ShapeTaskTable {
+    val tasks: List<ShapeTask> = listOf(
+        ShapeTask(ShapeKind.FLIP_X, "chair"),
+        ShapeTask(ShapeKind.FLIP_Y, "house"),
+        ShapeTask(ShapeKind.FLIP_X, "ship"),
+        ShapeTask(ShapeKind.FLIP_X, "fish"),
+        ShapeTask(ShapeKind.FLIP_X, "fish3"),
+        ShapeTask(ShapeKind.FLIP_X, "car"),
+        ShapeTask(ShapeKind.FLIP_Y, "table"),
+        ShapeTask(ShapeKind.FLIP_Y, "pyramid"),
+        ShapeTask(ShapeKind.FLIP_X, "giraffe"),
+        ShapeTask(ShapeKind.FLIP_X, "dog"),
+        ShapeTask(ShapeKind.FLIP_X, "donkey"),
+        ShapeTask(ShapeKind.FLIP_X, "cat"),
+        ShapeTask(ShapeKind.FLIP_X, "bird"),
+        ShapeTask(ShapeKind.FLIP_X, "arrow"),
+        ShapeTask(ShapeKind.FLIP_X, "key"),
+        ShapeTask(ShapeKind.FLIP_Y, "bridge"),
+        ShapeTask(ShapeKind.FLIP_X, "stairs"),
+        ShapeTask(ShapeKind.TURN, "key"),
+        ShapeTask(ShapeKind.TURN, "stairs"),
+        ShapeTask(ShapeKind.TURN, "house"),
+        ShapeTask(ShapeKind.FLIP_Y, "chair"),
+        ShapeTask(ShapeKind.FLIP_Y, "car"),
+        ShapeTask(ShapeKind.FLIP_Y, "fish"),
+        ShapeTask(ShapeKind.FLIP_Y, "dog"),
+        ShapeTask(ShapeKind.FLIP_Y, "giraffe"),
+        ShapeTask(ShapeKind.TURN, "chair"),
+        ShapeTask(ShapeKind.TURN, "table"),
+        ShapeTask(ShapeKind.TURN, "pyramid"),
+        ShapeTask(ShapeKind.FLIP_X, "umbrella"),
+        ShapeTask(ShapeKind.FLIP_Y, "donkey"),
+        ShapeTask(ShapeKind.CHERRY, "glass"),
+        ShapeTask(ShapeKind.MORPH, "hexagon", "rhombus"),
+    )
+}

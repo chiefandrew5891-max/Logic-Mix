@@ -432,4 +432,31 @@
     <string name="mf_now_sq">Квадратів зараз: %1$d</string>
     <string name="mf_now_tr">Трикутників зараз: %1$d</string>
     <string name="mf_solved">Фігуру складено!</string>
+    <!-- Matchsticks: recognisable shapes -->
+    <string name="sh_goal_flip_x">%1$s — зробіть так, щоб дивився в інший бік (дзеркально зліва направо), перекладаючи сірники. Ходів: %2$d. Перетягніть сірник на вільне місце.</string>
+    <string name="sh_goal_flip_y">%1$s — переверніть догори дриґом, перекладаючи сірники. Ходів: %2$d. Перетягніть сірник на вільне місце.</string>
+    <string name="sh_goal_turn">%1$s — покладіть на бік (чверть оберту), перекладаючи сірники. Ходів: %2$d. Перетягніть сірник на вільне місце.</string>
+    <string name="sh_goal_cherry">%1$s — переставте сірники так, щоб вишенька опинилася поза келихом; сама вишенька не рухається. Ходів: %2$d.</string>
+    <string name="sh_goal_morph">%1$s → %2$s: перетворіть першу фігуру на другу, перекладаючи сірники. Ходів: %3$d.</string>
+    <string name="sh_goal_roman">Виправте рівність, записану римськими цифрами, перекладаючи сірники. Ходів: %1$d. Перетягніть сірник на вільне місце.</string>
+    <string name="sh_chair">Стілець</string>
+    <string name="sh_table">Стіл</string>
+    <string name="sh_stairs">Сходи</string>
+    <string name="sh_house">Будиночок</string>
+    <string name="sh_ship">Кораблик</string>
+    <string name="sh_car">Машина</string>
+    <string name="sh_key">Ключ</string>
+    <string name="sh_bridge">Міст</string>
+    <string name="sh_pyramid">Піраміда</string>
+    <string name="sh_umbrella">Парасолька</string>
+    <string name="sh_fish">Рибка</string>
+    <string name="sh_giraffe">Жираф</string>
+    <string name="sh_dog">Собака</string>
+    <string name="sh_donkey">Ослик</string>
+    <string name="sh_cat">Кішка</string>
+    <string name="sh_bird">Птах</string>
+    <string name="sh_arrow">Стрілка</string>
+    <string name="sh_rhombus">Ромб</string>
+    <string name="sh_hexagon">Шестикутник</string>
+    <string name="sh_glass">Келих із вишенькою</string>
 </resources>

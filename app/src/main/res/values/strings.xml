@@ -430,4 +430,31 @@
     <string name="mf_now_sq">Squares now: %1$d</string>
     <string name="mf_now_tr">Triangles now: %1$d</string>
     <string name="mf_solved">Figure solved!</string>
+    <!-- Matchsticks: recognisable shapes -->
+    <string name="sh_goal_flip_x">%1$s — make it face the other way (left–right mirror image) by moving matches. Moves: %2$d. Drag a match to an empty spot.</string>
+    <string name="sh_goal_flip_y">%1$s — turn it upside down by moving matches. Moves: %2$d. Drag a match to an empty spot.</string>
+    <string name="sh_goal_turn">%1$s — turn it onto its side (a quarter turn) by moving matches. Moves: %2$d. Drag a match to an empty spot.</string>
+    <string name="sh_goal_cherry">%1$s — move matches so the cherry ends up outside the glass; the cherry itself stays put. Moves: %2$d.</string>
+    <string name="sh_goal_morph">%1$s → %2$s: turn the first figure into the second by moving matches. Moves: %3$d.</string>
+    <string name="sh_goal_roman">Fix the equation written in Roman numerals by moving matches. Moves: %1$d. Drag a match to an empty spot.</string>
+    <string name="sh_chair">Chair</string>
+    <string name="sh_table">Table</string>
+    <string name="sh_stairs">Stairs</string>
+    <string name="sh_house">House</string>
+    <string name="sh_ship">Boat</string>
+    <string name="sh_car">Car</string>
+    <string name="sh_key">Key</string>
+    <string name="sh_bridge">Bridge</string>
+    <string name="sh_pyramid">Pyramid</string>
+    <string name="sh_umbrella">Umbrella</string>
+    <string name="sh_fish">Fish</string>
+    <string name="sh_giraffe">Giraffe</string>
+    <string name="sh_dog">Dog</string>
+    <string name="sh_donkey">Donkey</string>
+    <string name="sh_cat">Cat</string>
+    <string name="sh_bird">Bird</string>
+    <string name="sh_arrow">Arrow</string>
+    <string name="sh_rhombus">Rhombus</string>
+    <string name="sh_hexagon">Hexagon</string>
+    <string name="sh_glass">Glass with a cherry</string>
 </resources>

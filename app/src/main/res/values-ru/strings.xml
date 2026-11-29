@@ -432,4 +432,31 @@
     <string name="mf_now_sq">Квадратов сейчас: %1$d</string>
     <string name="mf_now_tr">Треугольников сейчас: %1$d</string>
     <string name="mf_solved">Фигура готова!</string>
+    <!-- Matchsticks: recognisable shapes -->
+    <string name="sh_goal_flip_x">%1$s — заставьте смотреть в другую сторону (зеркально слева направо), перекладывая спички. Ходов: %2$d. Перетащите спичку на свободное место.</string>
+    <string name="sh_goal_flip_y">%1$s — переверните вверх ногами, перекладывая спички. Ходов: %2$d. Перетащите спичку на свободное место.</string>
+    <string name="sh_goal_turn">%1$s — положите на бок (поворот на четверть оборота), перекладывая спички. Ходов: %2$d. Перетащите спичку на свободное место.</string>
+    <string name="sh_goal_cherry">%1$s — переложите спички так, чтобы вишенка оказалась снаружи бокала; сама вишенка не двигается. Ходов: %2$d.</string>
+    <string name="sh_goal_morph">%1$s → %2$s: превратите первую фигуру во вторую, перекладывая спички. Ходов: %3$d.</string>
+    <string name="sh_goal_roman">Исправьте равенство, записанное римскими цифрами, перекладывая спички. Ходов: %1$d. Перетащите спичку на свободное место.</string>
+    <string name="sh_chair">Стул</string>
+    <string name="sh_table">Стол</string>
+    <string name="sh_stairs">Лестница</string>
+    <string name="sh_house">Домик</string>
+    <string name="sh_ship">Кораблик</string>
+    <string name="sh_car">Машина</string>
+    <string name="sh_key">Ключ</string>
+    <string name="sh_bridge">Мост</string>
+    <string name="sh_pyramid">Пирамида</string>
+    <string name="sh_umbrella">Зонтик</string>
+    <string name="sh_fish">Рыбка</string>
+    <string name="sh_giraffe">Жираф</string>
+    <string name="sh_dog">Собака</string>
+    <string name="sh_donkey">Ослик</string>
+    <string name="sh_cat">Кошка</string>
+    <string name="sh_bird">Птица</string>
+    <string name="sh_arrow">Стрелка</string>
+    <string name="sh_rhombus">Ромб</string>
+    <string name="sh_hexagon">Шестиугольник</string>
+    <string name="sh_glass">Бокал с вишенкой</string>
 </resources>

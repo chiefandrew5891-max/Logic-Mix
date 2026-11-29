@@ -431,4 +431,31 @@
     <string name="mf_now_sq">Carrés actuels : %1$d</string>
     <string name="mf_now_tr">Triangles actuels : %1$d</string>
     <string name="mf_solved">Figure résolue !</string>
+    <!-- Matchsticks: recognisable shapes -->
+    <string name="sh_goal_flip_x">%1$s — faites-le regarder de l\'autre côté (image miroir gauche–droite) en déplaçant des allumettes. Coups : %2$d. Faites glisser une allumette vers un emplacement libre.</string>
+    <string name="sh_goal_flip_y">%1$s — retournez-le à l\'envers en déplaçant des allumettes. Coups : %2$d. Faites glisser une allumette vers un emplacement libre.</string>
+    <string name="sh_goal_turn">%1$s — couchez-le sur le côté (quart de tour) en déplaçant des allumettes. Coups : %2$d. Faites glisser une allumette vers un emplacement libre.</string>
+    <string name="sh_goal_cherry">%1$s — déplacez des allumettes pour que la cerise se retrouve hors du verre ; la cerise ne bouge pas. Coups : %2$d.</string>
+    <string name="sh_goal_morph">%1$s → %2$s : transformez la première figure en la seconde en déplaçant des allumettes. Coups : %3$d.</string>
+    <string name="sh_goal_roman">Corrigez l\'égalité écrite en chiffres romains en déplaçant des allumettes. Coups : %1$d. Faites glisser une allumette vers un emplacement libre.</string>
+    <string name="sh_chair">Chaise</string>
+    <string name="sh_table">Table</string>
+    <string name="sh_stairs">Escalier</string>
+    <string name="sh_house">Maison</string>
+    <string name="sh_ship">Bateau</string>
+    <string name="sh_car">Voiture</string>
+    <string name="sh_key">Clé</string>
+    <string name="sh_bridge">Pont</string>
+    <string name="sh_pyramid">Pyramide</string>
+    <string name="sh_umbrella">Parapluie</string>
+    <string name="sh_fish">Poisson</string>
+    <string name="sh_giraffe">Girafe</string>
+    <string name="sh_dog">Chien</string>
+    <string name="sh_donkey">Âne</string>
+    <string name="sh_cat">Chat</string>
+    <string name="sh_bird">Oiseau</string>
+    <string name="sh_arrow">Flèche</string>
+    <string name="sh_rhombus">Losange</string>
+    <string name="sh_hexagon">Hexagone</string>
+    <string name="sh_glass">Verre avec une cerise</string>
 </resources>

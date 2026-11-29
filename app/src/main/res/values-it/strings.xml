@@ -431,4 +431,31 @@
     <string name="mf_now_sq">Quadrati ora: %1$d</string>
     <string name="mf_now_tr">Triangoli ora: %1$d</string>
     <string name="mf_solved">Figura risolta!</string>
+    <!-- Matchsticks: recognisable shapes -->
+    <string name="sh_goal_flip_x">%1$s — fallo guardare dall\'altra parte (immagine speculare sinistra–destra) spostando dei fiammiferi. Mosse: %2$d. Trascina un fiammifero in uno spazio libero.</string>
+    <string name="sh_goal_flip_y">%1$s — capovolgilo spostando dei fiammiferi. Mosse: %2$d. Trascina un fiammifero in uno spazio libero.</string>
+    <string name="sh_goal_turn">%1$s — mettilo su un lato (quarto di giro) spostando dei fiammiferi. Mosse: %2$d. Trascina un fiammifero in uno spazio libero.</string>
+    <string name="sh_goal_cherry">%1$s — sposta dei fiammiferi in modo che la ciliegia finisca fuori dal bicchiere; la ciliegia non si muove. Mosse: %2$d.</string>
+    <string name="sh_goal_morph">%1$s → %2$s: trasforma la prima figura nella seconda spostando dei fiammiferi. Mosse: %3$d.</string>
+    <string name="sh_goal_roman">Correggi l\'uguaglianza scritta in numeri romani spostando dei fiammiferi. Mosse: %1$d. Trascina un fiammifero in uno spazio libero.</string>
+    <string name="sh_chair">Sedia</string>
+    <string name="sh_table">Tavolo</string>
+    <string name="sh_stairs">Scala</string>
+    <string name="sh_house">Casa</string>
+    <string name="sh_ship">Barca</string>
+    <string name="sh_car">Auto</string>
+    <string name="sh_key">Chiave</string>
+    <string name="sh_bridge">Ponte</string>
+    <string name="sh_pyramid">Piramide</string>
+    <string name="sh_umbrella">Ombrello</string>
+    <string name="sh_fish">Pesce</string>
+    <string name="sh_giraffe">Giraffa</string>
+    <string name="sh_dog">Cane</string>
+    <string name="sh_donkey">Asino</string>
+    <string name="sh_cat">Gatto</string>
+    <string name="sh_bird">Uccello</string>
+    <string name="sh_arrow">Freccia</string>
+    <string name="sh_rhombus">Rombo</string>
+    <string name="sh_hexagon">Esagono</string>
+    <string name="sh_glass">Bicchiere con ciliegia</string>
 </resources>

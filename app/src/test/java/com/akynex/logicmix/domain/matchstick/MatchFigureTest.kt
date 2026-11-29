@@ -53,14 +53,18 @@ class MatchFigureTest {
     }
 
     @Test fun scheduleKeepsEveryEquationAndMixesFiguresFromTheStart() {
-        assertEquals(MatchPuzzles.COUNT + FigurePuzzles.COUNT, MatchLevels.total)
+        assertEquals(MatchPuzzles.COUNT + FigurePuzzles.COUNT + ShapeLibrary.COUNT, MatchLevels.total)
         val ids = (0 until MatchLevels.total).map { MatchLevels.levelId(it) }
         assertEquals(ids.size, ids.toSet().size)
         assertTrue((1..MatchPuzzles.COUNT).all { "matchstick-$it" in ids })
+        assertTrue((1..FigurePuzzles.COUNT).all { "matchfig-$it" in ids })
+        assertTrue((1..ShapeLibrary.COUNT).all { "matchshape-$it" in ids })
         assertTrue(MatchLevels.levelAt(0) is MatchLevel.Figure)
         assertTrue(MatchLevels.levelAt(1) is MatchLevel.Equation)
-        val first100 = ids.take(100)
-        assertEquals(70, first100.count { it.startsWith("matchfig-") })
+        val first10 = ids.take(10)
+        assertEquals(3, first10.count { it.startsWith("matchfig-") })
+        assertEquals(3, first10.count { it.startsWith("matchstick-") })
+        assertEquals(4, first10.count { it.startsWith("matchshape-") })
         assertNotNull(MatchLevels.firstUnsolvedPosition(emptySet()))
         assertEquals(null, MatchLevels.firstUnsolvedPosition(ids.toSet()))
         // earlier equation progress is respected

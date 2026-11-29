@@ -170,6 +170,7 @@ private fun MatchstickScreen(state: MatchUiState, onBack: () -> Unit, vm: Matchs
                 Card { Text(stringResource(R.string.match_all_done), color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center) }
             }
             if (state.fig != null) FigureContent(state, state.fig, vm)
+            if (state.shape != null) ShapeContent(state, state.shape, vm)
             if (game != null) {
                 Text(
                     stringResource(R.string.match_instruction, game.puzzle.maxMoves),

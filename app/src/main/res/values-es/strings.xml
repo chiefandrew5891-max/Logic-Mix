@@ -431,4 +431,31 @@
     <string name="mf_now_sq">Cuadrados ahora: %1$d</string>
     <string name="mf_now_tr">Triángulos ahora: %1$d</string>
     <string name="mf_solved">¡Figura resuelta!</string>
+    <!-- Matchsticks: recognisable shapes -->
+    <string name="sh_goal_flip_x">%1$s — haz que mire hacia el otro lado (imagen especular izquierda–derecha) moviendo cerillas. Movimientos: %2$d. Arrastra una cerilla a un hueco libre.</string>
+    <string name="sh_goal_flip_y">%1$s — ponlo boca abajo moviendo cerillas. Movimientos: %2$d. Arrastra una cerilla a un hueco libre.</string>
+    <string name="sh_goal_turn">%1$s — colócalo de lado (giro de un cuarto) moviendo cerillas. Movimientos: %2$d. Arrastra una cerilla a un hueco libre.</string>
+    <string name="sh_goal_cherry">%1$s — mueve cerillas para que la cereza quede fuera de la copa; la cereza no se mueve. Movimientos: %2$d.</string>
+    <string name="sh_goal_morph">%1$s → %2$s: convierte la primera figura en la segunda moviendo cerillas. Movimientos: %3$d.</string>
+    <string name="sh_goal_roman">Corrige la igualdad escrita en números romanos moviendo cerillas. Movimientos: %1$d. Arrastra una cerilla a un hueco libre.</string>
+    <string name="sh_chair">Silla</string>
+    <string name="sh_table">Mesa</string>
+    <string name="sh_stairs">Escalera</string>
+    <string name="sh_house">Casa</string>
+    <string name="sh_ship">Barco</string>
+    <string name="sh_car">Coche</string>
+    <string name="sh_key">Llave</string>
+    <string name="sh_bridge">Puente</string>
+    <string name="sh_pyramid">Pirámide</string>
+    <string name="sh_umbrella">Paraguas</string>
+    <string name="sh_fish">Pez</string>
+    <string name="sh_giraffe">Jirafa</string>
+    <string name="sh_dog">Perro</string>
+    <string name="sh_donkey">Burro</string>
+    <string name="sh_cat">Gato</string>
+    <string name="sh_bird">Pájaro</string>
+    <string name="sh_arrow">Flecha</string>
+    <string name="sh_rhombus">Rombo</string>
+    <string name="sh_hexagon">Hexágono</string>
+    <string name="sh_glass">Copa con cereza</string>
 </resources>

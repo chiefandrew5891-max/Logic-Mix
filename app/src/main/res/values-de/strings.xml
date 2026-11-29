@@ -430,4 +430,31 @@
     <string name="mf_now_sq">Quadrate jetzt: %1$d</string>
     <string name="mf_now_tr">Dreiecke jetzt: %1$d</string>
     <string name="mf_solved">Figur gelöst!</string>
+    <!-- Matchsticks: recognisable shapes -->
+    <string name="sh_goal_flip_x">%1$s — lass es in die andere Richtung blicken (Spiegelbild links–rechts), indem du Streichhölzer verschiebst. Züge: %2$d. Ziehe ein Streichholz auf einen freien Platz.</string>
+    <string name="sh_goal_flip_y">%1$s — stelle es auf den Kopf, indem du Streichhölzer verschiebst. Züge: %2$d. Ziehe ein Streichholz auf einen freien Platz.</string>
+    <string name="sh_goal_turn">%1$s — lege es auf die Seite (Vierteldrehung), indem du Streichhölzer verschiebst. Züge: %2$d. Ziehe ein Streichholz auf einen freien Platz.</string>
+    <string name="sh_goal_cherry">%1$s — verschiebe Streichhölzer, sodass die Kirsche außerhalb des Glases liegt; die Kirsche selbst bleibt liegen. Züge: %2$d.</string>
+    <string name="sh_goal_morph">%1$s → %2$s: Forme die erste Figur in die zweite um, indem du Streichhölzer verschiebst. Züge: %3$d.</string>
+    <string name="sh_goal_roman">Korrigiere die Gleichung in römischen Ziffern, indem du Streichhölzer verschiebst. Züge: %1$d. Ziehe ein Streichholz auf einen freien Platz.</string>
+    <string name="sh_chair">Stuhl</string>
+    <string name="sh_table">Tisch</string>
+    <string name="sh_stairs">Treppe</string>
+    <string name="sh_house">Haus</string>
+    <string name="sh_ship">Boot</string>
+    <string name="sh_car">Auto</string>
+    <string name="sh_key">Schlüssel</string>
+    <string name="sh_bridge">Brücke</string>
+    <string name="sh_pyramid">Pyramide</string>
+    <string name="sh_umbrella">Regenschirm</string>
+    <string name="sh_fish">Fisch</string>
+    <string name="sh_giraffe">Giraffe</string>
+    <string name="sh_dog">Hund</string>
+    <string name="sh_donkey">Esel</string>
+    <string name="sh_cat">Katze</string>
+    <string name="sh_bird">Vogel</string>
+    <string name="sh_arrow">Pfeil</string>
+    <string name="sh_rhombus">Raute</string>
+    <string name="sh_hexagon">Sechseck</string>
+    <string name="sh_glass">Glas mit Kirsche</string>
 </resources>

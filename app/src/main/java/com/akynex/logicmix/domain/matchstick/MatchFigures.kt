@@ -147,10 +147,13 @@ object FigureSolver {
     private fun bits(mask: Long, size: Int, set: Boolean) = (0 until size).filter { (mask shr it and 1L == 1L) == set }
 
     /** All masks reachable from [from] by exactly [moves] relocations (or removals) with the given rule. */
-    fun reach(lattice: Lattice, from: Long, moves: Int, remove: Boolean): Set<Long> {
+    fun reach(lattice: Lattice, from: Long, moves: Int, remove: Boolean): Set<Long> =
+        reachSlots(lattice.size, from, moves, remove)
+
+    fun reachSlots(size: Int, from: Long, moves: Int, remove: Boolean = false): Set<Long> {
         val out = HashSet<Long>()
-        val full = bits(from, lattice.size, true)
-        val empty = bits(from, lattice.size, false)
+        val full = bits(from, size, true)
+        val empty = bits(from, size, false)
         fun choose(list: List<Int>, k: Int, start: Int, acc: Long, each: (Long) -> Unit) {
             if (k == 0) { each(acc); return }
             for (i in start..list.size - k) choose(list, k - 1, i + 1, acc or (1L shl list[i]), each)
@@ -297,44 +300,61 @@ object FigurePuzzles {
 sealed interface MatchLevel {
     data class Equation(val puzzle: MatchPuzzle) : MatchLevel
     data class Figure(val puzzle: FigurePuzzle) : MatchLevel
+    data class Shape(val puzzle: ShapePuzzle) : MatchLevel
 }
 
 /**
- * Mixed schedule: in every block of ten, three equations and seven figures (70% figures), starting with a figure
- * on level 1 and an equation on level 2. Equation ids/order are unchanged, so earlier progress is kept.
+ * Mixed schedule over four pools: E equations, F lattice figures, S recognisable shapes, R Roman equations.
+ * Each block of ten holds 3 E, 3 F, 3 S, 1 R, so every kind shows up from level 1. When a pool runs out the rest
+ * of the list is filled from the others. Existing ids (`matchstick-N`, `matchfig-N`) never change, so progress is kept.
  */
 object MatchLevels {
-    private const val PATTERN = "FEFFEFFFEF"
-    /** Equations and figures run out at different times; whichever remains fills the rest of the list. */
-    val total: Int = MatchPuzzles.COUNT + FigurePuzzles.COUNT
+    private const val PATTERN = "FESFSERFSE"
+    private val sizes = mapOf('E' to MatchPuzzles.COUNT, 'F' to FigurePuzzles.COUNT, 'S' to ShapeLibrary.TASKS.size, 'R' to ShapeLibrary.ROMAN_COUNT)
+    val total: Int = sizes.values.sum()
 
-    private val order: List<Pair<Boolean, Int>> by lazy {
-        val out = ArrayList<Pair<Boolean, Int>>(total)
-        var e = 0
-        var f = 0
+    private val order: List<Pair<Char, Int>> by lazy {
+        val next = hashMapOf('E' to 0, 'F' to 0, 'S' to 0, 'R' to 0)
+        val out = ArrayList<Pair<Char, Int>>(total)
         var pos = 0
-        while (e < MatchPuzzles.COUNT || f < FigurePuzzles.COUNT) {
-            val wantFigure = PATTERN[pos % PATTERN.length] == 'F'
-            pos++
-            if ((wantFigure && f < FigurePuzzles.COUNT) || e >= MatchPuzzles.COUNT) out.add(true to f++) else out.add(false to e++)
+        while (out.size < total) {
+            val want = PATTERN[pos++ % PATTERN.length]
+            val kind = (listOf(want) + "FESR".toList()).first { next.getValue(it) < sizes.getValue(it) }
+            out.add(kind to next.getValue(kind))
+            next[kind] = next.getValue(kind) + 1
         }
         out
     }
 
     fun levelId(position: Int): String {
-        val (figure, i) = order[position]
-        return if (figure) "matchfig-${i + 1}" else "matchstick-${i + 1}"
+        val (kind, i) = order[position]
+        return when (kind) {
+            'F' -> "matchfig-${i + 1}"
+            'E' -> "matchstick-${i + 1}"
+            'S' -> "matchshape-${i + 1}"
+            else -> "matchshape-${ShapeLibrary.TASKS.size + i + 1}"
+        }
     }
 
     fun levelAt(position: Int): MatchLevel {
-        val (figure, i) = order[position]
-        return if (figure) MatchLevel.Figure(FigurePuzzles.build(i)) else MatchLevel.Equation(MatchPuzzles.build(i))
+        val (kind, i) = order[position]
+        return when (kind) {
+            'F' -> MatchLevel.Figure(FigurePuzzles.build(i))
+            'E' -> MatchLevel.Equation(MatchPuzzles.build(i))
+            'S' -> MatchLevel.Shape(ShapeLibrary.build(i))
+            else -> MatchLevel.Shape(ShapeLibrary.build(ShapeLibrary.TASKS.size + i))
+        }
     }
 
     fun firstUnsolvedPosition(solved: Set<String>): Int? = (0 until total).firstOrNull { levelId(it) !in solved }
 
     fun positionOf(level: MatchLevel): Int = when (level) {
-        is MatchLevel.Equation -> order.indexOf(false to level.puzzle.index)
-        is MatchLevel.Figure -> order.indexOf(true to level.puzzle.index)
+        is MatchLevel.Equation -> order.indexOf('E' to level.puzzle.index)
+        is MatchLevel.Figure -> order.indexOf('F' to level.puzzle.index)
+        is MatchLevel.Shape -> {
+            val n = ShapeLibrary.TASKS.size
+            val i = level.puzzle.index
+            order.indexOf(if (i < n) 'S' to i else 'R' to i - n)
+        }
     }
 }
