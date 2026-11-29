@@ -149,6 +149,7 @@ internal fun FigureContent(state: MatchUiState, game: FigureGame, vm: Matchstick
 @Composable
 private fun TargetPreview(game: FigureGame) {
     val dark = LogicMixTokens.colors.isDark
+    val color = LogicMixTokens.colors.gold
     val target = game.puzzle.target
     val lat = game.puzzle.lattice
     var width by remember { mutableStateOf(0f) }
@@ -166,7 +167,6 @@ private fun TargetPreview(game: FigureGame) {
         val l = FigLayout(lat, size.width * 0.6f)
         val dx = (size.width - l.width) / 2f
         val dy = (size.height - l.height) / 2f
-        val color = LogicMixTokens.colors.gold
         for (i in 0 until lat.size) {
             if (target shr i and 1L == 0L) continue
             drawLine(color, l.a(i) + Offset(dx, dy), l.b(i) + Offset(dx, dy), strokeWidth = l.thick * 0.9f, cap = StrokeCap.Round)

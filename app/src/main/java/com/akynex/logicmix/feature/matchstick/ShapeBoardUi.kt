@@ -166,6 +166,7 @@ internal fun ShapeContent(state: MatchUiState, game: ShapeGame, vm: MatchstickVi
 @Composable
 private fun ShapeTarget(p: ShapePuzzle) {
     val dark = LogicMixTokens.colors.isDark
+    val color = LogicMixTokens.colors.gold
     val goal = (p.goal as? MaskGoal)?.masks?.firstOrNull() ?: return
     var width by remember { mutableStateOf(0f) }
     val density = LocalDensity.current
@@ -181,7 +182,6 @@ private fun ShapeTarget(p: ShapePuzzle) {
     ) {
         val l = ShapeLayout(p, size.width, 0.6f)
         val dy = (size.height - l.height) / 2f
-        val color = LogicMixTokens.colors.gold
         for (i in p.slots.indices) {
             if (goal shr i and 1L == 0L) continue
             drawLine(color, l.a(p.slots[i]) + Offset(0f, dy), l.b(p.slots[i]) + Offset(0f, dy), strokeWidth = l.thick * 0.9f, cap = StrokeCap.Round)
