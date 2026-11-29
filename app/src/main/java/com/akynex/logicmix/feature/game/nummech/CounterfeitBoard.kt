@@ -69,6 +69,7 @@ internal fun CounterfeitBoard(session: NumMechSession, rev: Int, act: ((NumMechS
     val resultRes = when (shown) { 1 -> R.string.nm_bs_left_heavier; -1 -> R.string.nm_bs_right_heavier; 0 -> R.string.nm_bs_balanced; else -> R.string.nm_cc_place }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS), horizontalAlignment = Alignment.CenterHorizontally) {
+      PlayField(session.moves) {
         Text(
             pluralStringResource(when (def.mode) { CoinMode.LIGHT -> R.plurals.nmp_cc_rule_light; CoinMode.HEAVY -> R.plurals.nmp_cc_rule_heavy; CoinMode.UNKNOWN -> R.plurals.nmp_cc_rule_unknown }, def.n, def.n),
             style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
@@ -88,7 +89,7 @@ internal fun CounterfeitBoard(session: NumMechSession, rev: Int, act: ((NumMechS
                     else if (s == null && (c in onLeft || c in onRight)) put(c, 0)
                 }
             },
-            modifier = Modifier.widthIn(max = 520.dp), description = stringResource(resultRes),
+            modifier = Modifier.widthIn(max = 520.dp), description = stringResource(resultRes), layout = ScaleLayout.COINS,
         )
         Text(stringResource(resultRes), style = LogicMixTokens.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
 
@@ -111,6 +112,8 @@ internal fun CounterfeitBoard(session: NumMechSession, rev: Int, act: ((NumMechS
         }
         if (game.failed) Text(stringResource(R.string.nm_cc_failed), style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
 
+      }
+        // control buttons live below the playfield
         if (!game.solved) {
             Box(Modifier.fillMaxWidth()) {
                 ActionButton(stringResource(R.string.nm_cc_weigh), onClick = {

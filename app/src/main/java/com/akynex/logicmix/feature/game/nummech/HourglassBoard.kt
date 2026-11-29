@@ -31,7 +31,10 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
@@ -60,6 +63,11 @@ private val SandDark = Color(0xFFB98524)
 private const val BULB_TOP_SRC = 40f
 private const val NECK_SRC = 220f
 private const val BULB_BOTTOM_SRC = 413f
+// opaque box of nl_hourglass_sand_mask.png (fractions of the sprite), a hair inset; the sand is clipped to it
+private const val MASK_X0 = 0.08f
+private const val MASK_X1 = 0.912f
+private const val MASK_Y0 = 0.095f
+private const val MASK_Y1 = 0.918f
 private const val GLASS_SX = 0.68f // was 1.0: the glass stuck out past the posts
 private const val GLASS_SY = 0.78f
 private const val GLASS_CX = 127.5f
@@ -114,6 +122,7 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
     val canAdvance = HourglassRules.running(state).isNotEmpty()
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS), horizontalAlignment = Alignment.CenterHorizontally) {
+      PlayField(session.moves) {
         Text(stringResource(R.string.nm_hg_rule), style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         Text(stringResource(R.string.nm_hg_goal, def.target), style = LogicMixTokens.typography.titleMedium, color = colors.gold)
         Text(stringResource(R.string.nm_hg_time, timeNow, def.target), style = LogicMixTokens.typography.titleMedium, color = if (game.solved) colors.success else MaterialTheme.colorScheme.onSurface)
@@ -133,6 +142,8 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
                 }
             }
         }
+      }
+        // the control button sits below the playfield
         Box(Modifier.fillMaxWidth().widthIn(max = 560.dp)) {
             ActionButton(stringResource(R.string.nm_hg_advance), onClick = {
                 act { it.typed<HourAction, HourglassGame>().act(HourAction.Advance) }
@@ -175,6 +186,20 @@ private fun GlassView(
             val streaming = anim == HgAnim.ADVANCE && running && upper > 0.01f
             drawIntoCanvas { c ->
                 c.saveLayer(Rect(0f, 0f, w, h), Paint())
+                // The mask only erases inside its own rectangle (DstIn leaves everything outside it untouched), so the sand
+                // must never be drawn beyond that rectangle: clip to the mask's content box, rotated like the mask itself.
+                val pivot = Offset(w * GLASS_CX / 256f, h * GLASS_CY / 448f)
+                val rad = Math.toRadians(angle.toDouble()); val cs = cos(rad).toFloat(); val sn = sin(rad).toFloat()
+                fun rot(x: Float, y: Float) = Offset(pivot.x + (x - pivot.x) * cs - (y - pivot.y) * sn, pivot.y + (x - pivot.x) * sn + (y - pivot.y) * cs)
+                val cl = gl + gw * MASK_X0; val cr = gl + gw * MASK_X1; val ct = gt + gh * MASK_Y0; val cb = gt + gh * MASK_Y1
+                val sandClip = Path().apply {
+                    val a = rot(cl, ct); moveTo(a.x, a.y)
+                    val b = rot(cr, ct); lineTo(b.x, b.y)
+                    val d = rot(cr, cb); lineTo(d.x, d.y)
+                    val e = rot(cl, cb); lineTo(e.x, e.y)
+                    close()
+                }
+                clipPath(sandClip) {
                 val upTop = neckY - (neckY - topY) * upFrac
                 if (upFrac > 0.001f) {
                     val dip = h * 0.012f
@@ -200,6 +225,7 @@ private fun GlassView(
                 }
                 if (streaming) drawLine(SandColor, Offset(w / 2, neckY - h * 0.03f), Offset(w / 2, lowTop), strokeWidth = (w * 0.012f).coerceAtLeast(2f), cap = StrokeCap.Round)
                 withTransform({ rotate(angle, Offset(w * GLASS_CX / 256f, h * GLASS_CY / 448f)) }) { sprite(mask, gl, gt, gw, gh, blend = BlendMode.DstIn) }
+                }
                 c.restore()
             }
             withTransform({ rotate(angle, Offset(w * GLASS_CX / 256f, h * GLASS_CY / 448f)) }) {

@@ -14,7 +14,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
@@ -90,21 +93,9 @@ internal fun NumMechContent(state: GameUiState, mech: MechUi, actions: MechActio
             CompactButton("▶", { actions.testStep(1) }, Modifier.width(48.dp), enabled = t.index < t.total - 1)
         }
     }
-    // the playfield: own opaque fill, coloured outline and rounded corners, as in Matchsticks, in both themes
-    val fieldShape = LogicMixTokens.radii.medium
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(fieldShape)
-            .background(if (LogicMixTokens.colors.isDark) Color(0xFF14264F) else Color(0xFFF7F5FF))
-            .border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)), fieldShape)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(stringResource(R.string.nm_moves, mech.session.moves), style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        // Поле неизвестной механики не показывается: такие задания в очередь не попадают.
-        board?.invoke(mech.session, mech.rev, actions.act)
-    }
+    // Поле неизвестной механики не показывается: такие задания в очередь не попадают.
+    // Each board draws its own playfield (PlayField) and puts its control buttons below it.
+    board?.invoke(mech.session, mech.rev, actions.act)
     mech.notice?.let {
         Text(stringResource(it), style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
@@ -112,10 +103,34 @@ internal fun NumMechContent(state: GameUiState, mech: MechUi, actions: MechActio
     if (solved) {
         ActionButton(stringResource(R.string.game_next), onNext, filled = true)
     } else {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            CompactButton(stringResource(R.string.nm_hint, state.hintsUsed), actions.hint, Modifier.weight(1f))
-            CompactButton(stringResource(R.string.nm_undo), actions.undo, Modifier.weight(1f), enabled = mech.session.canUndo)
-            CompactButton(stringResource(R.string.nm_reset), actions.reset, Modifier.weight(1f), enabled = mech.session.moves > 0 || mech.session.canUndo)
+        val hint = stringResource(R.string.nm_hint, state.hintsUsed)
+        val undo = stringResource(R.string.nm_undo)
+        val reset = stringResource(R.string.nm_reset)
+        val measurer = rememberTextMeasurer()
+        val density = LocalDensity.current
+        val style = LogicMixTokens.typography.bodyMedium
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val gap = 6.dp
+            val cell = (maxWidth - gap * 2) / 3
+            // the labels are never shrunk or ellipsized: if one does not fit its third of the row, the buttons wrap to two rows
+            val needed = listOf(hint, undo, reset).maxOf { with(density) { measurer.measure(it, style, maxLines = 1).size.width.toDp() } } + 18.dp
+            val canUndo = mech.session.canUndo
+            val canReset = mech.session.moves > 0 || mech.session.canUndo
+            if (needed <= cell) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    CompactButton(hint, actions.hint, Modifier.weight(1f))
+                    CompactButton(undo, actions.undo, Modifier.weight(1f), enabled = canUndo)
+                    CompactButton(reset, actions.reset, Modifier.weight(1f), enabled = canReset)
+                }
+            } else {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
+                    CompactButton(hint, actions.hint, Modifier.fillMaxWidth())
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                        CompactButton(undo, actions.undo, Modifier.weight(1f), enabled = canUndo)
+                        CompactButton(reset, actions.reset, Modifier.weight(1f), enabled = canReset)
+                    }
+                }
+            }
         }
     }
 }
@@ -135,7 +150,7 @@ private fun CompactButton(label: String, onClick: () -> Unit, modifier: Modifier
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            label, style = LogicMixTokens.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+            label, style = LogicMixTokens.typography.bodyMedium, maxLines = 2, textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.4f),
         )
     }

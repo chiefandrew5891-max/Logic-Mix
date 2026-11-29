@@ -71,7 +71,7 @@ internal fun BalanceScalesBoard(session: NumMechSession, rev: Int, act: ((NumMec
     val lean = if (def.massVisible) leanOf(ScaleRules.left(def, assign), ScaleRules.right(def, assign)) else game.tilt * 0.6f
     val statusRes = when (game.tilt) { 0 -> R.string.nm_bs_balanced; -1 -> R.string.nm_bs_left_heavier; else -> R.string.nm_bs_right_heavier }
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS), horizontalAlignment = Alignment.CenterHorizontally) {
+    PlayField(session.moves) {
         Text(rule(def), style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         if (def.kind == ScaleKind.HIDDEN) {
             Text(stringResource(R.string.nm_bs_clues), style = LogicMixTokens.typography.titleMedium, color = colors.gold, textAlign = TextAlign.Center)

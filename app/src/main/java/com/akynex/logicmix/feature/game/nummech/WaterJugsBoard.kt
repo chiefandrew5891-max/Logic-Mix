@@ -137,7 +137,8 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
     val goals = def.goal.withIndex().filter { it.value != null }
     val goalText = if (goals.size == 1) "${goals[0].value} $unit" else goals.joinToString(" · ") { "${it.index + 1}: ${it.value} $unit" }
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS), horizontalAlignment = Alignment.CenterHorizontally) {
+      PlayField(game.moves) {
         Text(
             stringResource(if (def.closed) R.string.nm_wj_rule_closed else R.string.nm_wj_rule_open),
             style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
@@ -153,7 +154,8 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
             val w = minOf(maxWidth, 520.dp)
             val slot = w / n
             val jugW = minOf(slot * 0.9f, 150.dp)
-            val h = jugW * 1.5f + 52.dp
+            // canvas = small top pad + the tallest jug's visible body + frame margin + gap + one text line
+            val h = jugW * (TOP_PAD + BODY_H) + jugW * LABEL_FONT * 1.3f + LABEL_ZONE_DP.dp
             Canvas(
                 Modifier
                     .widthIn(max = w).fillMaxWidth().height(h)
@@ -178,11 +180,14 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
                 val p = progress.value
                 val ripple = sin(PI.toFloat() * p)
                 val lift = ripple * baseW * 0.05f
+                val frameM = 6.dp.toPx()
+                val labelH = baseW * LABEL_FONT * 1.3f
+                val bodyBottom = size.height - (LABEL_ZONE_DP.dp.toPx() + labelH) // lowest visible point of every jug body
                 val geo = (0 until n).map { i ->
                     val jw = baseW * (0.62f + 0.38f * def.caps[i] / maxCap)
                     val jh = jw * 1.5f
                     val x = slotPx * i + (slotPx - jw) / 2
-                    val y = size.height - 30f - jh
+                    val y = bodyBottom - jh * BODY_BOTTOM
                     Rect(x, y, x + jw, y + jh)
                 }
                 fun levelAt(i: Int): Float = from[i] + (to[i] - from[i]) * p
@@ -196,7 +201,9 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
                     val raised = if (fl is JugFlow.Pour && fl.from == i) lift else 0f
                     val grow = if (i in matched) 1f + 0.05f * pulse.value else 1f
                     withTransform({ translate(0f, -raised); scale(grow, grow, Offset(r.center.x, r.bottom)) }) {
-                        if (selected == i) drawRoundRect(violet.copy(alpha = 0.25f), r.topLeft - Offset(6f, 6f), Size(r.width + 12f, r.height + 12f), CornerRadius(22f))
+                        val fx = r.left + r.width * BODY_X0; val fy = r.top + r.height * BODY_TOP
+                        val fw = r.width * (BODY_X1 - BODY_X0); val fh = r.height * (BODY_BOTTOM - BODY_TOP)
+                        if (selected == i) drawRoundRect(violet.copy(alpha = 0.25f), Offset(fx - frameM, fy - frameM), Size(fw + 2 * frameM, fh + 2 * frameM), CornerRadius(22f))
                         // liquid is drawn into its own layer and clipped by the mask layer
                         drawIntoCanvas { c ->
                             c.saveLayer(Rect(r.left - 2, r.top - 2, r.right + 2, r.bottom + 2), Paint())
@@ -205,14 +212,16 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
                             if (levelAt(i) > 0.001f) {
                                 val amp = r.width * 0.012f * ripple
                                 val path = Path().apply {
-                                    moveTo(r.left, bottom + 4f)
-                                    lineTo(r.left, top)
+                                    // the water never reaches the mask's rectangle edge: DstIn keeps antialiased edge pixels, which showed as blue stripes
+                                    val wl = r.left + r.width * WATER_X0; val wr = r.left + r.width * WATER_X1
+                                    moveTo(wl, bottom + 4f)
+                                    lineTo(wl, top)
                                     val steps = 16
                                     for (s in 0..steps) {
-                                        val x = r.left + r.width * s / steps
+                                        val x = wl + (wr - wl) * s / steps
                                         lineTo(x, top + amp * sin(s * 0.9f + p * 6f * PI.toFloat()))
                                     }
-                                    lineTo(r.right, bottom + 4f)
+                                    lineTo(wr, bottom + 4f)
                                     close()
                                 }
                                 drawPath(path, Brush.verticalGradient(listOf(WaterTop, WaterBottom), startY = top, endY = bottom))
@@ -223,10 +232,10 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
                         sprite(body, r.left, r.top, r.width, r.height)
                         if (!def.closed) sprite(ticks, r.left, r.top, r.width, r.height, alpha = 0.8f)
                         if (def.goal[i] != null && def.goal[i] == levels[i] && p >= 1f) {
-                            drawRoundRect(Gold, r.topLeft - Offset(4f, 4f), Size(r.width + 8f, r.height + 8f), CornerRadius(20f), style = Stroke(3f))
+                            drawRoundRect(Gold, Offset(fx - frameM + 2f, fy - frameM + 2f), Size(fw + 2 * frameM - 4f, fh + 2 * frameM - 4f), CornerRadius(20f), style = Stroke(3f))
                         }
                     }
-                    centredText(measurer, "${Math.round(levelAt(i))} / ${def.caps[i]} $unit", r.center.x, size.height - 14f, TextStyle(fontSize = (baseW * 0.13f).toSp(), fontWeight = FontWeight.SemiBold), if (selected == i) violet else Color(0xFFE6ECFF), slotPx)
+                    centredText(measurer, "${Math.round(levelAt(i))} / ${def.caps[i]} $unit", r.center.x, bodyBottom + frameM + 8.dp.toPx() + labelH / 2, TextStyle(fontSize = (baseW * LABEL_FONT).toSp(), fontWeight = FontWeight.SemiBold), if (selected == i) violet else Color(0xFFE6ECFF), slotPx)
                 }
                 // streams
                 val strokeW = baseW * 0.05f
@@ -248,6 +257,8 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
                 }
             }
         }
+      }
+        // control buttons sit below the playfield
         if (!def.closed) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS)) {
                 val sel = selected
@@ -265,6 +276,18 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
         }
     }
 }
+
+// nl_jug_body.png content box and nl_jug_liquid_mask.png opaque box, as fractions of the sprite
+private const val BODY_X0 = 0.031f
+private const val BODY_X1 = 0.980f
+private const val BODY_TOP = 0.135f
+private const val BODY_BOTTOM = 0.833f
+private const val WATER_X0 = 0.10f
+private const val WATER_X1 = 0.78f
+private const val TOP_PAD = 0.1f
+private const val BODY_H = (BODY_BOTTOM - BODY_TOP) * 1.5f // visible body height of the biggest jug, in jug widths
+private const val LABEL_FONT = 0.13f
+private const val LABEL_ZONE_DP = 26 // frame margin 6 + gap 8 + 12 bottom pad
 
 private fun matchedJugs(goal: List<Int?>, levels: List<Int>): Set<Int> =
     goal.indices.filter { goal[it] != null && goal[it] == levels[it] }.toSet()

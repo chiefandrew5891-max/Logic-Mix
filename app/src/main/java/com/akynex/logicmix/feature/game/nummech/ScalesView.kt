@@ -66,8 +66,10 @@ private const val KNOB_DY = -5f * K
 private const val PAN_SIZE = 156f // was 260: pans with chains are 0.6x, beam and base unchanged
 private const val PAN_HANG_Y = 0.07f
 private const val ITEM_SIZE = 91f // 76 * 1.2
-private const val BOWL_FLOOR = 0.82f // item bottoms sink slightly below the front rim
-private const val BOWL_RIM_FRONT = 0.78f
+// pan sprite geometry (fractions of PAN_SIZE, measured on nl_scale_pan): the front rim's top edge is at 0.80
+private const val BOWL_RIM_FRONT = 0.795f
+private const val BOWL_SEAT = 0.83f // visible item bottoms sit just below the rim top, so the rim overlaps their lower edge
+private const val SPRITE_FOOT = 0.03f // transparent margin under the item in its sprite, as a fraction of its size
 private const val MAX_TILT = 10f
 
 private class PanGeo(val topLeftX: Float, val topLeftY: Float)
@@ -80,21 +82,43 @@ private fun panGeo(angleDeg: Float, side: Int): PanGeo {
     return PanGeo(PIVOT_X + kx - PAN_SIZE / 2, PIVOT_Y + ky - PAN_SIZE * PAN_HANG_Y)
 }
 
-private fun perRow(n: Int) = when { n <= 2 -> n; n == 3 -> 2; n <= 6 -> 3; n <= 12 -> 5; else -> 7 }
+/** Weights and coins use different packing: coins are flat discs and may overlap far more. */
+internal enum class ScaleLayout { WEIGHTS, COINS }
 
-/** Item size shrinks as a pan fills up; a few weights stay large and ~20 coins still fit. */
-private fun itemSize(n: Int) = when {
-    n <= 1 -> ITEM_SIZE; n == 2 -> ITEM_SIZE * 0.95f; n <= 4 -> ITEM_SIZE * 0.8f
-    n <= 6 -> ITEM_SIZE * 0.62f; n <= 12 -> 44f; else -> 32f
+private const val COIN_SPAN = 0.86f // widest coin group, as a fraction of PAN_SIZE
+
+private fun perRow(n: Int, l: ScaleLayout) = when (l) {
+    ScaleLayout.WEIGHTS -> when { n <= 2 -> n; n == 3 -> 2; n <= 6 -> 3; n <= 12 -> 5; else -> 7 }
+    ScaleLayout.COINS -> when { n <= 5 -> n; n <= 10 -> 5; n <= 21 -> 7; else -> 9 }
 }
 
-/** Centre of item [i] of [n] on a pan whose top-left corner is [g]: 1 item in the middle, 2 side by side, 3 as a pair plus one on top. */
-private fun itemCenter(g: PanGeo, i: Int, n: Int): Offset {
-    val s = itemSize(n); val per = perRow(n)
+/** Item size shrinks as a pan fills up; a few weights stay large and ~25 coins still fit. */
+private fun itemSize(n: Int, l: ScaleLayout) = when (l) {
+    ScaleLayout.WEIGHTS -> when {
+        n <= 1 -> ITEM_SIZE; n == 2 -> ITEM_SIZE * 0.95f; n <= 4 -> ITEM_SIZE * 0.8f
+        n <= 6 -> ITEM_SIZE * 0.62f; n <= 12 -> 44f; else -> 32f
+    }
+    ScaleLayout.COINS -> when { n <= 1 -> 80f; n == 2 -> 72f; n == 3 -> 62f; n == 4 -> 54f; n == 5 -> 50f; n <= 10 -> 44f; n <= 21 -> 36f; else -> 30f }
+}
+
+/** Horizontal distance between neighbouring centres in a row of [inRow]: it shrinks as the row fills up and never overflows the bowl. */
+private fun itemStep(s: Float, inRow: Int, l: ScaleLayout): Float {
+    if (inRow <= 1) return 0f
+    return when (l) {
+        ScaleLayout.WEIGHTS -> min(s * 0.78f, (PAN_SIZE - s) / (inRow - 1))
+        ScaleLayout.COINS -> {
+            val wanted = s * when (inRow) { 2 -> 0.80f; 3 -> 0.62f; 4 -> 0.55f; else -> 0.5f }
+            min(wanted, (PAN_SIZE * COIN_SPAN - s) / (inRow - 1))
+        }
+    }
+}
+
+/** Centre of item [i] of [n] on a pan whose top-left corner is [g]; rows are centred and stack upwards from the seat in the bowl. */
+private fun itemCenter(g: PanGeo, i: Int, n: Int, l: ScaleLayout): Offset {
+    val s = itemSize(n, l); val per = perRow(n, l)
     val row = i / per; val inRow = min(per, n - row * per); val col = i % per
-    val step = if (inRow == 1) 0f else min(s * 0.78f, (PAN_SIZE - s) / (inRow - 1))
-    val x = g.topLeftX + PAN_SIZE / 2 + (col - (inRow - 1) / 2f) * step
-    val y = g.topLeftY + PAN_SIZE * BOWL_FLOOR - s / 2 - row * s * 0.62f
+    val x = g.topLeftX + PAN_SIZE / 2 + (col - (inRow - 1) / 2f) * itemStep(s, inRow, l)
+    val y = g.topLeftY + PAN_SIZE * BOWL_SEAT + s * SPRITE_FOOT - s / 2 - row * s * 0.62f
     return Offset(x, y)
 }
 
@@ -116,6 +140,7 @@ private fun panSideAt(sx: Float, sy: Float, angle: Float): Int? {
 internal fun ScalesView(
     lean: Float, left: List<PanItem>, right: List<PanItem>, highlightPans: Boolean,
     onPan: (Int) -> Unit, onItem: (key: Int, side: Int) -> Unit, modifier: Modifier = Modifier, description: String = "",
+    layout: ScaleLayout = ScaleLayout.WEIGHTS,
 ) {
     val base = NumArt.scaleBase(); val beam = NumArt.scaleBeam(); val pan = NumArt.scalePan()
     val angle by animateFloatAsState(lean.coerceIn(-1f, 1f) * MAX_TILT, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessLow * 1.6f), label = "beam")
@@ -126,6 +151,7 @@ internal fun ScalesView(
     val angleNow by rememberUpdatedState(angle)
     val onPanNow by rememberUpdatedState(onPan)
     val onItemNow by rememberUpdatedState(onItem)
+    val layoutNow by rememberUpdatedState(layout)
     // an object that has just arrived on a pan drops in from above; restored boards start settled
     val keys = left.map { it.key to 1 }.toSet() + right.map { it.key to 2 }.toSet()
     var knownKeys by remember { mutableStateOf(keys) }
@@ -151,7 +177,7 @@ internal fun ScalesView(
                         val items = if (side == 1) leftNow else rightNow
                         val g = panGeo(angleNow, side)
                         for (i in items.indices.reversed()) {
-                            val c = itemCenter(g, i, items.size); val h = itemSize(items.size) / 2
+                            val c = itemCenter(g, i, items.size, layoutNow); val h = itemSize(items.size, layoutNow) / 2
                             if (abs(sx - c.x) <= h && abs(sy - c.y) <= h) { onItemNow(items[i].key, side); return@detectTapGestures }
                         }
                     }
@@ -170,15 +196,19 @@ internal fun ScalesView(
                 }
                 sprite(pan, g.topLeftX, g.topLeftY, PAN_SIZE, PAN_SIZE)
                 val items = if (side == 1) left else right
-                items.forEachIndexed { i, it ->
+                val spots = items.mapIndexed { i, it ->
                     val settle = if ((it.key to side) in fresh) drop.value else 1f
-                    val c = itemCenter(g, i, items.size) - Offset(0f, (1f - settle) * 60f)
-                    val s = itemSize(items.size) * (0.5f + 0.5f * settle.coerceIn(0f, 1.2f))
+                    Triple(it, itemCenter(g, i, items.size, layout) - Offset(0f, (1f - settle) * 60f), itemSize(items.size, layout) * (0.5f + 0.5f * settle.coerceIn(0f, 1.2f)))
+                }
+                spots.forEach { (it, c, s) ->
                     if (it.selected) drawCircle(violet.copy(alpha = 0.45f), s * 0.62f, c)
                     it.glow?.let { glow -> sprite(glow, c.x - s * 0.7f, c.y - s * 0.7f, s * 1.4f, s * 1.4f, alpha = 0.95f) }
                     val dimFilter = if (it.dim) ColorFilter.tint(Color(0x99101830), androidx.compose.ui.graphics.BlendMode.SrcAtop) else null
                     sprite(it.sprite, c.x - s / 2, c.y - s / 2, s, s, alpha = if (it.dim) 0.7f else 1f, filter = dimFilter)
                     if (it.selected) drawCircle(violet, s * 0.56f, c, style = Stroke(3f))
+                }
+                // numbers are drawn after all bodies of the pan so that overlapping neighbours never hide them
+                spots.forEach { (it, c, s) ->
                     centredText(measurer, it.label, c.x, c.y + s * 0.06f, TextStyle(fontSize = (s * 0.34f).toSp(), fontWeight = FontWeight.Bold), Color.White, s * 0.9f)
                 }
                 // the front rim of the bowl covers the lower edge of the objects

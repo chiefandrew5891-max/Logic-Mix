@@ -60,3 +60,7 @@
 ## Stage 3C.3 — восстановление scale/weight/coin
 
 Причина деградации: в Stage 3C все каналы RGBA были умножены на ~0,77 и квантованы (альфа 253 → 197, цвет R195 → R152). `assets_source/number_logic/rebuild_nl_assets.py` пересобирает `nl_scale_*`, `nl_weight_*`, `nl_coin*` из `originals/` (premultiplied-ресайз, непрозрачный металл остаётся с альфой 255) с тем же холстом и положением, что и прежде. `nl_scale_base` дополнительно маскируется текущим файлом: коромысло и навершие вырезаны для раздельной анимации и не возвращаются. Запуск из корня репозитория (нужны Pillow и numpy).
+
+## Stage 3C.4
+
+No PNG was changed. Water Jugs stripes and Hourglass sand outside the flask were geometry bugs: the liquid/sand shapes were wider than the opaque box of their `DstIn` mask sprites, and `DstIn` leaves pixels outside the sprite rectangle untouched. The liquid is now limited to the mask's opaque x-range and the sand is clipped to the mask's (rotated) content box.
