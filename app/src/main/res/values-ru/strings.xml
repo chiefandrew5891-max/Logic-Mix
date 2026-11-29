@@ -480,4 +480,44 @@
     <string name="nm_moves">Ходов: %1$d</string>
     <string name="nm_hint_dead_end">Отсюда решения нет. Последний ход отменён.</string>
     <string name="nm_hint_none">Подсказка недоступна. Попробуйте сбросить.</string>
+
+    <!-- Number Logic 3C: boards -->
+    <string name="nm_unit_l">л</string>
+    <string name="nm_cd_jug">Кувшин %1$d: %2$d из %3$d</string>
+    <string name="nm_wj_rule_closed">Кувшины без делений. Наполняйте, выливайте или переливайте, чтобы достичь нужного уровня.</string>
+    <string name="nm_wj_rule_open">Наполняйте, выливайте или переливайте воду, чтобы получить ровно столько, сколько указано в цели.</string>
+    <string name="nm_wj_goal">Цель</string>
+    <string name="nm_wj_limit">Ходы: %1$d / %2$d</string>
+    <string name="nm_wj_fill">Наполнить</string>
+    <string name="nm_wj_empty">Вылить</string>
+    <string name="nm_bs_balanced">Равновесие</string>
+    <string name="nm_bs_left_heavier">Левая чаша тяжелее</string>
+    <string name="nm_bs_right_heavier">Правая чаша тяжелее</string>
+    <string name="nm_bs_masses">Левая %1$d · Правая %2$d</string>
+    <string name="nm_bs_clues">Подсказки: H — скрытый предмет, K — другая неизвестная</string>
+    <string name="nm_bs_tray">Гири</string>
+    <string name="nm_bs_return">Нажмите здесь, чтобы снять гирю</string>
+    <string name="nm_bs_used">Использовано гирь: %1$d / %2$d</string>
+    <string name="nm_bs_rule_equalize">Уравновесьте весы. Предмет весит %1$d. Выберите гирю, затем нажмите на чашу.</string>
+    <string name="nm_bs_rule_subset">Уравновесьте весы. Предмет (%1$d) слева; гири кладите только на правую чашу.</string>
+    <string name="nm_bs_rule_hidden">Масса предмета скрыта. Используйте подсказки и уравновесьте весы.</string>
+    <string name="nm_bs_rule_use_all">Уравновесьте весы, использовав все гири. Предмет весит %1$d.</string>
+    <string name="nm_bs_rule_minimal">Уравновесьте весы (предмет: %1$d), использовав как можно меньше гирь, не более %2$d.</string>
+    <string name="nm_cc_rule_light">%1$d монет, одна фальшивая и легче. Найдите её.</string>
+    <string name="nm_cc_rule_heavy">%1$d монет, одна фальшивая и тяжелее. Найдите её.</string>
+    <string name="nm_cc_rule_unknown">%1$d монет, одна фальшивая, легче или тяжелее. Найдите её и скажите, какая она.</string>
+    <string name="nm_cc_left">Взвешиваний осталось: %1$d из %2$d</string>
+    <string name="nm_cc_place">Положите одинаковое число монет на обе чаши</string>
+    <string name="nm_cc_weigh">Взвесить</string>
+    <string name="nm_cc_mark">Исключить</string>
+    <string name="nm_cc_accuse">Назвать фальшивую</string>
+    <string name="nm_cc_accuse_light">Фальшивая легче</string>
+    <string name="nm_cc_accuse_heavy">Фальшивая тяжелее</string>
+    <string name="nm_cc_history">Взвешивания</string>
+    <string name="nm_cc_failed">Взвешиваний не осталось. Нажмите «Сбросить», чтобы начать заново.</string>
+    <string name="nm_hg_rule">Нажмите на часы, чтобы запустить, ещё раз — чтобы перевернуть. Переходите к ближайшему событию и отмерьте точное время.</string>
+    <string name="nm_hg_goal">Цель: отмерить ровно %1$d мин</string>
+    <string name="nm_hg_time">Время: %1$d / %2$d мин</string>
+    <string name="nm_hg_advance">К следующему событию</string>
+    <string name="nm_hg_cd">Песочные часы, %1$d мин</string>
 </resources>

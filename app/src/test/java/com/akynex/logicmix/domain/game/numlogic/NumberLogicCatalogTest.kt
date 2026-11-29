@@ -53,6 +53,16 @@ class NumberLogicCatalogTest {
         assertEquals(408, NumberLogicCatalog.playable(com.akynex.logicmix.domain.game.nummech.NumMechanic.values().toSet()).size)
     }
 
+    @Test fun stage3cBoardsExposeExactly218() {
+                val ready = setOf(com.akynex.logicmix.domain.game.nummech.NumMechanic.WATER_JUGS, com.akynex.logicmix.domain.game.nummech.NumMechanic.BALANCE_SCALES, com.akynex.logicmix.domain.game.nummech.NumMechanic.COUNTERFEIT, com.akynex.logicmix.domain.game.nummech.NumMechanic.HOURGLASSES)
+        val playable = NumberLogicCatalog.playable(ready)
+        assertEquals(218, playable.size)
+        val byMech = playable.filterIsInstance<NumberLogicItem.Mech>().groupingBy { it.entry.mechanic }.eachCount()
+        assertEquals(mapOf(com.akynex.logicmix.domain.game.nummech.NumMechanic.WATER_JUGS to 30, com.akynex.logicmix.domain.game.nummech.NumMechanic.BALANCE_SCALES to 30, com.akynex.logicmix.domain.game.nummech.NumMechanic.COUNTERFEIT to 25, com.akynex.logicmix.domain.game.nummech.NumMechanic.HOURGLASSES to 20), byMech)
+        assertEquals(190, items.size - playable.size)
+        assertTrue(playable.filterIsInstance<NumberLogicItem.Mech>().none { it.entry.mechanic !in ready })
+    }
+
     @Test fun legacyIdsStillResolve() {
         for (i in 0 until NumberLogicCareer.total) {
             val p = NumberLogicCareer.levelAt(i)!!

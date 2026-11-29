@@ -479,4 +479,44 @@
     <string name="nm_moves">Coups : %1$d</string>
     <string name="nm_hint_dead_end">Aucune solution à partir d\'ici. Le dernier coup a été annulé.</string>
     <string name="nm_hint_none">Aucun indice disponible. Essayez de réinitialiser.</string>
+
+    <!-- Number Logic 3C: boards -->
+    <string name="nm_unit_l">L</string>
+    <string name="nm_cd_jug">Pichet %1$d : %2$d sur %3$d</string>
+    <string name="nm_wj_rule_closed">Les pichets n’ont pas de graduations. Remplissez, videz ou versez pour atteindre le niveau cible.</string>
+    <string name="nm_wj_rule_open">Remplissez, videz ou versez l’eau pour obtenir exactement la quantité indiquée comme objectif.</string>
+    <string name="nm_wj_goal">Objectif</string>
+    <string name="nm_wj_limit">Coups : %1$d / %2$d</string>
+    <string name="nm_wj_fill">Remplir</string>
+    <string name="nm_wj_empty">Vider</string>
+    <string name="nm_bs_balanced">Équilibre</string>
+    <string name="nm_bs_left_heavier">Le plateau gauche est plus lourd</string>
+    <string name="nm_bs_right_heavier">Le plateau droit est plus lourd</string>
+    <string name="nm_bs_masses">Gauche %1$d · Droite %2$d</string>
+    <string name="nm_bs_clues">Indices : H = objet caché, K = autre inconnue</string>
+    <string name="nm_bs_tray">Poids</string>
+    <string name="nm_bs_return">Touchez ici pour retirer le poids</string>
+    <string name="nm_bs_used">Poids utilisés : %1$d / %2$d</string>
+    <string name="nm_bs_rule_equalize">Équilibrez la balance. L’objet pèse %1$d. Choisissez un poids, puis touchez un plateau.</string>
+    <string name="nm_bs_rule_subset">Équilibrez la balance. L’objet (%1$d) est à gauche ; placez les poids uniquement sur le plateau droit.</string>
+    <string name="nm_bs_rule_hidden">La masse de l’objet est cachée. Utilisez les indices et équilibrez la balance.</string>
+    <string name="nm_bs_rule_use_all">Équilibrez la balance en utilisant tous les poids. L’objet pèse %1$d.</string>
+    <string name="nm_bs_rule_minimal">Équilibrez la balance (objet : %1$d) avec le moins de poids possible, au maximum %2$d.</string>
+    <string name="nm_cc_rule_light">%1$d pièces, une est fausse et plus légère. Trouvez-la.</string>
+    <string name="nm_cc_rule_heavy">%1$d pièces, une est fausse et plus lourde. Trouvez-la.</string>
+    <string name="nm_cc_rule_unknown">%1$d pièces, une est fausse, plus légère ou plus lourde. Trouvez-la et dites laquelle.</string>
+    <string name="nm_cc_left">Pesées restantes : %1$d sur %2$d</string>
+    <string name="nm_cc_place">Placez le même nombre de pièces sur chaque plateau</string>
+    <string name="nm_cc_weigh">Peser</string>
+    <string name="nm_cc_mark">Écarter</string>
+    <string name="nm_cc_accuse">Désigner la fausse</string>
+    <string name="nm_cc_accuse_light">Fausse plus légère</string>
+    <string name="nm_cc_accuse_heavy">Fausse plus lourde</string>
+    <string name="nm_cc_history">Pesées</string>
+    <string name="nm_cc_failed">Plus de pesées. Appuyez sur Réinitialiser pour réessayer.</string>
+    <string name="nm_hg_rule">Touchez un sablier pour le lancer, touchez-le encore pour le retourner. Passez à l’événement suivant et mesurez le temps exact.</string>
+    <string name="nm_hg_goal">Objectif : mesurer exactement %1$d min</string>
+    <string name="nm_hg_time">Temps : %1$d / %2$d min</string>
+    <string name="nm_hg_advance">À l’événement suivant</string>
+    <string name="nm_hg_cd">Sablier de %1$d min</string>
 </resources>

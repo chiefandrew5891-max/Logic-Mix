@@ -15,6 +15,10 @@ import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.domain.game.nummech.NumMechEntry
 import com.akynex.logicmix.domain.game.nummech.NumMechSession
 import com.akynex.logicmix.domain.game.nummech.NumMechanic
+import com.akynex.logicmix.feature.game.nummech.BalanceScalesBoard
+import com.akynex.logicmix.feature.game.nummech.CounterfeitBoard
+import com.akynex.logicmix.feature.game.nummech.HourglassBoard
+import com.akynex.logicmix.feature.game.nummech.WaterJugsBoard
 
 /**
  * Игровое поле механики: получает сессию, номер ревизии (меняется после каждого действия, чтобы поле перерисовалось)
@@ -24,7 +28,12 @@ typealias MechBoard = @Composable (session: NumMechSession, rev: Int, act: ((Num
 
 /** Реестр готовых полей. Механика без записи здесь не попадает в очередь Career/Arcade, но остаётся в каталоге. */
 object NumMechBoards {
-    val boards: Map<NumMechanic, MechBoard> = emptyMap()
+    val boards: Map<NumMechanic, MechBoard> = mapOf(
+        NumMechanic.WATER_JUGS to { s, r, a -> WaterJugsBoard(s, r, a) },
+        NumMechanic.BALANCE_SCALES to { s, r, a -> BalanceScalesBoard(s, r, a) },
+        NumMechanic.COUNTERFEIT to { s, r, a -> CounterfeitBoard(s, r, a) },
+        NumMechanic.HOURGLASSES to { s, r, a -> HourglassBoard(s, r, a) },
+    )
     val ready: Set<NumMechanic> get() = boards.keys
 }
 

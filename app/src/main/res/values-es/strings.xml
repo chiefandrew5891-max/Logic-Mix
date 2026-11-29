@@ -479,4 +479,44 @@
     <string name="nm_moves">Movimientos: %1$d</string>
     <string name="nm_hint_dead_end">Desde aquí no hay solución. Se deshizo el último movimiento.</string>
     <string name="nm_hint_none">No hay pista disponible. Prueba a reiniciar.</string>
+
+    <!-- Number Logic 3C: boards -->
+    <string name="nm_unit_l">L</string>
+    <string name="nm_cd_jug">Jarra %1$d: %2$d de %3$d</string>
+    <string name="nm_wj_rule_closed">Las jarras no tienen marcas. Llena, vacía o trasvasa hasta alcanzar el nivel objetivo.</string>
+    <string name="nm_wj_rule_open">Llena, vacía o trasvasa agua para obtener exactamente la cantidad indicada como objetivo.</string>
+    <string name="nm_wj_goal">Objetivo</string>
+    <string name="nm_wj_limit">Movimientos: %1$d / %2$d</string>
+    <string name="nm_wj_fill">Llenar</string>
+    <string name="nm_wj_empty">Vaciar</string>
+    <string name="nm_bs_balanced">Equilibrio</string>
+    <string name="nm_bs_left_heavier">El platillo izquierdo pesa más</string>
+    <string name="nm_bs_right_heavier">El platillo derecho pesa más</string>
+    <string name="nm_bs_masses">Izquierda %1$d · Derecha %2$d</string>
+    <string name="nm_bs_clues">Pistas: H = objeto oculto, K = otra incógnita</string>
+    <string name="nm_bs_tray">Pesas</string>
+    <string name="nm_bs_return">Toca aquí para quitar la pesa</string>
+    <string name="nm_bs_used">Pesas usadas: %1$d / %2$d</string>
+    <string name="nm_bs_rule_equalize">Equilibra la balanza. El objeto pesa %1$d. Elige una pesa y toca un platillo.</string>
+    <string name="nm_bs_rule_subset">Equilibra la balanza. El objeto (%1$d) está a la izquierda; coloca las pesas solo en el platillo derecho.</string>
+    <string name="nm_bs_rule_hidden">La masa del objeto está oculta. Usa las pistas y equilibra la balanza.</string>
+    <string name="nm_bs_rule_use_all">Equilibra la balanza usando todas las pesas. El objeto pesa %1$d.</string>
+    <string name="nm_bs_rule_minimal">Equilibra la balanza (objeto: %1$d) con el menor número de pesas posible, como máximo %2$d.</string>
+    <string name="nm_cc_rule_light">%1$d monedas, una es falsa y más ligera. Encuéntrala.</string>
+    <string name="nm_cc_rule_heavy">%1$d monedas, una es falsa y más pesada. Encuéntrala.</string>
+    <string name="nm_cc_rule_unknown">%1$d monedas, una es falsa, más ligera o más pesada. Encuéntrala y di cuál.</string>
+    <string name="nm_cc_left">Pesadas restantes: %1$d de %2$d</string>
+    <string name="nm_cc_place">Coloca el mismo número de monedas en ambos platillos</string>
+    <string name="nm_cc_weigh">Pesar</string>
+    <string name="nm_cc_mark">Descartar</string>
+    <string name="nm_cc_accuse">Señalar la falsa</string>
+    <string name="nm_cc_accuse_light">Falsa más ligera</string>
+    <string name="nm_cc_accuse_heavy">Falsa más pesada</string>
+    <string name="nm_cc_history">Pesadas</string>
+    <string name="nm_cc_failed">No quedan pesadas. Pulsa Reiniciar para volver a intentarlo.</string>
+    <string name="nm_hg_rule">Toca un reloj de arena para iniciarlo y vuelve a tocarlo para girarlo. Salta al siguiente evento y mide el tiempo exacto.</string>
+    <string name="nm_hg_goal">Objetivo: medir exactamente %1$d min</string>
+    <string name="nm_hg_time">Tiempo: %1$d / %2$d min</string>
+    <string name="nm_hg_advance">Al siguiente evento</string>
+    <string name="nm_hg_cd">Reloj de arena de %1$d min</string>
 </resources>

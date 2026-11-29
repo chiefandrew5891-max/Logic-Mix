@@ -477,4 +477,44 @@
     <string name="nm_moves">步数：%1$d</string>
     <string name="nm_hint_dead_end">从这里无法解出。已撤销上一步。</string>
     <string name="nm_hint_none">暂无可用提示，请尝试重置。</string>
+
+    <!-- Number Logic 3C: boards -->
+    <string name="nm_unit_l">升</string>
+    <string name="nm_cd_jug">罐子 %1$d：%2$d / %3$d</string>
+    <string name="nm_wj_rule_closed">罐子没有刻度。通过倒满、倒空或倾倒，达到目标水位。</string>
+    <string name="nm_wj_rule_open">倒满、倒空或倾倒水，使水量恰好等于目标。</string>
+    <string name="nm_wj_goal">目标</string>
+    <string name="nm_wj_limit">步数：%1$d / %2$d</string>
+    <string name="nm_wj_fill">倒满</string>
+    <string name="nm_wj_empty">倒空</string>
+    <string name="nm_bs_balanced">平衡</string>
+    <string name="nm_bs_left_heavier">左盘更重</string>
+    <string name="nm_bs_right_heavier">右盘更重</string>
+    <string name="nm_bs_masses">左 %1$d · 右 %2$d</string>
+    <string name="nm_bs_clues">提示：H = 隐藏物体，K = 另一个未知数</string>
+    <string name="nm_bs_tray">砝码</string>
+    <string name="nm_bs_return">点此取下砝码</string>
+    <string name="nm_bs_used">已用砝码：%1$d / %2$d</string>
+    <string name="nm_bs_rule_equalize">让天平平衡。物体重 %1$d。先选择砝码，再点按托盘。</string>
+    <string name="nm_bs_rule_subset">让天平平衡。物体（%1$d）在左侧；砝码只能放在右盘。</string>
+    <string name="nm_bs_rule_hidden">物体质量未知。根据提示让天平平衡。</string>
+    <string name="nm_bs_rule_use_all">使用全部砝码让天平平衡。物体重 %1$d。</string>
+    <string name="nm_bs_rule_minimal">用尽可能少的砝码让天平平衡（物体：%1$d），最多 %2$d 个。</string>
+    <string name="nm_cc_rule_light">共 %1$d 枚硬币，其中一枚是更轻的假币。找出它。</string>
+    <string name="nm_cc_rule_heavy">共 %1$d 枚硬币，其中一枚是更重的假币。找出它。</string>
+    <string name="nm_cc_rule_unknown">共 %1$d 枚硬币，其中一枚是假币，可能更轻或更重。找出它并说明轻重。</string>
+    <string name="nm_cc_left">剩余称量：%1$d / %2$d</string>
+    <string name="nm_cc_place">在两个托盘上放置相同数量的硬币</string>
+    <string name="nm_cc_weigh">称量</string>
+    <string name="nm_cc_mark">排除</string>
+    <string name="nm_cc_accuse">指认假币</string>
+    <string name="nm_cc_accuse_light">假币偏轻</string>
+    <string name="nm_cc_accuse_heavy">假币偏重</string>
+    <string name="nm_cc_history">称量记录</string>
+    <string name="nm_cc_failed">称量次数已用完。点击“重置”重新开始。</string>
+    <string name="nm_hg_rule">点按沙漏启动，再次点按翻转。跳到下一个事件，精确量出目标时间。</string>
+    <string name="nm_hg_goal">目标：精确量出 %1$d 分钟</string>
+    <string name="nm_hg_time">时间：%1$d / %2$d 分钟</string>
+    <string name="nm_hg_advance">跳到下一事件</string>
+    <string name="nm_hg_cd">%1$d 分钟沙漏</string>
 </resources>

@@ -479,4 +479,44 @@
     <string name="nm_moves">Mosse: %1$d</string>
     <string name="nm_hint_dead_end">Da qui non c\'è soluzione. L\'ultima mossa è stata annullata.</string>
     <string name="nm_hint_none">Nessun suggerimento disponibile. Prova a ricominciare.</string>
+
+    <!-- Number Logic 3C: boards -->
+    <string name="nm_unit_l">L</string>
+    <string name="nm_cd_jug">Brocca %1$d: %2$d di %3$d</string>
+    <string name="nm_wj_rule_closed">Le brocche non hanno tacche. Riempi, svuota o travasa per raggiungere il livello obiettivo.</string>
+    <string name="nm_wj_rule_open">Riempi, svuota o travasa l’acqua per ottenere esattamente la quantità indicata come obiettivo.</string>
+    <string name="nm_wj_goal">Obiettivo</string>
+    <string name="nm_wj_limit">Mosse: %1$d / %2$d</string>
+    <string name="nm_wj_fill">Riempi</string>
+    <string name="nm_wj_empty">Svuota</string>
+    <string name="nm_bs_balanced">In equilibrio</string>
+    <string name="nm_bs_left_heavier">Il piatto sinistro è più pesante</string>
+    <string name="nm_bs_right_heavier">Il piatto destro è più pesante</string>
+    <string name="nm_bs_masses">Sinistra %1$d · Destra %2$d</string>
+    <string name="nm_bs_clues">Indizi: H = oggetto nascosto, K = altra incognita</string>
+    <string name="nm_bs_tray">Pesi</string>
+    <string name="nm_bs_return">Tocca qui per togliere il peso</string>
+    <string name="nm_bs_used">Pesi usati: %1$d / %2$d</string>
+    <string name="nm_bs_rule_equalize">Equilibra la bilancia. L’oggetto pesa %1$d. Scegli un peso, poi tocca un piatto.</string>
+    <string name="nm_bs_rule_subset">Equilibra la bilancia. L’oggetto (%1$d) è a sinistra; metti i pesi solo sul piatto destro.</string>
+    <string name="nm_bs_rule_hidden">La massa dell’oggetto è nascosta. Usa gli indizi ed equilibra la bilancia.</string>
+    <string name="nm_bs_rule_use_all">Equilibra la bilancia usando tutti i pesi. L’oggetto pesa %1$d.</string>
+    <string name="nm_bs_rule_minimal">Equilibra la bilancia (oggetto: %1$d) con meno pesi possibile, al massimo %2$d.</string>
+    <string name="nm_cc_rule_light">%1$d monete, una è falsa e più leggera. Trovala.</string>
+    <string name="nm_cc_rule_heavy">%1$d monete, una è falsa e più pesante. Trovala.</string>
+    <string name="nm_cc_rule_unknown">%1$d monete, una è falsa, più leggera o più pesante. Trovala e dì quale.</string>
+    <string name="nm_cc_left">Pesate rimaste: %1$d su %2$d</string>
+    <string name="nm_cc_place">Metti lo stesso numero di monete su entrambi i piatti</string>
+    <string name="nm_cc_weigh">Pesa</string>
+    <string name="nm_cc_mark">Escludi</string>
+    <string name="nm_cc_accuse">Indica la falsa</string>
+    <string name="nm_cc_accuse_light">Falsa più leggera</string>
+    <string name="nm_cc_accuse_heavy">Falsa più pesante</string>
+    <string name="nm_cc_history">Pesate</string>
+    <string name="nm_cc_failed">Pesate esaurite. Premi Reimposta per riprovare.</string>
+    <string name="nm_hg_rule">Tocca una clessidra per avviarla, tocca di nuovo per capovolgerla. Salta al prossimo evento e misura il tempo esatto.</string>
+    <string name="nm_hg_goal">Obiettivo: misurare esattamente %1$d min</string>
+    <string name="nm_hg_time">Tempo: %1$d / %2$d min</string>
+    <string name="nm_hg_advance">Al prossimo evento</string>
+    <string name="nm_hg_cd">Clessidra da %1$d min</string>
 </resources>

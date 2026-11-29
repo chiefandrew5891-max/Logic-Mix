@@ -478,4 +478,44 @@
     <string name="nm_moves">Moves: %1$d</string>
     <string name="nm_hint_dead_end">No solution from here. The last move was undone.</string>
     <string name="nm_hint_none">No hint available. Try Reset.</string>
+
+    <!-- Number Logic 3C: boards -->
+    <string name="nm_unit_l">L</string>
+    <string name="nm_cd_jug">Jug %1$d: %2$d of %3$d</string>
+    <string name="nm_wj_rule_closed">Jugs have no marks. Fill, empty or pour to reach the target level.</string>
+    <string name="nm_wj_rule_open">Fill, empty or pour water to get exactly the amount marked as the goal.</string>
+    <string name="nm_wj_goal">Goal</string>
+    <string name="nm_wj_limit">Moves: %1$d / %2$d</string>
+    <string name="nm_wj_fill">Fill</string>
+    <string name="nm_wj_empty">Empty</string>
+    <string name="nm_bs_balanced">Balanced</string>
+    <string name="nm_bs_left_heavier">Left pan is heavier</string>
+    <string name="nm_bs_right_heavier">Right pan is heavier</string>
+    <string name="nm_bs_masses">Left %1$d · Right %2$d</string>
+    <string name="nm_bs_clues">Clues: H = hidden object, K = other unknown</string>
+    <string name="nm_bs_tray">Weights</string>
+    <string name="nm_bs_return">Tap here to take the weight off</string>
+    <string name="nm_bs_used">Weights used: %1$d / %2$d</string>
+    <string name="nm_bs_rule_equalize">Balance the scale. The object weighs %1$d. Select a weight, then tap a pan.</string>
+    <string name="nm_bs_rule_subset">Balance the scale. The object (%1$d) is on the left; place weights on the right pan only.</string>
+    <string name="nm_bs_rule_hidden">The object’s mass is hidden. Use the clues and balance the scale.</string>
+    <string name="nm_bs_rule_use_all">Balance the scale using all the weights. The object weighs %1$d.</string>
+    <string name="nm_bs_rule_minimal">Balance the scale (object: %1$d) using as few weights as possible, at most %2$d.</string>
+    <string name="nm_cc_rule_light">%1$d coins, one is a lighter counterfeit. Find it.</string>
+    <string name="nm_cc_rule_heavy">%1$d coins, one is a heavier counterfeit. Find it.</string>
+    <string name="nm_cc_rule_unknown">%1$d coins, one is counterfeit, lighter or heavier. Find it and say which.</string>
+    <string name="nm_cc_left">Weighings left: %1$d of %2$d</string>
+    <string name="nm_cc_place">Place equal numbers of coins on both pans</string>
+    <string name="nm_cc_weigh">Weigh</string>
+    <string name="nm_cc_mark">Rule out</string>
+    <string name="nm_cc_accuse">Name the counterfeit</string>
+    <string name="nm_cc_accuse_light">Lighter fake</string>
+    <string name="nm_cc_accuse_heavy">Heavier fake</string>
+    <string name="nm_cc_history">Weighings</string>
+    <string name="nm_cc_failed">No weighings left. Press Reset to try again.</string>
+    <string name="nm_hg_rule">Tap an hourglass to start it, tap again to flip it. Skip time to the next moment a glass runs out and measure the exact target time.</string>
+    <string name="nm_hg_goal">Goal: measure exactly %1$d min</string>
+    <string name="nm_hg_time">Time: %1$d / %2$d min</string>
+    <string name="nm_hg_advance">Skip to next event</string>
+    <string name="nm_hg_cd">Hourglass, %1$d min</string>
 </resources>
