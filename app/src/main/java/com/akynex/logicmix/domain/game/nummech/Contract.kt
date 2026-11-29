@@ -14,6 +14,8 @@ interface PuzzleDefinition {
     val difficulty: Int
     val seed: Long
     val formatVersion: Int get() = NUM_MECH_FORMAT_VERSION
+    /** Ключ для отсева дубликатов каталога (по умолчанию — всё, кроме seed). */
+    val dedupKey: String get() = toString().replace(Regex("seed=-?\\d+"), "")
 }
 
 /** Общий контракт игровой сессии: неизменяемое состояние + действие -> новое состояние. */
