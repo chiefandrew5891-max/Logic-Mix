@@ -37,12 +37,15 @@ android {
             manifestPlaceholders["admobAppId"] = testAppId
             buildConfigField("String", "ADMOB_REWARDED_UNIT_ID", "\"$testRewardedUnitId\"")
             buildConfigField("boolean", "ADS_TEST_MODE", "true")
+            // Temporary visual-test sequence for Number Logic boards (Stage 3C.1). Set to false to disable.
+            buildConfigField("boolean", "NUMBER_LOGIC_VISUAL_TEST", "true")
         }
         release {
             isMinifyEnabled = false
             manifestPlaceholders["admobAppId"] = admobAppId ?: testAppId
             buildConfigField("String", "ADMOB_REWARDED_UNIT_ID", "\"${admobRewardedUnitId ?: testRewardedUnitId}\"")
             buildConfigField("boolean", "ADS_TEST_MODE", (admobAppId == null || admobRewardedUnitId == null).toString())
+            buildConfigField("boolean", "NUMBER_LOGIC_VISUAL_TEST", "false")
         }
     }
 

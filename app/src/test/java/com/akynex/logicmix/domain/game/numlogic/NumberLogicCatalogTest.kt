@@ -63,6 +63,17 @@ class NumberLogicCatalogTest {
         assertTrue(playable.filterIsInstance<NumberLogicItem.Mech>().none { it.entry.mechanic !in ready })
     }
 
+    @Test fun stageBreakdownAndVisualTestSequence() {
+        val mech = items.filterIsInstance<NumberLogicItem.Mech>().groupingBy { it.entry.mechanic }.eachCount()
+        val s3d = listOf(com.akynex.logicmix.domain.game.nummech.NumMechanic.BRIDGE_TORCH, com.akynex.logicmix.domain.game.nummech.NumMechanic.HASHI, com.akynex.logicmix.domain.game.nummech.NumMechanic.NUMBER_MAZE).sumOf { mech[it] ?: 0 }
+        assertEquals(85, s3d)
+        assertEquals(105, listOf(com.akynex.logicmix.domain.game.nummech.NumMechanic.MAGIC_SQUARE, com.akynex.logicmix.domain.game.nummech.NumMechanic.PYRAMID, com.akynex.logicmix.domain.game.nummech.NumMechanic.KAKURO, com.akynex.logicmix.domain.game.nummech.NumMechanic.CRYPTARITHM).sumOf { mech[it] ?: 0 })
+        val seq = NumberLogicCatalog.visualTestSequence()
+        assertEquals(12, seq.size)
+        assertEquals(listOf(com.akynex.logicmix.domain.game.nummech.NumMechanic.WATER_JUGS, com.akynex.logicmix.domain.game.nummech.NumMechanic.BALANCE_SCALES, com.akynex.logicmix.domain.game.nummech.NumMechanic.COUNTERFEIT, com.akynex.logicmix.domain.game.nummech.NumMechanic.HOURGLASSES), seq.map { (it as NumberLogicItem.Mech).entry.mechanic }.distinct())
+        assertEquals(12, seq.map { it.id }.toSet().size)
+    }
+
     @Test fun legacyIdsStillResolve() {
         for (i in 0 until NumberLogicCareer.total) {
             val p = NumberLogicCareer.levelAt(i)!!

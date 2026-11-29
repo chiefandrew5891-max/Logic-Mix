@@ -67,7 +67,7 @@ import com.akynex.logicmix.core.designsystem.LogicMixTokens
 @Composable
 fun GameRoute(onBack: () -> Unit, viewModel: GameViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
-    val mech = remember(viewModel) { MechActions(viewModel::mechAct, viewModel::mechUndo, viewModel::mechReset, viewModel::mechHint) }
+    val mech = remember(viewModel) { MechActions(viewModel::mechAct, viewModel::mechUndo, viewModel::mechReset, viewModel::mechHint, viewModel::testStep, viewModel::testRestart) }
     GameScreen(state, onBack, viewModel::onInput, viewModel::submit, viewModel::useHint, viewModel::next, viewModel::restart, mech)
 }
 

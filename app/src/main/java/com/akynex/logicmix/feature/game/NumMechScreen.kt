@@ -1,7 +1,9 @@
 package com.akynex.logicmix.feature.game
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,6 +45,8 @@ class MechActions(
     val undo: () -> Unit,
     val reset: () -> Unit,
     val hint: () -> Unit,
+    val testStep: (Int) -> Unit = {},
+    val testRestart: () -> Unit = {},
 ) {
     companion object { val None = MechActions({}, {}, {}, {}) }
 }
@@ -66,6 +70,16 @@ internal fun mechTitle(m: NumMechanic): Int = when (m) {
 internal fun NumMechContent(state: GameUiState, mech: MechUi, actions: MechActions, onNext: () -> Unit) {
     val board = NumMechBoards.boards[mech.entry.mechanic]
     val solved = state.solved
+    state.visualTest?.let { t ->
+        Card {
+            Text("TEST ${t.index + 1}/${t.total} · ${t.id}", style = LogicMixTokens.typography.titleMedium, color = LogicMixTokens.colors.gold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS)) {
+                Box(Modifier.weight(1f)) { ActionButton("◀", { actions.testStep(-1) }, filled = false, enabled = t.index > 0) }
+                Box(Modifier.weight(1f)) { ActionButton("↻", actions.testRestart, filled = false) }
+                Box(Modifier.weight(1f)) { ActionButton("▶", { actions.testStep(1) }, filled = true, enabled = t.index < t.total - 1) }
+            }
+        }
+    }
     Card {
         Text(stringResource(R.string.nm_moves, mech.session.moves), style = LogicMixTokens.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // Поле неизвестной механики не показывается: такие задания в очередь не попадают.

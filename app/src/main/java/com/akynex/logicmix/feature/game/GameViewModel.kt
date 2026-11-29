@@ -34,6 +34,9 @@ import kotlinx.coroutines.launch
 enum class Feedback { NONE, CORRECT, WRONG, INVALID }
 
 /** Task of one of the new mechanics. [rev] changes after every action so the board recomposes; [notice] is a string resource. */
+/** Temporary debug-only navigation over the visual-test sequence. */
+data class VisualTestUi(val index: Int, val total: Int, val id: String)
+
 data class MechUi(val entry: NumMechEntry, val session: NumMechSession, val rev: Int = 0, val notice: Int? = null)
 
 data class GameUiState(
@@ -48,6 +51,7 @@ data class GameUiState(
     val feedback: Feedback = Feedback.NONE,
     val xpAwarded: Int = 0,
     val startedAt: Long = 0L,
+    val visualTest: VisualTestUi? = null,
 ) {
     val solved: Boolean get() = feedback == Feedback.CORRECT
     val shownHints: List<String> get() = puzzle?.hints?.take(hintsUsed).orEmpty()
@@ -80,7 +84,31 @@ class GameViewModel @Inject constructor(
     private val _state = MutableStateFlow(GameUiState())
     val state: StateFlow<GameUiState> = _state.asStateFlow()
 
-    init { load() }
+    private val visualTest = com.akynex.logicmix.BuildConfig.NUMBER_LOGIC_VISUAL_TEST
+    private var testIndex = 0
+
+    init { if (visualTest) loadTest() else load() }
+
+    /** Opens test task [testIndex] with a fresh session; nothing is stored, no XP, progress or analytics. */
+    private fun loadTest() {
+        val seq = NumberLogicCatalog.visualTestSequence()
+        testIndex = testIndex.coerceIn(0, seq.size - 1)
+        val item = seq[testIndex] as NumberLogicItem.Mech
+        completionClaimed = false
+        val session = NumMechSessions.open(item.entry) ?: return
+        _state.value = GameUiState(
+            loading = false, mech = MechUi(item.entry, session), number = testIndex + 1, total = seq.size,
+            startedAt = System.currentTimeMillis(), visualTest = VisualTestUi(testIndex, seq.size, item.id),
+        )
+    }
+
+    fun testStep(delta: Int) {
+        if (!visualTest) return
+        testIndex = (testIndex + delta).coerceIn(0, NumberLogicCatalog.visualTestSequence().size - 1)
+        loadTest()
+    }
+
+    fun testRestart() { if (visualTest) loadTest() }
 
     private fun load() {
         viewModelScope.launch {
@@ -137,6 +165,7 @@ class GameViewModel @Inject constructor(
 
     private fun saveMech() {
         val s = _state.value.mech ?: return
+        if (visualTest) return
         val enc = s.session.encode()
         viewModelScope.launch { sessions.setState(s.entry.id, enc) }
     }
@@ -161,7 +190,7 @@ class GameViewModel @Inject constructor(
     fun mechReset() {
         val s = _state.value; val m = s.mech ?: return
         if (s.solved) return
-        sfx.play(Sfx.BUTTON_TAP); analytics.restarted(); m.session.reset(); bump(); saveMech()
+        sfx.play(Sfx.BUTTON_TAP); if (!visualTest) analytics.restarted(); m.session.reset(); bump(); saveMech()
     }
 
     fun mechHint() {
@@ -170,11 +199,11 @@ class GameViewModel @Inject constructor(
         val outcome = m.session.hint()
         if (outcome == HintOutcome.UNAVAILABLE) { bump(R.string.nm_hint_none); return }
         sfx.play(Sfx.HINT)
-        analytics.hintRequested(); analytics.hintUsed()
+        if (!visualTest) { analytics.hintRequested(); analytics.hintUsed() }
         val used = s.hintsUsed + 1
         _state.update { it.copy(hintsUsed = used) }
         bump(if (outcome == HintOutcome.UNDONE) R.string.nm_hint_dead_end else null)
-        viewModelScope.launch { sessions.setHintsUsed(m.entry.id, used) }
+        if (!visualTest) viewModelScope.launch { sessions.setHintsUsed(m.entry.id, used) }
         saveMech(); afterMechChange()
     }
 
@@ -188,6 +217,7 @@ class GameViewModel @Inject constructor(
         completionClaimed = true
         sfx.play(Sfx.CORRECT)
         _state.update { it.copy(feedback = Feedback.CORRECT) }
+        if (visualTest) { sfx.play(Sfx.LEVEL_COMPLETE); return } // test runs never pay XP or touch progress
         viewModelScope.launch {
             val result = progress.recordAttempt(
                 profileId, entry.id, GameMode.CAREER, AttemptOutcome.CORRECT,
