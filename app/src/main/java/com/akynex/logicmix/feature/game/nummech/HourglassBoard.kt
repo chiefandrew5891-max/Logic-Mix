@@ -137,7 +137,9 @@ private enum class HgAnim { NONE, FLIP, ADVANCE }
  */
 @Composable
 internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSession) -> Boolean) -> Unit) {
-    val game = session.typed<HourAction, HourglassGame>().game
+    // The session is a mutable object whose reference never changes; `rev` is the only signal that it was mutated.
+    // Reading it here keeps it a tracked parameter, so the board is recomposed (not skipped) after every domain action.
+    val game = remember(session, rev) { session.typed<HourAction, HourglassGame>().game }
     val def = game.def
     val state = game.state
     val colors = LogicMixTokens.colors
@@ -202,7 +204,7 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
                         fromUpper = HourglassRules.sandUp(from, i).toFloat(), toUpper = HourglassRules.sandUp(state, i).toFloat(),
                         t = t, anim = kind.takeIf { animating } ?: HgAnim.NONE, isFlipped = flipped == i,
                         running = state.started[i] && HourglassRules.sandUp(from, i) > 0,
-                        debug = "tap ${taps[i]} · mv ${game.moves} · ${if (state.started[i]) "on" else "off"} · up ${state.upper[i]}/${def.caps[i]} · t ${state.time} · run ${ran[i]} · sol ${game.solved}",
+                        debug = "tap ${taps[i]} · mv ${game.moves} · ${if (state.started[i]) "on" else "off"} · up ${state.upper[i]}/${def.caps[i]} · t ${state.time} · run ${ran[i]} · sol ${game.solved} · rev $rev",
                         onTap = {
                             taps[i] = taps[i] + 1
                             // the domain decides; the sound (accepted / rejected) is played by the action handler, never by the tap itself
