@@ -13,6 +13,8 @@ sealed interface HourAction { data class Flip(val i: Int) : HourAction; data obj
 
 object HourglassRules {
     fun initial(d: HourglassDef) = HourglassState(d.caps, List(d.caps.size) { false }, 0)
+    /** Sand physically in the upper bulb: a glass that was never turned has all its sand at the bottom, whatever `upper` holds. */
+    fun sandUp(s: HourglassState, i: Int) = if (s.started[i]) s.upper[i] else 0
     fun running(s: HourglassState) = s.upper.indices.filter { s.started[it] && s.upper[it] > 0 }
     /** Событие: переворот или переход к ближайшему завершению (одновременные завершения обрабатываются вместе). */
     fun step(d: HourglassDef, s: HourglassState, a: HourAction): HourglassState? = when (a) {

@@ -194,9 +194,9 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
                 Box(Modifier.weight(1f)) {
                     GlassView(
                         cap = def.caps[i], status = if (!state.started[i]) 0 else if (state.upper[i] > 0) 1 else 2,
-                        fromUpper = from.upper[i].toFloat(), toUpper = state.upper[i].toFloat(),
+                        fromUpper = HourglassRules.sandUp(from, i).toFloat(), toUpper = HourglassRules.sandUp(state, i).toFloat(),
                         t = t, anim = kind.takeIf { animating } ?: HgAnim.NONE, isFlipped = flipped == i,
-                        running = state.started[i] && from.upper[i] > 0,
+                        running = state.started[i] && HourglassRules.sandUp(from, i) > 0,
                         onTap = {
                             if (!locked) { feedback.tap(); act { it.typed<HourAction, HourglassGame>().act(HourAction.Flip(i)) } }
                         },
@@ -314,10 +314,13 @@ private fun upperLabel(from: Float, to: Float, t: Float, anim: HgAnim): Int =
     Math.round(if (anim == HgAnim.NONE) from else from + (to - from) * t)
 
 private fun classify(def: HourglassDef, from: HourglassState, to: HourglassState): Pair<HgAnim, Int> {
-    val flip = to.upper.indices.singleOrNull { to.upper[it] != from.upper[it] }
+    // compared by the sand actually in the upper bulb, so the very first turn of a glass (bottom -> top) is a real flip
+    fun up(s: HourglassState, i: Int) = HourglassRules.sandUp(s, i)
+    val flip = to.upper.indices.singleOrNull { up(to, it) != up(from, it) }
     return when {
         to.time > from.time -> HgAnim.ADVANCE to -1
-        flip != null && to.time == from.time && to.started == from.started && to.upper[flip] == def.caps[flip] - from.upper[flip] -> HgAnim.FLIP to flip
+        flip != null && to.time == from.time && up(to, flip) == def.caps[flip] - up(from, flip) &&
+            to.started.indices.all { it == flip || to.started[it] == from.started[it] } -> HgAnim.FLIP to flip
         else -> HgAnim.NONE to -1
     }
 }
