@@ -5,7 +5,8 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,7 +44,6 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import kotlin.math.cos
 import kotlin.math.sin
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -53,7 +53,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.akynex.logicmix.R
-import com.akynex.logicmix.core.audio.LocalUiFeedback
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.domain.game.nummech.HourAction
 import com.akynex.logicmix.domain.game.nummech.HourglassDef
@@ -140,7 +139,6 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
     val def = game.def
     val state = game.state
     val colors = LogicMixTokens.colors
-    val feedback = LocalUiFeedback.current
 
     var shown by remember(def) { mutableStateOf(state) }
     var animatedFor by remember(def) { mutableStateOf<HourglassState?>(null) }
@@ -164,23 +162,26 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
         kind = k
         flipped = if (k == HgAnim.FLIP) flip else -1
         if (k == HgAnim.NONE) { shown = state; return@LaunchedEffect }
-        p.snapTo(0f)
-        animatedFor = state
         busy = true
         try {
+            p.snapTo(0f)
+            animatedFor = state
             // a turn takes ~550 ms; skipping time takes 600..1200 ms, one shared timeline for every glass
             val ms = if (k == HgAnim.FLIP) 550 else (500 + 150 * (state.time - from.time)).coerceIn(600, 1200)
             p.animateTo(1f, tween(ms, easing = if (k == HgAnim.FLIP) FastOutSlowInEasing else LinearEasing))
+        } finally {
+            // whatever happens (cancelled by a faster tap included) the board ends on the real domain state
             shown = state
             kind = HgAnim.NONE
-        } finally { busy = false }
+            busy = false
+        }
     }
 
     val animating = busy || (state != shown && classify(def, shown, state).first != HgAnim.NONE)
     // until the effect has restarted the animation, hold the previous frame instead of flashing the new state
     val t = if (animating) (if (animatedFor == state) p.value else 0f) else 1f
     val from = if (animating) shown else state
-    val locked = game.solved || animating
+    val locked = game.solved
     val timeNow = if (animating && kind == HgAnim.ADVANCE) from.time + ((state.time - from.time) * t).toInt() else if (animating) from.time else state.time
     val canAdvance = HourglassRules.running(state).isNotEmpty()
 
@@ -198,7 +199,8 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
                         t = t, anim = kind.takeIf { animating } ?: HgAnim.NONE, isFlipped = flipped == i,
                         running = state.started[i] && HourglassRules.sandUp(from, i) > 0,
                         onTap = {
-                            if (!locked) { feedback.tap(); act { it.typed<HourAction, HourglassGame>().act(HourAction.Flip(i)) } }
+                            // the domain decides; the sound (accepted / rejected) is played by the action handler, never by the tap itself
+                            if (!locked) act { it.typed<HourAction, HourglassGame>().act(HourAction.Flip(i)) }
                         },
                     )
                 }
@@ -209,7 +211,7 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
         Box(Modifier.fillMaxWidth().widthIn(max = 560.dp)) {
             ActionButton(stringResource(R.string.nm_hg_advance), onClick = {
                 act { it.typed<HourAction, HourglassGame>().act(HourAction.Advance) }
-            }, filled = true, enabled = canAdvance && !locked)
+            }, filled = true, enabled = canAdvance && !locked && !animating)
         }
     }
 }
@@ -225,12 +227,12 @@ private fun GlassView(
     val flow = if (running) rememberInfiniteTransition(label = "sand").animateFloat(
         0f, 1f, infiniteRepeatable(tween(700, easing = LinearEasing), RepeatMode.Restart), label = "flow",
     ).value else 0f
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(
-            Modifier.fillMaxWidth().aspectRatio(CANVAS_ASPECT)
-                .semantics { contentDescription = label }
-                .pointerInput(Unit) { detectTapGestures { tap() } },
-        ) {
+    // the whole glass column (canvas and captions) is the tap target
+    Column(
+        Modifier.fillMaxWidth().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { tap() },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Canvas(Modifier.fillMaxWidth().aspectRatio(CANVAS_ASPECT).semantics { contentDescription = label }) {
             val k = size.height / OH
             // sand is two normalised fractions of the glass content; they always sum to 1, so nothing is lost while pouring
             val upper = if (anim == HgAnim.NONE) fromUpper else fromUpper + (toUpper - fromUpper) * t
