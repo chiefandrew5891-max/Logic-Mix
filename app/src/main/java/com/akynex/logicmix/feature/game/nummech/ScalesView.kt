@@ -20,10 +20,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
@@ -40,8 +37,8 @@ import kotlin.math.sin
 
 /** One object lying on a pan: a weight, the object being weighed or a coin. [glow] is drawn behind it. */
 internal class PanItem(
-    val key: Int, val label: String, val sprite: ImageBitmap,
-    val selected: Boolean = false, val dim: Boolean = false, val glow: ImageBitmap? = null,
+    val key: Int, val label: String, val kind: ItemKind,
+    val selected: Boolean = false, val dim: Boolean = false, val glow: Boolean = false,
 )
 
 /** Maps a signed mass difference to the beam lean in -1..1. Negative: the left pan is heavier and goes down. */
@@ -57,19 +54,14 @@ private const val SCENE_H = 300f
 private const val K = 0.5f // beam and base share one scale so their hubs match
 private const val PIVOT_X = 350f
 private const val PIVOT_Y = 80f
-private const val BEAM_HUB_X = 384f * K
-private const val BEAM_HUB_Y = 125f * K
-private const val BASE_HUB_X = 255f * K
-private const val BASE_HUB_Y = 115f * K
 private const val KNOB_DX = 354f * K // distance from pivot to the hanging knob of the beam
 private const val KNOB_DY = -5f * K
 private const val PAN_SIZE = 156f // was 260: pans with chains are 0.6x, beam and base unchanged
 private const val PAN_HANG_Y = 0.07f
 private const val ITEM_SIZE = 91f // 76 * 1.2
-// pan sprite geometry (fractions of PAN_SIZE, measured on nl_scale_pan): the front rim's top edge is at 0.80
-private const val BOWL_RIM_FRONT = 0.795f
+// pan geometry (fractions of PAN_SIZE, see vectorPanFront): the front rim top edge is at 0.795
 private const val BOWL_SEAT = 0.83f // visible item bottoms sit just below the rim top, so the rim overlaps their lower edge
-private const val SPRITE_FOOT = 0.03f // transparent margin under the item in its sprite, as a fraction of its size
+private const val SPRITE_FOOT = 0.04f // empty margin under the drawn body inside the item square, as a fraction of its size
 private const val MAX_TILT = 10f
 
 private class PanGeo(val topLeftX: Float, val topLeftY: Float)
@@ -142,7 +134,6 @@ internal fun ScalesView(
     onPan: (Int) -> Unit, onItem: (key: Int, side: Int) -> Unit, modifier: Modifier = Modifier, description: String = "",
     layout: ScaleLayout = ScaleLayout.WEIGHTS,
 ) {
-    val base = NumArt.scaleBase(); val beam = NumArt.scaleBeam(); val pan = NumArt.scalePan()
     val angle by animateFloatAsState(lean.coerceIn(-1f, 1f) * MAX_TILT, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessLow * 1.6f), label = "beam")
     val measurer = rememberTextMeasurer()
     val violet = androidx.compose.material3.MaterialTheme.colorScheme.primary
@@ -187,14 +178,14 @@ internal fun ScalesView(
     ) {
         val f = min(size.width / SCENE_W, size.height / SCENE_H)
         withTransform({ translate((size.width - SCENE_W * f) / 2, (size.height - SCENE_H * f) / 2); scale(f, f, Offset.Zero) }) {
-            sprite(base, PIVOT_X - BASE_HUB_X, PIVOT_Y - BASE_HUB_Y, 512f * K, 512f * K)
+            vectorScaleBase(PIVOT_X, PIVOT_Y)
             for (side in 1..2) {
                 val g = panGeo(angle, side)
                 if (highlightPans) {
                     drawRoundRect(violet.copy(alpha = 0.22f), Offset(g.topLeftX + 8, g.topLeftY + PAN_SIZE * 0.66f), Size(PAN_SIZE - 16, PAN_SIZE * 0.3f), CornerRadius(26f))
                     drawRoundRect(violet.copy(alpha = 0.75f), Offset(g.topLeftX + 8, g.topLeftY + PAN_SIZE * 0.66f), Size(PAN_SIZE - 16, PAN_SIZE * 0.3f), CornerRadius(26f), style = Stroke(2.5f))
                 }
-                sprite(pan, g.topLeftX, g.topLeftY, PAN_SIZE, PAN_SIZE)
+                vectorPanBack(g.topLeftX, g.topLeftY, PAN_SIZE)
                 val items = if (side == 1) left else right
                 val spots = items.mapIndexed { i, it ->
                     val settle = if ((it.key to side) in fresh) drop.value else 1f
@@ -202,9 +193,7 @@ internal fun ScalesView(
                 }
                 spots.forEach { (it, c, s) ->
                     if (it.selected) drawCircle(violet.copy(alpha = 0.45f), s * 0.62f, c)
-                    it.glow?.let { glow -> sprite(glow, c.x - s * 0.7f, c.y - s * 0.7f, s * 1.4f, s * 1.4f, alpha = 0.95f) }
-                    val dimFilter = if (it.dim) ColorFilter.tint(Color(0x99101830), androidx.compose.ui.graphics.BlendMode.SrcAtop) else null
-                    sprite(it.sprite, c.x - s / 2, c.y - s / 2, s, s, alpha = if (it.dim) 0.7f else 1f, filter = dimFilter)
+                    vectorItem(it.kind, c.x - s / 2, c.y - s / 2, s, it.dim, it.glow)
                     if (it.selected) drawCircle(violet, s * 0.56f, c, style = Stroke(3f))
                 }
                 // numbers are drawn after all bodies of the pan so that overlapping neighbours never hide them
@@ -212,12 +201,10 @@ internal fun ScalesView(
                     centredText(measurer, it.label, c.x, c.y + s * 0.06f, TextStyle(fontSize = (s * 0.34f).toSp(), fontWeight = FontWeight.Bold), Color.White, s * 0.9f)
                 }
                 // the front rim of the bowl covers the lower edge of the objects
-                clipRect(g.topLeftX, g.topLeftY + PAN_SIZE * BOWL_RIM_FRONT, g.topLeftX + PAN_SIZE, g.topLeftY + PAN_SIZE) {
-                    sprite(pan, g.topLeftX, g.topLeftY, PAN_SIZE, PAN_SIZE)
-                }
+                vectorPanFront(g.topLeftX, g.topLeftY, PAN_SIZE)
             }
             rotate(angle, Offset(PIVOT_X, PIVOT_Y)) {
-                sprite(beam, PIVOT_X - BEAM_HUB_X, PIVOT_Y - BEAM_HUB_Y, 768f * K, 192f * K)
+                vectorScaleBeam(PIVOT_X, PIVOT_Y, KNOB_DX, KNOB_DY)
             }
         }
     }

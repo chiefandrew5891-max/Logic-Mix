@@ -42,7 +42,6 @@ import com.akynex.logicmix.feature.game.ActionButton
 internal fun CounterfeitBoard(session: NumMechSession, rev: Int, act: ((NumMechSession) -> Boolean) -> Unit) {
     val game = session.typed<CoinAction, CounterfeitGame>().game
     val def = game.def
-    val coin = NumArt.coin(); val glow = NumArt.coinGlow()
     val colors = LogicMixTokens.colors
     val feedback = LocalUiFeedback.current
     // the placement lives in the game state (saved with the session); it is not a move and not a weighing
@@ -54,8 +53,8 @@ internal fun CounterfeitBoard(session: NumMechSession, rev: Int, act: ((NumMechS
     val locked = game.solved || game.failed
     val sel = selected
 
-    fun item(c: Int, side: Int) = PanItem(c, (c + 1).toString(), coin, selected = c == sel,
-        glow = if (game.solved && c == def.hiddenCoin) glow else null)
+    fun item(c: Int, side: Int) = PanItem(c, (c + 1).toString(), ItemKind.COIN, selected = c == sel,
+        glow = game.solved && c == def.hiddenCoin)
 
     val selNow by rememberUpdatedState(sel)
     fun put(c: Int, pan: Int) = act { s ->
@@ -99,7 +98,7 @@ internal fun CounterfeitBoard(session: NumMechSession, rev: Int, act: ((NumMechS
             verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingXs),
         ) {
             (0 until def.n).filter { it !in onLeft && it !in onRight }.forEach { c ->
-                ItemChip(coin, (c + 1).toString(), selected = c == sel, dim = c in game.excluded, size = 52.dp, onClick = { if (!locked) selected = if (selected == c) null else c })
+                ItemChip(ItemKind.COIN, (c + 1).toString(), selected = c == sel, dim = c in game.excluded, size = 52.dp, onClick = { if (!locked) selected = if (selected == c) null else c })
             }
         }
 

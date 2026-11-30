@@ -28,14 +28,12 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -60,10 +58,22 @@ import kotlin.math.min
 import kotlin.math.PI
 import kotlin.math.sin
 
-// Inner volume of the glass inside the 256x384 jug layers (matches nl_jug_liquid_mask.png).
-private const val FILL_BOTTOM = 283f / 384f
-private const val FILL_TOP = 80f / 384f
-private const val MOUTH_Y = 0.15f
+// The jug is drawn in units x 0..1, y 0..1.5 (jug width = 1). The straight wall section y 0.62..1.20 has a constant cross-section,
+// so the liquid level is exactly proportional to the volume.
+private const val FILL_BOTTOM_U = 1.20f
+private const val FILL_TOP_U = 0.64f
+private const val FILL_BOTTOM = FILL_BOTTOM_U / 1.5f
+private const val FILL_TOP = FILL_TOP_U / 1.5f
+private const val MOUTH_Y = 0.14f
+
+/** Outer glass outline, built once: neck, shoulders, straight wall, rounded bottom. The liquid is clipped by the same path. */
+private val jugOutline: Path = Path().apply {
+    moveTo(0.32f, 0.21f); lineTo(0.68f, 0.21f); lineTo(0.68f, 0.40f)
+    cubicTo(0.68f, 0.50f, 0.90f, 0.50f, 0.90f, 0.62f); lineTo(0.90f, 1.17f)
+    cubicTo(0.90f, 1.22f, 0.87f, 1.25f, 0.82f, 1.25f); lineTo(0.18f, 1.25f)
+    cubicTo(0.13f, 1.25f, 0.10f, 1.22f, 0.10f, 1.17f); lineTo(0.10f, 0.62f)
+    cubicTo(0.10f, 0.50f, 0.32f, 0.50f, 0.32f, 0.40f); close()
+}
 
 private sealed interface JugFlow {
     data class Pour(val from: Int, val to: Int) : JugFlow
@@ -126,7 +136,6 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
     val selNow by rememberUpdatedState(selected)
     val solvedNow by rememberUpdatedState(game.solved)
 
-    val body = NumArt.jugBody(); val mask = NumArt.jugMask(); val ticks = NumArt.jugTicks()
     val measurer = rememberTextMeasurer()
     val violet = MaterialTheme.colorScheme.primary
     val unit = stringResource(R.string.nm_unit_l)
@@ -204,33 +213,33 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
                         val fx = r.left + r.width * BODY_X0; val fy = r.top + r.height * BODY_TOP
                         val fw = r.width * (BODY_X1 - BODY_X0); val fh = r.height * (BODY_BOTTOM - BODY_TOP)
                         if (selected == i) drawRoundRect(violet.copy(alpha = 0.25f), Offset(fx - frameM, fy - frameM), Size(fw + 2 * frameM, fh + 2 * frameM), CornerRadius(22f))
-                        // liquid is drawn into its own layer and clipped by the mask layer
-                        drawIntoCanvas { c ->
-                            c.saveLayer(Rect(r.left - 2, r.top - 2, r.right + 2, r.bottom + 2), Paint())
-                            val top = surfaceY(i)
-                            val bottom = r.top + r.height * FILL_BOTTOM
-                            if (levelAt(i) > 0.001f) {
-                                val amp = r.width * 0.012f * ripple
-                                val path = Path().apply {
-                                    // the water never reaches the mask's rectangle edge: DstIn keeps antialiased edge pixels, which showed as blue stripes
-                                    val wl = r.left + r.width * WATER_X0; val wr = r.left + r.width * WATER_X1
-                                    moveTo(wl, bottom + 4f)
-                                    lineTo(wl, top)
+                        // vector jug in its own units (x 0..1, y 0..1.5): glass outline, clipped liquid, ticks
+                        withTransform({ translate(r.left, r.top); scale(r.width, r.width, Offset.Zero) }) {
+                            val topU = (surfaceY(i) - r.top) / r.width
+                            drawPath(jugOutline, Color(0x1FBFE6FF))
+                            if (levelAt(i) > 0.001f) clipPath(jugOutline) {
+                                val amp = 0.012f * ripple
+                                val surface = Path().apply {
+                                    moveTo(0f, 1.3f); lineTo(0f, topU)
                                     val steps = 16
-                                    for (s in 0..steps) {
-                                        val x = wl + (wr - wl) * s / steps
-                                        lineTo(x, top + amp * sin(s * 0.9f + p * 6f * PI.toFloat()))
-                                    }
-                                    lineTo(wr, bottom + 4f)
-                                    close()
+                                    for (s in 0..steps) lineTo(s / steps.toFloat(), topU + amp * sin(s * 0.9f + p * 6f * PI.toFloat()))
+                                    lineTo(1f, 1.3f); close()
                                 }
-                                drawPath(path, Brush.verticalGradient(listOf(WaterTop, WaterBottom), startY = top, endY = bottom))
+                                drawPath(surface, Brush.verticalGradient(listOf(WaterTop, WaterBottom), startY = topU, endY = FILL_BOTTOM_U))
+                                drawLine(Color.White.copy(alpha = 0.55f), Offset(0.12f, topU + 0.004f), Offset(0.88f, topU + 0.004f), 0.014f)
+                                drawRect(Color.White.copy(alpha = 0.14f), Offset(0.15f, topU), Size(0.06f, 1.3f - topU))
                             }
-                            sprite(mask, r.left, r.top, r.width, r.height, blend = BlendMode.DstIn)
-                            c.restore()
+                            if (!def.closed) {
+                                val cap = def.caps[i]
+                                val every = if (cap <= 12) 1 else 5
+                                for (v in every until cap step every) {
+                                    val ty = FILL_BOTTOM_U - (FILL_BOTTOM_U - FILL_TOP_U) * v / cap
+                                    drawLine(Color.White.copy(alpha = 0.75f), Offset(0.10f, ty), Offset(if (v % 5 == 0) 0.30f else 0.22f, ty), 0.012f)
+                                }
+                            }
+                            drawPath(jugOutline, Color(0xFFD7F1FF), style = Stroke(0.03f))
+                            drawLine(Color.White.copy(alpha = 0.5f), Offset(0.84f, 0.7f), Offset(0.84f, 1.1f), 0.02f, StrokeCap.Round)
                         }
-                        sprite(body, r.left, r.top, r.width, r.height)
-                        if (!def.closed) sprite(ticks, r.left, r.top, r.width, r.height, alpha = 0.8f)
                         if (def.goal[i] != null && def.goal[i] == levels[i] && p >= 1f) {
                             drawRoundRect(Gold, Offset(fx - frameM + 2f, fy - frameM + 2f), Size(fw + 2 * frameM - 4f, fh + 2 * frameM - 4f), CornerRadius(20f), style = Stroke(3f))
                         }
@@ -277,13 +286,11 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
     }
 }
 
-// nl_jug_body.png content box and nl_jug_liquid_mask.png opaque box, as fractions of the sprite
-private const val BODY_X0 = 0.031f
-private const val BODY_X1 = 0.980f
+// selection frame box around the vector jug, as fractions of the jug rectangle
+private const val BODY_X0 = 0.04f
+private const val BODY_X1 = 0.96f
 private const val BODY_TOP = 0.135f
 private const val BODY_BOTTOM = 0.833f
-private const val WATER_X0 = 0.10f
-private const val WATER_X1 = 0.78f
 private const val TOP_PAD = 0.1f
 private const val BODY_H = (BODY_BOTTOM - BODY_TOP) * 1.5f // visible body height of the biggest jug, in jug widths
 private const val LABEL_FONT = 0.13f

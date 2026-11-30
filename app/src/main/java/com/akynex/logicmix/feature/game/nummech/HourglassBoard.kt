@@ -26,10 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
@@ -37,15 +34,12 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.ImageShader
-import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import kotlin.math.abs
 import kotlin.math.exp
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import kotlin.math.cos
 import kotlin.math.sin
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -69,30 +63,69 @@ import com.akynex.logicmix.domain.game.nummech.HourglassState
 import com.akynex.logicmix.domain.game.nummech.NumMechSession
 import com.akynex.logicmix.feature.game.ActionButton
 
-private val SandColor = Color(0xFFE8B84A)
-private val SandHighlight = Color(0x77FFF0B0)
-private val SandShade = Color(0x59402000)
+// Vector hourglass: one object in its own 100 x 160 unit system (see docs/VECTOR_GRAPHICS_ARCHITECTURE.md).
+// The glass outline is point-symmetric about the neck (50, 80), so a 180 degree turn maps it onto itself and nothing pops at the end.
+private const val OW = 100f
+private const val OH = 160f
+private const val PX = 50f
+private const val PY = 80f
+private const val CANVAS_ASPECT = 1.3f // canvas width / height: the object is about half as tall as the former raster one
+private const val FLOOR_Y = 148f
 
-// All geometry below is in the units of nl_hourglass_body.png / nl_hourglass_sand_mask.png (384x592, same canvas, same transform).
-// Produced by assets_source/number_logic/hourglass_3c5/build.py.
-private const val CW = 384f
-private const val CH = 592f
-private const val PIVOT_X = 192.3f // centre of the glass (the neck); the whole construction turns around it
-private const val PIVOT_Y = 305.1f
-private const val CAV_L = 76f
-private const val CAV_R = 308f
-private const val CAV_TOP = 98f
-private const val CAV_BOT = 512f
-/** Distance from the neck at which the cumulative cross-section area of one chamber reaches k/32 of its total: sand volume is not linear in height. */
+private val GoldHi = Color(0xFFFFE08A)
+private val GoldLo = Color(0xFF9A6A18)
+private val GoldLine = Color(0xFF6E4A0E)
+private val SandLight = Color(0xFFF6D77A)
+private val SandMid = Color(0xFFE8B84A)
+private val SandDark = Color(0xFFB98524)
+private val GrainDark = Color(0x66704810)
+private val GrainLight = Color(0x99FFF3B8)
+
+private val FrameBrush = Brush.horizontalGradient(0f to GoldLo, 0.5f to GoldHi, 1f to GoldLo, startX = 8f, endX = 92f)
+private val PostBrushL = Brush.horizontalGradient(0f to GoldLo, 0.45f to GoldHi, 1f to GoldLo, startX = 11f, endX = 19f)
+private val PostBrushR = Brush.horizontalGradient(0f to GoldLo, 0.45f to GoldHi, 1f to GoldLo, startX = 81f, endX = 89f)
+private val SandBrush = Brush.horizontalGradient(0f to SandDark, 0.4f to SandLight, 0.7f to SandMid, 1f to SandDark, startX = 22f, endX = 78f)
+
+/** Glass outline of both chambers and the neck, built once. Cavity of the upper chamber is y < 80, of the lower one y > 80. */
+private val Outline: Path = Path().apply {
+    moveTo(28f, 12f); lineTo(72f, 12f)
+    cubicTo(76f, 26f, 78f, 40f, 70f, 52f); cubicTo(62f, 64f, 53f, 70f, 52.5f, 80f)
+    cubicTo(53f, 90f, 62f, 96f, 70f, 108f); cubicTo(78f, 120f, 76f, 134f, 72f, 148f)
+    lineTo(28f, 148f)
+    cubicTo(24f, 134f, 22f, 120f, 30f, 108f); cubicTo(38f, 96f, 47f, 90f, 47.5f, 80f)
+    cubicTo(47f, 70f, 38f, 64f, 30f, 52f); cubicTo(22f, 40f, 24f, 26f, 28f, 12f)
+    close()
+}
+
+/**
+ * Distance from the neck at which the cross-section area of one chamber (integrated over the outline above) reaches k/32 of its total.
+ * Sand volume is not linear in height because the chamber widens; computed offline from the same Bezier outline.
+ */
 private val LEVEL_FROM_NECK = floatArrayOf(
-    0f, 28f, 41f, 51f, 59f, 67f, 73f, 80f, 85f, 91f, 97f, 102f, 107f, 112f, 117f, 122f, 126f, 131f, 136f, 141f, 145f,
-    150f, 155f, 159f, 164f, 169f, 174f, 179f, 184f, 189f, 194f, 200f, 207f,
+    0f, 10.1f, 15f, 18.4f, 21.2f, 23.6f, 25.8f, 27.8f, 29.7f, 31.5f, 33.2f, 34.9f, 36.5f, 38.1f, 39.7f, 41.2f, 42.7f,
+    44.3f, 45.8f, 47.3f, 48.8f, 50.3f, 51.9f, 53.4f, 54.9f, 56.5f, 58.1f, 59.6f, 61.3f, 62.9f, 64.6f, 66.3f, 68f,
 )
 
 private fun levelFromNeck(fraction: Float): Float {
     val x = fraction.coerceIn(0f, 1f) * (LEVEL_FROM_NECK.size - 1)
     val i = x.toInt().coerceAtMost(LEVEL_FROM_NECK.size - 2)
     return LEVEL_FROM_NECK[i] + (LEVEL_FROM_NECK[i + 1] - LEVEL_FROM_NECK[i]) * (x - i)
+}
+
+/** Fixed grain positions (unit coordinates) so the texture does not flicker between frames. */
+private val Grains: List<Offset> = kotlin.random.Random(7).let { r -> List(90) { Offset(24f + r.nextFloat() * 52f, 14f + r.nextFloat() * 134f) } }
+
+private fun sq(x: Float) = x * x
+
+private fun DrawScope.hourglassFrame() {
+    drawRoundRect(FrameBrush, Offset(8f, 2f), Size(84f, 9f), CornerRadius(3f))
+    drawRoundRect(FrameBrush, Offset(8f, 149f), Size(84f, 9f), CornerRadius(3f))
+    drawRoundRect(PostBrushL, Offset(11f, 10f), Size(8f, 140f), CornerRadius(3f))
+    drawRoundRect(PostBrushR, Offset(81f, 10f), Size(8f, 140f), CornerRadius(3f))
+    drawRoundRect(FrameBrush, Offset(9f, 76f), Size(12f, 8f), CornerRadius(3f))
+    drawRoundRect(FrameBrush, Offset(79f, 76f), Size(12f, 8f), CornerRadius(3f))
+    drawRoundRect(GoldLine, Offset(8f, 2f), Size(84f, 9f), CornerRadius(3f), style = Stroke(0.8f))
+    drawRoundRect(GoldLine, Offset(8f, 149f), Size(84f, 9f), CornerRadius(3f), style = Stroke(0.8f))
 }
 
 private enum class HgAnim { NONE, FLIP, ADVANCE }
@@ -106,7 +139,6 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
     val game = session.typed<HourAction, HourglassGame>().game
     val def = game.def
     val state = game.state
-    val body = NumArt.hourBody(); val mask = NumArt.hourMask(); val sand = NumArt.hourSand()
     val colors = LogicMixTokens.colors
     val feedback = LocalUiFeedback.current
 
@@ -161,11 +193,10 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
             def.caps.indices.forEach { i ->
                 Box(Modifier.weight(1f)) {
                     GlassView(
-                        cap = def.caps[i], started = state.started[i], status = if (!state.started[i]) 0 else if (state.upper[i] > 0) 1 else 2,
+                        cap = def.caps[i], status = if (!state.started[i]) 0 else if (state.upper[i] > 0) 1 else 2,
                         fromUpper = from.upper[i].toFloat(), toUpper = state.upper[i].toFloat(),
                         t = t, anim = kind.takeIf { animating } ?: HgAnim.NONE, isFlipped = flipped == i,
                         running = state.started[i] && from.upper[i] > 0,
-                        body = body, mask = mask, sand = sand,
                         onTap = {
                             if (!locked) { feedback.tap(); act { it.typed<HourAction, HourglassGame>().act(HourAction.Flip(i)) } }
                         },
@@ -185,104 +216,80 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
 
 @Composable
 private fun GlassView(
-    cap: Int, started: Boolean, status: Int, fromUpper: Float, toUpper: Float, t: Float, anim: HgAnim, isFlipped: Boolean, running: Boolean,
-    body: ImageBitmap, mask: ImageBitmap, sand: ImageBitmap,
+    cap: Int, status: Int, fromUpper: Float, toUpper: Float, t: Float, anim: HgAnim, isFlipped: Boolean, running: Boolean,
     onTap: () -> Unit,
 ) {
     val tap by rememberUpdatedState(onTap)
     val label = stringResource(R.string.nm_hg_cd, cap)
-    val flow by rememberInfiniteTransition(label = "sand").animateFloat(
+    // the endless grain animation exists only while this glass is actually pouring
+    val flow = if (running) rememberInfiniteTransition(label = "sand").animateFloat(
         0f, 1f, infiniteRepeatable(tween(700, easing = LinearEasing), RepeatMode.Restart), label = "flow",
-    )
-    val sandBrush = remember(sand) { ShaderBrush(ImageShader(sand, TileMode.Repeated, TileMode.Repeated)) }
+    ).value else 0f
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(
-            Modifier.fillMaxWidth().aspectRatio(CW / CH)
+            Modifier.fillMaxWidth().aspectRatio(CANVAS_ASPECT)
                 .semantics { contentDescription = label }
                 .pointerInput(Unit) { detectTapGestures { tap() } },
         ) {
-            val k = size.width / CW
-            // sand is described by two normalised fractions of the glass' content; their sum is always 1 (nothing is lost while pouring)
+            val k = size.height / OH
+            // sand is two normalised fractions of the glass content; they always sum to 1, so nothing is lost while pouring
             val upper = if (anim == HgAnim.NONE) fromUpper else fromUpper + (toUpper - fromUpper) * t
             val upperFraction = (upper / cap).coerceIn(0f, 1f)
             val lowerFraction = 1f - upperFraction
             val turning = anim == HgAnim.FLIP && isFlipped
             val angle = if (turning) 180f * t else 0f
-            // while turning, the construction shrinks a little so that it never sticks out of its cell sideways
-            val zoom = if (turning) 1f - 0.3f * sin(Math.PI.toFloat() * t) else 1f
             val streaming = running && (anim == HgAnim.ADVANCE || anim == HgAnim.NONE) && upperFraction > 0.002f
+            val pivot = Offset(PX, PY)
 
-            withTransform({ scale(k, k, Offset.Zero); scale(zoom, zoom, Offset(PIVOT_X, PIVOT_Y)) }) {
-                val pivot = Offset(PIVOT_X, PIVOT_Y)
-                // sand level is derived from the volume table, in screen (gravity) coordinates; the glass turns over it
-                val upperLevel = PIVOT_Y - levelFromNeck(upperFraction)
-                val lowerLevel = PIVOT_Y + levelFromNeck(1f - lowerFraction)
-                val dip = if (streaming) 10f * (upperFraction * 8f).coerceAtMost(1f) else 0f
-                val depth = (CAV_BOT - lowerLevel).coerceAtLeast(0f)
-                val mound = minOf(46f * (1f - lowerFraction * lowerFraction), 2.2f * depth)
-                fun upperY(x: Float) = minOf(upperLevel + dip * exp(-sq((x - PIVOT_X) / 38f)), PIVOT_Y + 6f)
+            withTransform({ translate((size.width - OW * k) / 2f, 0f); scale(k, k, Offset.Zero) }) {
+                withTransform({ rotate(angle, pivot) }) { hourglassFrame(); drawPath(Outline, Color(0x26BFE6FF)) }
+
+                // levels follow gravity (screen coordinates); the glass turns around them
+                val upperLevel = PY - levelFromNeck(upperFraction)
+                val lowerLevel = PY + levelFromNeck(upperFraction)
+                val dip = if (streaming) 2.5f * (upperFraction * 8f).coerceAtMost(1f) else 0f
+                val mound = minOf(9f * (1f - lowerFraction * lowerFraction), 2.2f * (FLOOR_Y - lowerLevel)).coerceAtLeast(0f)
+                fun upperY(x: Float) = minOf(upperLevel + dip * exp(-sq((x - PX) / 9f)), PY)
                 fun lowerY(x: Float): Float {
-                    val g = (1f - abs(x - PIVOT_X) / 112f).coerceAtLeast(0f)
-                    return (lowerLevel - mound * (g - 0.5f)).coerceIn(PIVOT_Y + 2f, CAV_BOT + 6f)
+                    val g = (1f - abs(x - PX) / 24f).coerceAtLeast(0f)
+                    return (lowerLevel - mound * (g - 0.5f)).coerceIn(PY + 1f, FLOOR_Y + 2f)
                 }
-                // clip for the sand = the cavity's bounding box turned together with the mask. DstIn only touches the area the mask sprite
-                // covers, so nothing may be drawn outside the (turned) mask rectangle: this is what produced rectangular sand before.
-                val rad = Math.toRadians(angle.toDouble()); val cs = cos(rad).toFloat(); val sn = sin(rad).toFloat()
-                fun rot(x: Float, y: Float) = Offset(PIVOT_X + (x - PIVOT_X) * cs - (y - PIVOT_Y) * sn, PIVOT_Y + (x - PIVOT_X) * sn + (y - PIVOT_Y) * cs)
-                val clip = Path().apply {
-                    val m = 3f
-                    val a = rot(CAV_L - m, CAV_TOP - m); moveTo(a.x, a.y)
-                    val b = rot(CAV_R + m, CAV_TOP - m); lineTo(b.x, b.y)
-                    val c = rot(CAV_R + m, CAV_BOT + m); lineTo(c.x, c.y)
-                    val d = rot(CAV_L - m, CAV_BOT + m); lineTo(d.x, d.y)
-                    close()
+                val steps = 24
+                fun pile(y: (Float) -> Float, end: Float) = Path().apply {
+                    moveTo(18f, y(18f))
+                    for (i in 1..steps) { val x = 18f + 64f * i / steps; lineTo(x, y(x)) }
+                    lineTo(82f, end); lineTo(18f, end); close()
                 }
-                drawIntoCanvas { c ->
-                    c.saveLayer(Rect(0f, 0f, CW, CH), Paint())
-                    clipPath(clip) {
-                        val x0 = CAV_L - 4f; val x1 = CAV_R + 4f; val steps = 28
-                        fun fillPath(y: (Float) -> Float, end: Float) = Path().apply {
-                            moveTo(x0, y(x0))
-                            for (i in 1..steps) { val x = x0 + (x1 - x0) * i / steps; lineTo(x, y(x)) }
-                            lineTo(x1, end); lineTo(x0, end); close()
-                        }
-                        fun edge(y: (Float) -> Float) = Path().apply {
-                            moveTo(x0, y(x0))
-                            for (i in 1..steps) { val x = x0 + (x1 - x0) * i / steps; lineTo(x, y(x)) }
-                        }
-                        if (upperFraction > 0.001f) {
-                            drawPath(fillPath(::upperY, PIVOT_Y + 6f), sandBrush)
-                            drawPath(edge(::upperY), SandHighlight, style = Stroke(2.4f), blendMode = BlendMode.SrcAtop)
-                        }
-                        if (lowerFraction > 0.001f) {
-                            drawPath(fillPath(::lowerY, CAV_BOT + 6f), sandBrush)
-                            drawPath(edge(::lowerY), SandHighlight, style = Stroke(2.4f), blendMode = BlendMode.SrcAtop)
-                        }
-                        // volume: the sand is darker towards the glass walls
-                        drawRect(
-                            Brush.horizontalGradient(0f to SandShade, 0.25f to Color.Transparent, 0.75f to Color.Transparent, 1f to SandShade, startX = CAV_L, endX = CAV_R),
-                            Offset(CAV_L - 4f, CAV_TOP - 4f), Size(CAV_R - CAV_L + 8f, CAV_BOT - CAV_TOP + 8f), blendMode = BlendMode.SrcAtop,
-                        )
-                        if (streaming) {
-                            // the stream starts in the neck and ends on top of the growing pile
-                            val top = PIVOT_Y - 12f
-                            val end = lowerY(PIVOT_X).coerceAtLeast(top + 4f)
-                            val fade = (upperFraction * 25f).coerceAtMost(1f)
-                            drawLine(sandBrush, Offset(PIVOT_X, top), Offset(PIVOT_X, end), strokeWidth = 3.6f, cap = StrokeCap.Round, alpha = fade)
-                            for (g in 0 until 6) {
-                                val ph = (flow + g / 6f) % 1f
-                                drawCircle(Color(0xFFF6D77A).copy(alpha = fade), 1.7f, Offset(PIVOT_X + sin((g * 2.1f + ph * 6f)) * 2.2f, top + (end - top) * ph))
+                val topPile = if (upperFraction > 0.001f) pile(::upperY, PY) else null
+                val bottomPile = if (lowerFraction > 0.001f) pile(::lowerY, FLOOR_Y + 2f) else null
+
+                // the sand exists only inside the (turning) glass outline: the clip uses the very same path as the glass
+                withTransform({ rotate(angle, pivot) }) {
+                    clipPath(Outline) {
+                        withTransform({ rotate(-angle, pivot) }) {
+                            for (pile in listOfNotNull(topPile, bottomPile)) {
+                                drawPath(pile, SandBrush)
+                                clipPath(pile) {
+                                    Grains.forEachIndexed { i, g -> drawCircle(if (i % 3 == 0) GrainLight else GrainDark, 0.55f, g) }
+                                }
+                            }
+                            topPile?.let { drawPath(edgeLine(::upperY), SandLight, style = Stroke(0.9f)) }
+                            bottomPile?.let { drawPath(edgeLine(::lowerY), SandLight, style = Stroke(0.9f)) }
+                            if (streaming) {
+                                // the stream starts in the neck and ends on the top of the growing pile
+                                val end = lowerY(PX).coerceAtLeast(PY + 4f)
+                                val fade = (upperFraction * 25f).coerceAtMost(1f)
+                                drawLine(SandMid.copy(alpha = fade), Offset(PX, PY - 3f), Offset(PX, end), 1.3f, StrokeCap.Round)
+                                for (g in 0 until 5) {
+                                    val ph = (flow + g / 5f) % 1f
+                                    drawCircle(SandLight.copy(alpha = fade), 0.8f, Offset(PX + sin(g * 2.1f + ph * 6f) * 0.9f, PY - 3f + (end - PY + 3f) * ph))
+                                }
                             }
                         }
                     }
-                    withTransform({ rotate(angle, pivot) }) { sprite(mask, 0f, 0f, CW, CH, blend = BlendMode.DstIn) }
-                    c.restore()
+                    drawPath(Outline, Color(0xCCE6F6FF), style = Stroke(1.3f))
+                    drawPath(Path().apply { moveTo(30f, 22f); cubicTo(27f, 32f, 28f, 40f, 34f, 48f) }, Color.White.copy(alpha = 0.55f), style = Stroke(1.2f, cap = StrokeCap.Round))
                 }
-                // golden body with the empty glass goes on top: the glass reflections lie over the sand. Near the end of a turn the
-                // turned art cross-fades into the upright one, so the (slightly asymmetric) body does not pop.
-                val blend = if (turning) ((t - 0.85f) / 0.15f).coerceIn(0f, 1f) else 0f
-                withTransform({ rotate(angle, pivot) }) { sprite(body, 0f, 0f, CW, CH, alpha = 1f - blend) }
-                if (blend > 0f) sprite(body, 0f, 0f, CW, CH, alpha = blend)
             }
         }
         Text(
@@ -297,7 +304,10 @@ private fun GlassView(
     }
 }
 
-private fun sq(x: Float) = x * x
+private fun edgeLine(y: (Float) -> Float) = Path().apply {
+    moveTo(18f, y(18f))
+    for (i in 1..24) { val x = 18f + 64f * i / 24; lineTo(x, y(x)) }
+}
 
 /** Sand still in the upper bulb (virtual minutes), following the animation so the number counts down with the sand. */
 private fun upperLabel(from: Float, to: Float, t: Float, anim: HgAnim): Int =

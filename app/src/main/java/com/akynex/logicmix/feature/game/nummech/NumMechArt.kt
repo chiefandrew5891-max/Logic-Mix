@@ -1,6 +1,5 @@
 package com.akynex.logicmix.feature.game.nummech
 
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
@@ -9,13 +8,11 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
-import com.akynex.logicmix.R
 import com.akynex.logicmix.domain.game.nummech.NumMechSession
 import com.akynex.logicmix.domain.game.nummech.PuzzleGame
 import com.akynex.logicmix.domain.game.nummech.TypedSession
@@ -38,25 +35,7 @@ internal fun DrawScope.centredText(measurer: TextMeasurer, text: String, cx: Flo
 @Suppress("UNCHECKED_CAST")
 internal fun <A, G : PuzzleGame<A, G>> NumMechSession.typed(): TypedSession<A, G> = this as TypedSession<A, G>
 
-/** Bitmaps of the processed Number Logic layers (res/drawable-nodpi). Each board loads only the layers it needs. */
-internal object NumArt {
-    @Composable fun scaleBase(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_scale_base)
-    @Composable fun scaleBeam(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_scale_beam)
-    @Composable fun scalePan(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_scale_pan)
-    @Composable fun weight(tier: Int): ImageBitmap = ImageBitmap.imageResource(
-        when (tier) { 0 -> R.drawable.nl_weight_1; 1 -> R.drawable.nl_weight_2; else -> R.drawable.nl_weight_3 },
-    )
-    @Composable fun coin(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_coin)
-    @Composable fun coinGlow(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_coin_glow)
-    @Composable fun jugBody(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_jug_body)
-    @Composable fun jugMask(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_jug_liquid_mask)
-    @Composable fun jugTicks(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_jug_ticks)
-    @Composable fun hourBody(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_hourglass_body)
-    @Composable fun hourMask(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_hourglass_sand_mask)
-    @Composable fun hourSand(): ImageBitmap = ImageBitmap.imageResource(R.drawable.nl_hourglass_sand_texture)
-}
-
-/** Weight sprite tier (0 light, 1 medium, 2 heavy) from the weight's share of the heaviest one. */
+/** Weight tier (0 light, 1 medium, 2 heavy) from the weight's share of the heaviest one. */
 internal fun weightTier(mass: Int, max: Int): Int {
     val r = mass.toFloat() / max.coerceAtLeast(1)
     return if (r <= 0.34f) 0 else if (r <= 0.67f) 1 else 2
