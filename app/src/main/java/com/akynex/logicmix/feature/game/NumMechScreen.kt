@@ -33,7 +33,10 @@ import com.akynex.logicmix.domain.game.nummech.NumMechEntry
 import com.akynex.logicmix.domain.game.nummech.NumMechSession
 import com.akynex.logicmix.domain.game.nummech.NumMechanic
 import com.akynex.logicmix.feature.game.nummech.BalanceScalesBoard
+import com.akynex.logicmix.feature.game.nummech.BridgeTorchBoard
 import com.akynex.logicmix.feature.game.nummech.CounterfeitBoard
+import com.akynex.logicmix.feature.game.nummech.HashiBoard
+import com.akynex.logicmix.feature.game.nummech.NumberMazeBoard
 import com.akynex.logicmix.feature.game.nummech.HourglassBoard
 import com.akynex.logicmix.feature.game.nummech.WaterJugsBoard
 
@@ -50,6 +53,9 @@ object NumMechBoards {
         NumMechanic.BALANCE_SCALES to { s, r, a -> BalanceScalesBoard(s, r, a) },
         NumMechanic.COUNTERFEIT to { s, r, a -> CounterfeitBoard(s, r, a) },
         NumMechanic.HOURGLASSES to { s, r, a -> HourglassBoard(s, r, a) },
+        NumMechanic.BRIDGE_TORCH to { s, r, a -> BridgeTorchBoard(s, r, a) },
+        NumMechanic.HASHI to { s, r, a -> HashiBoard(s, r, a) },
+        NumMechanic.NUMBER_MAZE to { s, r, a -> NumberMazeBoard(s, r, a) },
     )
     val ready: Set<NumMechanic> get() = boards.keys
 }

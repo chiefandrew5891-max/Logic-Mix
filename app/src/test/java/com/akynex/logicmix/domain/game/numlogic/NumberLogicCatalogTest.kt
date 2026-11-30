@@ -53,13 +53,13 @@ class NumberLogicCatalogTest {
         assertEquals(408, NumberLogicCatalog.playable(com.akynex.logicmix.domain.game.nummech.NumMechanic.values().toSet()).size)
     }
 
-    @Test fun stage3cBoardsExposeExactly218() {
-                val ready = setOf(com.akynex.logicmix.domain.game.nummech.NumMechanic.WATER_JUGS, com.akynex.logicmix.domain.game.nummech.NumMechanic.BALANCE_SCALES, com.akynex.logicmix.domain.game.nummech.NumMechanic.COUNTERFEIT, com.akynex.logicmix.domain.game.nummech.NumMechanic.HOURGLASSES)
+    @Test fun stage3dBoardsExposeExactly303() {
+                val ready = setOf(com.akynex.logicmix.domain.game.nummech.NumMechanic.WATER_JUGS, com.akynex.logicmix.domain.game.nummech.NumMechanic.BALANCE_SCALES, com.akynex.logicmix.domain.game.nummech.NumMechanic.COUNTERFEIT, com.akynex.logicmix.domain.game.nummech.NumMechanic.HOURGLASSES, com.akynex.logicmix.domain.game.nummech.NumMechanic.BRIDGE_TORCH, com.akynex.logicmix.domain.game.nummech.NumMechanic.HASHI, com.akynex.logicmix.domain.game.nummech.NumMechanic.NUMBER_MAZE)
         val playable = NumberLogicCatalog.playable(ready)
-        assertEquals(218, playable.size)
+        assertEquals(303, playable.size)
         val byMech = playable.filterIsInstance<NumberLogicItem.Mech>().groupingBy { it.entry.mechanic }.eachCount()
-        assertEquals(mapOf(com.akynex.logicmix.domain.game.nummech.NumMechanic.WATER_JUGS to 30, com.akynex.logicmix.domain.game.nummech.NumMechanic.BALANCE_SCALES to 30, com.akynex.logicmix.domain.game.nummech.NumMechanic.COUNTERFEIT to 25, com.akynex.logicmix.domain.game.nummech.NumMechanic.HOURGLASSES to 20), byMech)
-        assertEquals(190, items.size - playable.size)
+        assertEquals(mapOf(com.akynex.logicmix.domain.game.nummech.NumMechanic.WATER_JUGS to 30, com.akynex.logicmix.domain.game.nummech.NumMechanic.BALANCE_SCALES to 30, com.akynex.logicmix.domain.game.nummech.NumMechanic.COUNTERFEIT to 25, com.akynex.logicmix.domain.game.nummech.NumMechanic.HOURGLASSES to 20, com.akynex.logicmix.domain.game.nummech.NumMechanic.BRIDGE_TORCH to 25, com.akynex.logicmix.domain.game.nummech.NumMechanic.HASHI to 30, com.akynex.logicmix.domain.game.nummech.NumMechanic.NUMBER_MAZE to 30), byMech)
+        assertEquals(105, items.size - playable.size)
         assertTrue(playable.filterIsInstance<NumberLogicItem.Mech>().none { it.entry.mechanic !in ready })
     }
 
@@ -69,9 +69,9 @@ class NumberLogicCatalogTest {
         assertEquals(85, s3d)
         assertEquals(105, listOf(com.akynex.logicmix.domain.game.nummech.NumMechanic.MAGIC_SQUARE, com.akynex.logicmix.domain.game.nummech.NumMechanic.PYRAMID, com.akynex.logicmix.domain.game.nummech.NumMechanic.KAKURO, com.akynex.logicmix.domain.game.nummech.NumMechanic.CRYPTARITHM).sumOf { mech[it] ?: 0 })
         val seq = NumberLogicCatalog.visualTestSequence()
-        assertEquals(12, seq.size)
-        assertEquals(listOf(com.akynex.logicmix.domain.game.nummech.NumMechanic.WATER_JUGS, com.akynex.logicmix.domain.game.nummech.NumMechanic.BALANCE_SCALES, com.akynex.logicmix.domain.game.nummech.NumMechanic.COUNTERFEIT, com.akynex.logicmix.domain.game.nummech.NumMechanic.HOURGLASSES), seq.map { (it as NumberLogicItem.Mech).entry.mechanic }.distinct())
-        assertEquals(12, seq.map { it.id }.toSet().size)
+        assertEquals(21, seq.size)
+        assertEquals(listOf(com.akynex.logicmix.domain.game.nummech.NumMechanic.WATER_JUGS, com.akynex.logicmix.domain.game.nummech.NumMechanic.BALANCE_SCALES, com.akynex.logicmix.domain.game.nummech.NumMechanic.COUNTERFEIT, com.akynex.logicmix.domain.game.nummech.NumMechanic.HOURGLASSES, com.akynex.logicmix.domain.game.nummech.NumMechanic.BRIDGE_TORCH, com.akynex.logicmix.domain.game.nummech.NumMechanic.HASHI, com.akynex.logicmix.domain.game.nummech.NumMechanic.NUMBER_MAZE), seq.map { (it as NumberLogicItem.Mech).entry.mechanic }.distinct())
+        assertEquals(21, seq.map { it.id }.toSet().size)
     }
 
     @Test fun legacyIdsStillResolve() {

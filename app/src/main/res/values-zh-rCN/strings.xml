@@ -527,4 +527,19 @@
     <string name="nm_hg_st_idle">等待开始</string>
     <string name="nm_hg_st_run">进行中…</string>
     <string name="nm_hg_st_done">沙子已在下方</string>
+    <string name="nm_bt_cross">过桥</string>
+    <string name="nm_bt_goal">在 %1$d 分钟内让所有人过桥。只有一盏灯，每次最多两人。</string>
+    <string name="nm_bt_time">用时：%1$d / %2$d 分钟</string>
+    <string name="nm_bt_over">已超出时间限制——请使用撤销或重置。</string>
+    <string name="nm_hw_goal">把所有岛屿连成一个整体。数字表示该岛需要的桥数。</string>
+    <string name="nm_mz_rule_sum">路径上各格之和必须为 %1$d。</string>
+    <string name="nm_mz_rule_inc">每个数字都必须大于前一个数字。</string>
+    <string name="nm_mz_rule_parity">奇数和偶数必须交替出现。</string>
+    <string name="nm_mz_rule_mult">每个数字必须能整除前一个数字，或是它的倍数。</string>
+    <string name="nm_mz_rule_arith">从 %1$d 开始，每格执行自己的运算，到达终点时结果必须为 %2$d。</string>
+    <string name="nm_mz_state_sum">总和：%1$d / %2$d</string>
+    <string name="nm_mz_state_last">上一个数字：%1$d</string>
+    <string name="nm_mz_state_even">下一格：偶数</string>
+    <string name="nm_mz_state_odd">下一格：奇数</string>
+    <string name="nm_mz_state_value">数值：%1$d / %2$d</string>
 </resources>

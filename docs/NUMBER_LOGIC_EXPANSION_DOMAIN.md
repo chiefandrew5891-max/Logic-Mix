@@ -30,9 +30,9 @@ Run locally (macOS, JDK 17):
 `./gradlew connectedDebugAndroidTest` (emulator required)
 
 
-## Stage 3C — игровые поля
+## Stage 3C/3D — игровые поля
 
-Зарегистрированы в `NumMechBoards`: Water Jugs (30 заданий), Balance Scales (30), Counterfeit Coin (25), Hourglasses (20). Доступно 218 заданий Number Logic (113 классических + 105 новых); оставшиеся 190 скрыты до появления полей (`NumberLogicCatalog.playable(NumMechBoards.ready)`, тест `stage3cBoardsExposeExactly218`).
+Зарегистрированы в `NumMechBoards`: Water Jugs (30 заданий), Balance Scales (30), Counterfeit Coin (25), Hourglasses (20), Bridge and Torch (25), Hashi (30), Number Maze (30). Доступно 303 задания Number Logic (113 классических + 190 новых); 105 заданий Stage 3E (Magic Square, Pyramid, Kakuro, Cryptarithm) скрыты до появления полей (`NumberLogicCatalog.playable(NumMechBoards.ready)`, тест `stage3dBoardsExposeExactly303`). Всего в каталоге 408 заданий, идентификаторы не менялись.
 
 Файлы `feature/game/nummech/`:
 - `WaterJugsBoard` — один Canvas, вода в слое с маской; выбор сосуда → тап по другому = переливание; кнопки «Наполнить/Вылить»; анимация уровня 350–700 мс, струя, рябь, подъём сосуда, пульс при цели.
@@ -46,3 +46,8 @@ Run locally (macOS, JDK 17):
 Известные ограничения: drag-and-drop не реализован (только нажатия); расстановка монет до взвешивания не сохраняется; Gradle-сборка и запуск на устройстве в среде разработки не выполнялись.
 
 Stage 3C.6: графика всех четырёх механик Stage 3C — программная (Canvas), PNG удалены; доменные правила и каталог (408 заданий) не менялись. См. `VECTOR_GRAPHICS_ARCHITECTURE.md`.
+
+Stage 3D (все поля — векторные, домен не менялся):
+- `BridgeTorchBoard` — сцена `vectorBridgeScene` (берега, река, `vectorBridge`), персонажи `drawCharacter`, фонарь `drawLantern`. Тап по персонажу на стороне фонаря выбирает его (не более двух), кнопка «Перейти» под полем вызывает `Cross(mask)`. Одиночный шаг домена проигрывается как переход 700–1800 мс; Undo/Reset/восстановление показываются сразу. Время — только `game.elapsed`.
+- `HashiBoard` — тап по острову, затем по второму: индекс ребра ищется в `HashiTopology.edges`, `apply(edge)` циклически даёт 0→1→2→0 мостов. Попадание — ближайший остров в радиусе 0,62 клетки. Заблокированное пересечение подсвечивается красной пунктирной линией.
+- `NumberMazeBoard` — тап по соседней клетке или проведение пальцем; шаг на предыдущую клетку пути откатывает его (так задано доменом). Недопустимый ход — красная вспышка клетки без изменения состояния. Правильный маршрут не подсвечивается; над полем показываются правило и текущее состояние (сумма, последнее число, чётность следующей клетки, значение).

@@ -6,5 +6,5 @@
 
 Исходники и скрипты обработки остались в `assets_source/` (вне `res/`, в APK/AAB не попадают): `originals/`, `stage3d_and_unsorted/`, `hourglass_3c5/`, `rebuild_nl_assets.py`. Они нужны только для истории.
 
-## План для Stage 3D (не реализовано)
-PNG мостов, фонаря, островов и персонажей в `res/` отсутствуют (лежат только в `assets_source/stage3d_and_unsorted/`). Bridge and Torch, Hashi и персонажи будут реализованы векторно по спецификации из `VECTOR_GRAPHICS_ARCHITECTURE.md` (раздел «Stage 3D»).
+## Stage 3D
+PNG персонажей, атласа скелета, мостов, берегов, островов и фонаря (`nl_char_*`, `nl_characters_skeleton_atlas*`, `nl_bridge_*`, `nl_island*`, `nl_torch*`) в `res/` не добавлялись и не используются: Bridge and Torch, Hashi и Number Maze отрисованы векторно (`VECTOR_GRAPHICS_ARCHITECTURE.md`). Исходники остались вне APK/AAB в `assets_source/number_logic/stage3d_and_unsorted/` только для истории. В Stage 3D из `res/` ничего дополнительно не удалялось (все `nl_*.png` были удалены в Stage 3C.6).

@@ -539,4 +539,19 @@
     <string name="nm_hg_st_idle">Ждут запуска</string>
     <string name="nm_hg_st_run">Идут…</string>
     <string name="nm_hg_st_done">Песок внизу</string>
+    <string name="nm_bt_cross">Перейти</string>
+    <string name="nm_bt_goal">Переведите всех за %1$d мин. Один фонарь, не более двух человек сразу.</string>
+    <string name="nm_bt_time">Время: %1$d / %2$d мин</string>
+    <string name="nm_bt_over">Лимит времени превышен — используйте «Отмена» или «Сброс».</string>
+    <string name="nm_hw_goal">Соедините все острова в одну сеть. Число — сколько мостов нужно острову.</string>
+    <string name="nm_mz_rule_sum">Сумма клеток пути должна быть %1$d.</string>
+    <string name="nm_mz_rule_inc">Каждое число должно быть больше предыдущего.</string>
+    <string name="nm_mz_rule_parity">Чётные и нечётные числа должны чередоваться.</string>
+    <string name="nm_mz_rule_mult">Каждое число должно делить предыдущее или быть кратным ему.</string>
+    <string name="nm_mz_rule_arith">Начните с %1$d. Каждая клетка применяет свою операцию. На финише нужно получить %2$d.</string>
+    <string name="nm_mz_state_sum">Сумма: %1$d / %2$d</string>
+    <string name="nm_mz_state_last">Последнее число: %1$d</string>
+    <string name="nm_mz_state_even">Следующая клетка: чётная</string>
+    <string name="nm_mz_state_odd">Следующая клетка: нечётная</string>
+    <string name="nm_mz_state_value">Значение: %1$d / %2$d</string>
 </resources>

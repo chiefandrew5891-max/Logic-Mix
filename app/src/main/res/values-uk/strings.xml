@@ -539,4 +539,19 @@
     <string name="nm_hg_st_idle">Чекають запуску</string>
     <string name="nm_hg_st_run">Йдуть…</string>
     <string name="nm_hg_st_done">Пісок унизу</string>
+    <string name="nm_bt_cross">Перейти</string>
+    <string name="nm_bt_goal">Переведіть усіх за %1$d хв. Один ліхтар, не більше двох людей одночасно.</string>
+    <string name="nm_bt_time">Час: %1$d / %2$d хв</string>
+    <string name="nm_bt_over">Ліміт часу перевищено — скористайтеся «Скасувати» або «Скинути».</string>
+    <string name="nm_hw_goal">З’єднайте всі острови в одну мережу. Число — скільки мостів потрібно острову.</string>
+    <string name="nm_mz_rule_sum">Сума клітинок шляху має дорівнювати %1$d.</string>
+    <string name="nm_mz_rule_inc">Кожне число має бути більшим за попереднє.</string>
+    <string name="nm_mz_rule_parity">Парні й непарні числа мають чергуватися.</string>
+    <string name="nm_mz_rule_mult">Кожне число має ділити попереднє або бути кратним йому.</string>
+    <string name="nm_mz_rule_arith">Почніть з %1$d. Кожна клітинка виконує свою операцію. На фініші потрібно отримати %2$d.</string>
+    <string name="nm_mz_state_sum">Сума: %1$d / %2$d</string>
+    <string name="nm_mz_state_last">Останнє число: %1$d</string>
+    <string name="nm_mz_state_even">Наступна клітинка: парна</string>
+    <string name="nm_mz_state_odd">Наступна клітинка: непарна</string>
+    <string name="nm_mz_state_value">Значення: %1$d / %2$d</string>
 </resources>

@@ -532,4 +532,19 @@
     <string name="nm_hg_st_idle">Esperando inicio</string>
     <string name="nm_hg_st_run">En marcha…</string>
     <string name="nm_hg_st_done">La arena está abajo</string>
+    <string name="nm_bt_cross">Cruzar</string>
+    <string name="nm_bt_goal">Pasa a todos en %1$d min como máximo. Una sola linterna y como mucho dos personas a la vez.</string>
+    <string name="nm_bt_time">Tiempo: %1$d / %2$d min</string>
+    <string name="nm_bt_over">Se superó el límite de tiempo: usa Deshacer o Reiniciar.</string>
+    <string name="nm_hw_goal">Conecta todas las islas en una sola red. El número indica cuántos puentes necesita la isla.</string>
+    <string name="nm_mz_rule_sum">La suma de las casillas del camino debe ser %1$d.</string>
+    <string name="nm_mz_rule_inc">Cada número debe ser mayor que el anterior.</string>
+    <string name="nm_mz_rule_parity">Los números pares e impares deben alternarse.</string>
+    <string name="nm_mz_rule_mult">Cada número debe dividir al anterior o ser múltiplo de él.</string>
+    <string name="nm_mz_rule_arith">Empieza con %1$d. Cada casilla aplica su operación. En la meta debes obtener %2$d.</string>
+    <string name="nm_mz_state_sum">Suma: %1$d / %2$d</string>
+    <string name="nm_mz_state_last">Último número: %1$d</string>
+    <string name="nm_mz_state_even">Siguiente casilla: par</string>
+    <string name="nm_mz_state_odd">Siguiente casilla: impar</string>
+    <string name="nm_mz_state_value">Valor: %1$d / %2$d</string>
 </resources>

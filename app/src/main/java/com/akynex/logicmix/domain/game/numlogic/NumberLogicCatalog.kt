@@ -42,9 +42,9 @@ object NumberLogicCatalog {
     fun itemAt(i: Int) = items.getOrNull(i)
     fun firstUnsolved(solved: Set<String>) = items.firstOrNull { it.id !in solved }
 
-    /** Temporary visual-test order: 3 tasks (easiest, middle, hardest) of Water Jugs, Balance Scales, Counterfeit, Hourglasses. */
+    /** Temporary visual-test order: 3 tasks (easiest, middle, hardest) of Water Jugs, Balance Scales, Counterfeit, Hourglasses, Bridge and Torch, Hashi, Number Maze. */
     fun visualTestSequence(): List<NumberLogicItem> =
-        listOf(NumMechanic.WATER_JUGS, NumMechanic.BALANCE_SCALES, NumMechanic.COUNTERFEIT, NumMechanic.HOURGLASSES).flatMap { m ->
+        listOf(NumMechanic.WATER_JUGS, NumMechanic.BALANCE_SCALES, NumMechanic.COUNTERFEIT, NumMechanic.HOURGLASSES, NumMechanic.BRIDGE_TORCH, NumMechanic.HASHI, NumMechanic.NUMBER_MAZE).flatMap { m ->
             val of = items.filterIsInstance<NumberLogicItem.Mech>().filter { it.entry.mechanic == m }.sortedBy { it.difficulty }
             listOf(of.first(), of[of.size / 2], of.last())
         }

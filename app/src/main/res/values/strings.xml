@@ -531,4 +531,19 @@
     <string name="nm_hg_st_idle">Waiting to start</string>
     <string name="nm_hg_st_run">Running…</string>
     <string name="nm_hg_st_done">Sand is at the bottom</string>
+    <string name="nm_bt_cross">Cross</string>
+    <string name="nm_bt_goal">Get everyone across within %1$d min. One lantern, at most two people at a time.</string>
+    <string name="nm_bt_time">Time: %1$d / %2$d min</string>
+    <string name="nm_bt_over">The time limit is exceeded — use Undo or Reset.</string>
+    <string name="nm_hw_goal">Connect all islands into one network. Each number is how many bridges the island needs.</string>
+    <string name="nm_mz_rule_sum">Total of the cells on your path must be %1$d.</string>
+    <string name="nm_mz_rule_inc">Every number must be greater than the previous one.</string>
+    <string name="nm_mz_rule_parity">Even and odd numbers must alternate.</string>
+    <string name="nm_mz_rule_mult">Each number must divide, or be a multiple of, the previous one.</string>
+    <string name="nm_mz_rule_arith">Start with %1$d. Each cell applies its operation. Reach %2$d at the finish.</string>
+    <string name="nm_mz_state_sum">Sum: %1$d / %2$d</string>
+    <string name="nm_mz_state_last">Last number: %1$d</string>
+    <string name="nm_mz_state_even">Next cell: even</string>
+    <string name="nm_mz_state_odd">Next cell: odd</string>
+    <string name="nm_mz_state_value">Value: %1$d / %2$d</string>
 </resources>
