@@ -20,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -53,7 +52,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.akynex.logicmix.R
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.domain.game.nummech.HourAction
@@ -151,8 +149,6 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
     var busy by remember(def) { mutableStateOf(false) }
     var seenMoves by remember(def) { mutableStateOf(game.moves) }
     val p = remember(def) { Animatable(1f) }
-    val ran = remember(def) { mutableStateListOf<String>().also { l -> repeat(def.caps.size) { l.add("-") } } }
-    val taps = remember(def) { mutableStateListOf<Int>().also { l -> repeat(def.caps.size) { l.add(0) } } }
 
     LaunchedEffect(state, game.moves) {
         val moves = game.moves
@@ -204,15 +200,9 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
                         fromUpper = HourglassRules.sandUp(from, i).toFloat(), toUpper = HourglassRules.sandUp(state, i).toFloat(),
                         t = t, anim = kind.takeIf { animating } ?: HgAnim.NONE, isFlipped = flipped == i,
                         running = state.started[i] && HourglassRules.sandUp(from, i) > 0,
-                        debug = "tap ${taps[i]} · mv ${game.moves} · ${if (state.started[i]) "on" else "off"} · up ${state.upper[i]}/${def.caps[i]} · t ${state.time} · run ${ran[i]} · sol ${game.solved} · rev $rev",
                         onTap = {
-                            taps[i] = taps[i] + 1
                             // the domain decides; the sound (accepted / rejected) is played by the action handler, never by the tap itself
-                            if (!locked) act { sess ->
-                                val ok = sess.typed<HourAction, HourglassGame>().act(HourAction.Flip(i))
-                                ran[i] = (if (ok) "ok" else "rej") + (if (sess === session) "" else " OTHER")
-                                ok
-                            } else ran[i] = "locked"
+                            if (!locked) act { it.typed<HourAction, HourglassGame>().act(HourAction.Flip(i)) }
                         },
                     )
                 }
@@ -231,7 +221,7 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
 @Composable
 private fun GlassView(
     cap: Int, status: Int, fromUpper: Float, toUpper: Float, t: Float, anim: HgAnim, isFlipped: Boolean, running: Boolean,
-    debug: String, onTap: () -> Unit,
+    onTap: () -> Unit,
 ) {
     val tap by rememberUpdatedState(onTap)
     val label = stringResource(R.string.nm_hg_cd, cap)
@@ -315,8 +305,6 @@ private fun GlassView(
             style = LogicMixTokens.typography.bodyMedium, textAlign = TextAlign.Center,
             color = if (status == 1) LogicMixTokens.colors.gold else MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        // temporary diagnostics (Stage 3C.7): proves whether a tap reached the domain
-        Text(debug, fontSize = 6.sp, lineHeight = 8.sp, color = Color.White, textAlign = TextAlign.Center, maxLines = 3)
     }
 }
 
