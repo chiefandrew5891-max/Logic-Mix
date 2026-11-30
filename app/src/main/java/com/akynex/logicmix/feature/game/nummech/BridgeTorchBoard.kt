@@ -125,7 +125,8 @@ internal fun DrawScope.vectorBridgeScene(dark: Boolean) {
 
 @Composable
 internal fun BridgeTorchBoard(session: NumMechSession, rev: Int, act: ((NumMechSession) -> Boolean) -> Unit) {
-    val game = session.typed<Cross, BridgeGame>().game
+    // the session object is mutated in place: `rev` is the only signal that the domain changed
+    val game = remember(session, rev) { session.typed<Cross, BridgeGame>().game }
     val def = game.def
     val n = def.times.size
     val feedback = LocalUiFeedback.current
@@ -202,21 +203,21 @@ internal fun BridgeTorchBoard(session: NumMechSession, rev: Int, act: ((NumMechS
                 val carrier = activeCrossing != null && walking && i == Integer.numberOfTrailingZeros(activeCrossing.mask)
                 val from = slotX(i, n, onFar)
                 val x: Float; val face: Float
-                val pose: BodyPose
+                val pose: FamilyPose
                 if (walking && activeCrossing != null) {
                     val to = slotX(i, n, activeCrossing.toFar)
                     x = from + (to - from) * progressValue
                     face = if (activeCrossing.toFar) 1f else -1f
-                    val phase = abs(x - from) / CharacterRig.stride(ap.proportions)
-                    pose = CharacterRig.pose(ap.proportions, phase, true, carrier)
+                    val phase = abs(x - from) / FamilyRig.stride(ap) + 0.17f * i // a small phase shift keeps two walkers from moving in lockstep
+                    pose = FamilyRig.pose(phase, FamilyRig.blend(progressValue), carrier)
                 } else {
                     x = from
                     face = if (onFar) -1f else 1f
-                    pose = CharacterRig.pose(ap.proportions, 0f, false, false)
+                    pose = FamilyRig.pose(0f, 0f, false)
                 }
                 val y = slotY(i)
                 withTransform({ translate(s * x, s * y); scale(s * face, s, Offset.Zero) }) { drawCharacter(ap, pose, i in selected) }
-                if (carrier) lantern = Offset(s * (x + face * pose.nearArm.hand.x), s * (y + pose.nearArm.hand.y))
+                if (carrier) { val h = FamilyRig.handPoint(ap, pose); lantern = Offset(s * (x + face * h.x), s * (y + h.y)) }
                 // the time label is drawn outside the mirrored transform, so digits are never flipped
                 val lx = s * x; val ly = s * (y + 10.5f)
                 val pill = if (i in selected) Color(0xFFFFC83D) else Color(0xCC14203F)
