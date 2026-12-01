@@ -6,6 +6,7 @@ import org.junit.Test
 private val READY = setOf(
     NumMechanic.WATER_JUGS, NumMechanic.BALANCE_SCALES, NumMechanic.COUNTERFEIT, NumMechanic.HOURGLASSES,
     NumMechanic.BRIDGE_TORCH, NumMechanic.HASHI, NumMechanic.NUMBER_MAZE,
+    NumMechanic.MAGIC_SQUARE, NumMechanic.PYRAMID, NumMechanic.KAKURO, NumMechanic.CRYPTARITHM,
 )
 
 class Stage3D1Test {
@@ -259,7 +260,8 @@ class Stage3D1Test {
     @Test fun catalogueValidatesAll408() {
         assertEquals(295, NumMechCatalog.entries.size)
         for (e in NumMechCatalog.entries) assertNotNull(e.id, NumMechCatalog.define(e))
-        assertEquals(190, allReady().size)
-        assertEquals(105, NumMechCatalog.entries.count { it.mechanic !in READY })
+        assertEquals(295, allReady().size)
+        assertEquals(0, NumMechCatalog.entries.count { it.mechanic !in READY })
+        assertEquals(295, NumMechCatalog.entries.map { it.id }.toSet().size)
     }
 }

@@ -16,6 +16,8 @@ data class CryptDef(
 }
 
 object CryptRules {
+    /** Буква символа в записи задания: A, B, C… */
+    fun letter(symbol: Int): String = ('A' + symbol).toString()
     fun num(w: List<Int>, a: Map<Int, Int>): Long { var x = 0L; for (s in w) x = x * 10 + a.getValue(s); return x }
     fun check(d: CryptDef, a: Map<Int, Int>): Boolean {
         if (a.size != d.symbols || a.values.toSet().size != a.size || a.values.any { it !in 0..9 }) return false

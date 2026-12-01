@@ -51,6 +51,10 @@ import com.akynex.logicmix.feature.game.nummech.LocalMechHint
 import com.akynex.logicmix.feature.game.nummech.hintText
 import com.akynex.logicmix.feature.game.nummech.howToText
 import com.akynex.logicmix.feature.game.nummech.NumberMazeBoard
+import com.akynex.logicmix.feature.game.nummech.MagicSquareBoard
+import com.akynex.logicmix.feature.game.nummech.PyramidBoard
+import com.akynex.logicmix.feature.game.nummech.KakuroBoard
+import com.akynex.logicmix.feature.game.nummech.CryptBoard
 import com.akynex.logicmix.feature.game.nummech.HourglassBoard
 import com.akynex.logicmix.feature.game.nummech.WaterJugsBoard
 
@@ -70,6 +74,10 @@ object NumMechBoards {
         NumMechanic.BRIDGE_TORCH to { s, r, a -> BridgeTorchBoard(s, r, a) },
         NumMechanic.HASHI to { s, r, a -> HashiBoard(s, r, a) },
         NumMechanic.NUMBER_MAZE to { s, r, a -> NumberMazeBoard(s, r, a) },
+        NumMechanic.MAGIC_SQUARE to { s, r, a -> MagicSquareBoard(s, r, a) },
+        NumMechanic.PYRAMID to { s, r, a -> PyramidBoard(s, r, a) },
+        NumMechanic.KAKURO to { s, r, a -> KakuroBoard(s, r, a) },
+        NumMechanic.CRYPTARITHM to { s, r, a -> CryptBoard(s, r, a) },
     )
     val ready: Set<NumMechanic> get() = boards.keys
 }

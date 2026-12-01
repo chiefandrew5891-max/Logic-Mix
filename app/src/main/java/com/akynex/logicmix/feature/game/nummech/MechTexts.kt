@@ -11,6 +11,10 @@ import com.akynex.logicmix.domain.game.nummech.HashiReject
 import com.akynex.logicmix.domain.game.nummech.HintAdvice
 import com.akynex.logicmix.domain.game.nummech.HintKey
 import com.akynex.logicmix.domain.game.nummech.HourglassDef
+import com.akynex.logicmix.domain.game.nummech.CryptDef
+import com.akynex.logicmix.domain.game.nummech.KakuroDef
+import com.akynex.logicmix.domain.game.nummech.MagicDef
+import com.akynex.logicmix.domain.game.nummech.PyramidDef
 import com.akynex.logicmix.domain.game.nummech.MazeDef
 import com.akynex.logicmix.domain.game.nummech.MazeKind
 import com.akynex.logicmix.domain.game.nummech.MazeReject
@@ -70,6 +74,29 @@ private fun hintRes(k: HintKey): Int = when (k) {
     HintKey.BT_3_BACK_ONE -> R.string.nm_h_bt_3_back_one
     HintKey.BT_3_BACK_PAIR -> R.string.nm_h_bt_3_back_pair
     HintKey.BT_DEAD -> R.string.nm_h_bt_dead
+    HintKey.MS_1 -> R.string.nm_h_ms_1
+    HintKey.MS_2 -> R.string.nm_h_ms_2
+    HintKey.MS_3_LINE -> R.string.nm_h_ms_3_line
+    HintKey.MS_3_PARTIAL -> R.string.nm_h_ms_3_partial
+    HintKey.MS_DEAD -> R.string.nm_h_ms_dead
+    HintKey.PY_1 -> R.string.nm_h_py_1
+    HintKey.PY_2 -> R.string.nm_h_py_2
+    HintKey.PY_3_TOP -> R.string.nm_h_py_3_top
+    HintKey.PY_3_BOTTOM -> R.string.nm_h_py_3_bottom
+    HintKey.PY_3_TRY -> R.string.nm_h_py_3_try
+    HintKey.PY_DEAD -> R.string.nm_h_py_dead
+    HintKey.KK_1 -> R.string.nm_h_kk_1
+    HintKey.KK_2 -> R.string.nm_h_kk_2
+    HintKey.KK_3_SINGLE -> R.string.nm_h_kk_3_single
+    HintKey.KK_3_COMBO -> R.string.nm_h_kk_3_combo
+    HintKey.KK_3_FEW -> R.string.nm_h_kk_3_few
+    HintKey.KK_DUP -> R.string.nm_h_kk_dup
+    HintKey.KK_DEAD -> R.string.nm_h_kk_dead
+    HintKey.CA_1 -> R.string.nm_h_ca_1
+    HintKey.CA_2 -> R.string.nm_h_ca_2
+    HintKey.CA_3_COLUMN -> R.string.nm_h_ca_3_column
+    HintKey.CA_3_CARRY -> R.string.nm_h_ca_3_carry
+    HintKey.CA_DEAD -> R.string.nm_h_ca_dead
 }
 
 @Composable
@@ -122,6 +149,10 @@ internal fun howToText(def: PuzzleDefinition): String {
         is CounterfeitDef -> stringResource(R.string.nm_howto_cc)
         is HourglassDef -> stringResource(R.string.nm_howto_hg)
         is BridgeDef -> stringResource(R.string.nm_howto_bt)
+        is MagicDef -> stringResource(R.string.nm_howto_ms, def.n * def.n)
+        is PyramidDef -> stringResource(R.string.nm_howto_py)
+        is KakuroDef -> stringResource(R.string.nm_howto_kk)
+        is CryptDef -> stringResource(R.string.nm_howto_ca) + if (def.leading.isNotEmpty()) "\n" + stringResource(R.string.nm_ca_lead_note) else ""
         else -> ""
     }
     return if (body.isEmpty()) buttons else "$body\n\n$buttons"

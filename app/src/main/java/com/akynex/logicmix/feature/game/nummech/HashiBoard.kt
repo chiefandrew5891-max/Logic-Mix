@@ -221,7 +221,7 @@ internal fun HashiBoard(session: NumMechSession, rev: Int, act: ((NumMechSession
         when (val link = HashiRules.link(live, first, hit)) {
             is HashiLink.Rejected -> {
                 message = hashiRejectRes(link.reason)
-                val e = topo.edges.indexOf(HEdge(min(first, hit), max(first, hit)))
+                val e = topo.edges.indexOfFirst { (it.a == first && it.b == hit) || (it.a == hit && it.b == first) }
                 if (e >= 0) { flashEdge = e; scope.launch { flash.snapTo(1f); flash.animateTo(0f, tween(500)) } }
                 act { false }
             }

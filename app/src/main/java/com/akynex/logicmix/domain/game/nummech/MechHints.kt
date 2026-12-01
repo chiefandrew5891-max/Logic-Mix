@@ -10,6 +10,10 @@ enum class HintKey {
     CC_1, CC_2, CC_2_ONE, CC_3_WEIGH, CC_3_ACCUSE, CC_DEAD,
     HG_1, HG_2, HG_3_FLIP, HG_3_ADVANCE, HG_DEAD,
     BT_1, BT_2, BT_3_GO_PAIR, BT_3_GO_ONE, BT_3_BACK_ONE, BT_3_BACK_PAIR, BT_DEAD,
+    MS_1, MS_2, MS_3_LINE, MS_3_PARTIAL, MS_DEAD,
+    PY_1, PY_2, PY_3_TOP, PY_3_BOTTOM, PY_3_TRY, PY_DEAD,
+    KK_1, KK_2, KK_3_SINGLE, KK_3_COMBO, KK_3_FEW, KK_DUP, KK_DEAD,
+    CA_1, CA_2, CA_3_COLUMN, CA_3_CARRY, CA_DEAD,
 }
 
 /** [focus] — индексы объектов поля, которые нужно подсветить (острова, клетка лабиринта, сосуды); [dead] — позиция безвыходная. */
@@ -29,6 +33,10 @@ object MechHints {
             is CounterfeitGame -> if (game.solved) null else coins(game, l)
             is HourglassGame -> if (game.solved) null else hourglass(game, l)
             is BridgeGame -> if (game.solved) null else bridge(game, l)
+            is MagicGame -> if (game.solved) null else GridHints.magic(game, l)
+            is PyramidGame -> if (game.solved) null else GridHints.pyramid(game, l)
+            is KakuroGame -> if (game.solved) null else GridHints.kakuro(game, l)
+            is CryptGame -> if (game.solved) null else GridHints.crypt(game, l)
             else -> null
         }
     }
