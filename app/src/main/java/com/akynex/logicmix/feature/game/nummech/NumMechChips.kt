@@ -30,6 +30,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.akynex.logicmix.core.audio.LocalUiFeedback
+import com.akynex.logicmix.domain.game.nummech.HintAdvice
 
 /** A weight or coin lying in the tray next to the scale. Large enough for a finger (48 dp minimum touch target). */
 @Composable
@@ -54,10 +55,20 @@ internal fun ItemChip(
     }
 }
 
-/** The playfield shared by the Number Logic mechanics: opaque fill, coloured outline, rounded corners (as in Matchsticks), moves counter on top. Control buttons go below it. */
+/** Opens the "How to play" dialog of the current task; provided by the Number Logic container. */
+internal val LocalHowTo = androidx.compose.runtime.compositionLocalOf<(() -> Unit)?> { null }
+
+/** The hint currently shown by the container; boards may highlight [HintAdvice.focus] objects. Never applied automatically. */
+internal val LocalMechHint = androidx.compose.runtime.compositionLocalOf<HintAdvice?> { null }
+
+/**
+ * The playfield shared by the Number Logic mechanics: opaque fill, coloured outline, rounded corners (as in Matchsticks), counter on top, "How to play" button.
+ * [moves] null hides the move counter (the mechanic shows its own, e.g. weighings). [limit] is the move limit from the rules, null means unlimited.
+ */
 @Composable
-internal fun PlayField(moves: Int, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+internal fun PlayField(moves: Int?, limit: Int? = null, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     val shape = LogicMixTokens.radii.medium
+    val howTo = LocalHowTo.current
     androidx.compose.foundation.layout.Column(
         Modifier
             .fillMaxWidth()
@@ -67,7 +78,29 @@ internal fun PlayField(moves: Int, content: @Composable androidx.compose.foundat
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(stringResource(R.string.nm_moves, moves), style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                if (moves != null) {
+                    Text(
+                        if (limit != null) stringResource(R.string.nm_wj_limit, moves, limit) else stringResource(R.string.nm_moves, moves),
+                        style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    if (limit == null) Text(stringResource(R.string.nm_no_move_limit), style = LogicMixTokens.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (howTo != null) {
+                val label = stringResource(R.string.nm_howto)
+                androidx.compose.foundation.layout.Box(
+                    Modifier
+                        .size(44.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .border(BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary), androidx.compose.foundation.shape.CircleShape)
+                        .semantics { contentDescription = label; role = Role.Button }
+                        .clickable { howTo() },
+                    contentAlignment = Alignment.Center,
+                ) { Text("?", style = LogicMixTokens.typography.titleMedium, color = MaterialTheme.colorScheme.primary) }
+            }
+        }
         content()
     }
 }

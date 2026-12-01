@@ -3,6 +3,14 @@ package com.akynex.logicmix.domain.game.nummech
 import org.junit.Assert.*
 import org.junit.Test
 
+/** Ход решателя, выполненный от имени «игрока» напрямую через сессию; кнопка «Подсказка» так больше не делает. */
+@Suppress("UNCHECKED_CAST")
+internal fun solverMove(s: NumMechSession): Boolean {
+    val t = s as TypedSession<Any, *>
+    val a = (t.game as PuzzleGame<Any, *>).hint() ?: return false
+    return t.act(a)
+}
+
 class NumMechSessionTest {
     @Test fun everyEntryPlaysToWinViaHintsAndRestores() {
         for (e in NumMechCatalog.entries) {
@@ -10,7 +18,7 @@ class NumMechSessionTest {
             assertFalse(e.id, s.solved)
             val fresh = s.encode()
             var n = 0
-            while (!s.solved && n++ < 400) assertNotEquals(e.id, HintOutcome.UNAVAILABLE, s.hint())
+            while (!s.solved && n++ < 400) assertTrue(e.id, solverMove(s))
             assertTrue("${e.id} not solved by hints", s.solved)
             val back = NumMechSessions.open(e, s.encode())!!
             assertTrue(e.id, back.solved)
@@ -35,7 +43,7 @@ class NumMechSessionTest {
     @Test fun midGameStateSurvivesRestore() {
         for (e in NumMechCatalog.entries) {
             val s = NumMechSessions.open(e)!!
-            repeat(2) { if (!s.solved) s.hint() }
+            repeat(2) { if (!s.solved) solverMove(s) }
             val back = NumMechSessions.open(e, s.encode())!!
             assertEquals(e.id, s.encode(), back.encode())
             assertEquals(e.id, s.solved, back.solved)

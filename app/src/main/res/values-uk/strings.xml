@@ -476,8 +476,6 @@
     <string name="nm_mech_maze">Числові лабіринти</string>
     <string name="nm_undo">Скасувати</string>
     <string name="nm_reset">Скинути</string>
-    <string name="nm_hint">Підказка (%1$d)</string>
-    <string name="nm_moves">Ходів: %1$d</string>
     <string name="nm_hint_dead_end">Звідси розв\'язку немає. Останній хід скасовано.</string>
     <string name="nm_hint_none">Підказка недоступна. Спробуйте скинути.</string>
 
@@ -503,7 +501,6 @@
     <string name="nm_bs_rule_hidden">Маса предмета прихована. Скористайтеся підказками й зрівноважте ваги.</string>
     <string name="nm_bs_rule_use_all">Зрівноважте ваги, використавши всі гирі. Предмет важить %1$d.</string>
     <string name="nm_bs_rule_minimal">Зрівноважте ваги (предмет: %1$d), використавши якомога менше гир, не більше %2$d.</string>
-    <string name="nm_cc_left">Зважувань залишилось: %1$d з %2$d</string>
     <string name="nm_cc_place">Покладіть однакову кількість монет на обидві шальки</string>
     <string name="nm_cc_weigh">Зважити</string>
     <string name="nm_cc_mark">Виключити</string>
@@ -543,8 +540,6 @@
     <string name="nm_bt_goal">Переведіть усіх за %1$d хв. Один ліхтар, не більше двох людей одночасно.</string>
     <string name="nm_bt_time">Час: %1$d / %2$d хв</string>
     <string name="nm_bt_over">Ліміт часу перевищено — скористайтеся «Скасувати» або «Скинути».</string>
-    <string name="nm_hw_goal">З’єднайте всі острови в одну мережу. Число — скільки мостів потрібно острову.</string>
-    <string name="nm_mz_rule_sum">Сума клітинок шляху має дорівнювати %1$d.</string>
     <string name="nm_mz_rule_inc">Кожне число має бути більшим за попереднє.</string>
     <string name="nm_mz_rule_parity">Парні й непарні числа мають чергуватися.</string>
     <string name="nm_mz_rule_mult">Кожне число має ділити попереднє або бути кратним йому.</string>

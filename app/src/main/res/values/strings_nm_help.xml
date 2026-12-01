@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Counters and hint button -->
+    <string name="nm_moves">Moves made: %1$d</string>
+    <string name="nm_no_move_limit">No move limit</string>
+    <string name="nm_cc_left">Weighings: %1$d / %2$d</string>
+    <string name="nm_hint">Hint · used: %1$d</string>
+    <string name="nm_hint_plain">Hint</string>
+    <string name="nm_hint_card_title">Hint %1$d of %2$d</string>
+    <string name="nm_howto">How to play</string>
+    <string name="nm_howto_ok">Got it</string>
+    <string name="nm_howto_buttons">Buttons: “Hint” explains the idea step by step and never plays for you. “Undo” takes back your last action. “Reset” starts the puzzle over.</string>
+
+    <!-- How to play -->
+    <string name="nm_howto_hw">How to play\n\n1. Tap an island to select it.\n2. Tap another island in the same row or column to join them with a bridge.\n3. At most two bridges can join a pair of islands.\n4. Select the same pair again to add a second bridge.\n5. Selecting it once more removes the bridges between them.\n6. Bridges cannot cross each other or pass over other islands.\n7. The number of bridges at each island must match its number.\n8. All islands must form one connected network.\n\nThe puzzle is solved only when every condition is met.</string>
+    <string name="nm_howto_wj">Goal: get exactly the required amount of water.\n\n1. Tap a jug to select it.\n2. Press “Fill” to fill it, “Empty” to empty it, or tap another jug to pour into it.\n3. Pouring stops when the receiving jug is full or the source is empty.\n4. Jugs have no marks: measure only with capacities.\n5. If the puzzle has a move limit, it is shown above the jugs.</string>
+    <string name="nm_howto_bs">Goal: balance the scale.\n\n1. Tap a weight to select it, then tap a pan to place it.\n2. Tap the tray area to take a weight off.\n3. The scale is balanced when both pans weigh the same.\n4. Some puzzles add rules: use all weights, use as few as possible, or find a hidden mass from the clues.\n5. The puzzle is solved only when all conditions are met.</string>
+    <string name="nm_howto_cc">Goal: find the counterfeit coin with the balance.\n\n1. Tap coins to place them on the pans (equal numbers on both).\n2. Press “Weigh” to see which side is lighter, heavier or equal.\n3. “Rule out” marks coins you know are genuine.\n4. The number of weighings is limited.\n5. When you are sure, use “Name the counterfeit”.</string>
+    <string name="nm_howto_hg">Goal: measure the exact time with the hourglasses.\n\n1. Tap an hourglass to start it, tap again to flip it.\n2. Press “Skip to next event” to move to the moment a glass runs out.\n3. A flipped glass counts the sand that is in its upper half.\n4. Reach exactly the required time.</string>
+    <string name="nm_howto_bt">Goal: get everyone across within the time limit.\n\n1. Tap travellers to choose up to two of them.\n2. Press “Cross”. A pair walks as slowly as its slowest member.\n3. There is one lantern, so someone must bring it back.\n4. Total time must not exceed the limit.</string>
+
+    <!-- Hashi -->
+    <string name="nm_hw_goal">Connect all islands with bridges into one network. The number on each island shows how many bridges must reach it. Tap one island, then a neighbouring island to build a bridge.</string>
+    <string name="nm_hw_pick_second">Select a second island to connect</string>
+    <string name="nm_hw_err_line">Islands must be in the same row or column</string>
+    <string name="nm_hw_err_adjacent">These islands are not neighbours — there is another island in between</string>
+    <string name="nm_hw_err_block">An obstacle lies between the islands</string>
+    <string name="nm_hw_err_cross">A bridge cannot cross another bridge</string>
+    <string name="nm_hw_island_info">Selected island: %1$d / %2$d bridges</string>
+    <string name="nm_hw_islands_done">Completed islands: %1$d of %2$d</string>
+
+    <!-- Number Maze -->
+    <string name="nm_mz_rule_sum">Reach the flag with a total of exactly %1$d.</string>
+    <string name="nm_mz_path_intro">Build a path from the green start to the red flag.</string>
+    <string name="nm_mz_start">Start</string>
+    <string name="nm_mz_finish">Finish</string>
+    <string name="nm_mz_legend">Green — start of the route, flag — finish. Their cells carry no number and add nothing to the sum.</string>
+    <string name="nm_mz_route">Route: %1$s</string>
+    <string name="nm_mz_err_adjacent">Choose a neighbouring cell</string>
+    <string name="nm_mz_err_diagonal">Diagonal moves are not allowed</string>
+    <string name="nm_mz_err_wall">This cell is blocked</string>
+    <string name="nm_mz_err_visited">This cell has already been visited</string>
+    <string name="nm_mz_err_over">The sum would exceed the target</string>
+    <string name="nm_mz_err_finish_sum">To finish you must reach the exact sum</string>
+    <string name="nm_mz_err_inc">The next number must be larger than the previous one</string>
+    <string name="nm_mz_err_parity">The number must have the required parity</string>
+    <string name="nm_mz_err_mult">The number must be a multiple of the previous one</string>
+    <string name="nm_mz_err_arith">The result must stay within the allowed range</string>
+    <string name="nm_mz_h_start">Start from the green start cell.</string>
+    <string name="nm_mz_h_tap">Tap the neighbouring cells with numbers.</string>
+    <string name="nm_mz_h_orth">You can move up, down, left and right. Diagonal moves are not allowed.</string>
+    <string name="nm_mz_h_rule_sum">The number of every visited cell is added to the current sum.</string>
+    <string name="nm_mz_h_rule_inc">Each next number must be larger than the previous one.</string>
+    <string name="nm_mz_h_rule_parity">Even and odd numbers must alternate.</string>
+    <string name="nm_mz_h_rule_mult">Each number must divide, or be a multiple of, the previous one.</string>
+    <string name="nm_mz_h_rule_arith">The value starts at %1$d; every visited cell applies its operation to it.</string>
+    <string name="nm_mz_h_nodup">You cannot visit the same cell twice.</string>
+    <string name="nm_mz_h_end_sum">Reach the flag with exactly %1$d.</string>
+    <string name="nm_mz_h_end_arith">Reach the flag with the value exactly %1$d.</string>
+    <string name="nm_mz_h_end_other">Reach the flag while obeying the rule.</string>
+    <string name="nm_mz_h_startfinish">The start and finish cells have no numbers and do not change the sum.</string>
+    <string name="nm_mz_h_undo">If you make a mistake, use “Undo” or start again.</string>
+
+    <!-- Hints -->
+    <string name="nm_h_hw_1">Start with islands that have few possible neighbours. Sometimes the number of bridges needed immediately shows a mandatory link.</string>
+    <string name="nm_h_hw_2_forced">An island needs %1$d bridges and has only %2$d possible neighbours, so every neighbour must receive bridges: look for such an island.</string>
+    <string name="nm_h_hw_2_generic">Count each island\'s possible neighbours and compare them with its number. Look for an island where the choice is forced.</string>
+    <string name="nm_h_hw_3_add">The highlighted pair of islands has a justified link. Try connecting them.</string>
+    <string name="nm_h_hw_wrong_1">Some bridges seem to conflict with the numbers or each other. Check islands with too many bridges.</string>
+    <string name="nm_h_hw_wrong_3">The highlighted pair carries a bridge that cannot be part of a solution. Try removing it.</string>
+    <string name="nm_h_mz_1_sum">Compare the current sum with the target. You still need to collect %1$d before the finish.</string>
+    <string name="nm_h_mz_1_inc">Each next number must be larger than %1$d. Plan the route so the numbers keep growing.</string>
+    <string name="nm_h_mz_1_even">The next cell must hold an even number. Check which neighbours fit.</string>
+    <string name="nm_h_mz_1_odd">The next cell must hold an odd number. Check which neighbours fit.</string>
+    <string name="nm_h_mz_1_mult">Each number must divide, or be a multiple of, the previous one. Look at the neighbours that fit.</string>
+    <string name="nm_h_mz_1_arith">The current value is %1$d and the target is %2$d. Think which operations bring you closer.</string>
+    <string name="nm_h_mz_2">Consider not only the neighbouring numbers but also whether you can still reach the finish from them.</string>
+    <string name="nm_h_mz_3">Try the highlighted cell as your next step.</string>
+    <string name="nm_h_mz_dead">From this position the finish can no longer be reached correctly. Undo the last step and reconsider the route.</string>
+    <string name="nm_h_wj_1">Every pour moves water until one jug is full or the other is empty. Think about which amounts these pours can leave.</string>
+    <string name="nm_h_wj_2">You need to measure: %1$s. Find a combination of fills and pours that leaves exactly this amount in a jug.</string>
+    <string name="nm_h_wj_3_pour">Try pouring between the highlighted jugs (capacities %1$d and %2$d).</string>
+    <string name="nm_h_wj_3_fill">Try filling the highlighted jug (capacity %1$d).</string>
+    <string name="nm_h_wj_3_empty">Try emptying the highlighted jug (capacity %1$d).</string>
+    <string name="nm_h_wj_dead">From here the goal is out of reach. Undo the last pour or reset.</string>
+    <string name="nm_h_bs_1_eq">When the scales balance, the total mass on both pans is the same.</string>
+    <string name="nm_h_bs_1_subset">Choose which weights to place so that both pans weigh the same; some weights may stay aside.</string>
+    <string name="nm_h_bs_1_all">All weights must be used. Split them into two groups with equal totals.</string>
+    <string name="nm_h_bs_1_min">Balance the scales using as few weights as possible.</string>
+    <string name="nm_h_bs_1_hidden">Write the balance as an equation: the known weights on one side equal the hidden mass plus the weights on the other side.</string>
+    <string name="nm_h_bs_2_left">The left pan is heavier by %1$d. Move weight to the right or take it off the left.</string>
+    <string name="nm_h_bs_2_right">The right pan is heavier by %1$d. Move weight to the left or take it off the right.</string>
+    <string name="nm_h_bs_2_all">The scales balance but some weights are still unused. Use all of them.</string>
+    <string name="nm_h_bs_2_many">The scales balance, but you use too many weights. At most %1$d are allowed.</string>
+    <string name="nm_h_bs_2_hidden">Add up the known weights, then work out what mass is missing for balance.</string>
+    <string name="nm_h_bs_3_left">Try placing the highlighted weight (%1$d) on the left pan.</string>
+    <string name="nm_h_bs_3_right">Try placing the highlighted weight (%1$d) on the right pan.</string>
+    <string name="nm_h_bs_dead">The current arrangement cannot lead to balance. Move some weights back and try a different split.</string>
+    <string name="nm_h_cc_1">Split the coins into groups. A balance result tells you which group holds the counterfeit.</string>
+    <string name="nm_h_cc_2">Remaining suspects fall into %1$d groups. Weigh so that each outcome points to a different group.</string>
+    <string name="nm_h_cc_2_one">Only one suspect remains. You can mark it as counterfeit.</string>
+    <string name="nm_h_cc_3_weigh">Try weighing coins %1$s against coins %2$s.</string>
+    <string name="nm_h_cc_3_accuse">Coin %1$d is the counterfeit. Mark it.</string>
+    <string name="nm_h_cc_dead">The weighings used so far make it impossible to finish within the limit. Reset and plan the groups first.</string>
+    <string name="nm_h_hg_1">Compare when each hourglass runs out. The difference between those moments, and flipping at the right moment, lets you measure %1$d.</string>
+    <string name="nm_h_hg_2">Time elapsed is %1$d, the target is %2$d. Flip an hourglass the moment another one finishes to measure the difference.</string>
+    <string name="nm_h_hg_3_flip">Try flipping the highlighted hourglass (%1$d).</string>
+    <string name="nm_h_hg_3_advance">Let time run until the next hourglass finishes.</string>
+    <string name="nm_h_hg_dead">The target time can no longer be measured. Reset the hourglasses.</string>
+    <string name="nm_h_bt_1">Total time is what matters. Think about who is best to bring the torch back each time.</string>
+    <string name="nm_h_bt_2">%1$d of %2$d minutes are used. Send the slowest travellers together so their time is counted only once.</string>
+    <string name="nm_h_bt_3_go_pair">Send the highlighted pair across (times %1$d and %2$d).</string>
+    <string name="nm_h_bt_3_go_one">Send the highlighted traveller across (time %1$d).</string>
+    <string name="nm_h_bt_3_back_one">Bring the torch back with the highlighted traveller (time %1$d).</string>
+    <string name="nm_h_bt_3_back_pair">Bring the torch back with the highlighted pair (times %1$d and %2$d).</string>
+    <string name="nm_h_bt_dead">Within the time limit everyone can no longer cross. Undo the last crossing or reset.</string>
+</resources>

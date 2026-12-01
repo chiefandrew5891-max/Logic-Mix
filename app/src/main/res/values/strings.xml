@@ -474,8 +474,6 @@
     <string name="nm_mech_maze">Number Mazes</string>
     <string name="nm_undo">Undo</string>
     <string name="nm_reset">Reset</string>
-    <string name="nm_hint">Hint (%1$d)</string>
-    <string name="nm_moves">Moves: %1$d</string>
     <string name="nm_hint_dead_end">No solution from here. The last move was undone.</string>
     <string name="nm_hint_none">No hint available. Try Reset.</string>
 
@@ -501,7 +499,6 @@
     <string name="nm_bs_rule_hidden">The object’s mass is hidden. Use the clues and balance the scale.</string>
     <string name="nm_bs_rule_use_all">Balance the scale using all the weights. The object weighs %1$d.</string>
     <string name="nm_bs_rule_minimal">Balance the scale (object: %1$d) using as few weights as possible, at most %2$d.</string>
-    <string name="nm_cc_left">Weighings left: %1$d of %2$d</string>
     <string name="nm_cc_place">Place equal numbers of coins on both pans</string>
     <string name="nm_cc_weigh">Weigh</string>
     <string name="nm_cc_mark">Rule out</string>
@@ -535,8 +532,6 @@
     <string name="nm_bt_goal">Get everyone across within %1$d min. One lantern, at most two people at a time.</string>
     <string name="nm_bt_time">Time: %1$d / %2$d min</string>
     <string name="nm_bt_over">The time limit is exceeded — use Undo or Reset.</string>
-    <string name="nm_hw_goal">Connect all islands into one network. Each number is how many bridges the island needs.</string>
-    <string name="nm_mz_rule_sum">Total of the cells on your path must be %1$d.</string>
     <string name="nm_mz_rule_inc">Every number must be greater than the previous one.</string>
     <string name="nm_mz_rule_parity">Even and odd numbers must alternate.</string>
     <string name="nm_mz_rule_mult">Each number must divide, or be a multiple of, the previous one.</string>

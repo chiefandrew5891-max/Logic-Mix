@@ -68,12 +68,12 @@ internal fun CounterfeitBoard(session: NumMechSession, rev: Int, act: ((NumMechS
     val resultRes = when (shown) { 1 -> R.string.nm_bs_left_heavier; -1 -> R.string.nm_bs_right_heavier; 0 -> R.string.nm_bs_balanced; else -> R.string.nm_cc_place }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS), horizontalAlignment = Alignment.CenterHorizontally) {
-      PlayField(session.moves) {
+      PlayField(null) {
         Text(
             pluralStringResource(when (def.mode) { CoinMode.LIGHT -> R.plurals.nmp_cc_rule_light; CoinMode.HEAVY -> R.plurals.nmp_cc_rule_heavy; CoinMode.UNKNOWN -> R.plurals.nmp_cc_rule_unknown }, def.n, def.n),
             style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
         )
-        Text(stringResource(R.string.nm_cc_left, game.remaining.coerceAtLeast(0), def.maxWeighings), style = LogicMixTokens.typography.titleMedium, color = colors.gold)
+        Text(stringResource(R.string.nm_cc_left, game.weighings.size, def.maxWeighings), style = LogicMixTokens.typography.titleMedium, color = colors.gold)
         ScalesView(
             lean = lean,
             left = onLeft.sorted().map { item(it, 1) }, right = onRight.sorted().map { item(it, 2) },

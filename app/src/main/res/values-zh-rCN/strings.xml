@@ -473,8 +473,6 @@
     <string name="nm_mech_maze">数字迷宫</string>
     <string name="nm_undo">撤销</string>
     <string name="nm_reset">重置</string>
-    <string name="nm_hint">提示（%1$d）</string>
-    <string name="nm_moves">步数：%1$d</string>
     <string name="nm_hint_dead_end">从这里无法解出。已撤销上一步。</string>
     <string name="nm_hint_none">暂无可用提示，请尝试重置。</string>
 
@@ -500,7 +498,6 @@
     <string name="nm_bs_rule_hidden">物体质量未知。根据提示让天平平衡。</string>
     <string name="nm_bs_rule_use_all">使用全部砝码让天平平衡。物体重 %1$d。</string>
     <string name="nm_bs_rule_minimal">用尽可能少的砝码让天平平衡（物体：%1$d），最多 %2$d 个。</string>
-    <string name="nm_cc_left">剩余称量：%1$d / %2$d</string>
     <string name="nm_cc_place">在两个托盘上放置相同数量的硬币</string>
     <string name="nm_cc_weigh">称量</string>
     <string name="nm_cc_mark">排除</string>
@@ -531,8 +528,6 @@
     <string name="nm_bt_goal">在 %1$d 分钟内让所有人过桥。只有一盏灯，每次最多两人。</string>
     <string name="nm_bt_time">用时：%1$d / %2$d 分钟</string>
     <string name="nm_bt_over">已超出时间限制——请使用撤销或重置。</string>
-    <string name="nm_hw_goal">把所有岛屿连成一个整体。数字表示该岛需要的桥数。</string>
-    <string name="nm_mz_rule_sum">路径上各格之和必须为 %1$d。</string>
     <string name="nm_mz_rule_inc">每个数字都必须大于前一个数字。</string>
     <string name="nm_mz_rule_parity">奇数和偶数必须交替出现。</string>
     <string name="nm_mz_rule_mult">每个数字必须能整除前一个数字，或是它的倍数。</string>

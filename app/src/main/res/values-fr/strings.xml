@@ -475,8 +475,6 @@
     <string name="nm_mech_maze">Labyrinthes numériques</string>
     <string name="nm_undo">Annuler</string>
     <string name="nm_reset">Réinitialiser</string>
-    <string name="nm_hint">Indice (%1$d)</string>
-    <string name="nm_moves">Coups : %1$d</string>
     <string name="nm_hint_dead_end">Aucune solution à partir d\'ici. Le dernier coup a été annulé.</string>
     <string name="nm_hint_none">Aucun indice disponible. Essayez de réinitialiser.</string>
 
@@ -502,7 +500,6 @@
     <string name="nm_bs_rule_hidden">La masse de l’objet est cachée. Utilisez les indices et équilibrez la balance.</string>
     <string name="nm_bs_rule_use_all">Équilibrez la balance en utilisant tous les poids. L’objet pèse %1$d.</string>
     <string name="nm_bs_rule_minimal">Équilibrez la balance (objet : %1$d) avec le moins de poids possible, au maximum %2$d.</string>
-    <string name="nm_cc_left">Pesées restantes : %1$d sur %2$d</string>
     <string name="nm_cc_place">Placez le même nombre de pièces sur chaque plateau</string>
     <string name="nm_cc_weigh">Peser</string>
     <string name="nm_cc_mark">Écarter</string>
@@ -539,8 +536,6 @@
     <string name="nm_bt_goal">Faites passer tout le monde en %1$d min maximum. Une seule torche, deux personnes au plus.</string>
     <string name="nm_bt_time">Temps : %1$d / %2$d min</string>
     <string name="nm_bt_over">Limite de temps dépassée : utilisez Annuler ou Réinitialiser.</string>
-    <string name="nm_hw_goal">Reliez toutes les îles en un seul réseau. Le nombre indique combien de ponts il faut à l’île.</string>
-    <string name="nm_mz_rule_sum">La somme des cases du chemin doit valoir %1$d.</string>
     <string name="nm_mz_rule_inc">Chaque nombre doit être supérieur au précédent.</string>
     <string name="nm_mz_rule_parity">Les nombres pairs et impairs doivent alterner.</string>
     <string name="nm_mz_rule_mult">Chaque nombre doit diviser le précédent ou en être un multiple.</string>

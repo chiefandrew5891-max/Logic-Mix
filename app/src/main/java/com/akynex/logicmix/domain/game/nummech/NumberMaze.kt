@@ -217,3 +217,36 @@ object MazeGenerator : PuzzleGenerator<MazeDef> {
         return MazeDef(kind, n, vals, ops, walls, start, finish, target, startValue, dl, seed)
     }
 }
+
+enum class MazeReject { NOT_ADJACENT, DIAGONAL, WALL, VISITED, OVER_TARGET, WRONG_SUM, NOT_INCREASING, PARITY, NOT_MULTIPLE, ARITH }
+
+object MazeHitTest {
+    /** Клетка под точкой касания квадратного поля шириной [size] пикселей; -1 — вне поля. Те же размеры использует отрисовка (cell = size / n). */
+    fun cellAt(n: Int, x: Float, y: Float, size: Float): Int {
+        val cell = size / n
+        val c = (x / cell).toInt(); val r = (y / cell).toInt()
+        return if (x >= 0f && y >= 0f && c in 0 until n && r in 0 until n) r * n + c else -1
+    }
+}
+
+/** Причина, по которой шаг на [cell] недопустим; null — шаг разрешён (в том числе откат на предыдущую клетку). Состояние игры не меняется. */
+fun MazeGame.rejection(cell: Int): MazeReject? {
+    if (apply(MazeStep(cell)) != null) return null
+    val d = def
+    if (cell !in 0 until d.n * d.n) return MazeReject.NOT_ADJACENT
+    if (cell in d.walls) return MazeReject.WALL
+    if (cell in path) return MazeReject.VISITED
+    val last = path.last()
+    if (cell !in d.neighbors(last)) {
+        val dr = kotlin.math.abs(cell / d.n - last / d.n); val dc = kotlin.math.abs(cell % d.n - last % d.n)
+        return if (dr == 1 && dc == 1) MazeReject.DIAGONAL else MazeReject.NOT_ADJACENT
+    }
+    if (cell == d.finish) return MazeReject.WRONG_SUM
+    return when (d.kind) {
+        MazeKind.SUM -> MazeReject.OVER_TARGET
+        MazeKind.INC -> MazeReject.NOT_INCREASING
+        MazeKind.PARITY -> MazeReject.PARITY
+        MazeKind.MULT -> MazeReject.NOT_MULTIPLE
+        MazeKind.ARITH -> MazeReject.ARITH
+    }
+}

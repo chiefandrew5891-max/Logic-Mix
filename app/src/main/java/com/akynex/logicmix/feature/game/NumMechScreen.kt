@@ -22,13 +22,23 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.akynex.logicmix.R
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
+import com.akynex.logicmix.domain.game.nummech.MechHints
 import com.akynex.logicmix.domain.game.nummech.NumMechEntry
 import com.akynex.logicmix.domain.game.nummech.NumMechSession
 import com.akynex.logicmix.domain.game.nummech.NumMechanic
@@ -36,6 +46,10 @@ import com.akynex.logicmix.feature.game.nummech.BalanceScalesBoard
 import com.akynex.logicmix.feature.game.nummech.BridgeTorchBoard
 import com.akynex.logicmix.feature.game.nummech.CounterfeitBoard
 import com.akynex.logicmix.feature.game.nummech.HashiBoard
+import com.akynex.logicmix.feature.game.nummech.LocalHowTo
+import com.akynex.logicmix.feature.game.nummech.LocalMechHint
+import com.akynex.logicmix.feature.game.nummech.hintText
+import com.akynex.logicmix.feature.game.nummech.howToText
 import com.akynex.logicmix.feature.game.nummech.NumberMazeBoard
 import com.akynex.logicmix.feature.game.nummech.HourglassBoard
 import com.akynex.logicmix.feature.game.nummech.WaterJugsBoard
@@ -101,7 +115,19 @@ internal fun NumMechContent(state: GameUiState, mech: MechUi, actions: MechActio
     }
     // Поле неизвестной механики не показывается: такие задания в очередь не попадают.
     // Each board draws its own playfield (PlayField) and puts its control buttons below it.
-    board?.invoke(mech.session, mech.rev, actions.act)
+    var showHowTo by remember(mech.entry.id) { mutableStateOf(false) }
+    CompositionLocalProvider(LocalHowTo provides { showHowTo = true }, LocalMechHint provides mech.hint) {
+        board?.invoke(mech.session, mech.rev, actions.act)
+    }
+    if (showHowTo) {
+        AlertDialog(
+            onDismissRequest = { showHowTo = false },
+            title = { Text(stringResource(R.string.nm_howto)) },
+            text = { Text(howToText(mech.session.definition), style = LogicMixTokens.typography.bodyMedium, modifier = Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = { TextButton({ showHowTo = false }) { Text(stringResource(R.string.nm_howto_ok)) } },
+        )
+    }
+    mech.hint?.let { HintCard(hintText(it), mech.hintLevel, it.dead) }
     mech.notice?.let {
         Text(stringResource(it), style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
@@ -109,7 +135,7 @@ internal fun NumMechContent(state: GameUiState, mech: MechUi, actions: MechActio
     if (solved) {
         ActionButton(stringResource(R.string.game_next), onNext, filled = true)
     } else {
-        val hint = stringResource(R.string.nm_hint, state.hintsUsed)
+        val hint = if (state.hintsUsed > 0) stringResource(R.string.nm_hint, state.hintsUsed) else stringResource(R.string.nm_hint_plain)
         val undo = stringResource(R.string.nm_undo)
         val reset = stringResource(R.string.nm_reset)
         val measurer = rememberTextMeasurer()
@@ -138,6 +164,22 @@ internal fun NumMechContent(state: GameUiState, mech: MechUi, actions: MechActio
                 }
             }
         }
+    }
+}
+
+/** Hint text stays on screen until the player acts, undoes, resets or asks for the next hint level. */
+@Composable
+private fun HintCard(text: String, level: Int, dead: Boolean) {
+    val colors = LogicMixTokens.colors
+    val shape = LogicMixTokens.radii.large
+    Column(
+        Modifier.fillMaxWidth().clip(shape).background(colors.cardBrush)
+            .border(BorderStroke(1.5.dp, if (dead) MaterialTheme.colorScheme.error else colors.gold), shape)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(stringResource(R.string.nm_hint_card_title, level, MechHints.MAX_LEVEL), style = LogicMixTokens.typography.bodyMedium, color = colors.gold)
+        Text(text, style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 

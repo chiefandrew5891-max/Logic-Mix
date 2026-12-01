@@ -14,7 +14,8 @@ import com.akynex.logicmix.domain.game.NumberSequenceEngine
 import com.akynex.logicmix.domain.game.numlogic.NumberLogicCareer
 import com.akynex.logicmix.domain.game.numlogic.NumberLogicCatalog
 import com.akynex.logicmix.domain.game.numlogic.NumberLogicItem
-import com.akynex.logicmix.domain.game.nummech.HintOutcome
+import com.akynex.logicmix.domain.game.nummech.HintAdvice
+import com.akynex.logicmix.domain.game.nummech.MechHints
 import com.akynex.logicmix.domain.game.nummech.NumMechEntry
 import com.akynex.logicmix.domain.game.nummech.NumMechSession
 import com.akynex.logicmix.domain.game.nummech.NumMechSessions
@@ -37,7 +38,8 @@ enum class Feedback { NONE, CORRECT, WRONG, INVALID }
 /** Temporary debug-only navigation over the visual-test sequence. */
 data class VisualTestUi(val index: Int, val total: Int, val id: String)
 
-data class MechUi(val entry: NumMechEntry, val session: NumMechSession, val rev: Int = 0, val notice: Int? = null)
+/** [hint] — текущая подсказка-карточка, [hintLevel] — сколько уровней подсказки показано в этой позиции; любое действие игрока их сбрасывает. */
+data class MechUi(val entry: NumMechEntry, val session: NumMechSession, val rev: Int = 0, val notice: Int? = null, val hint: HintAdvice? = null, val hintLevel: Int = 0)
 
 data class GameUiState(
     val loading: Boolean = true,
@@ -161,7 +163,7 @@ class GameViewModel @Inject constructor(
 
     // ---- new mechanics ----
 
-    private fun bump(notice: Int? = null) = _state.update { st -> st.mech?.let { st.copy(mech = it.copy(rev = it.rev + 1, notice = notice)) } ?: st }
+    private fun bump(notice: Int? = null) = _state.update { st -> st.mech?.let { st.copy(mech = it.copy(rev = it.rev + 1, notice = notice, hint = null, hintLevel = 0)) } ?: st }
 
     private fun saveMech() {
         val s = _state.value.mech ?: return
@@ -193,18 +195,19 @@ class GameViewModel @Inject constructor(
         sfx.play(Sfx.BUTTON_TAP); if (!visualTest) analytics.restarted(); m.session.reset(); bump(); saveMech()
     }
 
+    /** Показывает текстовую подсказку следующего уровня; игровое состояние никогда не меняется. Повтор последнего уровня ничего не списывает. */
     fun mechHint() {
         val s = _state.value; val m = s.mech ?: return
         if (s.solved || completionClaimed) return
-        val outcome = m.session.hint()
-        if (outcome == HintOutcome.UNAVAILABLE) { bump(R.string.nm_hint_none); return }
+        if (m.hintLevel >= MechHints.MAX_LEVEL && m.hint != null) { _state.update { st -> st.mech?.let { st.copy(mech = it.copy(rev = it.rev + 1)) } ?: st }; return }
+        val level = (m.hintLevel + 1).coerceAtMost(MechHints.MAX_LEVEL)
+        val advice = m.session.advise(level)
+        if (advice == null) { bump(R.string.nm_hint_none); return }
         sfx.play(Sfx.HINT)
         if (!visualTest) { analytics.hintRequested(); analytics.hintUsed() }
         val used = s.hintsUsed + 1
-        _state.update { it.copy(hintsUsed = used) }
-        bump(if (outcome == HintOutcome.UNDONE) R.string.nm_hint_dead_end else null)
+        _state.update { st -> st.copy(hintsUsed = used, mech = st.mech?.copy(rev = m.rev + 1, notice = null, hint = advice, hintLevel = level)) }
         if (!visualTest) viewModelScope.launch { sessions.setHintsUsed(m.entry.id, used) }
-        saveMech(); afterMechChange()
     }
 
     private fun afterMechChange() {

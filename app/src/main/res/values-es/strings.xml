@@ -475,8 +475,6 @@
     <string name="nm_mech_maze">Laberintos numéricos</string>
     <string name="nm_undo">Deshacer</string>
     <string name="nm_reset">Reiniciar</string>
-    <string name="nm_hint">Pista (%1$d)</string>
-    <string name="nm_moves">Movimientos: %1$d</string>
     <string name="nm_hint_dead_end">Desde aquí no hay solución. Se deshizo el último movimiento.</string>
     <string name="nm_hint_none">No hay pista disponible. Prueba a reiniciar.</string>
 
@@ -502,7 +500,6 @@
     <string name="nm_bs_rule_hidden">La masa del objeto está oculta. Usa las pistas y equilibra la balanza.</string>
     <string name="nm_bs_rule_use_all">Equilibra la balanza usando todas las pesas. El objeto pesa %1$d.</string>
     <string name="nm_bs_rule_minimal">Equilibra la balanza (objeto: %1$d) con el menor número de pesas posible, como máximo %2$d.</string>
-    <string name="nm_cc_left">Pesadas restantes: %1$d de %2$d</string>
     <string name="nm_cc_place">Coloca el mismo número de monedas en ambos platillos</string>
     <string name="nm_cc_weigh">Pesar</string>
     <string name="nm_cc_mark">Descartar</string>
@@ -536,8 +533,6 @@
     <string name="nm_bt_goal">Pasa a todos en %1$d min como máximo. Una sola linterna y como mucho dos personas a la vez.</string>
     <string name="nm_bt_time">Tiempo: %1$d / %2$d min</string>
     <string name="nm_bt_over">Se superó el límite de tiempo: usa Deshacer o Reiniciar.</string>
-    <string name="nm_hw_goal">Conecta todas las islas en una sola red. El número indica cuántos puentes necesita la isla.</string>
-    <string name="nm_mz_rule_sum">La suma de las casillas del camino debe ser %1$d.</string>
     <string name="nm_mz_rule_inc">Cada número debe ser mayor que el anterior.</string>
     <string name="nm_mz_rule_parity">Los números pares e impares deben alternarse.</string>
     <string name="nm_mz_rule_mult">Cada número debe dividir al anterior o ser múltiplo de él.</string>

@@ -41,7 +41,9 @@ import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.domain.game.nummech.MazeDef
 import com.akynex.logicmix.domain.game.nummech.MazeGame
 import com.akynex.logicmix.domain.game.nummech.MazeKind
+import com.akynex.logicmix.domain.game.nummech.MazeHitTest
 import com.akynex.logicmix.domain.game.nummech.MazeStep
+import com.akynex.logicmix.domain.game.nummech.rejection
 import com.akynex.logicmix.domain.game.nummech.NumMechSession
 import kotlinx.coroutines.launch
 import kotlin.math.hypot
@@ -59,6 +61,7 @@ private fun opSymbol(op: Int) = when (op) { 0 -> "+"; 1 -> "−"; 2 -> "×"; els
 /** Number maze grid: rounded cells, walls, start/finish markers, visited cells and the path line (which stops short of the digits). */
 internal fun DrawScope.vectorNumberMaze(
     def: MazeDef, path: List<Int>, head: Float, flashCell: Int, flash: Float, dark: Boolean, measurer: TextMeasurer,
+    startLabel: String, finishLabel: String, focusCell: Int,
 ) {
     val n = def.n
     val cell = size.width / n
@@ -103,13 +106,15 @@ internal fun DrawScope.vectorNumberMaze(
         val ctr = centre(c)
         when (c) {
             def.start -> {
-                val p = Path().apply { moveTo(ctr.x - cell * 0.12f, ctr.y - cell * 0.2f); lineTo(ctr.x + cell * 0.22f, ctr.y); lineTo(ctr.x - cell * 0.12f, ctr.y + cell * 0.2f); close() }
+                val p = Path().apply { moveTo(ctr.x - cell * 0.1f, ctr.y - cell * 0.28f); lineTo(ctr.x + cell * 0.16f, ctr.y - cell * 0.12f); lineTo(ctr.x - cell * 0.1f, ctr.y + cell * 0.04f); close() }
                 drawPath(p, Color.White)
+                centredText(measurer, startLabel, ctr.x, ctr.y + cell * 0.26f, TextStyle(fontSize = (cell * 0.2f).toSp(), fontWeight = FontWeight.Bold), Color.White, cell * 0.9f)
             }
             def.finish -> {
-                drawLine(Color(0xFF5E3F1E), Offset(ctr.x - cell * 0.15f, ctr.y + cell * 0.25f), Offset(ctr.x - cell * 0.15f, ctr.y - cell * 0.25f), cell * 0.05f, StrokeCap.Round)
-                val p = Path().apply { moveTo(ctr.x - cell * 0.15f, ctr.y - cell * 0.25f); lineTo(ctr.x + cell * 0.25f, ctr.y - cell * 0.1f); lineTo(ctr.x - cell * 0.15f, ctr.y + cell * 0.05f); close() }
+                drawLine(Color(0xFF5E3F1E), Offset(ctr.x - cell * 0.12f, ctr.y + cell * 0.08f), Offset(ctr.x - cell * 0.12f, ctr.y - cell * 0.32f), cell * 0.05f, StrokeCap.Round)
+                val p = Path().apply { moveTo(ctr.x - cell * 0.12f, ctr.y - cell * 0.32f); lineTo(ctr.x + cell * 0.24f, ctr.y - cell * 0.2f); lineTo(ctr.x - cell * 0.12f, ctr.y - cell * 0.08f); close() }
                 drawPath(p, Color(0xFFD9382C))
+                centredText(measurer, finishLabel, ctr.x, ctr.y + cell * 0.26f, TextStyle(fontSize = (cell * 0.2f).toSp(), fontWeight = FontWeight.Bold), InkDark, cell * 0.9f)
             }
             else -> {
                 val v = def.vals[c]
@@ -117,6 +122,10 @@ internal fun DrawScope.vectorNumberMaze(
                 centredText(measurer, label, ctr.x, ctr.y + cell * 0.01f, digit, if (c == cur) InkDark else textCol, cell * 0.86f)
             }
         }
+    }
+    if (focusCell in 0 until n * n) {
+        val tl = Offset((focusCell % n) * cell + pad, (focusCell / n) * cell + pad)
+        drawRoundRect(Color(0xFF9B6BFF), tl, Size(cell - 2 * pad, cell - 2 * pad), CornerRadius(cell * 0.18f), style = Stroke(cell * 0.07f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(cell * 0.14f, cell * 0.1f))))
     }
     // current position marker
     val cc = centre(cur)
@@ -133,8 +142,8 @@ internal fun NumberMazeBoard(session: NumMechSession, rev: Int, act: ((NumMechSe
     val feedback = LocalUiFeedback.current
     val scope = rememberCoroutineScope()
 
-    val liveGame by rememberUpdatedState(game)
     val head = remember(def) { Animatable(1f) }
+    var message by remember(def) { mutableStateOf<Int?>(null) }
     val flash = remember { Animatable(0f) }
     var flashCell by remember { mutableStateOf(-1) }
     var lastLen by remember(def) { mutableStateOf(game.path.size) }
@@ -143,28 +152,31 @@ internal fun NumberMazeBoard(session: NumMechSession, rev: Int, act: ((NumMechSe
         // only a forward step is animated; undo, reset and restore redraw the path at once
         if (game.path.size == lastLen + 1) { head.snapTo(0f); head.animateTo(1f, tween(160)) } else head.snapTo(1f)
         lastLen = game.path.size
+        if (game.path.size <= 1 || message != null && game.path.size < lastLen) message = null
     }
 
-    val step = rememberUpdatedState<(Int) -> Unit> { cell ->
-        act { s ->
-            val ok = s.typed<MazeStep, MazeGame>().act(MazeStep(cell))
-            if (!ok) { flashCell = cell; scope.launch { flash.snapTo(1f); flash.animateTo(0f, tween(450)) } }
-            ok
+    val step = rememberUpdatedState<(Int, Boolean) -> Unit> { cell, silent ->
+        // the rejection reason is derived from the live session, never from a possibly stale composition
+        val live = session.typed<MazeStep, MazeGame>().game
+        val why = live.rejection(cell)
+        if (why == null) {
+            message = null
+            act { s -> s.typed<MazeStep, MazeGame>().act(MazeStep(cell)) }
+        } else if (!silent) {
+            message = mazeRejectRes(why)
+            flashCell = cell; scope.launch { flash.snapTo(1f); flash.animateTo(0f, tween(450)) }
+            act { false }
         }
     }
     var lastDrag by remember { mutableStateOf(-1) }
-    fun cellAt(o: Offset, w: Float): Int {
-        val cw = w / def.n
-        val c = (o.x / cw).toInt(); val r = (o.y / cw).toInt()
-        return if (c in 0 until def.n && r in 0 until def.n) r * def.n + c else -1
-    }
 
+    val intro = stringResource(R.string.nm_mz_path_intro)
     val rule = when (def.kind) {
         MazeKind.SUM -> stringResource(R.string.nm_mz_rule_sum, def.target)
-        MazeKind.INC -> stringResource(R.string.nm_mz_rule_inc)
-        MazeKind.PARITY -> stringResource(R.string.nm_mz_rule_parity)
-        MazeKind.MULT -> stringResource(R.string.nm_mz_rule_mult)
-        MazeKind.ARITH -> stringResource(R.string.nm_mz_rule_arith, def.startValue, def.target)
+        MazeKind.INC -> intro + " " + stringResource(R.string.nm_mz_rule_inc)
+        MazeKind.PARITY -> intro + " " + stringResource(R.string.nm_mz_rule_parity)
+        MazeKind.MULT -> intro + " " + stringResource(R.string.nm_mz_rule_mult)
+        MazeKind.ARITH -> intro + " " + stringResource(R.string.nm_mz_rule_arith, def.startValue, def.target)
     }
     val st = game.state
     val status = when (def.kind) {
@@ -174,6 +186,11 @@ internal fun NumberMazeBoard(session: NumMechSession, rev: Int, act: ((NumMechSe
         MazeKind.MULT -> if (st > 0) stringResource(R.string.nm_mz_state_last, st) else null
         MazeKind.ARITH -> stringResource(R.string.nm_mz_state_value, st, def.target)
     }
+    val route = game.path.drop(1).filter { it != def.finish }.joinToString(" → ") { c -> if (def.kind == MazeKind.ARITH) opSymbol(def.ops[c]) + def.vals[c] else def.vals[c].toString() }
+    val startLabel = stringResource(R.string.nm_mz_start)
+    val finishLabel = stringResource(R.string.nm_mz_finish)
+    val focus = LocalMechHint.current?.focus?.firstOrNull() ?: -1
+    val msg = message
 
     PlayField(game.moves) {
         Text(rule, style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
@@ -184,21 +201,24 @@ internal fun NumberMazeBoard(session: NumMechSession, rev: Int, act: ((NumMechSe
                 .widthIn(max = 480.dp).fillMaxWidth().aspectRatio(1f)
                 .pointerInput(def) {
                     detectTapGestures { o ->
-                        val c = cellAt(o, size.width.toFloat())
-                        if (c >= 0 && c != liveGame.path.last()) { feedback.tap(); step.value(c) }
+                        val c = MazeHitTest.cellAt(def.n, o.x, o.y, size.width.toFloat())
+                        if (c >= 0 && c != session.typed<MazeStep, MazeGame>().game.path.last()) { feedback.tap(); step.value(c, false) }
                     }
                 }
                 .pointerInput(def) {
                     detectDragGestures(onDragStart = { lastDrag = -1 }) { change, _ ->
-                        val c = cellAt(change.position, size.width.toFloat())
+                        val c = MazeHitTest.cellAt(def.n, change.position.x, change.position.y, size.width.toFloat())
                         if (c >= 0 && c != lastDrag) {
                             lastDrag = c
-                            if (c != liveGame.path.last()) step.value(c)
+                            if (c != session.typed<MazeStep, MazeGame>().game.path.last()) step.value(c, true)
                         }
                     }
                 },
         ) {
-            vectorNumberMaze(def, game.path, h, fc, fl, dark, measurer)
+            vectorNumberMaze(def, game.path, h, fc, fl, dark, measurer, startLabel, finishLabel, focus)
         }
+        if (msg != null) Text(stringResource(msg), style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        if (route.isNotEmpty()) Text(stringResource(R.string.nm_mz_route, route), style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        Text(stringResource(R.string.nm_mz_legend), style = LogicMixTokens.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }

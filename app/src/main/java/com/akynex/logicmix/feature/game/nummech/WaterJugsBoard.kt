@@ -147,7 +147,7 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
     val goalText = if (goals.size == 1) "${goals[0].value} $unit" else goals.joinToString(" · ") { "${it.index + 1}: ${it.value} $unit" }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS), horizontalAlignment = Alignment.CenterHorizontally) {
-      PlayField(game.moves) {
+      PlayField(game.moves, def.maxMoves) {
         Text(
             stringResource(if (def.closed) R.string.nm_wj_rule_closed else R.string.nm_wj_rule_open),
             style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
@@ -156,9 +156,6 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
             stringResource(R.string.nm_wj_goal, goalText),
             style = LogicMixTokens.typography.titleMedium, color = colors.gold, textAlign = TextAlign.Center,
         )
-        def.maxMoves?.let {
-            Text(stringResource(R.string.nm_wj_limit, game.moves, it), style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
         BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             val w = minOf(maxWidth, 520.dp)
             val slot = w / n

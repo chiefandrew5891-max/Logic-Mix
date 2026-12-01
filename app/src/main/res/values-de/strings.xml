@@ -474,8 +474,6 @@
     <string name="nm_mech_maze">Zahlenlabyrinthe</string>
     <string name="nm_undo">Rückgängig</string>
     <string name="nm_reset">Zurücksetzen</string>
-    <string name="nm_hint">Hinweis (%1$d)</string>
-    <string name="nm_moves">Züge: %1$d</string>
     <string name="nm_hint_dead_end">Von hier gibt es keine Lösung. Der letzte Zug wurde rückgängig gemacht.</string>
     <string name="nm_hint_none">Kein Hinweis verfügbar. Setze das Rätsel zurück.</string>
 
@@ -501,7 +499,6 @@
     <string name="nm_bs_rule_hidden">Die Masse des Gegenstands ist verborgen. Nutze die Hinweise und gleiche die Waage aus.</string>
     <string name="nm_bs_rule_use_all">Gleiche die Waage aus und nutze alle Gewichte. Der Gegenstand wiegt %1$d.</string>
     <string name="nm_bs_rule_minimal">Gleiche die Waage aus (Gegenstand: %1$d) mit möglichst wenigen Gewichten, höchstens %2$d.</string>
-    <string name="nm_cc_left">Wägungen übrig: %1$d von %2$d</string>
     <string name="nm_cc_place">Lege auf beide Schalen gleich viele Münzen</string>
     <string name="nm_cc_weigh">Wiegen</string>
     <string name="nm_cc_mark">Ausschließen</string>
@@ -535,8 +532,6 @@
     <string name="nm_bt_goal">Bringt alle in höchstens %1$d Min. hinüber. Eine Fackel, höchstens zwei Personen gleichzeitig.</string>
     <string name="nm_bt_time">Zeit: %1$d / %2$d Min.</string>
     <string name="nm_bt_over">Zeitlimit überschritten – nutze Rückgängig oder Zurücksetzen.</string>
-    <string name="nm_hw_goal">Verbinde alle Inseln zu einem Netz. Die Zahl nennt die Anzahl der Brücken der Insel.</string>
-    <string name="nm_mz_rule_sum">Die Summe der Felder auf dem Weg muss %1$d betragen.</string>
     <string name="nm_mz_rule_inc">Jede Zahl muss größer als die vorherige sein.</string>
     <string name="nm_mz_rule_parity">Gerade und ungerade Zahlen müssen sich abwechseln.</string>
     <string name="nm_mz_rule_mult">Jede Zahl muss die vorherige teilen oder ein Vielfaches davon sein.</string>

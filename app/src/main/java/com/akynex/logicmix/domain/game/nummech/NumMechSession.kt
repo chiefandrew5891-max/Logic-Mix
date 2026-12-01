@@ -1,7 +1,5 @@
 package com.akynex.logicmix.domain.game.nummech
 
-enum class HintOutcome { APPLIED, UNDONE, UNAVAILABLE }
-
 /** Игровая сессия без привязки к типу действий: общий слой для ViewModel и контейнера. Поля механики берутся через [TypedSession]. */
 interface NumMechSession {
     val definition: PuzzleDefinition
@@ -11,9 +9,12 @@ interface NumMechSession {
     fun undo()
     fun reset()
     fun encode(): String
-    /** Применяет подсказку по текущему состоянию; в тупике откатывает один ход. */
-    fun hint(): HintOutcome
+    /** Текстовая подсказка уровня 1..3 по текущему состоянию. Никогда не меняет партию; null — подсказать нечего. */
+    fun advise(level: Int): HintAdvice?
 }
+
+/** Ограничение числа ходов из правил задания; null — без ограничения. */
+val PuzzleDefinition.moveLimit: Int? get() = (this as? WaterJugsDef)?.maxMoves
 
 class TypedSession<A, G : PuzzleGame<A, G>>(override val definition: PuzzleDefinition, private val fresh: () -> G, start: G = fresh()) : NumMechSession {
     var game: G = start
@@ -30,12 +31,7 @@ class TypedSession<A, G : PuzzleGame<A, G>>(override val definition: PuzzleDefin
     override fun undo() { if (!game.solved) game = game.undo() }
     override fun reset() { game = fresh() }
     override fun encode() = game.encode()
-    override fun hint(): HintOutcome {
-        if (game.solved) return HintOutcome.UNAVAILABLE
-        game.hint()?.let { a -> game.apply(a)?.let { game = it; return HintOutcome.APPLIED } }
-        if (canUndo) { game = game.undo(); return HintOutcome.UNDONE }
-        return HintOutcome.UNAVAILABLE
-    }
+    override fun advise(level: Int): HintAdvice? = MechHints.advise(game, level)
 }
 
 object NumMechSessions {

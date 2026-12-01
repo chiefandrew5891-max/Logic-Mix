@@ -475,8 +475,6 @@
     <string name="nm_mech_maze">Labirinti numerici</string>
     <string name="nm_undo">Annulla</string>
     <string name="nm_reset">Ricomincia</string>
-    <string name="nm_hint">Suggerimento (%1$d)</string>
-    <string name="nm_moves">Mosse: %1$d</string>
     <string name="nm_hint_dead_end">Da qui non c\'è soluzione. L\'ultima mossa è stata annullata.</string>
     <string name="nm_hint_none">Nessun suggerimento disponibile. Prova a ricominciare.</string>
 
@@ -502,7 +500,6 @@
     <string name="nm_bs_rule_hidden">La massa dell’oggetto è nascosta. Usa gli indizi ed equilibra la bilancia.</string>
     <string name="nm_bs_rule_use_all">Equilibra la bilancia usando tutti i pesi. L’oggetto pesa %1$d.</string>
     <string name="nm_bs_rule_minimal">Equilibra la bilancia (oggetto: %1$d) con meno pesi possibile, al massimo %2$d.</string>
-    <string name="nm_cc_left">Pesate rimaste: %1$d su %2$d</string>
     <string name="nm_cc_place">Metti lo stesso numero di monete su entrambi i piatti</string>
     <string name="nm_cc_weigh">Pesa</string>
     <string name="nm_cc_mark">Escludi</string>
@@ -539,8 +536,6 @@
     <string name="nm_bt_goal">Portate tutti dall’altra parte entro %1$d min. Una sola lanterna, al massimo due persone.</string>
     <string name="nm_bt_time">Tempo: %1$d / %2$d min</string>
     <string name="nm_bt_over">Limite di tempo superato: usa Annulla o Reimposta.</string>
-    <string name="nm_hw_goal">Collega tutte le isole in un’unica rete. Il numero indica quanti ponti servono all’isola.</string>
-    <string name="nm_mz_rule_sum">La somma delle caselle del percorso deve essere %1$d.</string>
     <string name="nm_mz_rule_inc">Ogni numero deve essere maggiore del precedente.</string>
     <string name="nm_mz_rule_parity">I numeri pari e dispari devono alternarsi.</string>
     <string name="nm_mz_rule_mult">Ogni numero deve dividere il precedente o esserne un multiplo.</string>
