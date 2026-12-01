@@ -146,6 +146,22 @@ data class MagicGame(val def: MagicDef, val cells: List<Int> = def.givens, val h
     }
 }
 
+/** Ввод с цифровой панели: клавиша 1..n² ставит число в выбранную клетку, 0 очищает её. Чистая функция — одна точка правды для UI и тестов. */
+object MagicInput {
+    sealed interface Press {
+        data class Do(val action: MagicAction) : Press
+        data object NoCell : Press
+        data object Fixed : Press
+        data object AlreadyEmpty : Press
+    }
+    fun press(game: MagicGame, selected: Int, key: Int): Press = when {
+        selected !in game.cells.indices -> Press.NoCell
+        game.fixed(selected) -> Press.Fixed
+        key == 0 -> if (game.cells[selected] == 0) Press.AlreadyEmpty else Press.Do(MagicAction.Clear(selected))
+        else -> Press.Do(MagicAction.Place(selected, key))
+    }
+}
+
 object MagicGenerator : PuzzleGenerator<MagicDef> {
     override fun generate(difficulty: Int, seed: Long): MagicDef? {
         val r = Random(seed)

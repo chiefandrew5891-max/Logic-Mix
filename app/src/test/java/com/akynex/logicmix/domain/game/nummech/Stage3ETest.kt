@@ -170,4 +170,39 @@ class Stage3ETest {
         assertEquals(33, seq.size)
         assertEquals(33, seq.map { it.id }.toSet().size)
     }
+
+    // ---------- Magic Squares: ввод с панели ----------
+    private fun magicEntries() = NumMechCatalog.entries.filter { it.mechanic == NumMechanic.MAGIC_SQUARE }
+
+    @Test fun magicPadKeyReachesTheSelectedCellInEveryTask() {
+        assertEquals(25, magicEntries().size)
+        for (e in magicEntries()) {
+            val d = NumMechCatalog.define(e) as MagicDef
+            val t = NumMechSessions.open(e)!!.typed<MagicAction, MagicGame>()
+            val cell = d.givens.indexOf(0); val fixed = d.givens.indexOfFirst { it != 0 }
+            val sol = MagicSolver.count(d.n, d.givens, 1).second!!
+            // клавиша -> действие -> сессия: число появляется в выбранной клетке
+            val place = MagicInput.press(t.game, cell, sol[cell]) as MagicInput.Press.Do
+            assertTrue(e.id, t.act(place.action))
+            assertEquals(e.id, sol[cell], t.game.cells[cell])
+            // замена другим свободным числом
+            val other = t.game.tiles().first()
+            assertTrue(e.id, t.act((MagicInput.press(t.game, cell, other) as MagicInput.Press.Do).action))
+            assertEquals(e.id, other, t.game.cells[cell])
+            // удаление
+            assertTrue(e.id, t.act((MagicInput.press(t.game, cell, 0) as MagicInput.Press.Do).action))
+            assertEquals(e.id, 0, t.game.cells[cell])
+            assertEquals(e.id, MagicInput.Press.AlreadyEmpty, MagicInput.press(t.game, cell, 0))
+            assertEquals(e.id, MagicInput.Press.Fixed, MagicInput.press(t.game, fixed, 1))
+            assertEquals(e.id, MagicInput.Press.NoCell, MagicInput.press(t.game, -1, 1))
+            // Undo/Reset и сохранение
+            val restored = NumMechSessions.open(e, t.encode())!!.typed<MagicAction, MagicGame>()
+            assertEquals(e.id, t.game.cells, restored.game.cells)
+            t.undo(); assertEquals(e.id, other, t.game.cells[cell])
+            t.reset(); assertEquals(e.id, d.givens, t.game.cells)
+            // полное решение клавишами панели -> победа
+            for (i in sol.indices) if (d.givens[i] == 0) assertTrue(e.id, t.act((MagicInput.press(t.game, i, sol[i]) as MagicInput.Press.Do).action))
+            assertTrue(e.id, t.solved)
+        }
+    }
 }

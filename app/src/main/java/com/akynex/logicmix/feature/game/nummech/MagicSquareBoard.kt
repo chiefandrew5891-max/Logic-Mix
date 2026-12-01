@@ -30,6 +30,7 @@ import com.akynex.logicmix.core.audio.LocalUiFeedback
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.domain.game.nummech.MagicAction
 import com.akynex.logicmix.domain.game.nummech.MagicGame
+import com.akynex.logicmix.domain.game.nummech.MagicInput
 import com.akynex.logicmix.domain.game.nummech.MagicRules
 import com.akynex.logicmix.domain.game.nummech.NumMechSession
 import com.akynex.logicmix.domain.game.nummech.SquareGrid
@@ -40,7 +41,8 @@ private val BAD_RED = Color(0xFFD64545)
 /** Magic Squares: a square grid with one extra row and column on the right/bottom for the running line sums. Drawing and hit-test share [SquareGrid]. */
 @Composable
 internal fun MagicSquareBoard(session: NumMechSession, rev: Int, act: ((NumMechSession) -> Boolean) -> Unit) {
-    val game = session.typed<MagicAction, MagicGame>().game
+    // the game is a plain object: key it on rev so every accepted move is re-read
+    val game = remember(session, rev) { session.typed<MagicAction, MagicGame>().game }
     val def = game.def
     val n = def.n
     val feedback = LocalUiFeedback.current
@@ -63,13 +65,12 @@ internal fun MagicSquareBoard(session: NumMechSession, rev: Int, act: ((NumMechS
         message = if (session.typed<MagicAction, MagicGame>().game.fixed(c)) R.string.nm_cell_fixed else null
     }
     val key = rememberUpdatedState<(Int) -> Unit> { id ->
-        val sel = selected
         val live = session.typed<MagicAction, MagicGame>().game
-        when {
-            sel < 0 -> message = R.string.nm_pad_pick_cell
-            live.fixed(sel) -> message = R.string.nm_cell_fixed
-            id == 0 -> if (live.cells[sel] == 0) message = R.string.nm_ms_err_empty else { message = null; act { it.typed<MagicAction, MagicGame>().act(MagicAction.Clear(sel)) } }
-            else -> { message = null; act { it.typed<MagicAction, MagicGame>().act(MagicAction.Place(sel, id)) } }
+        when (val p = MagicInput.press(live, selected, id)) {
+            MagicInput.Press.NoCell -> message = R.string.nm_pad_pick_cell
+            MagicInput.Press.Fixed -> message = R.string.nm_cell_fixed
+            MagicInput.Press.AlreadyEmpty -> message = R.string.nm_ms_err_empty
+            is MagicInput.Press.Do -> { message = null; act { it.typed<MagicAction, MagicGame>().act(p.action) } }
         }
     }
 

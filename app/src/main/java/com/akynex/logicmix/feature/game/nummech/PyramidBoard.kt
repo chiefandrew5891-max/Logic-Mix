@@ -40,7 +40,8 @@ private const val KEY_OK = 11
 /** Number Pyramids. Drawing and hit-test share [PyramidGeometry]; values come from tiles (when the task has an inventory) or from the digit panel. */
 @Composable
 internal fun PyramidBoard(session: NumMechSession, rev: Int, act: ((NumMechSession) -> Boolean) -> Unit) {
-    val game = session.typed<PyramidAction, PyramidGame>().game
+    // the session is a mutable object with a constant reference: `rev` is the only signal that it changed, so the game is keyed on it
+    val game = remember(session, rev) { session.typed<PyramidAction, PyramidGame>().game }
     val def = game.def
     val feedback = LocalUiFeedback.current
     val measurer = rememberTextMeasurer()

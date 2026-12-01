@@ -45,7 +45,8 @@ import com.akynex.logicmix.domain.game.nummech.NumMechSession
 /** Cryptarithms: the equation in column form (digits aligned by place), a symbol → digit table and a 0–9 panel. Equal letters are highlighted together. */
 @Composable
 internal fun CryptBoard(session: NumMechSession, rev: Int, act: ((NumMechSession) -> Boolean) -> Unit) {
-    val game = session.typed<CryptAction, CryptGame>().game
+    // the session is a mutable object with a constant reference: `rev` is the only signal that it changed, so the game is keyed on it
+    val game = remember(session, rev) { session.typed<CryptAction, CryptGame>().game }
     val def = game.def
     val feedback = LocalUiFeedback.current
     val scheme = MaterialTheme.colorScheme

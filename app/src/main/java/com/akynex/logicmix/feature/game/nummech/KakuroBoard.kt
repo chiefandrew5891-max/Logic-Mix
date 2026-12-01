@@ -38,7 +38,8 @@ private val DUP_RED = Color(0xFFD64545)
 /** Kakuro. Square cells (drawing and hit-test share [SquareGrid]); a selected cell softly highlights only its own horizontal and vertical groups. */
 @Composable
 internal fun KakuroBoard(session: NumMechSession, rev: Int, act: ((NumMechSession) -> Boolean) -> Unit) {
-    val game = session.typed<KakuroAction, KakuroGame>().game
+    // the session is a mutable object with a constant reference: `rev` is the only signal that it changed, so the game is keyed on it
+    val game = remember(session, rev) { session.typed<KakuroAction, KakuroGame>().game }
     val def = game.def
     val feedback = LocalUiFeedback.current
     val measurer = rememberTextMeasurer()
