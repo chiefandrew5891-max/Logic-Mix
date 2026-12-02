@@ -139,7 +139,7 @@ private fun HomeReveal(onDone: () -> Unit) {
 }
 
 private const val HOME_FADE_IN_MS = 850
-private const val MUSIC_DELAY_MS = 1500L
+private const val MUSIC_DELAY_MS = 800L
 
 object Routes {
     const val HOME = "home"

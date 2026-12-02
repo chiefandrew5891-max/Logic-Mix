@@ -1,6 +1,7 @@
 package com.akynex.logicmix.domain.content
 
 import com.akynex.logicmix.core.locale.AppLanguage
+import com.akynex.logicmix.domain.wordlogic.WordLogicPacks
 
 /** Declaration order is the display order on the home screen; ids are persisted by name. */
 enum class GameCategory {
@@ -57,9 +58,20 @@ object CategoryAvailability {
     fun available(language: AppLanguage): Set<GameCategory> =
         GameCategory.entries.filter { isAvailable(it, language) }.toSet()
 
-    /** Categories Arcade may use: available in the language, playable and not casual. */
+    /**
+     * Whether the category has puzzles to play in the language right now. Only Word Logic is content-gated:
+     * it needs an installed language pack and never falls back to English. Evaluated on every call, so it
+     * recovers by itself when a valid pack appears or the app language changes.
+     */
+    fun hasContent(category: GameCategory, language: AppLanguage): Boolean = when (category) {
+        GameCategory.WORD_LOGIC ->
+            WordLogicPacks.resolve(ContentLanguage.forInterface(language)).puzzles.isNotEmpty()
+        else -> true
+    }
+
+    /** Categories Arcade may use: available in the language, playable, not casual and with puzzles to play. */
     fun arcadeAvailable(language: AppLanguage): Set<GameCategory> =
-        available(language).filter { it in GameCategory.arcade }.toSet()
+        available(language).filter { it in GameCategory.arcade && hasContent(it, language) }.toSet()
 
     /** Available categories in display order. */
     fun ordered(language: AppLanguage): List<GameCategory> =

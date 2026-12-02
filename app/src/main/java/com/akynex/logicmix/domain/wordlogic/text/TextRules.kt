@@ -7,10 +7,14 @@ import java.text.Normalizer
 import java.util.Locale
 
 /**
- * How strictly two spellings are compared. Diacritics are never stripped in any mode: `ñ`, `ä`, `é`, `ґ`, `ß` stay
- * distinct letters. [LENIENT_YO] additionally treats Russian `ё` as `е`, and only mechanics that allow it use it.
+ * How strictly two spellings are compared (approved Q6 rules).
+ * - [EXACT] (strict mode): letters, diacritics, ligatures and alphabet differences all matter; `ñ`, `ä`, `é`, `ґ`, `ß`,
+ *   `œ`, `æ` stay distinct from `n`, `a`, `e`, `г`, `ss`, `oe`, `ae`. Ladders, cryptograms and letter ciphers always use it.
+ * - [LENIENT_YO]: EXACT plus Russian `ё` = `е`. Kept for ru puzzles whose rules allow only that.
+ * - [FLEXIBLE] (flexible mode): typed free-text answers may omit accents/umlauts and use `ss`, `oe`, `ae`. It is a
+ *   folding for *matching only*; [FlexibleMatcher] rejects it when the folded form is a different known word (año/ano).
  */
-enum class TextMode { EXACT, LENIENT_YO }
+enum class TextMode { EXACT, LENIENT_YO, FLEXIBLE }
 
 /**
  * Language-aware text rules shared by every Word Logic mechanic (pure Kotlin/JVM, no Android types).
@@ -43,7 +47,16 @@ object TextRules {
         }.joinToString("")
         s = s.lowercase(Locale.ROOT) // ROOT: no Turkish dotted-i rules; ß stays ß (its uppercase "SS" would change the length)
         if (mode == TextMode.LENIENT_YO && language == RU) s = s.replace('ё', 'е')
+        if (mode == TextMode.FLEXIBLE) s = fold(s, language)
         return s.trim().replace(Regex("\\s+"), " ")
+    }
+
+    /** Strips accents and expands ligatures for flexible matching. Han text is never folded. */
+    fun fold(text: String, language: ContentLanguage): String {
+        if (language == ZH_CN) return text
+        val expanded = text.replace("ß", "ss").replace("æ", "ae").replace("œ", "oe")
+        val decomposed = Normalizer.normalize(expanded, Normalizer.Form.NFD).replace(Regex("\\p{Mn}"), "")
+        return Normalizer.normalize(decomposed, Normalizer.Form.NFC)
     }
 
     /** User-perceived units of the normalized text, spaces excluded. */
@@ -87,4 +100,23 @@ object TextRules {
     /** The single comparison every mechanic uses for typed or stored answers. */
     fun same(a: String, b: String, language: ContentLanguage, mode: TextMode = TextMode.EXACT): Boolean =
         normalize(a, language, mode) == normalize(b, language, mode)
+}
+
+/**
+ * Flexible answer matching (Q6): an exact match always wins; a folded match (missing accents, `ss` for `ß`, ...) is
+ * accepted only when the typed text is not itself another word. [rivals] are other dictionary words of the language
+ * that are not accepted answers; if the typed text equals one of them it is rejected (`ano` is not `año`, `Bar` is not `Bär`).
+ */
+object FlexibleMatcher {
+    fun accepts(input: String, accepted: Collection<String>, language: ContentLanguage, rivals: Collection<String> = emptyList()): Boolean {
+        val typed = TextRules.normalize(input, language)
+        if (typed.isEmpty()) return false
+        val exact = accepted.map { TextRules.normalize(it, language) }
+        if (typed in exact) return true
+        if (language == ZH_CN) return false
+        val folded = TextRules.fold(typed, language)
+        if (exact.none { TextRules.fold(it, language) == folded }) return false
+        val others = rivals.map { TextRules.normalize(it, language) }.filter { it !in exact }
+        return typed !in others
+    }
 }

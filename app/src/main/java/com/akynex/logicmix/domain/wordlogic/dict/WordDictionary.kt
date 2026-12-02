@@ -50,6 +50,13 @@ interface WordDictionary : WordAdmission {
     fun neighbors(word: String): List<String>
     fun inCategory(category: String): List<DictEntry>
     fun upToBand(maxBand: Int): List<DictEntry>
+
+    /** Playable words whose accent-folded form equals that of [word] but whose spelling differs (año/ano, Bär/bar). */
+    fun confusables(word: String): List<String> = emptyList()
+
+    /** Words usable in a puzzle of [level] 1..5: not excluded and common enough for the level (see [LevelPolicy]). */
+    fun forLevel(level: Int): List<DictEntry> = emptyList()
+    val size: Int
 }
 
 /**
@@ -64,12 +71,14 @@ class InMemoryWordDictionary(
     private val byWord = LinkedHashMap<String, DictEntry>()
     private val byLength = HashMap<Int, MutableList<DictEntry>>()
     private val buckets = HashMap<String, MutableList<String>>()
+    private val byFold = HashMap<String, MutableList<String>>()
 
     init {
         for (e in entries) {
             require(e.language == language) { "entry ${e.word} is ${e.language}, dictionary is $language" }
             if (byWord.putIfAbsent(e.normalized, e) != null) continue // duplicates are ignored, first wins
             byLength.getOrPut(e.length) { ArrayList() } += e
+            if (!e.excluded) byFold.getOrPut(TextRules.fold(e.normalized, language)) { ArrayList() } += e.normalized
             if (!e.excluded) {
                 val u = TextRules.units(e.normalized, language)
                 for (i in u.indices) buckets.getOrPut(key(u, i)) { ArrayList() } += e.normalized
@@ -77,7 +86,7 @@ class InMemoryWordDictionary(
         }
     }
 
-    val size: Int get() = byWord.size
+    override val size: Int get() = byWord.size
 
     private fun key(units: List<String>, wildcard: Int): String =
         units.mapIndexed { i, s -> if (i == wildcard) "_" else s }.joinToString("\u0001")
@@ -109,4 +118,11 @@ class InMemoryWordDictionary(
 
     override fun inCategory(category: String): List<DictEntry> = byWord.values.filter { !it.excluded && category in it.categories }
     override fun upToBand(maxBand: Int): List<DictEntry> = byWord.values.filter { !it.excluded && (it.frequencyBand ?: 5) <= maxBand }
+
+    override fun confusables(word: String): List<String> {
+        val n = TextRules.normalize(word, language)
+        return byFold[TextRules.fold(n, language)].orEmpty().filter { it != n }.sorted()
+    }
+
+    override fun forLevel(level: Int): List<DictEntry> = byWord.values.filter { LevelPolicy.allows(it, level) }
 }

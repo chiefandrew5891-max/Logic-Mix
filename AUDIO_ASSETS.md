@@ -23,7 +23,7 @@ accelerates 0.5-3.5 s; the audio climax is at about 4.2 s, so the logo reveal st
 (reveal 1 s); the logo is then fully visible with a residual glow until 8.16 s, then a 0.7 s fade to black
 and a 0.25 s black hold (total 9.11 s). The home screen then fades in from black over 0.85 s (`MainActivity.HomeReveal`).
 The logo audio fades in from silence: volume is 0 at start and rises along a smooth (smootherstep) curve to the user's effects level over the first 2.5 s (`SplashMotion.audioFadeIn`, applied by `SplashAudio.fadeStep` from the player position, so it is pause-safe). The file, its duration and speed are unchanged.
-Background music starts 1.5 s after the home screen is fully visible and fades in over 0.7 s. If the file is missing the splash is silent (Logcat tag `SplashAudio`).
+Background music starts 0.8 s after the home screen is fully visible and fades in over 0.7 s. If the file is missing the splash is silent (Logcat tag `SplashAudio`).
 
 ## Music per category
 
