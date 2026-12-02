@@ -1,0 +1,101 @@
+# AKYneX studio original Word Logic data, English. Format: see docs/WORD_LOGIC_CATALOG.md
+[words]
+1 cat cot cut hat hit hot hut bat bit but bag big bug beg leg log dog dig dug rug rag rat mat map cap cop top tip tap pin pen pan pun fun fan can man men ten tan sun sin son ton tin win wet web wed bed bad dad did dim him hip lip lap lad sad pad pod nod not net nut pet pit pot pat sat sit set let lot hop hip ham jam jar car bar bus box fox fix mix six sip zip red rod rid rub tub cub cab cry dry fly fry try shy sky spy toy boy joy day dry say way pay lay may hay ray bay gay key
+1 cold cord card care core cure pure pore pole pale male mile mole mule mute cute cube tube tune dune dine fine line mine nine pine wine wire fire hire tire tile pile file fill hill kill mill pill will wall ball bell belt bolt boat coat goat moat meat heat beat seat neat near bear dear fear gear hear pear tear year wear west best nest pest rest test text term team seam seem seen teen then than that what whet when wine
+1 bake cake lake make rake take wake wade fade made mace face lace race pace page cage gate late mate rate hate date fate game came same name tame lame lime time dime dome home hole hold gold fold sold bold cold told toll tool pool fool food good wood word work fork pork park dark bark bank band hand land sand wand wind kind mind find fond pond bond bone cone done gone tone zone lone line
+2 lust must mist list fist gist rust bust dust just gust guest cost most post host lost last fast mast vast cast past pass mass lass less mess moss boss loss toss tops mops cops hops tips tops
+2 bead head lead read road load toad goad goal coal coat colt cult curt hurt hunt hurt punt pant want wart ward warm worm worn born corn horn torn turn burn barn darn yarn yard hard lard lord ford form farm harm hark mark mask task tusk dusk desk disk risk rise wise wide ride hide side tide tile tale pale sale male bale gale vale vane cane lane mane pane sane wane wine vine
+2 cold bold bolt boot boom room roof hoof hook look book cook took tool pool poll pull full fell fall tall tell sell well wall will wild mild mile mine mint hint lint line link sink sing ring king kind wing wink pink pine pint paint
+3 mare care bare dare fare hare rare ware wore bore core fore gore more pore sore tore lore love dove move rove cove cave gave have pave rave save wave wove
+[nouns]
+cat dog hen pig cow fox bee ant owl bat rat horse sheep goat duck swan crab fish frog bear wolf lion deer seal snake whale mouse eagle tiger zebra camel sun moon star cloud rain snow tree leaf rose seed lake sea hill rock sand wave fire ice key lock door wall roof house bed chair table lamp clock cup spoon fork knife plate bowl pot pan bottle glass bag hat shoe sock coat shirt ring crown belt boot glove bus car boat ship train plane bike cart wheel bridge road tent flag bell drum harp horn book pen pencil page map ball kite doll cake bread egg milk pie pear plum apple lemon grape nut corn bean pea rice salt hand foot eye ear nose mouth tooth hair arm leg heart bone skin tail wing horn nest web shell pearl coin gold saw axe nail hammer brush comb mirror needle thread rope net card dice cube ladder stairs tower castle
+[lex]
+animals: dog cat horse cow sheep goat pig duck hen rabbit fox wolf bear deer lion tiger
+fruits: apple pear plum grape lemon peach cherry banana orange melon mango berry
+colors: red blue green yellow black white pink brown purple orange grey gold
+tools: hammer saw drill wrench pliers chisel spade shovel rake axe file ruler
+body: hand foot knee elbow neck head arm leg finger thumb shoulder ankle
+clothes: shirt coat dress skirt sock shoe hat glove scarf jacket belt boot
+furniture: table chair sofa bed shelf desk stool bench cabinet wardrobe
+vehicles: car bus train plane boat bike truck tram ship van scooter
+instruments: piano violin guitar drum flute harp trumpet cello organ banjo
+weather: rain snow wind fog storm hail frost cloud thunder breeze
+metals: iron gold silver copper tin lead zinc steel bronze nickel
+trees: oak pine birch maple elm ash beech willow cedar poplar
+birds: eagle owl sparrow crow swan duck goose parrot robin falcon
+vegetables: carrot potato onion cabbage pepper tomato cucumber beet turnip pea
+rooms: kitchen bedroom bathroom attic cellar garage hall office pantry
+seasons: spring summer autumn winter
+planets: mars venus earth saturn jupiter mercury neptune uranus
+shapes: circle square triangle oval cube sphere cone cylinder
+school: pencil eraser desk teacher lesson notebook class homework
+sea: whale shark dolphin crab octopus seal jellyfish starfish
+kitchen: spoon fork knife plate bowl pan pot cup kettle ladle
+jobs: doctor teacher baker farmer pilot nurse painter driver singer
+sweets: cake candy cookie chocolate pie jelly toffee honey
+[assoc]
+things that are sharp: knife needle thorn blade razor
+things that fly: bird plane kite bee bat
+things that are cold: ice snow frost winter
+things with wheels: car bike cart train
+things that shine: sun star lamp mirror
+things you read: book map sign letter
+things with keys: piano lock keyboard
+things that ring: bell phone alarm
+things with teeth: saw comb zipper shark
+things with a shell: egg nut snail turtle
+things with a handle: cup door bag pan
+things that grow: plant child tree hair
+[proverbs]
+a stitch in time saves nine | Fixing a small problem early prevents a bigger one.
+actions speak louder than words | What you do matters more than what you say.
+all that glitters is not gold | Things that look valuable are not always valuable.
+the early bird catches the worm | Whoever starts early gets the best chance.
+better late than never | It is better to do something late than not at all.
+birds of a feather flock together | People with similar tastes keep company.
+two heads are better than one | Working together gives better ideas.
+practice makes perfect | Repeating something many times makes you skilled.
+every cloud has a silver lining | Even bad situations have something good in them.
+look before you leap | Think about the risks before you act.
+a friend in need is a friend indeed | A true friend helps when you need it most.
+honesty is the best policy | Telling the truth is the wisest choice.
+many hands make light work | A job is easy when many people help.
+easy come easy go | What is gained without effort is lost just as easily.
+do not count your chickens before they hatch | Do not rely on a result before it happens.
+curiosity killed the cat | Too much curiosity can lead to trouble.
+do not put all your eggs in one basket | Do not risk everything on a single chance.
+the pen is mightier than the sword | Words can achieve more than force.
+rome was not built in a day | Great things take time.
+when in rome do as the romans do | Follow the customs of the place you are in.
+you cannot judge a book by its cover | Appearance does not show true value.
+beauty is in the eye of the beholder | People find different things beautiful.
+a rolling stone gathers no moss | A person who keeps moving does not settle or collect things.
+absence makes the heart grow fonder | Missing someone makes you love them more.
+the grass is always greener on the other side | Other people's situations seem better than your own.
+fortune favors the bold | Brave people are more likely to succeed.
+a watched pot never boils | Waiting anxiously makes time seem slower.
+too many cooks spoil the broth | Too many people in charge spoil the work.
+out of sight out of mind | We forget what we do not see.
+the apple does not fall far from the tree | Children are often like their parents.
+a leopard cannot change its spots | People do not change their basic nature.
+a picture is worth a thousand words | An image can tell more than a long description.
+no pain no gain | You need effort and hardship to achieve something.
+slow and steady wins the race | Patient steady work beats hasty effort.
+you reap what you sow | You get back what you put in.
+all is well that ends well | A good ending makes up for earlier problems.
+the best things in life are free | The most valuable things do not cost money.
+laughter is the best medicine | Laughing helps you feel better.
+knowledge is power | Knowing things gives you strength and influence.
+time is money | Time is valuable and should not be wasted.
+where there is a will there is a way | If you are determined you will find a method.
+a penny saved is a penny earned | Saving money is as good as earning it.
+good things come to those who wait | Patience is rewarded.
+history repeats itself | Events tend to happen again in similar ways.
+do not bite the hand that feeds you | Do not harm those who help you.
+if it is not broken do not fix it | Leave things alone when they work well.
+the squeaky wheel gets the grease | The loudest complaint gets attention.
+you can lead a horse to water but you cannot make it drink | You can offer help but cannot force someone to accept.
+a bird in the hand is worth two in the bush | A sure thing is better than a risky chance.
+actions speak louder than words | What people do matters more than what they say.
+birds of a feather flock together | People with similar traits stay together.
+look before you leap | Think carefully before acting.

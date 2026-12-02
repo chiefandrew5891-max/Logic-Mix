@@ -41,6 +41,9 @@ object CryptogramAnalysis {
  * nothing about solvability, which is why every puzzle passes through [CryptogramSolver].
  */
 object CryptogramGenerator {
+    /** A cryptogram with every letter given is not a puzzle: at least this many letters stay hidden. */
+    const val MIN_UNKNOWN = 2
+
     /** Score from unresolved letters, text length and vocabulary rarity; higher = harder. */
     fun rate(unknownLetters: Int, length: Int, avgBand: Double): Int {
         val score = unknownLetters * 4 + length * 0.5 + avgBand * 2
@@ -86,7 +89,7 @@ object CryptogramGenerator {
                 return r.complete && r.readings.size == 1
             }
             val minGiven = (0..alphabet.size).firstOrNull { unique(it) } ?: continue
-            val given = (alphabet.size downTo minGiven).firstOrNull { rate(alphabet.size - it, length, bands) == level } ?: continue
+            val given = (alphabet.size - MIN_UNKNOWN downTo minGiven).firstOrNull { rate(alphabet.size - it, length, bands) == level } ?: continue
             val p = puzzle(given)
             if (p.problems().isNotEmpty()) continue
             if (guard != null && guard.check(p).duplicate) continue

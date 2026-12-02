@@ -1,0 +1,97 @@
+# AKYneX studio original Word Logic data, French (written natively, not translated).
+[words]
+1 pain main vain bain gain rain train grain lait fait trait rond fond pont mont mont nord port sort fort mort tort cor or bon son ton mon don nom non pot lot mot dot sot rat chat plat sac bac lac sec bec dur mur pur sur cure cuir loup coup trou trop plus pleut peur pleur fleur coeur sœur chaud haut faux taux eau peau beau seau
+1 sable table fable cable rable pomme somme homme tomate bateau gâteau chapeau tableau ruban rubis
+1 lune dune prune une plume ville mille fille bille tuile huile cuisine
+1 vent dent lent sent cent tente rente vente mente menthe
+1 mare rare rame lame dame same fame
+1 dos dot dit lit nid vit
+2 poule boule foule moule roule coule soule
+[nouns]
+chat chien cheval vache mouton chèvre cochon poule canard poisson baleine crabe loup ours renard lapin souris grenouille abeille fourmi araignée hibou aigle soleil lune étoile nuage pluie neige arbre feuille fleur rose graine lac mer colline pierre sable vague feu glace clé porte fenêtre mur toit maison lit chaise table lampe horloge tasse cuillère fourchette couteau assiette bol pot bouteille sac chapeau chaussure chaussette manteau chemise bague couronne ceinture gant bus voiture bateau navire train avion vélo pont tente drapeau cloche tambour harpe livre crayon carte ballon cerf poupée gâteau pain oeuf lait poire prune pomme citron raisin noix main pied oeil oreille nez bouche dent coeur os queue aile nid coquille perle pièce or scie hache clou marteau pinceau peigne miroir aiguille fil corde filet dé échelle tour château
+[lex]
+animaux: chat chien cheval vache mouton chèvre cochon loup ours renard lapin lion tigre
+fruits: pomme poire prune raisin citron pêche cerise banane orange melon abricot
+couleurs: rouge bleu vert jaune noir blanc rose gris marron violet orange
+outils: marteau scie perceuse clé pince ciseau pelle hache rabot tournevis
+corps: main pied genou coude cou tête doigt épaule dos ventre
+vêtements: chemise manteau robe jupe chaussette chaussure chapeau gant écharpe veste
+meubles: table chaise canapé lit armoire étagère tabouret fauteuil commode
+véhicules: voiture bus train avion bateau vélo tramway navire camion moto
+instruments: piano violon guitare tambour flûte harpe trompette violoncelle orgue accordéon
+météo: pluie neige vent brouillard orage grêle gel nuage chaleur
+métaux: fer or argent cuivre étain plomb zinc acier bronze nickel
+arbres: chêne pin bouleau érable orme frêne hêtre saule cèdre peuplier
+oiseaux: aigle hibou moineau corbeau cygne canard oie perroquet rossignol hirondelle
+légumes: carotte pomme oignon chou poivron tomate concombre navet radis pois
+pièces: cuisine chambre salon grenier cave garage couloir bureau
+saisons: printemps été automne hiver
+planètes: mars vénus terre saturne jupiter mercure neptune uranus
+formes: cercle carré triangle ovale cube sphère cône cylindre
+vaisselle: cuillère fourchette couteau assiette bol pot tasse casserole poêle
+métiers: médecin maître boulanger fermier pilote infirmier peintre chauffeur chanteur
+douceurs: gâteau bonbon biscuit chocolat tarte gelée miel glace
+[assoc]
+choses pointues: couteau aiguille épine lame rasoir
+choses qui volent: oiseau avion cerf abeille
+choses froides: glace neige gel hiver
+choses à roues: voiture vélo chariot train
+choses qui brillent: soleil étoile lampe miroir
+choses qu'on lit: livre carte lettre panneau
+choses qui sonnent: cloche téléphone réveil
+choses à coquille: oeuf noix escargot tortue
+choses à anse: tasse porte sac poêle
+[proverbs]
+qui sème le vent récolte la tempête | Les actes imprudents ont de lourdes conséquences.
+tel père tel fils | Les enfants ressemblent à leurs parents.
+mieux vaut tard que jamais | Il vaut mieux faire une chose tardivement que pas du tout.
+rien ne sert de courir il faut partir à point | Mieux vaut être prêt à temps que se presser.
+après la pluie le beau temps | Les difficultés passent et le bonheur revient.
+la nuit porte conseil | Il est sage de réfléchir avant de décider.
+qui va lentement va sûrement | La prudence mène au but.
+a chaque jour suffit sa peine | Ne se soucier que du présent.
+tout est bien qui finit bien | Une bonne fin rachète les soucis.
+les chiens aboient la caravane passe | Les critiques n arrêtent pas ceux qui avancent.
+qui aime bien châtie bien | L affection exige parfois de la fermeté.
+rira bien qui rira le dernier | Le vrai succès se voit à la fin.
+la fortune sourit aux audacieux | Les audacieux sont souvent récompensés.
+loin des yeux loin du coeur | On oublie ce qu on ne voit plus.
+comme on connaît ses saints on les honore | On traite chacun selon ce qu on sait de lui.
+chacun son métier les vaches seront bien gardées | Chacun doit faire ce qu il sait faire.
+mieux vaut prévenir que guérir | Il vaut mieux éviter le mal que le soigner.
+à bon chat bon rat | Un adversaire digne de soi.
+bien mal acquis ne profite jamais | Le gain malhonnête ne dure pas.
+pas de nouvelles bonnes nouvelles | Le silence indique que tout va bien.
+tout vient à point à qui sait attendre | La patience est récompensée.
+mieux vaut seul que mal accompagné | Une mauvaise compagnie est pire que la solitude.
+la vérité sort de la bouche des enfants | Les enfants disent franchement ce qu ils pensent.
+les petits ruisseaux font les grandes rivières | Les petites choses s additionnent.
+quand on veut on peut | Avec de la volonté, tout devient possible.
+trop de cuisiniers gâtent la sauce | Trop d intervenants nuisent au résultat.
+qui trop embrasse mal étreint | Qui veut tout faire n achève rien.
+chose promise chose due | Une promesse engage.
+la nuit tous les chats sont gris | Dans le noir, on ne distingue plus les différences.
+les murs ont des oreilles | Méfiez vous, on peut vous entendre.
+pour vivre heureux vivons cachés | Le bonheur aime la discrétion.
+les bons comptes font les bons amis | Des affaires claires préservent l amitié.
+qui vivra verra | Le temps montrera ce qui arrivera.
+chien qui aboie ne mord pas | Qui menace fort agit rarement.
+mauvaise herbe pousse toujours | Le mal se répand facilement.
+à père avare fils prodigue | Les enfants réagissent à l excès de leurs parents.
+qui dort dîne | Le sommeil fait oublier la faim.
+autres temps autres moeurs | Les habitudes changent avec les époques.
+une hirondelle ne fait pas le printemps | Un seul signe ne suffit pas.
+les cordonniers sont toujours les plus mal chaussés | On néglige souvent son propre domaine.
+le jeu ne vaut pas la chandelle | L effort dépasse le gain.
+tous les chemins mènent à rome | Plusieurs voies mènent au même but.
+la fin justifie les moyens | Un bon but excuserait les moyens employés.
+plus on est de fous plus on rit | Plus on est nombreux, plus on s amuse.
+on ne change pas une équipe qui gagne | Ce qui réussit doit rester inchangé.
+qui vole un oeuf vole un boeuf | Un petit larcin mène à un grand.
+bien faire et laisser dire | Agir bien sans craindre les critiques.
+contentement passe richesse | Être content vaut mieux qu être riche.
+tout nouveau tout beau | La nouveauté plaît toujours.
+chaque chose en son temps | Il faut respecter le bon moment.
+[crypto]
+bonjour mes chers amis
+bon voyage et bonne chance

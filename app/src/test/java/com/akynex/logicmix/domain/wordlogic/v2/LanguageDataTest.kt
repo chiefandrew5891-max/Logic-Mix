@@ -167,7 +167,8 @@ class LanguageDataTest {
     @Test fun generatedCryptogramsReadBackUniquelyAndAmbiguousOnesAreDetected() {
         for (lang in ContentLanguage.entries) {
             val d = SeedLanguageData.dictionary(lang)
-            val g = CryptogramGenerator.generate(d, SeedLanguageData.cryptoTexts(lang), 1, 5, 1) as Generated.Ok
+            // crypto-2 always keeps at least two letters hidden, so level 1 may be unreachable on tiny seed texts
+            val g = (1..3).firstNotNullOf { lv -> CryptogramGenerator.generate(d, SeedLanguageData.cryptoTexts(lang), lv, 5, 1) as? Generated.Ok }
             val r = CryptogramSolver.solve(g.value, d, limit = 4)
             assertTrue(r.complete); assertEquals("${lang.tag}", 1, r.readings.size)
         }

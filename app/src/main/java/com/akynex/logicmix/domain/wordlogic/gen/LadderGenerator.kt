@@ -49,7 +49,7 @@ object LadderGenerator {
     ): Generated<WordLadderPuzzle> {
         val lang = dict.language
         if (!MechanicPolicy.allows(MechanicType.WORD_LADDER, lang)) return Generated.Failed("UNSUPPORTED_LANGUAGE", 0)
-        val allowed = dict.forLevel(level).associateBy { it.normalized }
+        val allowed = dict.forLevel(level).filter { TextRules.length(it.normalized, lang) in 3..6 }.associateBy { it.normalized }
         if (allowed.size < 3) return Generated.Failed("DICTIONARY_TOO_SMALL", 0)
         val graph = Graph(dict, allowed)
         val rnd = DetRandom(seed)

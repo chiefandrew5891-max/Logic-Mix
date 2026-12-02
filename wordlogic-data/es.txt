@@ -1,0 +1,94 @@
+# AKYneX studio original Word Logic data, Spanish (written natively, not translated).
+[words]
+1 casa cosa rosa cara cera cero caro cura cuna luna lana lama lava malo mala mano mono mina sala sola solo sopa copa capa cepa cena cana cano pata pato pita pico peso pelo palo pala polo vaso vaca vela velo vino vida sol sal mal mar par pan sin son tos mes dos uno una oro uva ala ave ley rey red sed pez voz paz luz ojo pie
+1 mesa misa mira mora moda modo cama dato nata nota nube lobo logo lago nido nudo pera pero toro tiro tira tela tema tono torre tierra perro gato gata pato piso paso pase pose rosa rata rato mata mate mesa meta mito
+2 lodo lote lujo mapa mayo moho molde moler nuevo nueve pozo puma rama ramo roca rojo ropa ruta sano seco seda
+[nouns]
+gato perro caballo vaca oveja cabra cerdo gallina pato pez ballena cangrejo lobo oso zorro conejo ratón rana abeja hormiga araña búho águila sol luna estrella nube lluvia nieve árbol hoja flor rosa semilla lago mar colina roca arena ola fuego hielo llave puerta ventana muro techo casa cama silla mesa lámpara reloj taza cuchara tenedor cuchillo plato cuenco olla botella bolsa sombrero zapato calcetín abrigo camisa anillo corona cinturón guante autobús coche barco tren avión bici carro rueda puente camino tienda bandera campana tambor arpa libro pluma lápiz mapa pelota cometa muñeca tarta pan huevo leche pera ciruela manzana limón uva nuez mano pie ojo oreja nariz boca diente corazón hueso cola ala nido concha perla moneda oro sierra hacha clavo martillo pincel peine espejo aguja hilo cuerda red dado escalera torre castillo
+[lex]
+animales: perro gato caballo vaca oveja cabra cerdo lobo oso zorro león tigre conejo
+frutas: manzana pera ciruela uva limón melocotón cereza plátano naranja sandía albaricoque
+colores: rojo azul verde amarillo negro blanco rosa gris marrón morado naranja
+herramientas: martillo sierra taladro llave alicates cincel pala hacha cepillo destornillador
+cuerpo: mano pie rodilla codo cuello cabeza dedo hombro espalda barriga
+ropa: camisa abrigo vestido falda calcetín zapato sombrero guante bufanda chaqueta
+muebles: mesa silla sofá cama armario estante mesilla sillón cómoda
+vehículos: coche autobús tren avión barco bici tranvía camión moto furgoneta
+instrumentos: piano violín guitarra tambor flauta arpa trompeta violonchelo órgano acordeón
+tiempo: lluvia nieve viento niebla tormenta granizo helada nube calor
+metales: hierro oro plata cobre estaño plomo zinc acero bronce níquel
+árboles: roble pino abedul arce olmo fresno haya sauce cedro álamo
+aves: águila búho gorrión cuervo cisne pato ganso loro ruiseñor golondrina
+verduras: zanahoria patata cebolla col pimiento tomate pepino remolacha rábano guisante
+habitaciones: cocina dormitorio baño desván sótano garaje vestíbulo despacho comedor
+estaciones: primavera verano otoño invierno
+planetas: marte venus tierra saturno júpiter mercurio neptuno urano
+formas: círculo cuadrado triángulo óvalo cubo esfera cono cilindro
+vajilla: cuchara tenedor cuchillo plato cuenco olla taza hervidor sartén
+oficios: médico maestro panadero granjero piloto enfermero pintor conductor cantante
+dulces: tarta caramelo galleta chocolate pastel gelatina miel helado
+[assoc]
+cosas afiladas: cuchillo aguja espina hoja cuchilla
+cosas que vuelan: pájaro avión cometa abeja
+cosas frías: hielo nieve escarcha invierno
+cosas con ruedas: coche bici carro tren
+cosas que brillan: sol estrella lámpara espejo
+cosas que se leen: libro mapa carta letrero
+cosas que suenan: campana teléfono despertador
+cosas con cáscara: huevo nuez caracol tortuga
+cosas con asa: taza puerta bolso sartén
+[proverbs]
+más vale tarde que nunca | Es mejor hacer algo tarde que no hacerlo.
+a caballo regalado no le mires el diente | Un regalo no se critica.
+camarón que se duerme se lo lleva la corriente | Quien se descuida pierde la oportunidad.
+no hay mal que por bien no venga | Hasta de lo malo puede salir algo bueno.
+quien siembra vientos recoge tempestades | Las acciones imprudentes tienen graves consecuencias.
+al que madruga dios le ayuda | Quien empieza temprano tiene más éxito.
+dime con quién andas y te diré quién eres | Las compañías muestran cómo es una persona.
+en boca cerrada no entran moscas | Hablar menos evita problemas.
+más vale pájaro en mano que ciento volando | Es mejor lo seguro que lo incierto.
+ojos que no ven corazón que no siente | Lo que no se sabe no duele.
+el que mucho abarca poco aprieta | Quien quiere hacer demasiado no hace bien nada.
+el hábito no hace al monje | La apariencia no muestra el valor.
+no dejes para mañana lo que puedas hacer hoy | No pospongas lo que puedes hacer ahora.
+a mal tiempo buena cara | Hay que afrontar las dificultades con ánimo.
+perro ladrador poco mordedor | Quien amenaza mucho rara vez actúa.
+cada oveja con su pareja | Cada uno se junta con los suyos.
+poco a poco se va lejos | Con constancia se llega lejos.
+la práctica hace al maestro | Repetir mucho hace experto.
+de tal palo tal astilla | Los hijos se parecen a sus padres.
+genio y figura hasta la sepultura | El carácter no cambia con los años.
+el que la sigue la consigue | La perseverancia da resultados.
+cuando el río suena agua lleva | Los rumores suelen tener algo de verdad.
+nadie es profeta en su tierra | Cuesta que te valoren en tu propio lugar.
+no es oro todo lo que reluce | Las apariencias engañan.
+una golondrina no hace verano | Un solo signo no basta para concluir.
+el tiempo es oro | El tiempo es valioso y no hay que perderlo.
+la unión hace la fuerza | Juntos se logra más.
+lo barato sale caro | Lo muy económico suele salir mal.
+mejor solo que mal acompañado | Es preferible la soledad a las malas compañías.
+en casa del herrero cuchillo de palo | A veces falta lo que más se domina.
+quien mal anda mal acaba | Una vida torcida acaba mal.
+tanto va el cántaro a la fuente que al fin se rompe | Repetir el riesgo acaba en desgracia.
+el que espera desespera | Esperar mucho agota la paciencia.
+cría cuervos y te sacarán los ojos | Quien ayuda al ingrato recibe mal pago.
+a palabras necias oídos sordos | No hay que hacer caso de los tontos.
+del dicho al hecho hay mucho trecho | Prometer es fácil y cumplir es difícil.
+agua que no has de beber déjala correr | No te metas en lo que no te toca.
+no hay peor sordo que el que no quiere oír | Quien no quiere escuchar no entiende.
+el saber no ocupa lugar | Aprender nunca estorba.
+ver para creer | Solo se cree lo que se comprueba.
+obras son amores y no buenas razones | El cariño se demuestra con hechos.
+lo cortés no quita lo valiente | Se puede ser amable y firme a la vez.
+quien tiene boca se equivoca | Todos cometemos errores.
+mal de muchos consuelo de tontos | Que otros sufran lo mismo no arregla nada.
+cuando una puerta se cierra otra se abre | Tras un fracaso aparecen nuevas oportunidades.
+mente sana en cuerpo sano | La salud del cuerpo ayuda a la mente.
+a quien buen árbol se arrima buena sombra le cobija | Quien se junta con buena gente sale beneficiado.
+no por mucho madrugar amanece más temprano | La prisa no acelera lo que tiene su tiempo.
+el que siembra recoge | Cada uno obtiene según su esfuerzo.
+la excepción confirma la regla | Un caso raro no desmiente la norma.
+más vale prevenir que curar | Evitar un problema es mejor que remediarlo.
+[crypto]
+buenos días a todos
+la vida es bella

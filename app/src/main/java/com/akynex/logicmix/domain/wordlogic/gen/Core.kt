@@ -38,9 +38,9 @@ object Seeds {
 
 /** Version of each generator's algorithm. Changing a generator's output requires bumping its version. */
 object GeneratorVersions {
-    const val LADDER = "ladder-1"
+    const val LADDER = "ladder-2"
     const val CIPHER = "cipher-1"
-    const val CRYPTOGRAM = "crypto-1"
+    const val CRYPTOGRAM = "crypto-2"
     const val REBUS = "rebus-1"
     const val PROVERBS = "proverbs-1"
     const val GROUPING = "group-1"

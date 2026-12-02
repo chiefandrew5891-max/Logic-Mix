@@ -1,0 +1,93 @@
+# AKYneX studio original Word Logic data, German (written natively, not translated).
+[words]
+1 haus maus laus raus nase hase vase base bahn zahn kahn bein fein rein sein mein dein kein wein rose hose dose lose rot tot not tier bier hier hand land sand wand band wind kind rind bank rank dank tank ball fall hall wall tal alt hund mund rund bund fund gold hell fell mann dann lust last list mist fast mast kopf topf zopf baum raum haar paar wald bald wolf boot brot blut buch tuch sage lage tage rand
+1 tisch fisch blau grau salz halt kalt halm sonne tonne bett brett nett fett kette kerze herz herd wert wort ort ost sorte torte forte karte warte harte hart tart zart zehn zeit weit weil teil heil heim reim keim leim
+2 lampe rampe tasche flasche wiese riese biene hose miene mine linie rinne
+[nouns]
+katze hund pferd kuh schaf ziege schwein huhn ente fisch wal krebs wolf bär fuchs hase maus frosch biene ameise spinne eule adler sonne mond stern wolke regen schnee baum blatt blume rose samen see meer hügel stein sand welle feuer eis schlüssel tür fenster mauer dach haus bett stuhl tisch lampe uhr tasse löffel gabel messer teller schüssel topf flasche tasche hut schuh socke mantel hemd ring krone gürtel handschuh bus auto boot schiff zug flugzeug rad wagen brücke straße zelt fahne glocke trommel harfe buch stift bleistift karte ball drachen puppe torte brot ei milch birne pflaume apfel zitrone traube nuss hand fuß auge ohr nase mund zahn herz knochen schwanz flügel nest muschel perle münze gold säge axt nagel hammer pinsel kamm spiegel nadel faden seil netz würfel leiter turm burg
+[lex]
+tiere: hund katze pferd kuh schaf ziege schwein wolf bär fuchs löwe tiger hase
+obst: apfel birne pflaume traube zitrone pfirsich kirsche banane orange melone aprikose
+farben: rot blau grün gelb schwarz weiß rosa grau braun lila orange
+werkzeug: hammer säge bohrer schlüssel zange meißel spaten axt hobel schraubenzieher
+körper: hand fuß knie ellbogen hals kopf finger schulter rücken bauch
+kleidung: hemd mantel kleid rock socke schuh hut handschuh schal jacke
+möbel: tisch stuhl sofa bett schrank regal hocker sessel kommode
+fahrzeuge: auto bus zug flugzeug boot fahrrad straßenbahn schiff lastwagen motorrad
+instrumente: klavier geige gitarre trommel flöte harfe trompete cello orgel akkordeon
+wetter: regen schnee wind nebel gewitter hagel frost wolke hitze
+metalle: eisen gold silber kupfer zinn blei zink stahl bronze nickel
+bäume: eiche kiefer birke ahorn ulme esche buche weide zeder pappel
+vögel: adler eule spatz krähe schwan ente gans papagei nachtigall schwalbe
+gemüse: karotte kartoffel zwiebel kohl paprika tomate gurke rübe radieschen erbse
+zimmer: küche schlafzimmer bad dachboden keller garage flur büro esszimmer
+jahreszeiten: frühling sommer herbst winter
+planeten: mars venus erde saturn jupiter merkur neptun uranus
+formen: kreis quadrat dreieck oval würfel kugel kegel zylinder
+geschirr: löffel gabel messer teller schüssel topf tasse kessel pfanne
+berufe: arzt lehrer bäcker bauer pilot pfleger maler fahrer sänger
+süßes: torte bonbon keks schokolade kuchen gelee honig eis
+[assoc]
+spitze dinge: messer nadel dorn klinge rasierer
+dinge die fliegen: vogel flugzeug drachen biene
+kalte dinge: eis schnee frost winter
+dinge mit rädern: auto fahrrad wagen zug
+dinge die leuchten: sonne stern lampe spiegel
+dinge die man liest: buch karte brief schild
+dinge die klingeln: glocke telefon wecker
+dinge mit schale: ei nuss schnecke schildkröte
+dinge mit henkel: tasse tür tasche pfanne
+[proverbs]
+übung macht den meister | Wer viel übt, wird gut.
+morgenstund hat gold im mund | Früh aufstehen lohnt sich.
+wer rastet der rostet | Wer nicht aktiv bleibt, verliert Fähigkeiten.
+ohne fleiß kein preis | Ohne Anstrengung gibt es keinen Erfolg.
+aller anfang ist schwer | Der Beginn einer Sache ist mühsam.
+alles hat ein ende nur die wurst hat zwei | Alles ist einmal vorbei.
+lügen haben kurze beine | Unwahrheiten kommen schnell heraus.
+wer andern eine grube gräbt fällt selbst hinein | Wer anderen schaden will, trifft am Ende sich selbst.
+der apfel fällt nicht weit vom stamm | Kinder ähneln ihren Eltern.
+ein spatz in der hand ist besser als eine taube auf dem dach | Etwas Sicheres ist besser als etwas Unsicheres.
+wer zuletzt lacht lacht am besten | Der wahre Erfolg zeigt sich am Ende.
+ende gut alles gut | Ein gutes Ende macht Probleme wett.
+kleinvieh macht auch mist | Auch kleine Beträge summieren sich.
+viele köche verderben den brei | Zu viele Beteiligte schaden einer Sache.
+andere länder andere sitten | Jeder Ort hat eigene Bräuche.
+stille wasser sind tief | Ruhige Menschen haben oft viel in sich.
+eile mit weile | Hast führt zu Fehlern, Ruhe zum Ziel.
+reden ist silber schweigen ist gold | Manchmal ist Schweigen klüger.
+gelegenheit macht diebe | Eine günstige Gelegenheit verführt zu Unrecht.
+der klügere gibt nach | Wer klug ist, vermeidet unnötigen Streit.
+jeder ist seines glückes schmied | Jeder gestaltet sein Schicksal selbst.
+in der ruhe liegt die kraft | Gelassenheit gibt Stärke.
+wo ein wille ist ist auch ein weg | Wer entschlossen ist, findet eine Lösung.
+hunde die bellen beißen nicht | Wer laut droht, handelt selten.
+wer wagt gewinnt | Wer etwas riskiert, kann Erfolg haben.
+man soll den tag nicht vor dem abend loben | Urteile erst, wenn alles vorbei ist.
+wer sucht der findet | Wer sich bemüht, hat Erfolg.
+von nichts kommt nichts | Ohne Einsatz entsteht nichts.
+ein unglück kommt selten allein | Schlechte Ereignisse häufen sich oft.
+wie man in den wald hineinruft so schallt es heraus | Man bekommt zurück, was man gibt.
+ein gutes gewissen ist ein sanftes ruhekissen | Wer ehrlich handelt, schläft ruhig.
+wer den pfennig nicht ehrt ist des talers nicht wert | Wer kleine Beträge verachtet, kann nicht sparen.
+kommt zeit kommt rat | Mit der Zeit findet sich eine Lösung.
+aus den augen aus dem sinn | Was man nicht sieht, vergisst man.
+die katze lässt das mausen nicht | Alte Gewohnheiten legt man nicht ab.
+was sich liebt das neckt sich | Wer sich mag, zieht sich gern auf.
+gleich und gleich gesellt sich gern | Ähnliche Menschen finden zueinander.
+durch schaden wird man klug | Aus Fehlern lernt man.
+rom wurde nicht an einem tag erbaut | Große Dinge brauchen Zeit.
+der mensch denkt gott lenkt | Das Schicksal verläuft oft anders als geplant.
+es ist nicht alles gold was glänzt | Der Schein trügt.
+keine rose ohne dornen | Jedes Glück hat auch eine Schattenseite.
+geduld bringt rosen | Geduld wird belohnt.
+man muss das eisen schmieden solange es heiß ist | Man soll eine günstige Gelegenheit nutzen.
+arbeit macht das leben süß | Tätigkeit gibt dem Leben Sinn.
+ehrlich währt am längsten | Ehrlichkeit zahlt sich auf Dauer aus.
+ein apfel am tag hält den doktor fern | Gesunde Ernährung schützt vor Krankheit.
+zeit ist geld | Zeit ist wertvoll.
+wissen ist macht | Wer viel weiß, hat Einfluss.
+die letzten werden die ersten sein | Wer zuletzt kommt, kann am Ende vorn sein.
+[crypto]
+guten morgen liebe freunde
+gute reise und viel glück

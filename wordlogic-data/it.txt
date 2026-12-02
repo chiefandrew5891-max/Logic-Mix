@@ -1,0 +1,94 @@
+# AKYneX studio original Word Logic data, Italian (written natively, not translated).
+[words]
+1 casa cosa rosa rose pose cola sola sole sale male mela mele mare muro mura mulo pelo palo pala pale pane pino pila polo tela tale vela velo vena vino vita vite volo voto nota note nodo modo moda mora more lana luna luce lupo lago lato dado dato fato fata gola gelo gala gara gare mano nano nave nove ago ala ape oro ora ore case cane rana rapa rata cena pena pera pere peso fine fico fila file foto sera cera sedia
+1 tana tono toro torre tetto testo resto rosso rossa russo bella bello bollo bolla palla palle pelle pollo pollo dolce dolci falce falco forte porta porte corte corto corso corsa costa costo posta posto piano pieno pezzo mezzo tempo tenda tinta vento verde verso versi vetro viola vigna
+2 lido lira lite lode lode mito mite nido nube nulla nuda nudo odio ogni onda orso oste ovvio pace paga pala papa para pari pasta patto pausa pazzo pece pena pigro pira pista
+[nouns]
+gatto cane cavallo mucca pecora capra maiale gallina anatra pesce balena granchio lupo orso volpe lepre topo rana ape formica ragno gufo aquila sole luna stella nuvola pioggia neve albero foglia fiore rosa seme lago mare collina roccia sabbia onda fuoco ghiaccio chiave porta finestra muro tetto casa letto sedia tavolo lampada orologio tazza cucchiaio forchetta coltello piatto ciotola pentola bottiglia borsa cappello scarpa calza cappotto camicia anello corona cintura guanto autobus auto barca nave treno aereo bici carro ruota ponte strada tenda bandiera campana tamburo arpa libro penna matita mappa palla aquilone bambola torta pane uovo latte pera prugna mela limone uva noce mano piede occhio orecchio naso bocca dente cuore osso coda ala nido conchiglia perla moneta oro sega ascia chiodo martello pennello pettine specchio ago filo corda rete dado scala torre castello
+[lex]
+animali: cane gatto cavallo mucca pecora capra maiale lupo orso volpe leone tigre
+frutta: mela pera prugna uva limone pesca ciliegia banana arancia anguria albicocca
+colori: rosso blu verde giallo nero bianco rosa grigio marrone viola arancione
+attrezzi: martello sega trapano chiave pinza scalpello vanga ascia pialla cacciavite
+corpo: mano piede ginocchio gomito collo testa dito spalla schiena pancia
+vestiti: camicia cappotto vestito gonna calza scarpa cappello guanto sciarpa giacca
+mobili: tavolo sedia divano letto armadio mensola comodino poltrona cassettiera
+veicoli: auto autobus treno aereo barca bici tram nave camion moto
+strumenti musicali: pianoforte violino chitarra tamburo flauto arpa tromba violoncello organo fisarmonica
+meteo: pioggia neve vento nebbia temporale grandine gelo nuvola caldo
+metalli: ferro oro argento rame stagno piombo zinco acciaio bronzo nichel
+alberi: quercia pino betulla acero olmo frassino faggio salice cedro pioppo
+uccelli: aquila gufo passero corvo cigno anatra oca pappagallo usignolo rondine
+verdure: carota patata cipolla cavolo peperone pomodoro cetriolo barbabietola ravanello pisello
+stanze: cucina camera bagno soffitta cantina garage ingresso studio sala
+stagioni: primavera estate autunno inverno
+pianeti: marte venere terra saturno giove mercurio nettuno urano
+forme: cerchio quadrato triangolo ovale cubo sfera cono cilindro
+stoviglie: cucchiaio forchetta coltello piatto ciotola pentola tazza bollitore padella
+mestieri: medico maestro fornaio contadino pilota infermiere pittore autista cantante
+dolci: torta caramella biscotto cioccolato crostata gelatina miele gelato
+[assoc]
+cose affilate: coltello ago spina lama rasoio
+cose che volano: uccello aereo aquilone ape
+cose fredde: ghiaccio neve brina inverno
+cose con le ruote: auto bici carro treno
+cose che brillano: sole stella lampada specchio
+cose che si leggono: libro mappa lettera insegna
+cose che suonano: campana telefono sveglia
+cose con il guscio: uovo noce lumaca tartaruga
+cose con il manico: tazza porta borsa padella
+[proverbs]
+chi dorme non piglia pesci | Chi non si dà da fare perde le occasioni.
+chi va piano va sano e va lontano | Procedere con calma porta più lontano della fretta.
+ride bene chi ride ultimo | Il vero successo si vede alla fine.
+meglio tardi che mai | È meglio fare una cosa in ritardo che non farla.
+paese che vai usanza che trovi | Bisogna adattarsi ai costumi del luogo.
+can che abbaia non morde | Chi minaccia a parole raramente agisce.
+il lupo perde il pelo ma non il vizio | Le cattive abitudini non cambiano facilmente.
+chi la dura la vince | Con la perseveranza si ottiene il risultato.
+a caval donato non si guarda in bocca | Un regalo non va criticato.
+chi fa da sé fa per tre | Fare le cose da soli è più efficace.
+chi semina vento raccoglie tempesta | Le azioni sconsiderate hanno gravi conseguenze.
+chi cerca trova | Chi si impegna a cercare ottiene qualcosa.
+una rondine non fa primavera | Un solo segno non basta a trarre conclusioni.
+la fretta è cattiva consigliera | Decidere di fretta porta a errori.
+chi troppo vuole nulla stringe | Chi vuole troppo finisce senza niente.
+meglio un uovo oggi che una gallina domani | Meglio un piccolo bene certo che uno grande incerto.
+la gatta frettolosa fece i gattini ciechi | Fare in fretta produce lavori mal riusciti.
+chi si somiglia si piglia | Le persone simili si cercano.
+tutte le strade portano a roma | Strade diverse possono portare allo stesso risultato.
+roma non fu costruita in un giorno | Le grandi cose richiedono tempo.
+occhio non vede cuore non duole | Ciò che non si sa non fa soffrire.
+ogni medaglia ha il suo rovescio | Ogni cosa ha anche un lato negativo.
+chi non risica non rosica | Senza rischiare non si ottiene nulla.
+una mela al giorno toglie il medico di torno | Mangiare sano mantiene in salute.
+tanto va la gatta al lardo che ci lascia lo zampino | Chi si espone al pericolo prima o poi ne paga il prezzo.
+il diavolo fa le pentole ma non i coperchi | Gli inganni prima o poi vengono scoperti.
+oggi a me domani a te | La sorte può toccare a tutti.
+chi si contenta gode | Chi si accontenta è felice.
+la notte porta consiglio | Dopo una notte di riposo si decide meglio.
+chi di spada ferisce di spada perisce | Chi usa la violenza ne subisce le conseguenze.
+meglio soli che male accompagnati | È meglio stare soli che con cattive compagnie.
+ogni cosa a suo tempo | Tutto accade quando è il momento giusto.
+non è tutto oro quello che luccica | Le apparenze possono ingannare.
+chi trova un amico trova un tesoro | Un vero amico vale moltissimo.
+il tempo è denaro | Il tempo ha valore e non va sprecato.
+la pazienza è la virtù dei forti | Solo i forti sanno aspettare.
+chi ben semina ben raccoglie | Un buon lavoro dà buoni frutti.
+il gioco non vale la candela | Il risultato non ripaga la fatica.
+chi ha tempo non aspetti tempo | Non rimandare quello che puoi fare subito.
+ognuno è fabbro della propria fortuna | Ciascuno costruisce il proprio destino.
+chi non lavora non mangia | Chi non si impegna non ha diritto al frutto del lavoro.
+tra moglie e marito non mettere il dito | Non intromettersi nelle faccende private degli altri.
+chi va con lo zoppo impara a zoppicare | Frequentare cattive compagnie fa prendere i loro vizi.
+meglio prevenire che curare | Evitare il problema è meglio che rimediare.
+tale padre tale figlio | I figli somigliano ai genitori.
+il troppo stroppia | L'eccesso fa male.
+a buon intenditor poche parole | Chi capisce subito non ha bisogno di spiegazioni.
+con il tempo e con la paglia maturano le nespole | Con la pazienza le cose si sistemano.
+chi ride il venerdì piange la domenica | Dopo la gioia può arrivare il dolore.
+volere è potere | Con la volontà si riesce.
+non rimandare a domani quello che puoi fare oggi | Fai subito ciò che è possibile.
+[crypto]
+buona fortuna a tutti
+la vita è bella
