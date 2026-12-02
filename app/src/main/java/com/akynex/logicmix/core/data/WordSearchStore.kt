@@ -92,6 +92,18 @@ class WordSearchStore internal constructor(private val store: DataStore<Preferen
         }
     }
 
+    /** A finished level served again (content used up): play it from scratch. Its XP was paid once by the shared ledger. */
+    suspend fun reopen(level: WordSearchLevel, now: Long) {
+        store.edit {
+            for (f in listOf("main", "extra")) it.remove(stringSetPreferencesKey(key(level.language, level.index, f)))
+            for (f in listOf("done", "hints", "xp")) {
+                it.remove(booleanPreferencesKey(key(level.language, level.index, f)))
+                it.remove(intPreferencesKey(key(level.language, level.index, f)))
+            }
+            it[longPreferencesKey(key(level.language, level.index, "started"))] = now
+        }
+    }
+
     suspend fun setHintsUsed(level: WordSearchLevel, hints: Int) {
         store.edit { it[intPreferencesKey(key(level.language, level.index, "hints"))] = hints.coerceAtLeast(0) }
     }

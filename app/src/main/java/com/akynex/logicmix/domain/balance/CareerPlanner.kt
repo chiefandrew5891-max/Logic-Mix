@@ -4,7 +4,9 @@ import com.akynex.logicmix.domain.content.GameCategory
 import kotlin.random.Random
 
 /** Текущее незавершённое задание Career (только стабильные данные, без игрового состояния). */
-data class CareerSlot(val id: String, val category: GameCategory, val mechanic: String, val difficulty: Int)
+data class CareerSlot(val id: String, val category: GameCategory, val mechanic: String, val difficulty: Int,
+    /** Контролируемый повтор уже решённого задания: «уже решено» для него не означает «слот закрыт». */
+    val repeat: Boolean = false)
 
 /**
  * Состояние смешанного Career: уровень, текущий слот и история подбора. Хранится текстом (как ArcadeCodec),
@@ -12,7 +14,7 @@ data class CareerSlot(val id: String, val category: GameCategory, val mechanic: 
  */
 data class CareerState(val level: Int = 1, val slot: CareerSlot? = null, val history: SelectionHistory = SelectionHistory()) {
     fun encode(): String {
-        val s = slot?.let { "${it.id}:${it.category.name}:${it.mechanic}:${it.difficulty}" }.orEmpty()
+        val s = slot?.let { "${it.id}:${it.category.name}:${it.mechanic}:${it.difficulty}${if (it.repeat) ":r" else ""}" }.orEmpty()
         return "c1|$level|$s|${history.encode()}"
     }
 
@@ -21,7 +23,7 @@ data class CareerState(val level: Int = 1, val slot: CareerSlot? = null, val his
             val f = text!!.split("|", limit = 4)
             require(f.size == 4 && f[0] == "c1")
             val slot = f[2].takeIf { it.isNotEmpty() }?.split(":")?.let {
-                CareerSlot(it[0], GameCategory.valueOf(it[1]), it[2], it[3].toInt())
+                CareerSlot(it[0], GameCategory.valueOf(it[1]), it[2], it[3].toInt(), it.getOrNull(4) == "r")
             }
             CareerState(f[1].toInt().coerceIn(BalanceConfig.CAREER_MIN_LEVEL, BalanceConfig.CAREER_MAX_LEVEL), slot, SelectionHistory.decode(f[3]))
         }.getOrDefault(CareerState())
@@ -47,7 +49,7 @@ object CareerPlanner {
         )
         val result = PuzzleSelectionEngine.select(req, catalog, Random(state.level * 1_000_003L + state.history.counter * 31 + state.history.recentIds.size))
         return if (result is SelectionResult.Picked) {
-            state.copy(slot = CareerSlot(result.ref.id, result.ref.category, result.ref.mechanic, result.ref.difficulty), history = result.history) to result
+            state.copy(slot = CareerSlot(result.ref.id, result.ref.category, result.ref.mechanic, result.ref.difficulty, result.repeat), history = result.history) to result
         } else state to result
     }
 

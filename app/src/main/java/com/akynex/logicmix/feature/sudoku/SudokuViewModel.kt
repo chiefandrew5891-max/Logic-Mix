@@ -48,11 +48,14 @@ class SudokuViewModel @Inject constructor(
     private val progress: ProgressRepository,
     private val store: SudokuStore,
     private val sfx: SoundEffectsController,
-    monetization: com.akynex.logicmix.core.monetization.Monetization,
+    private val monetization: com.akynex.logicmix.core.monetization.Monetization,
+    private val assignments: com.akynex.logicmix.core.balance.PuzzleAssignments,
 ) : ViewModel() {
     private val analytics = monetization.newGameAnalytics()
-    /** Non-null while this screen is hosted by Arcade: a fresh seeded puzzle, and the saved Career game stays untouched. */
+    /** Non-null while this screen is hosted by Arcade: the puzzle (difficulty and seed) is chosen by PuzzleSelectionEngine for this stage. */
     private val arcade = monetization.arcade.activeFor(com.akynex.logicmix.domain.content.GameCategory.SUDOKU)
+    /** True after a Career puzzle was solved, so "new game" continues the mixed Career (possibly in another category). */
+    private var careerPending = false
     private fun ctx(d: SudokuDifficulty) = com.akynex.logicmix.core.analytics.GameContext(
         com.akynex.logicmix.domain.content.GameCategory.SUDOKU, family = "sudoku",
         mode = "endless", difficulty = d.name.lowercase())
@@ -67,17 +70,27 @@ class SudokuViewModel @Inject constructor(
         viewModelScope.launch { tick() }
     }
 
-    private suspend fun startArcade(stage: com.akynex.logicmix.domain.arcade.ArcadeStage) {
-        val difficulty = when {
-            stage.ordinal < 2 -> SudokuDifficulty.EASY
-            stage.ordinal < 5 -> SudokuDifficulty.MEDIUM
-            else -> SudokuDifficulty.HARD
-        }
+    /** Ids are `sudoku-<difficulty>-<seed>`; the engine's choice maps straight back to the generator input. */
+    private fun parse(id: String): Pair<SudokuDifficulty, Long>? {
+        val parts = id.split('-')
+        val difficulty = SudokuDifficulty.entries.firstOrNull { it.name.lowercase() == parts.getOrNull(1) } ?: return null
+        return parts.getOrNull(2)?.toLongOrNull()?.let { difficulty to it }
+    }
+
+    private suspend fun startAssigned(id: String): Boolean {
+        val (difficulty, seed) = parse(id) ?: return false
         _state.value = SudokuUiState(SudokuPhase.LOADING)
-        val puzzle = withContext(Dispatchers.Default) { SudokuGenerator.generate(difficulty, stage.seed) }
-        _state.value = SudokuUiState(SudokuPhase.PLAY, SudokuGame(puzzle), stage.seed)
+        val puzzle = withContext(Dispatchers.Default) { SudokuGenerator.generate(difficulty, seed) }
+        _state.value = SudokuUiState(SudokuPhase.PLAY, SudokuGame(puzzle), seed)
         analytics.openCategory(ctx(difficulty))
         analytics.puzzleStarted(puzzle.id, ctx(difficulty))
+        persist()
+        return true
+    }
+
+    private suspend fun startArcade(stage: com.akynex.logicmix.domain.arcade.ArcadeStage) {
+        val assigned = assignments.open(com.akynex.logicmix.domain.content.GameCategory.SUDOKU, stage) as? com.akynex.logicmix.core.balance.Assignment.Puzzle
+        if (assigned == null || !startAssigned(assigned.id)) monetization.arcade.exhausted(com.akynex.logicmix.domain.content.GameCategory.SUDOKU)
     }
 
     private suspend fun restore() {
@@ -85,6 +98,11 @@ class SudokuViewModel @Inject constructor(
         val saved = store.active()
         val puzzle = saved?.let { withContext(Dispatchers.Default) { SudokuGenerator.generate(it.difficulty, it.seed) } }
         val game = if (puzzle != null && saved != null) SudokuGame.restore(puzzle, saved.game) else null
+        // Career sent the player here and nothing is saved yet: open the engine's puzzle, skipping the difficulty picker.
+        if (game == null) {
+            val slot = assignments.careerSlot(com.akynex.logicmix.domain.content.GameCategory.SUDOKU)
+            if (slot != null && startAssigned(slot.id)) return
+        }
         _state.value = if (game != null && saved != null) {
             analytics.openCategory(ctx(game.puzzle.difficulty))
             if (!game.solved) analytics.puzzleStarted(game.puzzle.id, ctx(game.puzzle.difficulty), resumed = true, hints = game.hintsUsed)
@@ -131,6 +149,14 @@ class SudokuViewModel @Inject constructor(
     /** Back to the difficulty picker (after finishing, or to abandon nothing: an unfinished game stays saved). */
     fun newGame() {
         if (!_state.value.solved) analytics.abandoned()
+        if (careerPending && arcade == null) {
+            careerPending = false
+            viewModelScope.launch {
+                val next = assignments.next(com.akynex.logicmix.domain.content.GameCategory.SUDOKU, true) ?: return@launch
+                if (next !is com.akynex.logicmix.core.balance.Assignment.Puzzle || !startAssigned(next.id)) _state.value = SudokuUiState(SudokuPhase.PICK)
+            }
+            return
+        }
         _state.value = SudokuUiState(SudokuPhase.PICK)
     }
 
@@ -194,6 +220,7 @@ class SudokuViewModel @Inject constructor(
                 now - s.elapsedSec * 1000, now, game.hintsUsed,
                 GameCategory.SUDOKU, game.puzzle.difficulty.name.lowercase(),
             )
+            careerPending = assignments.solved(game.puzzle.id, arcade)
             _state.update { it.copy(xpAwarded = result.xpAwarded) }
             analytics.completed(result.xpAwarded)
             if (result.xpAwarded > 0) sfx.play(Sfx.XP_GAIN)

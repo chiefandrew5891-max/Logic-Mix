@@ -323,6 +323,8 @@
     <string name="arcade_new">Nuevo maratón</string>
     <string name="arcade_new_warning">Un nuevo maratón sustituye al guardado.</string>
     <string name="arcade_edit">Cambiar categorías</string>
+    <string name="career_no_categories">Ahora mismo no hay categorías disponibles. Revisa tu selección de categorías.</string>
+    <string name="career_no_content">Ahora mismo no hay puzles adecuados. Tu progreso no ha cambiado.</string>
     <string name="arcade_best_score">Récord: %1$d pts</string>
     <string name="arcade_best_streak">Mejor racha: %1$d</string>
     <string name="arcade_total_stages">Etapas completadas: %1$d</string>

@@ -346,6 +346,11 @@ object MatchLevels {
         }
     }
 
+    private val positions: Map<String, Int> by lazy { (0 until total).associateBy { levelId(it) } }
+
+    /** Позиция задания по стабильному id (или null, если такого задания нет). */
+    fun positionOfId(id: String): Int? = positions[id]
+
     fun firstUnsolvedPosition(solved: Set<String>): Int? = (0 until total).firstOrNull { levelId(it) !in solved }
 
     fun positionOf(level: MatchLevel): Int = when (level) {

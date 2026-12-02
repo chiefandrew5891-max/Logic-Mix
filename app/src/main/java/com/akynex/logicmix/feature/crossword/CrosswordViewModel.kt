@@ -45,10 +45,13 @@ class CrosswordViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val sfx: SoundEffectsController,
     monetization: com.akynex.logicmix.core.monetization.Monetization,
+    private val assignments: com.akynex.logicmix.core.balance.PuzzleAssignments,
 ) : ViewModel() {
     private val analytics = monetization.newGameAnalytics()
-    /** Non-null while hosted by Arcade: serves the next unsolved Career level and replays by stage count once the content is used up. */
+    /** Non-null while hosted by Arcade: the puzzle itself is chosen by PuzzleSelectionEngine for this stage (difficulty included). */
     private val arcade = monetization.arcade.activeFor(com.akynex.logicmix.domain.content.GameCategory.MINI_CROSSWORD)
+    /** True after a Career puzzle was solved, so "next" continues the mixed Career (possibly in another category). */
+    private var careerPending = false
     override fun onCleared() { analytics.leave() }
 
     private val _state = MutableStateFlow(CrosswordUiState())
@@ -64,15 +67,16 @@ class CrosswordViewModel @Inject constructor(
                 val puzzles = withContext(Dispatchers.Default) { CrosswordCareer.forLanguage(content) }
                 key = "$KEY_PREFIX${content.tag}"
                 _state.value = CrosswordUiState(loading = false, puzzles = puzzles.orEmpty(), language = content, unsupported = puzzles == null)
-                if (puzzles != null) open(games.store.levelIndex(key))
+                if (puzzles != null) open()
             }
         }
     }
 
-    private suspend fun open(careerIndex: Int) {
+    private suspend fun open() {
         val puzzles = _state.value.puzzles
-        val index = if (arcade != null && careerIndex >= puzzles.size && puzzles.isNotEmpty()) arcade.ordinal % puzzles.size else careerIndex
-        if (index >= puzzles.size) {
+        val assigned = assignments.open(GameCategory.MINI_CROSSWORD, arcade) as? com.akynex.logicmix.core.balance.Assignment.Puzzle
+        val index = assigned?.let { a -> puzzles.indexOfFirst { it.id == a.id } } ?: -1
+        if (index < 0) {
             _state.update { it.copy(index = puzzles.size, game = null, allDone = true, xpAwarded = 0, check = CheckResult.NONE) }
             return
         }
@@ -142,9 +146,7 @@ class CrosswordViewModel @Inject constructor(
         viewModelScope.launch {
             games.store.clearState(key, game.puzzle.id)
             val result = games.complete(game.puzzle.id, startedAt, game.hintsUsed, GameCategory.MINI_CROSSWORD)
-            // Same effect as the Next button, so the following Arcade stage gets a new puzzle.
-            val served = _state.value.index
-            if (arcade != null && games.store.levelIndex(key) == served) games.store.setLevelIndex(key, served + 1)
+            careerPending = assignments.solved(game.puzzle.id, arcade)
             _state.update { it.copy(xpAwarded = result.xpAwarded) }
             analytics.completed(result.xpAwarded)
             sfx.play(Sfx.CORRECT)
@@ -154,17 +156,12 @@ class CrosswordViewModel @Inject constructor(
 
     fun next() {
         viewModelScope.launch {
-            val index = _state.value.index + 1
-            games.store.setLevelIndex(key, index)
-            open(index)
+            if (arcade != null || assignments.next(GameCategory.MINI_CROSSWORD, careerPending) != null) open()
         }
     }
 
     fun playAgain() {
-        viewModelScope.launch {
-            games.store.setLevelIndex(key, 0)
-            open(0)
-        }
+        viewModelScope.launch { open() }
     }
 
     private companion object { const val KEY_PREFIX = "mini_crossword_" }

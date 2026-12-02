@@ -323,6 +323,8 @@
     <string name="arcade_new">Nuova maratona</string>
     <string name="arcade_new_warning">Una nuova maratona sostituisce quella salvata.</string>
     <string name="arcade_edit">Cambia categorie</string>
+    <string name="career_no_categories">Al momento non ci sono categorie disponibili. Controlla la selezione delle categorie.</string>
+    <string name="career_no_content">Al momento non ci sono rompicapi adatti. I tuoi progressi non sono cambiati.</string>
     <string name="arcade_best_score">Record: %1$d pt</string>
     <string name="arcade_best_streak">Serie migliore: %1$d</string>
     <string name="arcade_total_stages">Tappe completate: %1$d</string>

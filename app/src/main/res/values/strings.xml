@@ -323,6 +323,8 @@
     <string name="arcade_new">New marathon</string>
     <string name="arcade_new_warning">Starting a new marathon replaces the saved one.</string>
     <string name="arcade_edit">Change categories</string>
+    <string name="career_no_categories">No categories are available to play right now. Check your category selection.</string>
+    <string name="career_no_content">There are no suitable puzzles available right now. Your progress was not changed.</string>
     <string name="arcade_best_score">Record: %1$d pts</string>
     <string name="arcade_best_streak">Best streak: %1$d</string>
     <string name="arcade_total_stages">Stages completed: %1$d</string>

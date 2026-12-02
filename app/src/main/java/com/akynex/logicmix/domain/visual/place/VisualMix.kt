@@ -62,6 +62,11 @@ object VisualMix {
 
     fun idOf(ordinal: Int) = "vi-%03d".format(ordinal + 1)
 
+    private val indexById: Map<String, Int> by lazy { (0 until total).mapNotNull { i -> levelId(i)?.let { it to i } }.toMap() }
+
+    /** Позиция задания по стабильному id (или null). */
+    fun indexOfId(id: String): Int? = indexById[id]
+
     fun levelId(index: Int): String? {
         val s = slots.getOrNull(index) ?: return null
         return if (s >= 0) idOf(s) else VisualCareer.levelAt(-s - 1)?.id

@@ -45,6 +45,16 @@ data class SelectionHistory(
     /** Задание решено (награда за него выдаётся один раз по id — это решает общий реестр XP, не история). */
     fun solved(id: String): SelectionHistory = copy(solvedOrder = solvedOrder + (id to counter + 1), counter = counter + 1)
 
+    /** Укорачивает историю перед записью: решённые «из реестра» (порядок 0) восстанавливаются из ProgressRepository. */
+    fun compact(): SelectionHistory = copy(
+        solvedOrder = solvedOrder.entries.filter { it.value > 0 }.sortedByDescending { it.value }
+            .take(BalanceConfig.HISTORY_SOLVED_KEEP).associate { it.key to it.value },
+    )
+
+    /** Добавляет решённые ранее id (старые сохранения, другие режимы) как «давно решённые». */
+    fun withSolved(ids: Set<String>): SelectionHistory =
+        copy(solvedOrder = ids.associateWith { 0L } + solvedOrder)
+
     fun encode(): String = listOf(
         "h2", recentIds.joinToString(","), recentCategories.joinToString(",") { it.name }, recentMechanics.joinToString(","),
         solvedOrder.entries.joinToString(",") { "${it.key}:${it.value}" }, seenMechanics.joinToString(","),
@@ -81,6 +91,8 @@ data class SelectionRequest(
     val history: SelectionHistory = SelectionHistory(),
     /** Пользовательский сдвиг сложности −1..+1; ниже [BalanceConfig.USER_SHIFT_MIN_LEVEL] игнорируется. */
     val userShift: Int = 0,
+    /** Готовая цель сложности (этап Arcade уже знает свою); null — цель определяется по уровню. */
+    val targetOverride: Int? = null,
 )
 
 sealed interface SelectionResult {
@@ -131,11 +143,23 @@ object PuzzleSelectionEngine {
         val cats = req.categories.intersect(req.available).filter { it.isPlayable }.toSet()
         if (cats.isEmpty()) return SelectionResult.NoCategories
 
-        val eligible = catalog.filter { r ->
-            r.category in cats &&
-                (r.languages == null || req.language in r.languages) &&
-                MechanicClassification.profile(r.mechanic)?.let { it.ready && it.minLevel <= req.level } == true
+        val langOk = catalog.filter { r ->
+            r.category in cats && (r.languages == null || req.language in r.languages) &&
+                MechanicClassification.profile(r.mechanic)?.ready == true
         }
+        val dist = BalanceConfig.careerDistribution(req.level)
+        val top = (0 until 5).last { dist[it] > 0 } + 1
+        val normal = langOk.filter { r -> MechanicClassification.profile(r.mechanic)!!.minLevel <= req.level }
+        // Осознанный выбор категории в Arcade: если на этом уровне у неё нет подходящих заданий (нет D1 или рано по
+        // порогу освоения), она начинается с самых простых своих заданий вместо пустого результата. Career не затрагивается.
+        val entry = if (req.mode != SelectionMode.ARCADE) emptyList() else cats.flatMap { c ->
+            val own = langOk.filter { it.category == c }
+            if (own.isEmpty() || normal.any { it.category == c && it.difficulty <= top }) emptyList()
+            else own.minOf { it.difficulty }.let { d -> own.filter { it.difficulty == d } }
+        }
+        val originals = (normal + entry).associateBy { it.id }
+        // Вступительные задания в подборе считаются лёгкими (не выше текущего потолка), сам PuzzleRef не меняется.
+        val eligible = normal + entry.filter { it !in normal }.map { it.copy(difficulty = minOf(it.difficulty, top)) }
         if (eligible.isEmpty()) return SelectionResult.NoContent
 
         // Первое знакомство: у ещё не виденной механики доступны только самые простые её задания.
@@ -143,9 +167,7 @@ object PuzzleSelectionEngine {
         val seen = req.history.seenMechanics
         val pool = eligible.filter { it.mechanic in seen || it.difficulty == easiest.getValue(it.mechanic) }
 
-        val dist = BalanceConfig.careerDistribution(req.level)
-        val top = (0 until 5).last { dist[it] > 0 } + 1
-        var target = targetDifficulty(req, rnd)
+        var target = req.targetOverride?.coerceIn(1, 5) ?: targetDifficulty(req, rnd)
         val last = req.history.lastDifficulty
         if (last > 0) target = minOf(target, last + BalanceConfig.MAX_STEP_UP)
         val recent = req.history.recentIds.toSet()
@@ -158,14 +180,17 @@ object PuzzleSelectionEngine {
             val fresh = pool.filter { it.difficulty == d && it.id !in solved && it.id !in recent }
             val starvedAgain = pool.filter { it.difficulty == d && it.category in starved && it.id in solved && it.id !in recent }
             val c = fresh + starvedAgain
-            if (c.isNotEmpty()) return pick(c, req, cats, target, rnd)
+            if (c.isNotEmpty()) return pick(c, req, cats, target, rnd).original(originals)
         }
         for (d in order) {
             val again = pool.filter { it.difficulty == d && (it.id in solved || it.id in recent) }
-            if (again.isNotEmpty()) return pick(again, req, cats, target, rnd)
+            if (again.isNotEmpty()) return pick(again, req, cats, target, rnd).original(originals)
         }
         return SelectionResult.NoContent
     }
+
+    private fun SelectionResult.original(originals: Map<String, PuzzleRef>): SelectionResult =
+        if (this is SelectionResult.Picked) copy(ref = originals[ref.id] ?: ref) else this
 
     private fun pick(
         candidates: List<PuzzleRef>, req: SelectionRequest, cats: Set<GameCategory>, target: Int, rnd: Random,

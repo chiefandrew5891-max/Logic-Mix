@@ -146,6 +146,7 @@ object Routes {
     const val SETTINGS = "settings"
     const val COMING_SOON = "coming_soon"
     const val GAME = "game"
+    const val CAREER = "career"
     const val WORD_SEARCH = "word_search"
     const val SUDOKU = "sudoku"
     const val MATCHSTICKS = "matchsticks"
@@ -193,7 +194,7 @@ object Routes {
     }
 
     fun forTarget(target: StartTarget): String = when (target) {
-        StartTarget.Default -> GAME
+        StartTarget.Default -> CAREER
         is StartTarget.Category -> forCategory(target.category)
         is StartTarget.StyleInfo -> styleInfo(target.style)
         StartTarget.Arcade -> ARCADE
@@ -224,13 +225,21 @@ private fun LogicMixNavigation(navController: NavHostController, gameStyle: Game
     LaunchedEffect(route) {
         music.setScope(com.akynex.logicmix.core.audio.MusicPlans.scopeForRoute(route, Routes.categoryOf(route)))
     }
+    // Career переходит в другую категорию: заменяем текущий экран, не накапливая стек.
+    val careerNav: com.akynex.logicmix.feature.home.CareerEntryViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+    LaunchedEffect(Unit) {
+        careerNav.assignments.navigate.collect { cat ->
+            val from = navController.currentBackStackEntry?.destination?.route ?: return@collect
+            navController.navigate(Routes.forCategory(cat)) { popUpTo(from) { inclusive = true } }
+        }
+    }
     BackHandler(enabled = current?.destination?.route != Routes.HOME && navController.previousBackStackEntry != null, onBack = goBack)
     NavHost(navController = navController, startDestination = Routes.HOME) {
         composable(Routes.HOME) {
             HomeRoute(
                 onPlay = { mode ->
                     sfx.play(Sfx.BUTTON_TAP)
-                    navController.navigate(if (mode == GameMode.CAREER) Routes.GAME else Routes.COMING_SOON)
+                    navController.navigate(if (mode == GameMode.CAREER) Routes.CAREER else Routes.COMING_SOON)
                 },
                 onRewards = { sfx.play(Sfx.BUTTON_TAP); navController.navigate(Routes.COMING_SOON) },
                 onSettings = { sfx.play(Sfx.BUTTON_TAP); navController.navigate(Routes.SETTINGS) },
@@ -241,6 +250,13 @@ private fun LogicMixNavigation(navController: NavHostController, gameStyle: Game
                     val target = StartTarget.resolve(state.primaryAction == PrimaryAction.CONTINUE, state.gameStyle, state.categories)
                     navController.navigate(Routes.forTarget(target))
                 },
+            )
+        }
+        composable(Routes.CAREER) {
+            com.akynex.logicmix.feature.home.CareerEntryRoute(
+                onOpen = { cat -> navController.navigate(Routes.forCategory(cat)) { popUpTo(Routes.CAREER) { inclusive = true } } },
+                onChooseCategories = { navController.navigate(Routes.gameStyle(StyleStep.ARCADE)) { popUpTo(Routes.CAREER) { inclusive = true } } },
+                onBack = { navController.popBackStack() },
             )
         }
         composable(Routes.GAME) {
@@ -292,7 +308,7 @@ private fun LogicMixNavigation(navController: NavHostController, gameStyle: Game
             StyleInfoScreen(
                 style = style,
                 onHome = { navController.popBackStack(Routes.HOME, inclusive = false) },
-                onPlayAvailable = { navController.navigate(Routes.GAME) { popUpTo(Routes.HOME) } },
+                onPlayAvailable = { navController.navigate(Routes.CAREER) { popUpTo(Routes.HOME) } },
             )
         }
         composable(Routes.SETTINGS) {

@@ -49,7 +49,14 @@ WORD_SEARCH 622, WORD_LOGIC 511, MINI_CROSSWORD 302. Сквозной забег
 
 ## Ограничения
 - Android-код не собирался и не проверялся (нет SDK/Gradle); 4P изменил в Android-коде 0 файлов.
-- Не подключено: открытие задания по id в ViewModel категорий, экран Career-микса, хранение `CareerState`, локализованное сообщение
-  о пустом выборе Arcade (используется существующая логика `unavailable`), пользовательские веса в UI.
-- Два старых теста `ArcadeEngineTest` падают и до 4P (ожидают казуальные категории в цикле).
+- Подключено в 4P.1 (см. `CAREER_PROGRESSION.md`, `ARCADE_PROGRESSION.md`): `PuzzleDirector` (чистая логика) и `PuzzleAssignments`
+  (Android-хранение и навигация), 7 ViewModel категорий, `CareerEntryRoute`, `ArcadeViewModel`.
+- Весов категорий в UI нет: используются предпочтения (`trainerCategories`, `preferredCategory`) → `PREFERRED_WEIGHT`.
+- Не активны механики Word Logic из 4B.3 (`ready=false`): подбирается только исходные 20 заданий ru/en.
+- Android-код 4P.1 (ViewModel, Compose, Hilt, DataStore, навигация) НЕ собирался: SDK/Gradle недоступны (`./gradlew` завершился ошибкой).
+  Проверена только чистая доменная логика (`DirectorIntegrationTest`, `BalanceSelectionTest`, `ArcadeEngineTest`: 62 теста).
+- Старые 2 теста `ArcadeEngineTest` исправлены: тесты предполагали все 11 `GameCategory.entries` набором Arcade, реальный набор —
+  `GameCategory.arcade` (7); логика движка верна, проверки не ослаблены.
+- Побочные эффекты: незавершённая старая сессия Number Logic вне слота Career будет оставлена; состояние доски Matchsticks не хранится (только id).
+- Два старых теста `ArcadeEngineTest` исправлены в 4P.1 (см. выше).
 - Классификация — экспертная, без телеметрии игроков.

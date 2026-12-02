@@ -323,6 +323,8 @@
     <string name="arcade_new">Neuer Marathon</string>
     <string name="arcade_new_warning">Ein neuer Marathon ersetzt den gespeicherten.</string>
     <string name="arcade_edit">Kategorien ändern</string>
+    <string name="career_no_categories">Zurzeit sind keine Kategorien spielbar. Prüfe deine Kategorienauswahl.</string>
+    <string name="career_no_content">Zurzeit gibt es keine passenden Rätsel. Dein Fortschritt wurde nicht verändert.</string>
     <string name="arcade_best_score">Rekord: %1$d Pkt.</string>
     <string name="arcade_best_streak">Beste Serie: %1$d</string>
     <string name="arcade_total_stages">Abgeschlossene Stufen: %1$d</string>

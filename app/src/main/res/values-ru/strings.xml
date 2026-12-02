@@ -323,6 +323,8 @@
     <string name="arcade_new">Новый марафон</string>
     <string name="arcade_new_warning">Новый марафон заменит сохранённый.</string>
     <string name="arcade_edit">Изменить категории</string>
+    <string name="career_no_categories">Сейчас нет доступных категорий для игры. Проверьте выбор категорий.</string>
+    <string name="career_no_content">Сейчас нет подходящих заданий. Ваш прогресс не изменился.</string>
     <string name="arcade_best_score">Рекорд: %1$d оч.</string>
     <string name="arcade_best_streak">Лучшая серия: %1$d</string>
     <string name="arcade_total_stages">Пройдено этапов: %1$d</string>

@@ -68,10 +68,13 @@ class GameViewModel @Inject constructor(
     private val sessions: GameSessionStore,
     private val sfx: SoundEffectsController,
     monetization: com.akynex.logicmix.core.monetization.Monetization,
+    private val assignments: com.akynex.logicmix.core.balance.PuzzleAssignments,
 ) : ViewModel() {
     private val analytics = monetization.newGameAnalytics()
-    /** Non-null while hosted by Arcade: serves the next unsolved Career level and replays by stage count once the content is used up. */
+    /** Non-null while hosted by Arcade: the task itself is chosen by PuzzleSelectionEngine for this stage (difficulty included). */
     private val arcade = monetization.arcade.activeFor(com.akynex.logicmix.domain.content.GameCategory.NUMBER_SEQUENCE)
+    /** True after a Career task was solved, so "next" continues the mixed Career (possibly in another category). */
+    private var careerPending = false
     private val genericCtx = GameContext(GameCategory.NUMBER_SEQUENCE, mode = "career")
     private fun ctx(family: String, difficulty: Int, id: String) = genericCtx.copy(
         family = family, difficulty = difficulty.toString(),
@@ -118,13 +121,12 @@ class GameViewModel @Inject constructor(
             completionClaimed = false
             profiles.ensureProfile()
             progress.ensureProgress(profileId)
-            val solved = progress.solvedPuzzleIds(profileId).toSet()
             // Mechanics without a finished board stay in the catalog but are never served.
             val queue = NumberLogicCatalog.playable(NumMechBoards.ready)
             val stored = sessions.session.first()
-            val resumed = stored?.puzzleId?.let { id -> queue.firstOrNull { it.id == id } }?.takeIf { it.id !in solved }
-            val item = resumed ?: queue.firstOrNull { it.id !in solved }
-                ?: arcade?.let { a -> queue.getOrNull(a.ordinal % queue.size.coerceAtLeast(1)) }
+            val assigned = assignments.open(GameCategory.NUMBER_SEQUENCE, arcade) as? com.akynex.logicmix.core.balance.Assignment.Puzzle
+            val item = assigned?.let { a -> queue.firstOrNull { it.id == a.id } }
+            val resumed = item?.takeIf { stored?.puzzleId == it.id }
             if (item == null) {
                 sessions.clear()
                 _state.value = GameUiState(loading = false, finished = true)
@@ -228,6 +230,7 @@ class GameViewModel @Inject constructor(
                 GameCategory.NUMBER_SEQUENCE, entry.difficulty.toString(),
             )
             sessions.clear()
+            careerPending = assignments.solved(entry.id, arcade)
             _state.update { it.copy(xpAwarded = result.xpAwarded) }
             analytics.completed(result.xpAwarded)
             if (result.xpAwarded > 0) sfx.play(Sfx.XP_GAIN)
@@ -279,6 +282,7 @@ class GameViewModel @Inject constructor(
                         GameCategory.NUMBER_SEQUENCE, puzzle.difficulty.toString(),
                     )
                     sessions.clear()
+                    careerPending = assignments.solved(puzzle.id, arcade)
                     _state.update { it.copy(xpAwarded = result.xpAwarded) }
                     analytics.completed(result.xpAwarded)
                     if (result.xpAwarded > 0) sfx.play(Sfx.XP_GAIN)
@@ -289,7 +293,9 @@ class GameViewModel @Inject constructor(
     }
 
     fun next() {
-        if (_state.value.solved) load()
+        if (!_state.value.solved) return
+        if (arcade != null) { load(); return }
+        viewModelScope.launch { if (assignments.next(GameCategory.NUMBER_SEQUENCE, careerPending) != null) load() }
     }
 
     /** Clears this attempt's input and feedback. The hint counter is kept so a restart cannot win back the no-hint bonus. */

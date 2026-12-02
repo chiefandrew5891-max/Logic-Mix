@@ -64,6 +64,7 @@ class ArcadeViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val monetization: Monetization,
     private val sfx: SoundEffectsController,
+    private val assignments: com.akynex.logicmix.core.balance.PuzzleAssignments,
 ) : ViewModel() {
     private val bridge = monetization.arcade
     private val analytics = ArcadeAnalytics(monetization.tracker)
@@ -132,9 +133,29 @@ class ArcadeViewModel @Inject constructor(
     private fun publish(run: ArcadeRun, celebration: Celebration? = _state.value.celebration) {
         // Resolved stages are only waiting for their celebration to end, so the next one opens straight away on restore.
         val ready = if (run.outcome != StageOutcome.NONE && celebration == null) ArcadeEngine.advance(run) else run
-        bridge.stage = if (ready.outcome == StageOutcome.NONE) ready.current else null
-        _state.update { it.copy(run = ready, celebration = celebration) }
-        persist(ready)
+        viewModelScope.launch { commit(ready, celebration) }
+    }
+
+    /**
+     * Makes [run] current. The puzzle of an unresolved stage is chosen by the shared PuzzleSelectionEngine first, so the
+     * category screen opens that exact puzzle. When nothing suitable exists the marathon is parked (kept for Resume) with
+     * the "nothing left" message: no points, no XP and no penalty are applied.
+     */
+    private suspend fun commit(run: ArcadeRun, celebration: Celebration?) {
+        if (run.outcome == StageOutcome.NONE) {
+            val stage = run.current
+            if (assignments.open(stage.category, stage) !is com.akynex.logicmix.core.balance.Assignment.Puzzle) {
+                bridge.stage = null
+                _state.update { it.copy(run = null, celebration = null, saved = run, finished = true) }
+                persist(run)
+                return
+            }
+            bridge.stage = stage
+        } else {
+            bridge.stage = null
+        }
+        _state.update { it.copy(run = run, celebration = celebration) }
+        persist(run)
     }
 
     private fun persist(run: ArcadeRun?) {
@@ -205,10 +226,10 @@ class ArcadeViewModel @Inject constructor(
         val run = s.run ?: return
         if (s.celebration?.id != id) return
         val next = ArcadeEngine.advance(run)
-        bridge.stage = next.current.takeIf { next.outcome == StageOutcome.NONE }
-        _state.update { it.copy(run = next, celebration = null) }
-        persist(next)
-        sfx.play(Sfx.SCREEN_TRANSITION)
+        viewModelScope.launch {
+            commit(next, null)
+            sfx.play(Sfx.SCREEN_TRANSITION)
+        }
     }
 
     /** Leaves the marathon with progress saved, so Resume continues from the same stage. */

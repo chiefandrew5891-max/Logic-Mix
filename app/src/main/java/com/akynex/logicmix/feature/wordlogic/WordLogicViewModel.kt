@@ -40,9 +40,10 @@ class WordLogicViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val sfx: SoundEffectsController,
     monetization: com.akynex.logicmix.core.monetization.Monetization,
+    private val assignments: com.akynex.logicmix.core.balance.PuzzleAssignments,
 ) : ViewModel() {
     private val analytics = monetization.newGameAnalytics()
-    /** Non-null while hosted by Arcade: serves the next unsolved Career level and replays by stage count once the content is used up. */
+    /** Non-null while hosted by Arcade: the puzzle itself is chosen by PuzzleSelectionEngine for this stage (difficulty included). */
     private val arcade = monetization.arcade.activeFor(com.akynex.logicmix.domain.content.GameCategory.WORD_LOGIC)
     override fun onCleared() { analytics.leave() }
 
@@ -50,8 +51,8 @@ class WordLogicViewModel @Inject constructor(
     val state: StateFlow<WordLogicUiState> = _state.asStateFlow()
     private var startedAt = System.currentTimeMillis()
     private var progress = WordProgress.EMPTY
-    /** True after "play again": puzzles are served in catalog order regardless of completion (XP is still paid once per puzzle id). */
-    private var replay = false
+    /** True after a Career puzzle was solved, so "next" continues the mixed Career (possibly in another category). */
+    private var careerPending = false
     private val ids get() = _state.value.puzzles.map { it.id }
 
     init {
@@ -59,9 +60,19 @@ class WordLogicViewModel @Inject constructor(
             val resolved = WordLogicPacks.resolve(ContentLanguage.forInterface(settings.effectiveLanguage().first()))
             progress = loadProgress()
             _state.value = WordLogicUiState(loading = false, puzzles = resolved.puzzles, unavailable = resolved.unavailable)
-            // Progress is per puzzle id, so the first unsolved puzzle of the *current* language is found regardless of the old position.
-            open(progress.firstUnsolved(ids))
+            openAssigned()
         }
+    }
+
+    private suspend fun openAssigned() {
+        val puzzles = _state.value.puzzles
+        val assigned = assignments.open(GameCategory.WORD_LOGIC, arcade) as? com.akynex.logicmix.core.balance.Assignment.Puzzle
+        val index = assigned?.let { a -> puzzles.indexOfFirst { it.id == a.id } } ?: -1
+        if (index < 0) {
+            _state.update { it.copy(index = puzzles.size, game = null, allDone = puzzles.isNotEmpty(), xpAwarded = 0) }
+            return
+        }
+        open(index)
     }
 
     /** Reads the id-based progress and merges XP-recorded solves into it; safe to run on every start (idempotent, only adds). */
@@ -71,13 +82,8 @@ class WordLogicViewModel @Inject constructor(
         return migrated
     }
 
-    private suspend fun open(careerIndex: Int) {
+    private suspend fun open(index: Int) {
         val puzzles = _state.value.puzzles
-        val index = if (arcade != null && careerIndex >= puzzles.size && puzzles.isNotEmpty()) arcade.ordinal % puzzles.size else careerIndex
-        if (index >= puzzles.size) {
-            _state.update { it.copy(index = puzzles.size, game = null, allDone = puzzles.isNotEmpty(), xpAwarded = 0) }
-            return
-        }
         val puzzle = puzzles[index]
         val game = WordLogicGame.restore(puzzle, games.store.state(KEY, puzzle.id))
         startedAt = System.currentTimeMillis()
@@ -130,9 +136,7 @@ class WordLogicViewModel @Inject constructor(
             progress = progress.with(game.puzzle.id)
             games.store.setText(PROGRESS_KEY, progress.encode())
             val result = games.complete(game.puzzle.id, startedAt, game.hintsUsed, GameCategory.WORD_LOGIC, game.puzzle.difficulty.toString())
-            // Same effect as the Next button, so the following Arcade stage gets a new puzzle.
-            val served = _state.value.index
-            if (arcade != null && games.store.levelIndex(KEY) == served) games.store.setLevelIndex(KEY, served + 1)
+            careerPending = assignments.solved(game.puzzle.id, arcade)
             _state.update { it.copy(xpAwarded = result.xpAwarded) }
             analytics.completed(result.xpAwarded)
             sfx.play(Sfx.CORRECT)
@@ -142,19 +146,12 @@ class WordLogicViewModel @Inject constructor(
 
     fun next() {
         viewModelScope.launch {
-            val index = if (replay) _state.value.index + 1 else progress.nextUnsolved(ids, _state.value.index)
-            // The legacy position is still written so an older build reading it keeps working.
-            games.store.setLevelIndex(KEY, index)
-            open(index)
+            if (arcade != null || assignments.next(GameCategory.WORD_LOGIC, careerPending) != null) openAssigned()
         }
     }
 
     fun playAgain() {
-        viewModelScope.launch {
-            replay = true
-            games.store.setLevelIndex(KEY, 0)
-            open(0)
-        }
+        viewModelScope.launch { openAssigned() }
     }
 
     private companion object {

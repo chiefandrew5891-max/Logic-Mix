@@ -44,10 +44,13 @@ class MatchstickViewModel @Inject constructor(
     private val progress: ProgressRepository,
     private val sfx: SoundEffectsController,
     monetization: com.akynex.logicmix.core.monetization.Monetization,
+    private val assignments: com.akynex.logicmix.core.balance.PuzzleAssignments,
 ) : ViewModel() {
     private val analytics = monetization.newGameAnalytics()
-    /** Non-null while hosted by Arcade: serves the next unsolved Career level and replays by stage count once the content is used up. */
+    /** Non-null while hosted by Arcade: the task itself is chosen by PuzzleSelectionEngine for this stage (difficulty included). */
     private val arcade = monetization.arcade.activeFor(com.akynex.logicmix.domain.content.GameCategory.MATCHSTICK)
+    /** True after a Career task was solved, so "next" continues the mixed Career (possibly in another category). */
+    private var careerPending = false
     private val baseCtx = com.akynex.logicmix.core.analytics.GameContext(
         com.akynex.logicmix.domain.content.GameCategory.MATCHSTICK, family = "matchstick", mode = "career")
     override fun onCleared() { analytics.leave() }
@@ -63,8 +66,8 @@ class MatchstickViewModel @Inject constructor(
     private suspend fun loadNext() {
         profiles.ensureProfile()
         progress.ensureProgress(profileId)
-        val position = MatchLevels.firstUnsolvedPosition(progress.solvedPuzzleIds(profileId).toSet())
-            ?: arcade?.let { it.ordinal % MatchLevels.total }
+        val assigned = assignments.open(com.akynex.logicmix.domain.content.GameCategory.MATCHSTICK, arcade)
+        val position = (assigned as? com.akynex.logicmix.core.balance.Assignment.Puzzle)?.let { MatchLevels.positionOfId(it.id) }
         if (position == null) {
             _state.value = MatchUiState(allDone = true)
             return
@@ -89,7 +92,9 @@ class MatchstickViewModel @Inject constructor(
     }
 
     fun next() {
-        viewModelScope.launch { loadNext() }
+        viewModelScope.launch {
+            if (arcade != null || assignments.next(GameCategory.MATCHSTICK, careerPending) != null) loadNext()
+        }
     }
 
     fun pickUp() = sfx.play(Sfx.MATCHSTICK_PICKUP)
@@ -230,6 +235,7 @@ class MatchstickViewModel @Inject constructor(
                 profileId, id, GameMode.CAREER, AttemptOutcome.CORRECT,
                 started, System.currentTimeMillis(), hintsUsed, GameCategory.MATCHSTICK,
             )
+            careerPending = assignments.solved(id, arcade)
             _state.update { it.copy(xpAwarded = result.xpAwarded) }
             analytics.completed(result.xpAwarded)
             sfx.play(Sfx.CORRECT)
@@ -245,6 +251,7 @@ class MatchstickViewModel @Inject constructor(
                 profileId, game.puzzle.id, GameMode.CAREER, AttemptOutcome.CORRECT,
                 started, System.currentTimeMillis(), game.hintsUsed, GameCategory.MATCHSTICK,
             )
+            careerPending = assignments.solved(game.puzzle.id, arcade)
             _state.update { it.copy(xpAwarded = result.xpAwarded) }
             analytics.completed(result.xpAwarded)
             sfx.play(Sfx.CORRECT)

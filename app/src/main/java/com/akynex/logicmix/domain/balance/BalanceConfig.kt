@@ -71,7 +71,7 @@ object BalanceConfig {
     const val RELIEF_CHANCE = 0.12
 
     /** Не-Career: Arcade. Каждые [ARCADE_SOLVES_PER_LEVEL] решённых заданий прогрессия Arcade растёт на 1. */
-    const val ARCADE_SOLVES_PER_LEVEL = 3
+    const val ARCADE_SOLVES_PER_LEVEL = 4
 
     /** Стартовый уровень прогрессии Arcade по пользовательской настройке: -1 лёгкая, 0 стандартная, +1 сложная. */
     fun arcadeStartLevel(userShift: Int): Int = when {
@@ -102,4 +102,8 @@ object BalanceConfig {
     const val MIN_WEIGHT = 1
     const val DEFAULT_WEIGHT = 10
     const val MAX_WEIGHT = 100
+    /** Вес категории, которую игрок отметил как предпочитаемую (других настроек весов в приложении нет). */
+    const val PREFERRED_WEIGHT = 25
+    /** Сколько последних решений с порядковым номером хранится в истории (остальные решённые учитываются из реестра XP). */
+    const val HISTORY_SOLVED_KEEP = 300
 }

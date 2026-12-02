@@ -42,10 +42,12 @@ class ArcadeEngineTest {
         }
     }
 
-    @Test fun nineCategoriesAllRotate() {
-        val seen = play(ArcadeEngine.start(GameCategory.entries, 7)!!, 18).third
-        assertEquals(GameCategory.entries.toSet(), seen.take(9).toSet())
-        assertEquals(GameCategory.entries.toSet(), seen.drop(9).toSet())
+    /** Arcade draws from [GameCategory.arcade] (playable, non-casual); casual and coming-soon entries of the enum never rotate in. */
+    @Test fun allArcadeCategoriesRotate() {
+        val all = GameCategory.arcade; val n = all.size
+        val seen = play(ArcadeEngine.start(all, 7)!!, n * 2).third
+        assertEquals(all.toSet(), seen.take(n).toSet())
+        assertEquals(all.toSet(), seen.drop(n).toSet())
     }
 
     @Test fun singleCategoryRepeatsAndTwoCategoriesAlternate() {
@@ -111,7 +113,7 @@ class ArcadeEngineTest {
         val (_, stats, _) = play(three, 3)
         assertTrue(ArcadeAchievement.FIRST_CYCLE in stats.achievements)
         assertFalse(ArcadeAchievement.FULL_SET_CYCLE in stats.achievements)
-        assertTrue(ArcadeAchievement.FULL_SET_CYCLE in play(ArcadeEngine.start(GameCategory.entries, 4)!!, 9).second.achievements)
+        assertTrue(ArcadeAchievement.FULL_SET_CYCLE in play(ArcadeEngine.start(GameCategory.arcade, 4)!!, GameCategory.arcade.size).second.achievements)
     }
 
     @Test fun skippedStageDoesNotCountAsCleanCycle() {

@@ -46,10 +46,13 @@ class VisualViewModel @Inject constructor(
     private val games: CategoryGames,
     private val sfx: SoundEffectsController,
     monetization: com.akynex.logicmix.core.monetization.Monetization,
+    private val assignments: com.akynex.logicmix.core.balance.PuzzleAssignments,
 ) : ViewModel() {
     private val analytics = monetization.newGameAnalytics()
-    /** Non-null while hosted by Arcade: serves the next unsolved Career level and replays by stage count once the content is used up. */
+    /** Non-null while hosted by Arcade: the puzzle itself is chosen by PuzzleSelectionEngine for this stage (difficulty included). */
     private val arcade = monetization.arcade.activeFor(com.akynex.logicmix.domain.content.GameCategory.VISUAL_LOGIC)
+    /** True after a Career puzzle was solved, so "next" continues the mixed Career (possibly in another category). */
+    private var careerPending = false
     private val baseCtx = GameContext(GameCategory.VISUAL_LOGIC, mode = "career")
     override fun onCleared() { analytics.leave() }
 
@@ -57,25 +60,22 @@ class VisualViewModel @Inject constructor(
     val state: StateFlow<VisualUiState> = _state.asStateFlow()
     private var startedAt = System.currentTimeMillis()
 
-    init {
-        viewModelScope.launch {
-            // Players who progressed before the interactive puzzles existed continue after what they already solved.
-            var index = games.store.levelIndex(KEY)
-            if (index == 0) {
-                val solved = games.solvedIds()
-                while (index < VisualMix.total && VisualMix.levelId(index) in solved) index++
-                if (index > 0) games.store.setLevelIndex(KEY, index)
-            }
-            open(index)
+    init { viewModelScope.launch { openAssigned() } }
+
+    private suspend fun openAssigned() {
+        val assigned = assignments.open(GameCategory.VISUAL_LOGIC, arcade) as? com.akynex.logicmix.core.balance.Assignment.Puzzle
+        val index = assigned?.let { VisualMix.indexOfId(it.id) }
+        if (index == null) {
+            _state.value = VisualUiState(loading = false, index = VisualMix.total, allDone = true)
+            return
         }
+        open(index)
     }
 
-    private suspend fun open(careerIndex: Int) {
-        val total = VisualMix.total
-        val index = if (arcade != null && careerIndex >= total) arcade.ordinal % total else careerIndex
+    private suspend fun open(index: Int) {
         val level = withContext(Dispatchers.Default) { VisualMix.levelAt(index) }
         if (level == null) {
-            _state.value = VisualUiState(loading = false, index = total, allDone = true)
+            _state.value = VisualUiState(loading = false, index = VisualMix.total, allDone = true)
             return
         }
         startedAt = System.currentTimeMillis()
@@ -260,9 +260,7 @@ class VisualViewModel @Inject constructor(
         viewModelScope.launch {
             games.store.clearState(KEY, puzzleId)
             val result = games.complete(puzzleId, startedAt, hintsUsed, GameCategory.VISUAL_LOGIC)
-            // Same effect as the Next button, so the following Arcade stage gets a new puzzle.
-            val served = _state.value.index
-            if (arcade != null && games.store.levelIndex(KEY) == served) games.store.setLevelIndex(KEY, served + 1)
+            careerPending = assignments.solved(puzzleId, arcade)
             _state.update { it.copy(xpAwarded = result.xpAwarded) }
             analytics.completed(result.xpAwarded)
             sfx.play(Sfx.CORRECT)
@@ -272,17 +270,12 @@ class VisualViewModel @Inject constructor(
 
     fun next() {
         viewModelScope.launch {
-            val index = _state.value.index + 1
-            games.store.setLevelIndex(KEY, index)
-            open(index)
+            if (arcade != null || assignments.next(GameCategory.VISUAL_LOGIC, careerPending) != null) openAssigned()
         }
     }
 
     fun playAgain() {
-        viewModelScope.launch {
-            games.store.setLevelIndex(KEY, 0)
-            open(0)
-        }
+        viewModelScope.launch { openAssigned() }
     }
 
     private companion object {

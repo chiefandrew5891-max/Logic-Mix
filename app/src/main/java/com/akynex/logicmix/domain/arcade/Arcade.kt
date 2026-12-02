@@ -81,6 +81,8 @@ data class ArcadeStage(
     val category: GameCategory, val number: Int, val seed: Long, val ordinal: Int,
     /** Целевая сложность D1..D5 из независимой прогрессии Arcade (Stage 4P); 0 — не задана. */
     val difficulty: Int = 0,
+    /** Уровень прогрессии Arcade на момент этапа (не ограничен 99). */
+    val level: Int = 1,
 ) {
     val id: String get() = "arcade-$seed-$number"
 }
@@ -116,7 +118,7 @@ data class ArcadeRun(
     val perCategory: Map<GameCategory, Int> = emptyMap(),
 ) {
     val current: ArcadeStage
-        get() = ArcadeStage(queue.first(), stage, seed * 1_000_003L + stage, perCategory[queue.first()] ?: 0, stageDifficulty())
+        get() = ArcadeStage(queue.first(), stage, seed * 1_000_003L + stage, perCategory[queue.first()] ?: 0, stageDifficulty(), progressionLevel())
     val level: Int get() = ArcadeRules.levelOf(score)
 
     /** Уровень прогрессии сложности: растёт с числом решённых заданий и не ограничен 99 (в отличие от Career). */

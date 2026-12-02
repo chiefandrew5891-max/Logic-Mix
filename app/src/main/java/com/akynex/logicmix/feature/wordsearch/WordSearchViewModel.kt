@@ -73,9 +73,10 @@ class WordSearchViewModel @Inject constructor(
     settings: SettingsRepository,
     private val sfx: SoundEffectsController,
     monetization: com.akynex.logicmix.core.monetization.Monetization,
+    private val assignments: com.akynex.logicmix.core.balance.PuzzleAssignments,
 ) : ViewModel() {
     private val analytics = monetization.newGameAnalytics()
-    /** Non-null while hosted by Arcade: serves the next unsolved Career level; when all are solved the stage is skipped without penalty. */
+    /** Non-null while hosted by Arcade: the level itself is chosen by PuzzleSelectionEngine for this stage (difficulty included). */
     private val arcade = monetization.arcade.activeFor(GameCategory.WORD_SEARCH)
     private val arcadeBridge = monetization.arcade
     private var ctx: com.akynex.logicmix.core.analytics.GameContext? = null
@@ -87,6 +88,8 @@ class WordSearchViewModel @Inject constructor(
     private val mutex = Mutex()
     private var language: ContentLanguage? = null
     private var dictionary: WordDictionary? = null
+    /** True after a Career level was solved, so "next" continues the mixed Career (possibly in another category). */
+    private var careerPending = false
 
     init {
         // Every progress change is written immediately, so switching language only has to swap the loaded level.
@@ -112,26 +115,34 @@ class WordSearchViewModel @Inject constructor(
         mutex.withLock {
             language = content
             dictionary = loaded
-            openLevel(store.currentIndex(content))
+            openAssigned()
         }
+    }
+
+    /** Level ids are `ws-<language>-NN`; the engine's choice maps back to the level index. */
+    private suspend fun openAssigned() {
+        val content = language ?: return
+        val assigned = assignments.open(GameCategory.WORD_SEARCH, arcade) as? com.akynex.logicmix.core.balance.Assignment.Puzzle
+        val index = assigned?.id?.takeIf { it.startsWith("ws-${content.tag}-") }?.substringAfterLast('-')?.toIntOrNull()?.minus(1)
+        if (index == null || index !in 0 until WordSearchLevels.count) {
+            _state.value = WordSearchUiState(loading = false, allDone = true)
+            arcadeBridge.exhausted(GameCategory.WORD_SEARCH)
+            return
+        }
+        openLevel(index)
     }
 
     private suspend fun openLevel(index: Int) {
         val content = language ?: return
         val words = dictionary ?: return
-        if (index >= WordSearchLevels.count) {
-            _state.value = WordSearchUiState(loading = false, allDone = true)
-            arcadeBridge.exhausted(GameCategory.WORD_SEARCH)
-            return
-        }
         val level = withContext(Dispatchers.Default) { WordSearchLevels.build(content, index, words) }
         val stored = store.begin(level, System.currentTimeMillis())
         // Levels saved by an older generator may list words this grid no longer contains.
-        val session = stored.copy(mainFound = stored.mainFound.filterTo(HashSet()) { it in level.mainWords })
-        // A level finished in Career but not yet advanced would end the Arcade stage before it starts.
-        if (arcade != null && session.completed) {
-            store.setCurrentIndex(content, index + 1)
-            return openLevel(index + 1)
+        var session = stored.copy(mainFound = stored.mainFound.filterTo(HashSet()) { it in level.mainWords })
+        // A finished level only reaches here when the engine serves it again (content used up): replay it from scratch.
+        if (session.completed) {
+            store.reopen(level, System.currentTimeMillis())
+            session = store.begin(level, System.currentTimeMillis())
         }
         store.setCurrentIndex(content, index)
         val c = com.akynex.logicmix.core.analytics.GameContext(
@@ -218,7 +229,7 @@ class WordSearchViewModel @Inject constructor(
             difficulty = level.difficulty.toString(),
         )
         store.complete(level, result.xpAwarded)
-        if (arcade != null && store.currentIndex(level.language) == level.index) store.setCurrentIndex(level.language, level.index + 1)
+        careerPending = assignments.solved(level.id, arcade)
         analytics.completed(result.xpAwarded)
         if (result.xpAwarded > 0) sfx.play(Sfx.XP_GAIN)
         sfx.play(Sfx.LEVEL_COMPLETE)
@@ -271,7 +282,8 @@ class WordSearchViewModel @Inject constructor(
             mutex.withLock {
                 val s = _state.value
                 if (s.level == null || !s.completed) return@withLock
-                openLevel(s.levelNumber)
+                if (arcade == null && assignments.next(GameCategory.WORD_SEARCH, careerPending) == null) return@withLock
+                openAssigned()
             }
         }
     }
