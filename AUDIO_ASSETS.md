@@ -23,7 +23,7 @@ accelerates 0.5-3.5 s; the audio climax is at about 4.2 s, so the logo reveal st
 (reveal 1 s); the logo is then fully visible with a residual glow until 0.9 s before the audio file's end, then a 0.9 s fade to black ending with the file
 (ExoPlayer `STATE_ENDED` is awaited, 2 s safety timeout) and a 0.25 s black hold (minimum total 9.35 s; longer when the audio is longer, so the sound is never cut). The home screen then fades in from black over 0.85 s (`MainActivity.HomeReveal`).
 The logo audio fades in from silence: volume is 0 at start and rises along a smooth (smootherstep) curve to the user's effects level over the first 5 s, holds the level, then falls smoothly to exactly 0 over the last 2 s of the file (`SplashMotion.audioEnvelope`, applied by `SplashAudio.fadeStep` from the player position, so it is pause-safe). The 0.9 s fade to black is timed to end with the file, so the screen is fully black at volume 0. The file, its duration and speed are unchanged.
-Background music starts 1 s after the home screen is fully visible and fades in over 0.7 s. If the file is missing the splash is silent (Logcat tag `SplashAudio`).
+Background music starts 0.2 s after the home screen is fully visible and fades in over 0.7 s. If the file is missing the splash is silent (Logcat tag `SplashAudio`).
 
 ## Music per category
 
