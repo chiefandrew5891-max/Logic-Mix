@@ -14,6 +14,7 @@ import com.akynex.logicmix.feature.splash.SplashMotion
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
@@ -33,6 +34,7 @@ class SplashAudio @Inject constructor(
     private var player: ExoPlayer? = null
     private var used = false
     private var volume = 0f
+    @Volatile private var ended = false
 
     /** Length of the sound in seconds once it is ready to start, or null when nothing will play. */
     suspend fun prepare(): Float? {
@@ -71,7 +73,21 @@ class SplashAudio @Inject constructor(
         }
         val ms = exo.duration
         if (ready != true || ms == C.TIME_UNSET || ms <= 0) { release(); return null }
+        exo.addListener(object : Player.Listener {
+            override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) ended = true }
+            override fun onPlayerError(error: PlaybackException) { ended = true }
+        })
         return ms / 1000f
+    }
+
+    /**
+     * Suspends until the player reports the real end of the file (or fails), at most [timeoutMs].
+     * Returns true when it had to wait, false when the sound had already finished or nothing was playing.
+     */
+    suspend fun awaitEnd(timeoutMs: Long): Boolean {
+        if (player == null || ended) return false
+        withTimeoutOrNull(timeoutMs) { while (!ended && player != null) delay(20) }
+        return true
     }
 
     fun play() { player?.play() }

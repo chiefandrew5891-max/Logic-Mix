@@ -88,7 +88,7 @@ class SplashMotionTest {
         assertEquals(0f, SplashMotion.afterglow(SplashMotion.LOGO_START), 1e-6f)
         assertTrue(SplashMotion.afterglow(6f) > 0f)
         assertEquals(0f, SplashMotion.overlayAlpha(10f, 10f), 1e-6f)
-        assertEquals(1f, SplashMotion.overlayAlpha(9f - 0.01f, 10f), 1e-2f)
+        assertEquals(1f, SplashMotion.overlayAlpha(SplashMotion.fadeStart(10f) - 0.01f, 10f), 1e-2f)
     }
 
     @Test fun longerTimelineKeepsLogoVisibleUntilFinalFade() {

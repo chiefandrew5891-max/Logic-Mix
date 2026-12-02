@@ -12,9 +12,9 @@ object SplashMotion {
      * the home screen then fades in from black (see MainActivity).
      * [DURATION] is the minimum; the screen passes a longer `total` when the audio logo is longer.
      */
-    const val DURATION = 9.1f
+    const val DURATION = 9.35f
     const val CUBE_END = DURATION
-    const val FADE_LEN = 0.7f
+    const val FADE_LEN = 0.9f
 
     /** The audio logo fades in from silence over this many seconds, matching the orbit accelerating. */
     const val AUDIO_FADE_IN = 2.5f
@@ -22,7 +22,7 @@ object SplashMotion {
     /** Gain factor in [0, 1] of the audio logo at playhead [seconds]: smooth S-curve, exactly 0 at the start and 1 afterwards. */
     fun audioFadeIn(seconds: Float): Float = smooth(seconds / AUDIO_FADE_IN)
     const val BLACK_HOLD = 0.25f
-    const val REDUCED_DURATION = 1.2f
+    const val REDUCED_DURATION = 1.6f
     const val FADE_IN_END = 0.5f
     const val RAMP_END = 1.5f
     const val HOLD_END = DURATION - BLACK_HOLD - FADE_LEN

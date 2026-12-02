@@ -20,10 +20,11 @@ the numeric order of the names; the playlist then loops.
 change or looping. `SplashAudio` plays it once per cold start, started together with the splash animation, and follows
 the effects switch and effects volume. The splash lasts `max(9.1 s, file length + 0.3 s)` = 9.11 s. Timeline: orbit
 accelerates 0.5-3.5 s; the audio climax is at about 4.2 s, so the logo reveal starts at `SplashMotion.LOGO_START` = 4.2 s
-(reveal 1 s); the logo is then fully visible with a residual glow until 8.16 s, then a 0.7 s fade to black
-and a 0.25 s black hold (total 9.11 s). The home screen then fades in from black over 0.85 s (`MainActivity.HomeReveal`).
+(reveal 1 s); the logo is then fully visible with a residual glow until the audio file has actually ended
+(ExoPlayer `STATE_ENDED`, with a 2 s safety timeout) plus a 0.3 s pause, then a 0.9 s fade to black
+and a 0.25 s black hold (minimum total 9.35 s; longer when the audio is longer, so the sound is never cut). The home screen then fades in from black over 0.85 s (`MainActivity.HomeReveal`).
 The logo audio fades in from silence: volume is 0 at start and rises along a smooth (smootherstep) curve to the user's effects level over the first 2.5 s (`SplashMotion.audioFadeIn`, applied by `SplashAudio.fadeStep` from the player position, so it is pause-safe). The file, its duration and speed are unchanged.
-Background music starts 0.8 s after the home screen is fully visible and fades in over 0.7 s. If the file is missing the splash is silent (Logcat tag `SplashAudio`).
+Background music starts 1 s after the home screen is fully visible and fades in over 0.7 s. If the file is missing the splash is silent (Logcat tag `SplashAudio`).
 
 ## Music per category
 
