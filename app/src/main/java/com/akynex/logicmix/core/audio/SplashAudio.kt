@@ -19,7 +19,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
 /**
- * One-shot audio logo of the cold-start splash (`res/raw/splash_logo.*`, local, offline). It follows the effects
+ * One-shot audio logo of the cold-start splash (`res/raw/vortex_revelation.m4a`, local, offline). It follows the effects
  * switch and volume. Without the file, or with effects off, [prepare] returns null and the splash stays silent.
  * Prepared first and started together with the animation so sound and picture begin on the same frame.
  * Main-thread only (ExoPlayer); decoding runs on ExoPlayer's own threads.
@@ -76,13 +76,6 @@ class SplashAudio @Inject constructor(
     fun play() { player?.play() }
     fun pause() { player?.pause() }
 
-    /** Linear fade of the last [TAIL_FADE_MS] ms so the sound never ends with a click; call with the playhead in ms. */
-    fun applyTailFade() {
-        val exo = player ?: return
-        val left = exo.duration - exo.currentPosition
-        exo.volume = if (left >= TAIL_FADE_MS) volume else volume * (left.coerceAtLeast(0) / TAIL_FADE_MS.toFloat())
-    }
-
     fun release() {
         player?.release()
         player = null
@@ -90,8 +83,7 @@ class SplashAudio @Inject constructor(
 
     private companion object {
         const val TAG = "SplashAudio"
-        const val RES_NAME = "splash_logo"
+        const val RES_NAME = "vortex_revelation"
         const val READY_TIMEOUT_MS = 1500L
-        const val TAIL_FADE_MS = 250L
     }
 }

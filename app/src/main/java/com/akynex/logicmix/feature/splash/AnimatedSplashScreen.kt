@@ -17,8 +17,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.akynex.logicmix.core.audio.SplashAudio
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -79,9 +77,7 @@ fun AnimatedSplashScreen(audio: SplashAudio? = null, onFinished: () -> Unit) {
         val seconds = if (reduced) null else audio?.prepare()
         if (seconds != null) total = max(SplashMotion.DURATION, seconds + AUDIO_TAIL_MARGIN)
         audio?.play()
-        val tail = if (seconds != null) launch { while (true) { audio?.applyTailFade(); delay(40) } } else null
         progress.animateTo(1f, tween((total * 1000).toInt(), easing = LinearEasing))
-        tail?.cancel()
         finished()
     }
     DisposableEffect(audio) {

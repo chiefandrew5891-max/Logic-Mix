@@ -16,12 +16,12 @@ the numeric order of the names; the playlist then loops.
 
 ## Startup audio logo
 
-Put the splash sound at `app/src/main/res/raw/splash_logo.m4a` (any extension; the resource name is `splash_logo`).
-`SplashAudio` plays it once per cold start, together with the splash animation (orbit start = sound start). It follows
-the effects switch and effects volume. The splash lasts `max(8 s, file length + 0.3 s)`, so the sound is never cut;
-the last 250 ms are faded out. Background music starts only after the splash. Without the file the splash is silent
-(Logcat tag `SplashAudio`). Timeline: orbit accelerates 0.5-3.5 s, logo reveal 3.5-4.5 s (`SplashMotion.LOGO_START`),
-then glow hold and a 1 s fade into the menu. Place the sound's climax at 3.5 s, or change `LOGO_START`.
+`app/src/main/res/raw/vortex_revelation.m4a` (Opus in MP4, 48 kHz stereo, 8.81 s), used unmodified: no trimming, speed
+change or looping. `SplashAudio` plays it once per cold start, started together with the splash animation, and follows
+the effects switch and effects volume. The splash lasts `max(9.1 s, file length + 0.3 s)` = 9.11 s. Timeline: orbit
+accelerates 0.5-3.5 s; the audio climax is at about 4.2 s, so the logo reveal starts at `SplashMotion.LOGO_START` = 4.2 s
+(reveal 1 s); the logo is then fully visible with a residual glow until 8.1 s, followed by a 1 s fade into the menu.
+Background music starts only after the splash. If the file is missing the splash is silent (Logcat tag `SplashAudio`).
 
 ## Music per category
 

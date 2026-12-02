@@ -7,11 +7,11 @@ import kotlin.math.sin
 /** Pure timeline math of the startup splash (no Android types), so it can be unit-tested. All times are seconds. */
 object SplashMotion {
     /**
-     * 0-3.5 s energy build-up, 3.5-4.5 s logo reveal, then the logo is held with a residual glow
-     * (about 2 s longer than the previous 6 s splash) and the last [FADE_LEN] s fade into the main menu.
+     * 0-4.2 s energy build-up (orbit at full speed from 3.5 s), 4.2-5.2 s logo reveal on the audio climax, then the
+     * logo is held with a residual glow and the last [FADE_LEN] s fade into the main menu.
      * [DURATION] is the minimum; the screen passes a longer `total` when the audio logo is longer.
      */
-    const val DURATION = 8.0f
+    const val DURATION = 9.1f
     const val CUBE_END = DURATION
     const val FADE_LEN = 1.0f
     const val REDUCED_DURATION = 1.2f
@@ -42,7 +42,7 @@ object SplashMotion {
         Bottom(0f, 1f, 0.36f, 5.1f),
     }
 
-    const val LOGO_START = 3.5f
+    const val LOGO_START = 4.2f // the climax of vortex_revelation.m4a
     const val LOGO_DURATION = 1.0f // reveal; then the composition is held until FADE_OUT_START and the overlay fades
     const val LOGO_START_SCALE = 0.07f
     const val LOGO_START_ANGLE = -180f
@@ -111,7 +111,7 @@ object SplashMotion {
     fun pulse(t: Float): Float = sin(2.0 * PI * t * 0.8).toFloat()
     fun breathScale(t: Float, total: Float = DURATION): Float = 1f + 0.015f * PULSE_AMPLITUDE * amplitude(t, total) * pulse(t)
 
-    /** Logo size factor (+-2.5%) from the shared [pulse]; blended in once the logo has settled at 4.5 s. */
+    /** Logo size factor (+-2.5%) from the shared [pulse]; blended in once the logo has settled after the reveal. */
     fun logoPulse(t: Float, total: Float = DURATION): Float =
         1f + 0.025f * amplitude(t, total) * smooth((t - (LOGO_START + LOGO_DURATION)) / 0.3f) * pulse(t)
 
