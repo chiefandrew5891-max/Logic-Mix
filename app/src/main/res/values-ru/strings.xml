@@ -171,6 +171,7 @@
     <string name="cat_level">Уровень %1$d из %2$d</string>
     <string name="cat_play_again">Играть снова с уровня 1</string>
     <string name="cat_fallback_notice">Задания на вашем языке пока не готовы, поэтому показаны задания на английском.</string>
+    <string name="wl_unavailable">Задания словесной логики на вашем языке пока недоступны.</string>
     <string name="wl_prompt_odd">Найдите лишнее слово</string>
     <string name="wl_prompt_analogy">Продолжите аналогию</string>
     <string name="wl_prompt_pair">Найдите подходящую пару</string>

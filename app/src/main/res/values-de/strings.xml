@@ -171,6 +171,7 @@
     <string name="cat_level">Level %1$d von %2$d</string>
     <string name="cat_play_again">Ab Level 1 neu spielen</string>
     <string name="cat_fallback_notice">Rätsel in deiner Sprache sind noch nicht fertig, deshalb werden englische gezeigt.</string>
+    <string name="wl_unavailable">Wortlogik-Rätsel in deiner Sprache sind noch nicht verfügbar.</string>
     <string name="wl_prompt_odd">Finde das unpassende Wort</string>
     <string name="wl_prompt_analogy">Setze die Analogie fort</string>
     <string name="wl_prompt_pair">Finde das passende Paar</string>

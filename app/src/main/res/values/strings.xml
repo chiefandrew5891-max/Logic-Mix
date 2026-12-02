@@ -171,6 +171,7 @@
     <string name="cat_level">Level %1$d of %2$d</string>
     <string name="cat_play_again">Play again from level 1</string>
     <string name="cat_fallback_notice">Puzzles in your language are not ready yet, so English puzzles are shown.</string>
+    <string name="wl_unavailable">Word Logic puzzles in your language are not available yet.</string>
     <string name="wl_prompt_odd">Find the odd word out</string>
     <string name="wl_prompt_analogy">Continue the analogy</string>
     <string name="wl_prompt_pair">Find the matching pair</string>

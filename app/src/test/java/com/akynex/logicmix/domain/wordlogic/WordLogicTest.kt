@@ -22,11 +22,12 @@ class WordLogicTest {
         }
     }
 
-    @Test fun unsupportedLanguageFallsBackToEnglishWithFlag() {
+    @Test fun unsupportedLanguageHasNoPuzzlesAndIsNeverReplacedByEnglish() {
         val r = WordLogicPacks.resolve(ContentLanguage.ZH_CN)
-        assertTrue(r.isFallback)
-        assertEquals(ContentLanguage.EN, r.language)
-        assertFalse(WordLogicPacks.resolve(ContentLanguage.RU).isFallback)
+        assertTrue(r.unavailable)
+        assertTrue(r.puzzles.isEmpty())
+        assertEquals(ContentLanguage.ZH_CN, r.language)
+        assertFalse(WordLogicPacks.resolve(ContentLanguage.RU).unavailable)
     }
 
     @Test fun answerIsCheckedByIdNotText() {

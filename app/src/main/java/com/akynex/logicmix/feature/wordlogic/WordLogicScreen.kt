@@ -47,7 +47,7 @@ fun WordLogicRoute(onBack: () -> Unit, viewModel: WordLogicViewModel = hiltViewM
             onBack = onBack,
             subtitle = if (game != null) stringResource(R.string.cat_level, state.index + 1, state.puzzles.size) else null,
         )
-        if (state.fallback) InfoNote(stringResource(R.string.cat_fallback_notice))
+        if (state.unavailable) InfoNote(stringResource(R.string.wl_unavailable))
         if (state.allDone) {
             Card {
                 Text(stringResource(R.string.game_all_done), style = LogicMixTokens.typography.headlineMedium, color = LogicMixTokens.colors.success, textAlign = TextAlign.Center)

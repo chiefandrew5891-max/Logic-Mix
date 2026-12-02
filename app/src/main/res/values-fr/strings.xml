@@ -171,6 +171,7 @@
     <string name="cat_level">Niveau %1$d sur %2$d</string>
     <string name="cat_play_again">Rejouer depuis le niveau 1</string>
     <string name="cat_fallback_notice">Les énigmes dans votre langue ne sont pas encore prêtes, des énigmes en anglais sont affichées.</string>
+    <string name="wl_unavailable">Les énigmes de logique des mots dans votre langue ne sont pas encore disponibles.</string>
     <string name="wl_prompt_odd">Trouvez le mot intrus</string>
     <string name="wl_prompt_analogy">Poursuivez l’analogie</string>
     <string name="wl_prompt_pair">Trouvez la paire correspondante</string>

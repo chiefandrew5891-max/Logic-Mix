@@ -171,6 +171,7 @@
     <string name="cat_level">Livello %1$d di %2$d</string>
     <string name="cat_play_again">Rigioca dal livello 1</string>
     <string name="cat_fallback_notice">I giochi nella tua lingua non sono ancora pronti, quindi vengono mostrati quelli in inglese.</string>
+    <string name="wl_unavailable">Gli enigmi di logica delle parole nella tua lingua non sono ancora disponibili.</string>
     <string name="wl_prompt_odd">Trova la parola estranea</string>
     <string name="wl_prompt_analogy">Continua l’analogia</string>
     <string name="wl_prompt_pair">Trova la coppia corrispondente</string>

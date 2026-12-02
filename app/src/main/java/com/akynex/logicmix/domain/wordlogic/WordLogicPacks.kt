@@ -6,11 +6,13 @@ import com.akynex.logicmix.domain.content.ContentLanguage.RU
 import com.akynex.logicmix.domain.wordlogic.WordLogicType.*
 
 /**
- * Authored per language and never machine-translated. A language without a pack falls back to English
- * and the UI says so explicitly (see [resolve]). Add a pack here to enable a language.
+ * Authored per language and never machine-translated. A language without a pack has no puzzles: English is never
+ * substituted (approved Stage 4B.1 decision) and the UI shows a localized "not available" message (see [resolve]).
  */
 object WordLogicPacks {
-    data class Resolved(val language: ContentLanguage, val puzzles: List<WordLogicPuzzle>, val isFallback: Boolean)
+    data class Resolved(val language: ContentLanguage, val puzzles: List<WordLogicPuzzle>) {
+        val unavailable: Boolean get() = puzzles.isEmpty()
+    }
 
     private val packs: Map<ContentLanguage, List<WordLogicPuzzle>> by lazy { mapOf(RU to ru(), EN to en()) }
 
@@ -19,8 +21,7 @@ object WordLogicPacks {
     fun all(): List<WordLogicPuzzle> = packs.values.flatten()
 
     fun resolve(language: ContentLanguage): Resolved {
-        val own = packs[language]
-        return if (own != null) Resolved(language, own, false) else Resolved(EN, packs.getValue(EN), true)
+        return Resolved(language, packs[language].orEmpty())
     }
 
     private fun p(

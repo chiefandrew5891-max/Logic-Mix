@@ -37,8 +37,9 @@ android {
             manifestPlaceholders["admobAppId"] = testAppId
             buildConfigField("String", "ADMOB_REWARDED_UNIT_ID", "\"$testRewardedUnitId\"")
             buildConfigField("boolean", "ADS_TEST_MODE", "true")
-            // Temporary visual-test sequence for Number Logic boards (Stage 3C.1). Set to false to disable.
-            buildConfigField("boolean", "NUMBER_LOGIC_VISUAL_TEST", "true")
+            // The 33-task Number Logic debug sequence is off in normal play; enable it explicitly with
+            // ./gradlew installDebug -PnumberLogicVisualTest=true
+            buildConfigField("boolean", "NUMBER_LOGIC_VISUAL_TEST", (findProperty("numberLogicVisualTest") == "true").toString())
         }
         release {
             isMinifyEnabled = false

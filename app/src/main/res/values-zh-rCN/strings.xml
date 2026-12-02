@@ -171,6 +171,7 @@
     <string name="cat_level">第 %1$d 关，共 %2$d 关</string>
     <string name="cat_play_again">从第 1 关重新开始</string>
     <string name="cat_fallback_notice">您所用语言的题目尚未准备好，因此显示英文题目。</string>
+    <string name="wl_unavailable">您所用语言的文字逻辑题目暂不可用。</string>
     <string name="wl_prompt_odd">找出不同类的词</string>
     <string name="wl_prompt_analogy">继续类比</string>
     <string name="wl_prompt_pair">找出匹配的一对</string>

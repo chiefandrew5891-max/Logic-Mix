@@ -10,6 +10,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.akynex.logicmix.core.data.SettingsRepository
+import com.akynex.logicmix.feature.splash.SplashMotion
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -47,7 +48,7 @@ class SplashAudio @Inject constructor(
                 AudioAttributes.Builder().setUsage(C.USAGE_GAME).setContentType(C.AUDIO_CONTENT_TYPE_SONIFICATION).build(),
                 true,
             )
-            this.volume = this@SplashAudio.volume
+            this.volume = 0f // fades in from silence, see fadeStep
             setMediaItem(MediaItem.fromUri(Uri.parse("android.resource://${context.packageName}/$id")))
             prepare()
         }
@@ -74,6 +75,14 @@ class SplashAudio @Inject constructor(
     }
 
     fun play() { player?.play() }
+
+    /** Sets the fade-in volume for the current playhead (0 -> user level over the first 2.5 s); false once it is finished. */
+    fun fadeStep(): Boolean {
+        val exo = player ?: return false
+        val seconds = exo.currentPosition / 1000f
+        exo.volume = volume * SplashMotion.audioFadeIn(seconds)
+        return seconds < SplashMotion.AUDIO_FADE_IN
+    }
     fun pause() { player?.pause() }
 
     fun release() {

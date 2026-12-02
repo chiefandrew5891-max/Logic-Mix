@@ -75,6 +75,15 @@ class SplashMotionTest {
         assertTrue(SplashMotion.LOGO_START + SplashMotion.LOGO_DURATION + 0.5f <= SplashMotion.FADE_OUT_START)
     }
 
+    @Test fun audioFadeInStartsSilentRisesSmoothlyAndEndsAtFullLevel() {
+        assertEquals(0f, SplashMotion.audioFadeIn(0f), 0f)
+        assertEquals(1f, SplashMotion.audioFadeIn(SplashMotion.AUDIO_FADE_IN), 1e-6f)
+        assertEquals(1f, SplashMotion.audioFadeIn(8f), 0f)
+        assertEquals(0.5f, SplashMotion.audioFadeIn(SplashMotion.AUDIO_FADE_IN / 2), 1e-6f)
+        var prev = 0f
+        for (i in 1..250) { val g = SplashMotion.audioFadeIn(i / 100f); assertTrue(g >= prev); prev = g }
+    }
+
     @Test fun afterglowAppearsAfterLogoAndFadesWithTheOverlay() {
         assertEquals(0f, SplashMotion.afterglow(SplashMotion.LOGO_START), 1e-6f)
         assertTrue(SplashMotion.afterglow(6f) > 0f)

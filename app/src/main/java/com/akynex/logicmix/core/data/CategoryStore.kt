@@ -43,6 +43,13 @@ class CategoryStore internal constructor(private val store: DataStore<Preference
         store.edit { it.remove(stateKey(category, puzzleId)) }
     }
 
+    /** Free-form text value for a category (e.g. versioned progress); additive, does not affect other keys. */
+    suspend fun text(key: String): String? = store.data.first()[stringPreferencesKey(key)]
+
+    suspend fun setText(key: String, value: String) {
+        store.edit { it[stringPreferencesKey(key)] = value }
+    }
+
     private fun stateKey(category: String, puzzleId: String) = stringPreferencesKey("$category.state.$puzzleId")
 }
 

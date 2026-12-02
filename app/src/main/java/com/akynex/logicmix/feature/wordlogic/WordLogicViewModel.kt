@@ -12,6 +12,8 @@ import com.akynex.logicmix.domain.content.ContentLanguage
 import com.akynex.logicmix.domain.wordlogic.WordLogicGame
 import com.akynex.logicmix.domain.wordlogic.WordLogicPacks
 import com.akynex.logicmix.domain.wordlogic.WordLogicPuzzle
+import com.akynex.logicmix.domain.wordlogic.progress.WordProgress
+import com.akynex.logicmix.domain.wordlogic.progress.WordProgressMigration
 import com.akynex.logicmix.core.analytics.GameContext
 import com.akynex.logicmix.domain.content.GameCategory
 import javax.inject.Inject
@@ -27,7 +29,7 @@ data class WordLogicUiState(
     val puzzles: List<WordLogicPuzzle> = emptyList(),
     val index: Int = 0,
     val game: WordLogicGame? = null,
-    val fallback: Boolean = false,
+    val unavailable: Boolean = false,
     val allDone: Boolean = false,
     val xpAwarded: Int = 0,
 )
@@ -47,21 +49,33 @@ class WordLogicViewModel @Inject constructor(
     private val _state = MutableStateFlow(WordLogicUiState())
     val state: StateFlow<WordLogicUiState> = _state.asStateFlow()
     private var startedAt = System.currentTimeMillis()
+    private var progress = WordProgress.EMPTY
+    /** True after "play again": puzzles are served in catalog order regardless of completion (XP is still paid once per puzzle id). */
+    private var replay = false
+    private val ids get() = _state.value.puzzles.map { it.id }
 
     init {
         viewModelScope.launch {
             val resolved = WordLogicPacks.resolve(ContentLanguage.forInterface(settings.effectiveLanguage().first()))
-            val index = games.store.levelIndex(KEY)
-            _state.value = WordLogicUiState(loading = false, puzzles = resolved.puzzles, fallback = resolved.isFallback)
-            open(index)
+            progress = loadProgress()
+            _state.value = WordLogicUiState(loading = false, puzzles = resolved.puzzles, unavailable = resolved.unavailable)
+            // Progress is per puzzle id, so the first unsolved puzzle of the *current* language is found regardless of the old position.
+            open(progress.firstUnsolved(ids))
         }
+    }
+
+    /** Reads the id-based progress and merges XP-recorded solves into it; safe to run on every start (idempotent, only adds). */
+    private suspend fun loadProgress(): WordProgress {
+        val migrated = WordProgressMigration.migrate(WordProgress.decode(games.store.text(PROGRESS_KEY)), games.solvedIds())
+        games.store.setText(PROGRESS_KEY, migrated.encode())
+        return migrated
     }
 
     private suspend fun open(careerIndex: Int) {
         val puzzles = _state.value.puzzles
         val index = if (arcade != null && careerIndex >= puzzles.size && puzzles.isNotEmpty()) arcade.ordinal % puzzles.size else careerIndex
         if (index >= puzzles.size) {
-            _state.update { it.copy(index = puzzles.size, game = null, allDone = true, xpAwarded = 0) }
+            _state.update { it.copy(index = puzzles.size, game = null, allDone = puzzles.isNotEmpty(), xpAwarded = 0) }
             return
         }
         val puzzle = puzzles[index]
@@ -113,6 +127,8 @@ class WordLogicViewModel @Inject constructor(
     private fun finish(game: WordLogicGame) {
         viewModelScope.launch {
             games.store.clearState(KEY, game.puzzle.id)
+            progress = progress.with(game.puzzle.id)
+            games.store.setText(PROGRESS_KEY, progress.encode())
             val result = games.complete(game.puzzle.id, startedAt, game.hintsUsed, GameCategory.WORD_LOGIC, game.puzzle.difficulty.toString())
             // Same effect as the Next button, so the following Arcade stage gets a new puzzle.
             val served = _state.value.index
@@ -126,7 +142,8 @@ class WordLogicViewModel @Inject constructor(
 
     fun next() {
         viewModelScope.launch {
-            val index = _state.value.index + 1
+            val index = if (replay) _state.value.index + 1 else progress.nextUnsolved(ids, _state.value.index)
+            // The legacy position is still written so an older build reading it keeps working.
             games.store.setLevelIndex(KEY, index)
             open(index)
         }
@@ -134,10 +151,14 @@ class WordLogicViewModel @Inject constructor(
 
     fun playAgain() {
         viewModelScope.launch {
+            replay = true
             games.store.setLevelIndex(KEY, 0)
             open(0)
         }
     }
 
-    private companion object { const val KEY = "word_logic" }
+    private companion object {
+        const val KEY = "word_logic"
+        const val PROGRESS_KEY = "word_logic.progress.v2"
+    }
 }

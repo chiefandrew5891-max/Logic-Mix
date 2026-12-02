@@ -171,6 +171,7 @@
     <string name="cat_level">Рівень %1$d з %2$d</string>
     <string name="cat_play_again">Грати знову з рівня 1</string>
     <string name="cat_fallback_notice">Завдання вашою мовою ще не готові, тому показано англійські.</string>
+    <string name="wl_unavailable">Завдання словесної логіки вашою мовою поки недоступні.</string>
     <string name="wl_prompt_odd">Знайдіть зайве слово</string>
     <string name="wl_prompt_analogy">Продовжте аналогію</string>
     <string name="wl_prompt_pair">Знайдіть відповідну пару</string>

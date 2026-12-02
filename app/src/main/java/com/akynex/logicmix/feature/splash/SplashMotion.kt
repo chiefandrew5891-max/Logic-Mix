@@ -15,6 +15,12 @@ object SplashMotion {
     const val DURATION = 9.1f
     const val CUBE_END = DURATION
     const val FADE_LEN = 0.7f
+
+    /** The audio logo fades in from silence over this many seconds, matching the orbit accelerating. */
+    const val AUDIO_FADE_IN = 2.5f
+
+    /** Gain factor in [0, 1] of the audio logo at playhead [seconds]: smooth S-curve, exactly 0 at the start and 1 afterwards. */
+    fun audioFadeIn(seconds: Float): Float = smooth(seconds / AUDIO_FADE_IN)
     const val BLACK_HOLD = 0.25f
     const val REDUCED_DURATION = 1.2f
     const val FADE_IN_END = 0.5f
