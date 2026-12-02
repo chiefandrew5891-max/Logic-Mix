@@ -1,5 +1,7 @@
 package com.akynex.logicmix.domain.arcade
 
+import com.akynex.logicmix.domain.balance.BalanceConfig
+import com.akynex.logicmix.domain.balance.PuzzleSelectionEngine
 import com.akynex.logicmix.domain.content.GameCategory
 import kotlin.random.Random
 
@@ -75,7 +77,11 @@ data class StageAward(val base: Int, val difficultyBonus: Int, val noHintBonus: 
 enum class StageOutcome { NONE, SOLVED, SKIPPED }
 
 /** The stage the host screen must open. [seed] is stable for a given run and stage; [ordinal] counts earlier stages of this category in the run. */
-data class ArcadeStage(val category: GameCategory, val number: Int, val seed: Long, val ordinal: Int) {
+data class ArcadeStage(
+    val category: GameCategory, val number: Int, val seed: Long, val ordinal: Int,
+    /** Целевая сложность D1..D5 из независимой прогрессии Arcade (Stage 4P); 0 — не задана. */
+    val difficulty: Int = 0,
+) {
     val id: String get() = "arcade-$seed-$number"
 }
 
@@ -110,8 +116,15 @@ data class ArcadeRun(
     val perCategory: Map<GameCategory, Int> = emptyMap(),
 ) {
     val current: ArcadeStage
-        get() = ArcadeStage(queue.first(), stage, seed * 1_000_003L + stage, perCategory[queue.first()] ?: 0)
+        get() = ArcadeStage(queue.first(), stage, seed * 1_000_003L + stage, perCategory[queue.first()] ?: 0, stageDifficulty())
     val level: Int get() = ArcadeRules.levelOf(score)
+
+    /** Уровень прогрессии сложности: растёт с числом решённых заданий и не ограничен 99 (в отличие от Career). */
+    fun progressionLevel(startLevel: Int = 1): Int = BalanceConfig.arcadeLevel(solved, startLevel)
+
+    /** Детерминированная цель сложности текущего этапа: пересоздание экрана или восстановление её не меняют. */
+    fun stageDifficulty(startLevel: Int = 1, userShift: Int = 0): Int =
+        PuzzleSelectionEngine.targetDifficulty(progressionLevel(startLevel), userShift, Random(seed * 7919L + stage))
 }
 
 data class StageResult(
