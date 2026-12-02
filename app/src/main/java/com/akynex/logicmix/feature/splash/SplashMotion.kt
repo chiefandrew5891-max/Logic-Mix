@@ -8,17 +8,22 @@ import kotlin.math.sin
 object SplashMotion {
     /**
      * 0-4.2 s energy build-up (orbit at full speed from 3.5 s), 4.2-5.2 s logo reveal on the audio climax, then the
-     * logo is held with a residual glow and the last [FADE_LEN] s fade into the main menu.
+     * logo is held with a residual glow then it fades to black over [FADE_LEN] s and the black screen is held for [BLACK_HOLD] s;
+     * the home screen then fades in from black (see MainActivity).
      * [DURATION] is the minimum; the screen passes a longer `total` when the audio logo is longer.
      */
     const val DURATION = 9.1f
     const val CUBE_END = DURATION
-    const val FADE_LEN = 1.0f
+    const val FADE_LEN = 0.7f
+    const val BLACK_HOLD = 0.25f
     const val REDUCED_DURATION = 1.2f
     const val FADE_IN_END = 0.5f
     const val RAMP_END = 1.5f
-    const val HOLD_END = DURATION - FADE_LEN
-    const val FADE_OUT_START = DURATION - FADE_LEN
+    const val HOLD_END = DURATION - BLACK_HOLD - FADE_LEN
+    const val FADE_OUT_START = HOLD_END
+
+    /** Moment the fade to black begins; the screen is fully black from `fadeStart + FADE_LEN`. */
+    fun fadeStart(total: Float = DURATION): Float = total - BLACK_HOLD - FADE_LEN
 
     /** Pulse amplitude relative to the previous splash: one third (segments, their scale, core and cube breathing). */
     const val PULSE_AMPLITUDE = 1f / 3f
@@ -66,23 +71,23 @@ object SplashMotion {
     /** Overall opacity of the artwork: fades in over 0.5 s. */
     fun appear(t: Float): Float = smooth(t / FADE_IN_END)
 
-    /** Opacity of the whole overlay: 1 until `total - FADE_LEN`, then a smooth fade to 0 at `total`. */
+    /** Opacity of the artwork: 1 until [fadeStart], then a smooth fade to 0 (black screen) within [FADE_LEN]. */
     fun overlayAlpha(t: Float, total: Float = DURATION): Float =
-        1f - smooth((t - (total - FADE_LEN)) / FADE_LEN)
+        1f - smooth((t - fadeStart(total)) / FADE_LEN)
 
-    /** 0 -> 1 during 0.5-1.5 s, hold, back to 0 over the last [FADE_LEN] s. */
+    /** 0 -> 1 during 0.5-1.5 s, hold, back to 0 during the fade to black. */
     fun amplitude(t: Float, total: Float = DURATION): Float = when {
         t < FADE_IN_END -> 0f
         t < RAMP_END -> smooth((t - FADE_IN_END) / (RAMP_END - FADE_IN_END))
-        t < total - FADE_LEN -> 1f
-        else -> 1f - smooth((t - (total - FADE_LEN)) / FADE_LEN)
+        t < fadeStart(total) -> 1f
+        else -> 1f - smooth((t - fadeStart(total)) / FADE_LEN)
     }
 
     /** Soft residual energy glow behind the settled logo: rises after the reveal, breathes lightly, eases down. */
     fun afterglow(t: Float, total: Float = DURATION): Float {
         val start = LOGO_START + LOGO_DURATION
         val rise = smooth((t - start) / 0.6f)
-        val span = (total - FADE_LEN - start).coerceAtLeast(0.5f)
+        val span = (fadeStart(total) - start).coerceAtLeast(0.5f)
         val settle = 1f - 0.35f * smooth((t - start) / span)
         return rise * settle * (0.8f + 0.2f * pulse(t))
     }
@@ -126,8 +131,8 @@ object SplashMotion {
      */
     fun orbitEnergy(t: Float, total: Float = DURATION): Float {
         val settled = LOGO_START + LOGO_DURATION
-        val calm = 1f - 0.75f * smooth((t - settled) / (total - FADE_LEN - settled).coerceAtLeast(0.5f))
-        return smooth((t - ORBIT_START) / 0.4f) * calm * (1f - smooth((t - (total - FADE_LEN)) / FADE_LEN))
+        val calm = 1f - 0.75f * smooth((t - settled) / (fadeStart(total) - settled).coerceAtLeast(0.5f))
+        return smooth((t - ORBIT_START) / 0.4f) * calm * (1f - smooth((t - fadeStart(total)) / FADE_LEN))
     }
 
     /** Revolutions per second: eases quadratically from the start speed to the top speed and never decreases. */

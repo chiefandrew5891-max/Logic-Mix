@@ -98,8 +98,8 @@ fun AnimatedSplashScreen(audio: SplashAudio? = null, onFinished: () -> Unit) {
             // The timeline is read here, in the draw phase only, so no recomposition happens per frame.
             val t = progress.value * total
             val overlay = SplashMotion.overlayAlpha(t, total)
-            drawRect(SplashBase, alpha = overlay)
-            if (overlay <= 0f) return@Canvas
+            drawRect(SplashBase)
+            if (overlay <= 0f) { drawRect(Color.Black); return@Canvas } // the black hold before the home fade-in
             smoke.draw(this, if (reduced) 0f else t, SplashMotion.appear(t) * overlay)
             val motionT = if (reduced) 0f else t
             val alpha = SplashMotion.appear(t) * overlay
@@ -112,6 +112,7 @@ fun AnimatedSplashScreen(audio: SplashAudio? = null, onFinished: () -> Unit) {
                     drawLogo(if (reduced) 1f else SplashMotion.logoProgress(t), SplashMotion.logoPulse(motionT, total), logo, alpha)
                 }
             }
+            drawRect(Color.Black, alpha = 1f - overlay) // also takes the base colour to pure black
         }
     }
 }

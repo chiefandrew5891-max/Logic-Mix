@@ -8,6 +8,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -70,6 +76,12 @@ class MainActivity : AppCompatActivity() {
         if (!showSplashInitially) music.releaseAfterSplash()
         setContent {
             var showSplash by rememberSaveable { mutableStateOf(showSplashInitially) }
+            var revealHome by remember { mutableStateOf(false) }
+            var musicPending by remember { mutableStateOf(false) }
+            // Music starts [MUSIC_DELAY_MS] after the home screen is fully visible, then fades in (MusicController).
+            LaunchedEffect(musicPending) {
+                if (musicPending) { kotlinx.coroutines.delay(HOME_FADE_IN_MS + MUSIC_DELAY_MS); music.releaseAfterSplash() }
+            }
             val themeMode by settings.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
             val language by settings.language.collectAsState(initial = null)
             LaunchedEffect(language) { language?.let { LocaleApplier.apply(it) } }
@@ -81,8 +93,9 @@ class MainActivity : AppCompatActivity() {
                         com.akynex.logicmix.feature.levelup.LevelUpHost()
                         if (showSplash) {
                             BackHandler { }
-                            com.akynex.logicmix.feature.splash.AnimatedSplashScreen(splashAudio) { showSplash = false; music.releaseAfterSplash() }
+                            com.akynex.logicmix.feature.splash.AnimatedSplashScreen(splashAudio) { showSplash = false; revealHome = true; musicPending = true }
                         }
+                        if (revealHome) HomeReveal { revealHome = false }
                     }
                 }
             }
@@ -104,6 +117,29 @@ class MainActivity : AppCompatActivity() {
         super.onPause()
     }
 }
+
+/**
+ * Black screen over the home screen right after the splash; it fades out (0.85 s) so the home screen appears from
+ * black. Touches are blocked meanwhile.
+ */
+@Composable
+private fun HomeReveal(onDone: () -> Unit) {
+    val alpha = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(Unit) {
+        alpha.animateTo(0f, androidx.compose.animation.core.tween(HOME_FADE_IN_MS, easing = androidx.compose.animation.core.LinearEasing))
+        onDone()
+    }
+    androidx.compose.foundation.layout.Box(
+        androidx.compose.ui.Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) { detectTapGestures { } }
+            .graphicsLayer { this.alpha = alpha.value }
+            .background(androidx.compose.ui.graphics.Color.Black)
+    )
+}
+
+private const val HOME_FADE_IN_MS = 850
+private const val MUSIC_DELAY_MS = 1500L
 
 object Routes {
     const val HOME = "home"

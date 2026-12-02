@@ -84,7 +84,10 @@ class SplashMotionTest {
 
     @Test fun longerTimelineKeepsLogoVisibleUntilFinalFade() {
         val total = 11f
-        assertEquals(1f, SplashMotion.overlayAlpha(total - SplashMotion.FADE_LEN - 0.1f, total), 1e-6f)
+        assertEquals(1f, SplashMotion.overlayAlpha(SplashMotion.fadeStart(total) - 0.1f, total), 1e-6f)
+        // fully black before the end, then a short black hold
+        assertEquals(0f, SplashMotion.overlayAlpha(SplashMotion.fadeStart(total) + SplashMotion.FADE_LEN, total), 1e-6f)
+        assertEquals(SplashMotion.BLACK_HOLD, total - SplashMotion.fadeStart(total) - SplashMotion.FADE_LEN, 1e-6f)
         assertTrue(SplashMotion.orbitEnergy(7f, total) < SplashMotion.orbitEnergy(3f, total))
     }
 
