@@ -24,8 +24,8 @@
     <string name="mode_endless_subtitle">Gioca senza limiti</string>
     <string name="home_categories_title">Categorie di enigmi</string>
     <string name="category_matchstick">Fiammiferi</string>
-    <string name="category_number_sequence">Sequenze numeriche</string>
-    <string name="category_word_logic">Logica delle parole</string>
+    <string name="category_number_sequence">Logica numerica</string>
+    <string name="category_word_logic">Logica verbale</string>
     <string name="category_mini_crossword">Mini cruciverba</string>
     <string name="category_visual_logic">Logica visiva</string>
     <string name="coming_soon_title">In arrivo</string>
@@ -54,7 +54,6 @@
     <string name="settings_privacy">Informativa sulla privacy</string>
     <string name="settings_planned">In arrivo</string>
     <string name="volume_percent">%1$d%%</string>
-    <string name="game_title">Sequenze numeriche</string>
     <string name="game_task_info">Compito %1$d di %2$d · Difficoltà %3$d</string>
     <string name="game_find_next">Trova il numero successivo</string>
     <string name="game_answer_label">La tua risposta</string>
@@ -104,7 +103,7 @@
     <string name="style_category_hint">Seleziona la categoria con cui vuoi giocare per prima. Tutte le altre restano disponibili.</string>
     <string name="style_info_arcade_body">Lo stile Arcade è salvato. Quando la modalità mista sarà pronta, mescolerà rompicapi di tutte le categorie.</string>
     <string name="style_info_trainer_body">Le categorie di allenamento sono salvate. Quando la modalità mista sarà pronta, verrà creata da queste.</string>
-    <string name="style_info_play">Gioca a Sequenze numeriche</string>
+    <string name="style_info_play">Gioca: %1$s</string>
     <string name="style_info_home">Torna alla home</string>
     <string name="settings_section_game_style">Stile di gioco</string>
     <string name="settings_game_style_current">Stile attuale</string>
@@ -366,11 +365,8 @@
     <string name="leaderboards_title">Classifiche</string>
     <string name="lb_total_xp">Classifica mondiale: XP totale</string>
     <string name="lb_arcade">Arcade</string>
-    <string name="lb_number_logic">Logica numerica</string>
-    <string name="lb_visual_logic">Logica visiva</string>
     <string name="lb_mini_crossword">Mini cruciverba</string>
     <string name="lb_word_search">Fillword</string>
-    <string name="lb_word_logic">Logica delle parole</string>
     <string name="lb_sudoku">Sudoku</string>
     <string name="lb_matchstick">Fiammiferi</string>
     <string name="lb_orb_lines">Linee</string>

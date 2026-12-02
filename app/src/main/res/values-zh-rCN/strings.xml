@@ -24,8 +24,8 @@
     <string name="mode_endless_subtitle">无限畅玩</string>
     <string name="home_categories_title">谜题类别</string>
     <string name="category_matchstick">火柴</string>
-    <string name="category_number_sequence">数列</string>
-    <string name="category_word_logic">文字逻辑</string>
+    <string name="category_number_sequence">数字逻辑</string>
+    <string name="category_word_logic">语言逻辑</string>
     <string name="category_mini_crossword">迷你填字</string>
     <string name="category_visual_logic">视觉逻辑</string>
     <string name="coming_soon_title">即将推出</string>
@@ -54,7 +54,6 @@
     <string name="settings_privacy">隐私政策</string>
     <string name="settings_planned">即将推出</string>
     <string name="volume_percent">%1$d%%</string>
-    <string name="game_title">数列</string>
     <string name="game_task_info">第 %1$d 题，共 %2$d 题 · 难度 %3$d</string>
     <string name="game_find_next">找出下一个数</string>
     <string name="game_answer_label">你的答案</string>
@@ -104,7 +103,7 @@
     <string name="style_category_hint">选择你想先玩的分类。其他分类仍然可用。</string>
     <string name="style_info_arcade_body">已保存街机风格。混合模式准备好后，将混合所有分类的谜题。</string>
     <string name="style_info_trainer_body">已保存训练分类。混合模式准备好后，将由这些分类组成。</string>
-    <string name="style_info_play">玩数列</string>
+    <string name="style_info_play">玩：%1$s</string>
     <string name="style_info_home">返回主页</string>
     <string name="settings_section_game_style">游戏风格</string>
     <string name="settings_game_style_current">当前风格</string>
@@ -364,11 +363,8 @@
     <string name="leaderboards_title">排行榜</string>
     <string name="lb_total_xp">世界排名：总经验值</string>
     <string name="lb_arcade">街机</string>
-    <string name="lb_number_logic">数字逻辑</string>
-    <string name="lb_visual_logic">视觉逻辑</string>
     <string name="lb_mini_crossword">迷你填字</string>
     <string name="lb_word_search">填词</string>
-    <string name="lb_word_logic">文字逻辑</string>
     <string name="lb_sudoku">数独</string>
     <string name="lb_matchstick">火柴</string>
     <string name="lb_orb_lines">连线</string>

@@ -24,10 +24,10 @@
     <string name="mode_endless_subtitle">Play without limits</string>
     <string name="home_categories_title">Puzzle categories</string>
     <string name="category_matchstick">Matchsticks</string>
-    <string name="category_number_sequence">Number sequences</string>
-    <string name="category_word_logic">Word logic</string>
+    <string name="category_number_sequence">Number Logic</string>
+    <string name="category_word_logic">Word Logic</string>
     <string name="category_mini_crossword">Mini crosswords</string>
-    <string name="category_visual_logic">Visual logic</string>
+    <string name="category_visual_logic">Visual Logic</string>
     <string name="coming_soon_title">Coming soon</string>
     <string name="coming_soon_body">This mode will be available in an upcoming update.</string>
     <string name="settings_section_audio">Sound and music</string>
@@ -54,7 +54,6 @@
     <string name="settings_privacy">Privacy policy</string>
     <string name="settings_planned">Coming later</string>
     <string name="volume_percent">%1$d%%</string>
-    <string name="game_title">Number sequences</string>
     <string name="game_task_info">Task %1$d of %2$d · Difficulty %3$d</string>
     <string name="game_find_next">Find the next number</string>
     <string name="game_answer_label">Your answer</string>
@@ -104,7 +103,7 @@
     <string name="style_category_hint">Select the category you want to play first. All other categories stay available.</string>
     <string name="style_info_arcade_body">Arcade style is saved. It will mix puzzles from all categories once the mixed mode is ready.</string>
     <string name="style_info_trainer_body">Your training categories are saved. The mix will be built from them once the mixed mode is ready.</string>
-    <string name="style_info_play">Play Number sequences</string>
+    <string name="style_info_play">Play %1$s</string>
     <string name="style_info_home">Back to home</string>
     <string name="settings_section_game_style">Game style</string>
     <string name="settings_game_style_current">Current style</string>
@@ -365,11 +364,8 @@
     <string name="leaderboards_title">Leaderboards</string>
     <string name="lb_total_xp">World ranking: total XP</string>
     <string name="lb_arcade">Arcade</string>
-    <string name="lb_number_logic">Number Logic</string>
-    <string name="lb_visual_logic">Visual Logic</string>
     <string name="lb_mini_crossword">Mini Crossword</string>
     <string name="lb_word_search">Fillwords</string>
-    <string name="lb_word_logic">Word Logic</string>
     <string name="lb_sudoku">Sudoku</string>
     <string name="lb_matchstick">Matchsticks</string>
     <string name="lb_orb_lines">Lines</string>

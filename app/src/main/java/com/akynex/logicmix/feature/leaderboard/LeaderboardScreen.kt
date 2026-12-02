@@ -56,11 +56,11 @@ import kotlinx.coroutines.launch
 fun LeaderboardKey.titleRes(): Int = when (this) {
     LeaderboardKey.TOTAL_XP -> R.string.lb_total_xp
     LeaderboardKey.ARCADE -> R.string.lb_arcade
-    LeaderboardKey.NUMBER_LOGIC -> R.string.lb_number_logic
-    LeaderboardKey.VISUAL_LOGIC -> R.string.lb_visual_logic
+    LeaderboardKey.NUMBER_LOGIC -> R.string.category_number_sequence
+    LeaderboardKey.VISUAL_LOGIC -> R.string.category_visual_logic
     LeaderboardKey.MINI_CROSSWORD -> R.string.lb_mini_crossword
     LeaderboardKey.WORD_SEARCH -> R.string.lb_word_search
-    LeaderboardKey.WORD_LOGIC -> R.string.lb_word_logic
+    LeaderboardKey.WORD_LOGIC -> R.string.category_word_logic
     LeaderboardKey.SUDOKU -> R.string.lb_sudoku
     LeaderboardKey.MATCHSTICK -> R.string.lb_matchstick
     LeaderboardKey.ORB_LINES -> R.string.lb_orb_lines

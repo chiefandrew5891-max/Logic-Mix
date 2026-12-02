@@ -191,7 +191,7 @@ fun GameScreen(
 private fun Header(state: GameUiState, onBack: () -> Unit, onRestart: () -> Unit) {
     val difficulty = state.puzzle?.difficulty ?: state.mech?.entry?.difficulty
     GameHeader(
-        title = stringResource(state.mech?.let { mechTitle(it.entry.mechanic) } ?: R.string.game_title),
+        title = stringResource(state.mech?.let { mechTitle(it.entry.mechanic) } ?: R.string.category_number_sequence),
         onBack = onBack,
         subtitle = difficulty?.let { stringResource(R.string.game_task_info, state.number, state.total, it) },
     )

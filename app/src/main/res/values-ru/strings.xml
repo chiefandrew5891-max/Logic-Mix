@@ -24,8 +24,8 @@
     <string name="mode_endless_subtitle">Играй без ограничений</string>
     <string name="home_categories_title">Категории головоломок</string>
     <string name="category_matchstick">Спички</string>
-    <string name="category_number_sequence">Числовые последовательности</string>
-    <string name="category_word_logic">Логика слов</string>
+    <string name="category_number_sequence">Числовая логика</string>
+    <string name="category_word_logic">Словесная логика</string>
     <string name="category_mini_crossword">Мини-кроссворды</string>
     <string name="category_visual_logic">Визуальная логика</string>
     <string name="coming_soon_title">Скоро</string>
@@ -54,7 +54,6 @@
     <string name="settings_privacy">Политика конфиденциальности</string>
     <string name="settings_planned">Появится позже</string>
     <string name="volume_percent">%1$d%%</string>
-    <string name="game_title">Числовые последовательности</string>
     <string name="game_task_info">Задача %1$d из %2$d · Сложность %3$d</string>
     <string name="game_find_next">Найдите следующее число</string>
     <string name="game_answer_label">Ваш ответ</string>
@@ -104,7 +103,7 @@
     <string name="style_category_hint">Отметьте категорию, с которой хотите играть. Остальные категории остаются доступными.</string>
     <string name="style_info_arcade_body">Стиль «Аркада» сохранён. Когда смешанный режим будет готов, в нём появятся головоломки из всех категорий.</string>
     <string name="style_info_trainer_body">Категории для тренировки сохранены. Когда смешанный режим будет готов, он будет собран из них.</string>
-    <string name="style_info_play">Играть: Числовые последовательности</string>
+    <string name="style_info_play">Играть: %1$s</string>
     <string name="style_info_home">На главный экран</string>
     <string name="settings_section_game_style">Стиль игры</string>
     <string name="settings_game_style_current">Текущий стиль</string>
@@ -367,11 +366,8 @@
     <string name="leaderboards_title">Рейтинг игроков</string>
     <string name="lb_total_xp">Мировой рейтинг: общий XP</string>
     <string name="lb_arcade">Аркада</string>
-    <string name="lb_number_logic">Числовая логика</string>
-    <string name="lb_visual_logic">Визуальная логика</string>
     <string name="lb_mini_crossword">Мини-кроссворд</string>
     <string name="lb_word_search">Филворды</string>
-    <string name="lb_word_logic">Словесная логика</string>
     <string name="lb_sudoku">Судоку</string>
     <string name="lb_matchstick">Спички</string>
     <string name="lb_orb_lines">Линии</string>

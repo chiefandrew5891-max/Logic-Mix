@@ -24,7 +24,7 @@
     <string name="mode_endless_subtitle">Spiele ohne Limit</string>
     <string name="home_categories_title">Rätselkategorien</string>
     <string name="category_matchstick">Streichhölzer</string>
-    <string name="category_number_sequence">Zahlenfolgen</string>
+    <string name="category_number_sequence">Zahlenlogik</string>
     <string name="category_word_logic">Wortlogik</string>
     <string name="category_mini_crossword">Mini-Kreuzworträtsel</string>
     <string name="category_visual_logic">Visuelle Logik</string>
@@ -54,7 +54,6 @@
     <string name="settings_privacy">Datenschutzerklärung</string>
     <string name="settings_planned">Kommt später</string>
     <string name="volume_percent">%1$d %%</string>
-    <string name="game_title">Zahlenfolgen</string>
     <string name="game_task_info">Aufgabe %1$d von %2$d · Schwierigkeit %3$d</string>
     <string name="game_find_next">Finde die nächste Zahl</string>
     <string name="game_answer_label">Deine Antwort</string>
@@ -104,7 +103,7 @@
     <string name="style_category_hint">Wähle die Kategorie, mit der du zuerst spielen möchtest. Alle anderen bleiben verfügbar.</string>
     <string name="style_info_arcade_body">Der Arcade-Stil ist gespeichert. Sobald der gemischte Modus fertig ist, mischt er Rätsel aus allen Kategorien.</string>
     <string name="style_info_trainer_body">Deine Trainingskategorien sind gespeichert. Sobald der gemischte Modus fertig ist, wird er daraus zusammengestellt.</string>
-    <string name="style_info_play">Zahlenfolgen spielen</string>
+    <string name="style_info_play">%1$s spielen</string>
     <string name="style_info_home">Zurück zum Start</string>
     <string name="settings_section_game_style">Spielstil</string>
     <string name="settings_game_style_current">Aktueller Stil</string>
@@ -365,11 +364,8 @@
     <string name="leaderboards_title">Bestenlisten</string>
     <string name="lb_total_xp">Weltrangliste: Gesamt-XP</string>
     <string name="lb_arcade">Arcade</string>
-    <string name="lb_number_logic">Zahlenlogik</string>
-    <string name="lb_visual_logic">Visuelle Logik</string>
     <string name="lb_mini_crossword">Mini-Kreuzworträtsel</string>
     <string name="lb_word_search">Füllwörter</string>
-    <string name="lb_word_logic">Wortlogik</string>
     <string name="lb_sudoku">Sudoku</string>
     <string name="lb_matchstick">Streichhölzer</string>
     <string name="lb_orb_lines">Linien</string>

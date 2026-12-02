@@ -24,8 +24,8 @@
     <string name="mode_endless_subtitle">Грай без обмежень</string>
     <string name="home_categories_title">Категорії головоломок</string>
     <string name="category_matchstick">Сірники</string>
-    <string name="category_number_sequence">Числові послідовності</string>
-    <string name="category_word_logic">Логіка слів</string>
+    <string name="category_number_sequence">Числова логіка</string>
+    <string name="category_word_logic">Словесна логіка</string>
     <string name="category_mini_crossword">Міні-кросворди</string>
     <string name="category_visual_logic">Візуальна логіка</string>
     <string name="coming_soon_title">Незабаром</string>
@@ -54,7 +54,6 @@
     <string name="settings_privacy">Політика конфіденційності</string>
     <string name="settings_planned">З’явиться пізніше</string>
     <string name="volume_percent">%1$d%%</string>
-    <string name="game_title">Числові послідовності</string>
     <string name="game_task_info">Завдання %1$d з %2$d · Складність %3$d</string>
     <string name="game_find_next">Знайдіть наступне число</string>
     <string name="game_answer_label">Ваша відповідь</string>
@@ -104,7 +103,7 @@
     <string name="style_category_hint">Позначте категорію, з якої хочете почати. Інші категорії залишаються доступними.</string>
     <string name="style_info_arcade_body">Стиль «Аркада» збережено. Коли змішаний режим буде готовий, у ньому з’являться головоломки з усіх категорій.</string>
     <string name="style_info_trainer_body">Категорії для тренування збережено. Коли змішаний режим буде готовий, його буде зібрано з них.</string>
-    <string name="style_info_play">Грати: Числові послідовності</string>
+    <string name="style_info_play">Грати: %1$s</string>
     <string name="style_info_home">На головний екран</string>
     <string name="settings_section_game_style">Стиль гри</string>
     <string name="settings_game_style_current">Поточний стиль</string>
@@ -367,11 +366,8 @@
     <string name="leaderboards_title">Рейтинг гравців</string>
     <string name="lb_total_xp">Світовий рейтинг: загальний XP</string>
     <string name="lb_arcade">Аркада</string>
-    <string name="lb_number_logic">Числова логіка</string>
-    <string name="lb_visual_logic">Візуальна логіка</string>
     <string name="lb_mini_crossword">Міні-кросворд</string>
     <string name="lb_word_search">Філворди</string>
-    <string name="lb_word_logic">Словесна логіка</string>
     <string name="lb_sudoku">Судоку</string>
     <string name="lb_matchstick">Сірники</string>
     <string name="lb_orb_lines">Лінії</string>

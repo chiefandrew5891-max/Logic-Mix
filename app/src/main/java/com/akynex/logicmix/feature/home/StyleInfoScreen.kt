@@ -57,7 +57,7 @@ fun StyleInfoScreen(style: GameStyle, onHome: () -> Unit, onPlayAvailable: () ->
                 stringResource(R.string.coming_soon_body), style = LogicMixTokens.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
             )
-            Button(onPlayAvailable, Modifier.fillMaxWidth()) { Text(stringResource(R.string.style_info_play)) }
+            Button(onPlayAvailable, Modifier.fillMaxWidth()) { Text(stringResource(R.string.style_info_play, stringResource(R.string.category_number_sequence))) }
             OutlinedButton(onHome, Modifier.fillMaxWidth()) { Text(stringResource(R.string.style_info_home)) }
             BrandFooter()
         }
