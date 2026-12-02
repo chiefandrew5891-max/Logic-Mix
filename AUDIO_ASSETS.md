@@ -20,10 +20,9 @@ the numeric order of the names; the playlist then loops.
 change or looping. `SplashAudio` plays it once per cold start, started together with the splash animation, and follows
 the effects switch and effects volume. The splash lasts `max(9.1 s, file length + 0.3 s)` = 9.11 s. Timeline: orbit
 accelerates 0.5-3.5 s; the audio climax is at about 4.2 s, so the logo reveal starts at `SplashMotion.LOGO_START` = 4.2 s
-(reveal 1 s); the logo is then fully visible with a residual glow until the audio file has actually ended
-(ExoPlayer `STATE_ENDED`, with a 2 s safety timeout) plus a 0.3 s pause, then a 0.9 s fade to black
-and a 0.25 s black hold (minimum total 9.35 s; longer when the audio is longer, so the sound is never cut). The home screen then fades in from black over 0.85 s (`MainActivity.HomeReveal`).
-The logo audio fades in from silence: volume is 0 at start and rises along a smooth (smootherstep) curve to the user's effects level over the first 2.5 s (`SplashMotion.audioFadeIn`, applied by `SplashAudio.fadeStep` from the player position, so it is pause-safe). The file, its duration and speed are unchanged.
+(reveal 1 s); the logo is then fully visible with a residual glow until 0.9 s before the audio file's end, then a 0.9 s fade to black ending with the file
+(ExoPlayer `STATE_ENDED` is awaited, 2 s safety timeout) and a 0.25 s black hold (minimum total 9.35 s; longer when the audio is longer, so the sound is never cut). The home screen then fades in from black over 0.85 s (`MainActivity.HomeReveal`).
+The logo audio fades in from silence: volume is 0 at start and rises along a smooth (smootherstep) curve to the user's effects level over the first 5 s, holds the level, then falls smoothly to exactly 0 over the last 2 s of the file (`SplashMotion.audioEnvelope`, applied by `SplashAudio.fadeStep` from the player position, so it is pause-safe). The 0.9 s fade to black is timed to end with the file, so the screen is fully black at volume 0. The file, its duration and speed are unchanged.
 Background music starts 1 s after the home screen is fully visible and fades in over 0.7 s. If the file is missing the splash is silent (Logcat tag `SplashAudio`).
 
 ## Music per category

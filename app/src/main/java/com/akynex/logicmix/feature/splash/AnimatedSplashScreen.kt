@@ -44,7 +44,6 @@ import kotlin.math.min
 
 private val Gold = Color(0xFFFFC94A)
 private val GoldHot = Color(0xFFFFF1B8)
-private const val AUDIO_TAIL_MARGIN = 0.3f // hold after the last sound before the fade to black
 private const val AUDIO_END_TIMEOUT_MS = 2000L // safety net so a lost end event can never freeze the splash
 private const val LAYER = 1024f
 private const val CUBE_SIZE = 560f // cube side inside the 1024 px layer, the reference for segment travel
@@ -78,17 +77,18 @@ fun AnimatedSplashScreen(audio: SplashAudio? = null, onFinished: () -> Unit) {
     LaunchedEffect(Unit) {
         // Sound is prepared first, then sound and animation start together; reduced motion stays silent.
         val seconds = if (reduced) null else audio?.prepare()
-        // The picture adapts to the sound: the fade to black starts AUDIO_TAIL_MARGIN after the audio ends, never before.
+        // The picture adapts to the sound: the fade to black is timed to end together with the audio fade-out (volume 0 at black).
         val minFade = SplashMotion.fadeStart(if (reduced) SplashMotion.REDUCED_DURATION else SplashMotion.DURATION)
-        val fadeAt = if (seconds != null) max(minFade, seconds + AUDIO_TAIL_MARGIN) else minFade
+        val fadeAt = if (seconds != null) max(minFade, seconds - SplashMotion.FADE_LEN) else minFade
         total = fadeAt + SplashMotion.FADE_LEN + SplashMotion.BLACK_HOLD
         audio?.play()
-        val fade = if (seconds != null) launch { while (audio?.fadeStep() == true) delay(30) } else null
+        val volume = if (seconds != null) launch { while (audio?.fadeStep() == true) delay(30) } else null
         progress.animateTo(fadeAt / total, tween((fadeAt * 1000).toInt(), easing = LinearEasing))
-        // Real completion event; if the sound is still going (late start, stall) the picture holds, then keeps the margin.
-        if (audio?.awaitEnd(AUDIO_END_TIMEOUT_MS) == true) delay((AUDIO_TAIL_MARGIN * 1000).toLong())
-        progress.animateTo(1f, tween(((SplashMotion.FADE_LEN + SplashMotion.BLACK_HOLD) * 1000).toInt(), easing = LinearEasing))
-        fade?.cancel()
+        progress.animateTo((fadeAt + SplashMotion.FADE_LEN) / total, tween((SplashMotion.FADE_LEN * 1000).toInt(), easing = LinearEasing))
+        // Real completion event; normally already fired, otherwise (late start, stall) the screen stays black until the sound ends.
+        audio?.awaitEnd(AUDIO_END_TIMEOUT_MS)
+        volume?.cancel()
+        progress.animateTo(1f, tween((SplashMotion.BLACK_HOLD * 1000).toInt(), easing = LinearEasing))
         finished()
     }
     DisposableEffect(audio) {

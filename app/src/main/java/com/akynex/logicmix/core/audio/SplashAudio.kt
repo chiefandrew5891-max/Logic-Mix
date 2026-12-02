@@ -35,6 +35,7 @@ class SplashAudio @Inject constructor(
     private var used = false
     private var volume = 0f
     @Volatile private var ended = false
+    private var durationSec = 0f
 
     /** Length of the sound in seconds once it is ready to start, or null when nothing will play. */
     suspend fun prepare(): Float? {
@@ -77,7 +78,8 @@ class SplashAudio @Inject constructor(
             override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) ended = true }
             override fun onPlayerError(error: PlaybackException) { ended = true }
         })
-        return ms / 1000f
+        durationSec = ms / 1000f
+        return durationSec
     }
 
     /**
@@ -92,12 +94,12 @@ class SplashAudio @Inject constructor(
 
     fun play() { player?.play() }
 
-    /** Sets the fade-in volume for the current playhead (0 -> user level over the first 2.5 s); false once it is finished. */
+    /** Applies the volume envelope (5 s fade-in, 2 s fade-out ending at 0 with the file) at the playhead; false once the sound is over. */
     fun fadeStep(): Boolean {
         val exo = player ?: return false
         val seconds = exo.currentPosition / 1000f
-        exo.volume = volume * SplashMotion.audioFadeIn(seconds)
-        return seconds < SplashMotion.AUDIO_FADE_IN
+        exo.volume = if (ended) 0f else volume * SplashMotion.audioEnvelope(seconds, durationSec)
+        return !ended
     }
     fun pause() { player?.pause() }
 

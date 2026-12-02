@@ -75,6 +75,18 @@ class SplashMotionTest {
         assertTrue(SplashMotion.LOGO_START + SplashMotion.LOGO_DURATION + 0.5f <= SplashMotion.FADE_OUT_START)
     }
 
+    @Test fun audioEnvelopeIsFiveSecondFadeInFullLevelAndTwoSecondFadeOutToZero() {
+        val d = 9f
+        assertEquals(0f, SplashMotion.audioEnvelope(0f, d), 0f)
+        assertEquals(1f, SplashMotion.audioEnvelope(5f, d), 1e-6f)
+        assertEquals(1f, SplashMotion.audioEnvelope(d - 2f, d), 1e-6f)
+        assertEquals(0.5f, SplashMotion.audioEnvelope(d - 1f, d), 1e-6f)
+        assertEquals(0f, SplashMotion.audioEnvelope(d, d), 0f)
+        assertEquals(0f, SplashMotion.audioEnvelope(d + 1f, d), 0f)
+        var prev = 1f
+        for (i in 0..200) { val g = SplashMotion.audioEnvelope(d - 2f + i / 100f, d); assertTrue(g <= prev + 1e-6f); prev = g }
+    }
+
     @Test fun audioFadeInStartsSilentRisesSmoothlyAndEndsAtFullLevel() {
         assertEquals(0f, SplashMotion.audioFadeIn(0f), 0f)
         assertEquals(1f, SplashMotion.audioFadeIn(SplashMotion.AUDIO_FADE_IN), 1e-6f)
