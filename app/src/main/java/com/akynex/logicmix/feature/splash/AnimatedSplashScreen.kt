@@ -9,7 +9,16 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.ProcessLifecycleOwner
+import com.akynex.logicmix.core.audio.SplashAudio
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -35,6 +44,7 @@ import kotlin.math.min
 
 private val Gold = Color(0xFFFFC94A)
 private val GoldHot = Color(0xFFFFF1B8)
+private const val AUDIO_TAIL_MARGIN = 0.3f // the picture outlasts the sound slightly, so it never ends abruptly
 private const val LAYER = 1024f
 private const val CUBE_SIZE = 560f // cube side inside the 1024 px layer, the reference for segment travel
 
@@ -44,12 +54,13 @@ private const val CUBE_SIZE = 560f // cube side inside the 1024 px layer, the re
  * The overlay sits over an already composed home screen, which is therefore ready when the splash fades out.
  */
 @Composable
-fun AnimatedSplashScreen(onFinished: () -> Unit) {
+fun AnimatedSplashScreen(audio: SplashAudio? = null, onFinished: () -> Unit) {
     val context = LocalContext.current
     val reduced = remember {
         Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }
-    val total = if (reduced) SplashMotion.REDUCED_DURATION else SplashMotion.DURATION
+    // Longer than the minimum only when the audio logo is longer; set once, before the first frame is drawn.
+    var total by remember { mutableFloatStateOf(if (reduced) SplashMotion.REDUCED_DURATION else SplashMotion.DURATION) }
     val finished by rememberUpdatedState(onFinished)
 
     val core = ImageBitmap.imageResource(R.drawable.splash_cube_core)
@@ -64,8 +75,22 @@ fun AnimatedSplashScreen(onFinished: () -> Unit) {
     val smoke = remember { SplashSmokeBrushes() }
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
+        // Sound is prepared first, then sound and animation start together; reduced motion stays silent.
+        val seconds = if (reduced) null else audio?.prepare()
+        if (seconds != null) total = max(SplashMotion.DURATION, seconds + AUDIO_TAIL_MARGIN)
+        audio?.play()
+        val tail = if (seconds != null) launch { while (true) { audio?.applyTailFade(); delay(40) } } else null
         progress.animateTo(1f, tween((total * 1000).toInt(), easing = LinearEasing))
+        tail?.cancel()
         finished()
+    }
+    DisposableEffect(audio) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) audio?.pause()
+            if (event == Lifecycle.Event.ON_START && progress.value > 0f && progress.value < 1f) audio?.play()
+        }
+        ProcessLifecycleOwner.get().lifecycle.addObserver(observer)
+        onDispose { ProcessLifecycleOwner.get().lifecycle.removeObserver(observer); audio?.release() }
     }
 
     Box(
@@ -86,8 +111,9 @@ fun AnimatedSplashScreen(onFinished: () -> Unit) {
             val k = side / LAYER
             translate((size.width - side) / 2f, (size.height - side) / 2f) {
                 scale(k, k, pivot = Offset.Zero) {
-                    drawScene(motionT, alpha, core, top, left, right, bottom, orbitBack, orbitFront)
-                    drawLogo(if (reduced) 1f else SplashMotion.logoProgress(t), SplashMotion.logoPulse(motionT), logo, alpha)
+                    drawScene(motionT, total, alpha, core, top, left, right, bottom, orbitBack, orbitFront)
+                    if (!reduced) drawAfterglow(motionT, total, alpha)
+                    drawLogo(if (reduced) 1f else SplashMotion.logoProgress(t), SplashMotion.logoPulse(motionT, total), logo, alpha)
                 }
             }
         }
@@ -101,15 +127,15 @@ private fun DrawScope.layer(img: ImageBitmap, alpha: Float, dx: Float = 0f, dy: 
 }
 
 private fun DrawScope.drawScene(
-    t: Float, alpha: Float,
+    t: Float, total: Float, alpha: Float,
     core: ImageBitmap, top: ImageBitmap, left: ImageBitmap, right: ImageBitmap, bottom: ImageBitmap,
     orbitBack: ImageBitmap, orbitFront: ImageBitmap,
 ) {
     val c = Offset(LAYER / 2f, LAYER / 2f)
-    val energy = SplashMotion.orbitEnergy(t)
-    val glow = SplashMotion.coreGlow(t)
+    val energy = SplashMotion.orbitEnergy(t, total)
+    val glow = SplashMotion.coreGlow(t, total)
 
-    val s = SplashMotion.breathScale(t)
+    val s = SplashMotion.breathScale(t, total)
     scale(s, s, pivot = c) {
         run {
             // Soft halo behind the cube; breathes with the core.
@@ -123,7 +149,7 @@ private fun DrawScope.drawScene(
             layer(orbitBack, alpha)
             drawOrbitPulses(t, energy, alpha, front = false)
 
-            val cs = SplashMotion.coreScale(t)
+            val cs = SplashMotion.coreScale(t, total)
             scale(cs, cs, pivot = c) { layer(core, alpha) }
             if (glow > 0f) {
                 drawCircle(
@@ -136,9 +162,9 @@ private fun DrawScope.drawScene(
             }
 
             fun seg(img: ImageBitmap, seg: SplashMotion.Segment) {
-                val d = SplashMotion.spread(seg, t) * SplashMotion.amplitudeFor(seg) * SplashMotion.PULSE_AMPLITUDE * CUBE_SIZE
+                val d = SplashMotion.spread(seg, t, total) * SplashMotion.amplitudeFor(seg) * SplashMotion.PULSE_AMPLITUDE * CUBE_SIZE
                 val len = max(0.001f, kotlin.math.sqrt(seg.dx * seg.dx + seg.dy * seg.dy))
-                val z = SplashMotion.segmentScale(seg, t)
+                val z = SplashMotion.segmentScale(seg, t, total)
                 scale(z, z, pivot = c) { layer(img, alpha, seg.dx / len * d, seg.dy / len * d) }
             }
             seg(bottom, SplashMotion.Segment.Bottom)
@@ -150,6 +176,20 @@ private fun DrawScope.drawScene(
             drawOrbitPulses(t, energy, alpha, front = true)
         }
     }
+}
+
+/** Soft golden-violet halo behind the settled logo; breathes slightly and eases down, never hides the logo. */
+private fun DrawScope.drawAfterglow(t: Float, total: Float, alpha: Float) {
+    val g = SplashMotion.afterglow(t, total) * alpha
+    if (g <= 0f) return
+    val c = Offset(LAYER / 2f, LAYER / 2f)
+    drawCircle(
+        Brush.radialGradient(
+            listOf(Color(0xFFFFE08A).copy(alpha = 0.20f * g), Color(0xFF5B3BFF).copy(alpha = 0.14f * g), Color.Transparent),
+            center = c, radius = 470f,
+        ),
+        radius = 470f, center = c, blendMode = BlendMode.Plus,
+    )
 }
 
 private const val LOGO_WIDTH = 780f // layer units; the height follows the image proportions

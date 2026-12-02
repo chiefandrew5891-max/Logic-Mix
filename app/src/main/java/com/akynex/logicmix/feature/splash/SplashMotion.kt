@@ -6,14 +6,19 @@ import kotlin.math.sin
 
 /** Pure timeline math of the startup splash (no Android types), so it can be unit-tested. All times are seconds. */
 object SplashMotion {
-    /** 0-3.5 s energy build-up, 3.5-4.5 s logo reveal, 4.5-6 s final composition and fade. */
-    const val CUBE_END = 6.0f
-    const val DURATION = 6.0f
+    /**
+     * 0-3.5 s energy build-up, 3.5-4.5 s logo reveal, then the logo is held with a residual glow
+     * (about 2 s longer than the previous 6 s splash) and the last [FADE_LEN] s fade into the main menu.
+     * [DURATION] is the minimum; the screen passes a longer `total` when the audio logo is longer.
+     */
+    const val DURATION = 8.0f
+    const val CUBE_END = DURATION
+    const val FADE_LEN = 1.0f
     const val REDUCED_DURATION = 1.2f
     const val FADE_IN_END = 0.5f
     const val RAMP_END = 1.5f
-    const val HOLD_END = 5.5f
-    const val FADE_OUT_START = 5.5f
+    const val HOLD_END = DURATION - FADE_LEN
+    const val FADE_OUT_START = DURATION - FADE_LEN
 
     /** Pulse amplitude relative to the previous splash: one third (segments, their scale, core and cube breathing). */
     const val PULSE_AMPLITUDE = 1f / 3f
@@ -61,24 +66,33 @@ object SplashMotion {
     /** Overall opacity of the artwork: fades in over 0.5 s. */
     fun appear(t: Float): Float = smooth(t / FADE_IN_END)
 
-    /** Opacity of the whole overlay: 1 until [FADE_OUT_START], then fades to 0 at [DURATION]. */
+    /** Opacity of the whole overlay: 1 until `total - FADE_LEN`, then a smooth fade to 0 at `total`. */
     fun overlayAlpha(t: Float, total: Float = DURATION): Float =
-        1f - smooth((t - (total - (DURATION - FADE_OUT_START))) / (DURATION - FADE_OUT_START))
+        1f - smooth((t - (total - FADE_LEN)) / FADE_LEN)
 
-    /** 0 -> 1 during 0.5-1.5 s, hold until 5.5 s, back to 0 at 6.0 s. */
-    fun amplitude(t: Float): Float = when {
+    /** 0 -> 1 during 0.5-1.5 s, hold, back to 0 over the last [FADE_LEN] s. */
+    fun amplitude(t: Float, total: Float = DURATION): Float = when {
         t < FADE_IN_END -> 0f
         t < RAMP_END -> smooth((t - FADE_IN_END) / (RAMP_END - FADE_IN_END))
-        t < HOLD_END -> 1f
-        else -> 1f - smooth((t - HOLD_END) / (CUBE_END - HOLD_END))
+        t < total - FADE_LEN -> 1f
+        else -> 1f - smooth((t - (total - FADE_LEN)) / FADE_LEN)
+    }
+
+    /** Soft residual energy glow behind the settled logo: rises after the reveal, breathes lightly, eases down. */
+    fun afterglow(t: Float, total: Float = DURATION): Float {
+        val start = LOGO_START + LOGO_DURATION
+        val rise = smooth((t - start) / 0.6f)
+        val span = (total - FADE_LEN - start).coerceAtLeast(0.5f)
+        val settle = 1f - 0.35f * smooth((t - start) / span)
+        return rise * settle * (0.8f + 0.2f * pulse(t))
     }
 
     /** Signed travel factor in [0, 1] of a segment (breathes apart and back, never past its own amplitude). */
-    fun spread(segment: Segment, t: Float): Float {
+    fun spread(segment: Segment, t: Float, total: Float = DURATION): Float {
         if (segment == Segment.Core) return 0f
         val local = t - segment.delay
         val wave = 0.5f + 0.5f * sin(2.0 * PI * (local * 0.9f) + segment.phase - PI / 2).toFloat()
-        return amplitude(t) * wave
+        return amplitude(t, total) * wave
     }
 
     /** Travel in fractions of the cube size for a segment; magnitude between MIN and MAX at full spread. */
@@ -89,25 +103,32 @@ object SplashMotion {
     }
 
     /** Size pulse of a segment about the cube centre (no rotation); the per-segment delay keeps them out of phase. */
-    fun segmentScale(segment: Segment, t: Float): Float = 1f + 0.03f * PULSE_AMPLITUDE * spread(segment, t)
+    fun segmentScale(segment: Segment, t: Float, total: Float = DURATION): Float = 1f + 0.03f * PULSE_AMPLITUDE * spread(segment, t, total)
 
-    fun coreScale(t: Float): Float = 1f + 0.035f * PULSE_AMPLITUDE * amplitude(t) * (0.5f + 0.5f * sin(2.0 * PI * t * 1.6).toFloat())
-    fun coreGlow(t: Float): Float = amplitude(t) * (0.5f + 0.5f * sin(2.0 * PI * t * 1.6 - PI / 2).toFloat())
+    fun coreScale(t: Float, total: Float = DURATION): Float = 1f + 0.035f * PULSE_AMPLITUDE * amplitude(t, total) * (0.5f + 0.5f * sin(2.0 * PI * t * 1.6).toFloat())
+    fun coreGlow(t: Float, total: Float = DURATION): Float = amplitude(t, total) * (0.5f + 0.5f * sin(2.0 * PI * t * 1.6 - PI / 2).toFloat())
     /** The single shared pulse in [-1, 1] driving the cube breathing and the logo size, so the two are always in sync. */
     fun pulse(t: Float): Float = sin(2.0 * PI * t * 0.8).toFloat()
-    fun breathScale(t: Float): Float = 1f + 0.015f * PULSE_AMPLITUDE * amplitude(t) * pulse(t)
+    fun breathScale(t: Float, total: Float = DURATION): Float = 1f + 0.015f * PULSE_AMPLITUDE * amplitude(t, total) * pulse(t)
 
     /** Logo size factor (+-2.5%) from the shared [pulse]; blended in once the logo has settled at 4.5 s. */
-    fun logoPulse(t: Float): Float =
-        1f + 0.025f * amplitude(t) * smooth((t - (LOGO_START + LOGO_DURATION)) / 0.3f) * pulse(t)
+    fun logoPulse(t: Float, total: Float = DURATION): Float =
+        1f + 0.025f * amplitude(t, total) * smooth((t - (LOGO_START + LOGO_DURATION)) / 0.3f) * pulse(t)
 
     const val ORBIT_START = 0.5f
     const val ORBIT_FULL = 3.5f
     const val ORBIT_START_SPEED = 0.2f // revolutions per second at ORBIT_START
     const val ORBIT_TOP_SPEED = 3.0f // revolutions per second from ORBIT_FULL on
 
-    /** Energy-pulse strength: ramps in from 0.5 s, off again with the final fade. */
-    fun orbitEnergy(t: Float): Float = smooth((t - ORBIT_START) / 0.4f) * (1f - smooth((t - FADE_OUT_START) / (DURATION - FADE_OUT_START)))
+    /**
+     * Energy-pulse strength: ramps in from 0.5 s; after the logo has settled the surrounding particles gradually
+     * die down to a quarter, and they are gone with the final fade.
+     */
+    fun orbitEnergy(t: Float, total: Float = DURATION): Float {
+        val settled = LOGO_START + LOGO_DURATION
+        val calm = 1f - 0.75f * smooth((t - settled) / (total - FADE_LEN - settled).coerceAtLeast(0.5f))
+        return smooth((t - ORBIT_START) / 0.4f) * calm * (1f - smooth((t - (total - FADE_LEN)) / FADE_LEN))
+    }
 
     /** Revolutions per second: eases quadratically from the start speed to the top speed and never decreases. */
     fun orbitSpeed(t: Float): Float {

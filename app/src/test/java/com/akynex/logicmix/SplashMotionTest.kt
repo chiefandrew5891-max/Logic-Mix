@@ -75,6 +75,19 @@ class SplashMotionTest {
         assertTrue(SplashMotion.LOGO_START + SplashMotion.LOGO_DURATION + 0.5f <= SplashMotion.FADE_OUT_START)
     }
 
+    @Test fun afterglowAppearsAfterLogoAndFadesWithTheOverlay() {
+        assertEquals(0f, SplashMotion.afterglow(SplashMotion.LOGO_START), 1e-6f)
+        assertTrue(SplashMotion.afterglow(6f) > 0f)
+        assertEquals(0f, SplashMotion.overlayAlpha(10f, 10f), 1e-6f)
+        assertEquals(1f, SplashMotion.overlayAlpha(9f - 0.01f, 10f), 1e-2f)
+    }
+
+    @Test fun longerTimelineKeepsLogoVisibleUntilFinalFade() {
+        val total = 11f
+        assertEquals(1f, SplashMotion.overlayAlpha(total - SplashMotion.FADE_LEN - 0.1f, total), 1e-6f)
+        assertTrue(SplashMotion.orbitEnergy(7f, total) < SplashMotion.orbitEnergy(3f, total))
+    }
+
     @Test fun pulseAmplitudeIsOneThirdOfTheOriginal() {
         val t = 3.0f
         val a = SplashMotion.amplitude(t)

@@ -14,6 +14,15 @@ automatically, in numeric order. Gaps are fine. For a name outside this pattern,
 Original (Suno) file names are NOT picked up: rename the files to `music_01.m4a`, `music_02.m4a`, ... Order of play is
 the numeric order of the names; the playlist then loops.
 
+## Startup audio logo
+
+Put the splash sound at `app/src/main/res/raw/splash_logo.m4a` (any extension; the resource name is `splash_logo`).
+`SplashAudio` plays it once per cold start, together with the splash animation (orbit start = sound start). It follows
+the effects switch and effects volume. The splash lasts `max(8 s, file length + 0.3 s)`, so the sound is never cut;
+the last 250 ms are faded out. Background music starts only after the splash. Without the file the splash is silent
+(Logcat tag `SplashAudio`). Timeline: orbit accelerates 0.5-3.5 s, logo reveal 3.5-4.5 s (`SplashMotion.LOGO_START`),
+then glow hold and a 1 s fade into the menu. Place the sound's climax at 3.5 s, or change `LOGO_START`.
+
 ## Music per category
 
 `MusicPlaylist.categoryTracks` maps a category to raw resource names. Matchsticks: `matchstick_music01.m4a`,

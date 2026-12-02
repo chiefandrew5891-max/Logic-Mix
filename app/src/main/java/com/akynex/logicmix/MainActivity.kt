@@ -61,6 +61,7 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var games: com.akynex.logicmix.core.games.GamesCoordinator
     @Inject lateinit var music: com.akynex.logicmix.core.audio.MusicController
     @Inject lateinit var review: com.akynex.logicmix.core.review.ReviewCoordinator
+    @Inject lateinit var splashAudio: com.akynex.logicmix.core.audio.SplashAudio
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,7 +81,7 @@ class MainActivity : AppCompatActivity() {
                         com.akynex.logicmix.feature.levelup.LevelUpHost()
                         if (showSplash) {
                             BackHandler { }
-                            com.akynex.logicmix.feature.splash.AnimatedSplashScreen { showSplash = false; music.releaseAfterSplash() }
+                            com.akynex.logicmix.feature.splash.AnimatedSplashScreen(splashAudio) { showSplash = false; music.releaseAfterSplash() }
                         }
                     }
                 }
