@@ -548,4 +548,11 @@
     <string name="nm_mz_state_even">Наступна клітинка: парна</string>
     <string name="nm_mz_state_odd">Наступна клітинка: непарна</string>
     <string name="nm_mz_state_value">Значення: %1$d / %2$d</string>
+    <string name="settings_app_background">Фон застосунку</string>
+    <string name="bg_classic">Classic Wave</string>
+    <string name="bg_emerald">Emerald Wave</string>
+    <string name="bg_violet">Violet Wave</string>
+    <string name="bg_golden">Golden Wave</string>
+    <string name="bg_hexagon">Hexagon</string>
+    <string name="bg_crystal">Crystal Geometry</string>
 </resources>

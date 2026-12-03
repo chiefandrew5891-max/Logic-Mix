@@ -235,8 +235,7 @@ private fun PlayerCard(state: HomeUiState, games: com.akynex.logicmix.core.games
                 }
                 Text(
                     text = stringResource(R.string.home_level, state.level),
-                    style = LogicMixTokens.typography.titleLarge, color = colors.gold, maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    style = LogicMixTokens.typography.titleLarge, color = colors.gold,
                 )
                 PremiumProgressBar(
                     state.xpFraction, Modifier.fillMaxWidth(),
@@ -254,8 +253,7 @@ private fun PlayerCard(state: HomeUiState, games: com.akynex.logicmix.core.games
                 Text(text = state.streak.toString(), style = LogicMixTokens.typography.titleLarge, color = colors.gold)
                 Text(
                     text = stringResource(R.string.home_streak), style = LogicMixTokens.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 )
             }
         }

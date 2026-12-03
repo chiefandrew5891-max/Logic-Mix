@@ -55,6 +55,10 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
     suspend fun setVibrationEnabled(enabled: Boolean) { store.edit { it[VIBRATION_ENABLED] = enabled } }
 
     val themeMode: Flow<ThemeMode> = store.data.map { ThemeMode.fromStored(it[THEME_MODE]) }
+    /** Отсутствующий ключ (существующие установки) = Classic Wave. */
+    val appBackground: Flow<com.akynex.logicmix.core.designsystem.AppBackground> =
+        store.data.map { com.akynex.logicmix.core.designsystem.AppBackground.fromStored(it[APP_BACKGROUND]) }
+    suspend fun setAppBackground(bg: com.akynex.logicmix.core.designsystem.AppBackground) { store.edit { it[APP_BACKGROUND] = bg.storedValue } }
     val language: Flow<AppLanguage> = store.data.map { AppLanguage.fromStored(it[LANGUAGE]) }
 
     suspend fun setThemeMode(mode: ThemeMode) {
@@ -103,5 +107,6 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         val VIBRATION_ENABLED = booleanPreferencesKey("vibration_enabled")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val LANGUAGE = stringPreferencesKey("language")
+        val APP_BACKGROUND = stringPreferencesKey("app_background")
     }
 }

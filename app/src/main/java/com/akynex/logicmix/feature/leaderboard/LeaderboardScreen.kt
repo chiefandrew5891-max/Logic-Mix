@@ -177,7 +177,7 @@ private fun BoardDetails(key: LeaderboardKey, ui: BoardUi, onOpen: () -> Unit, o
                 ui.top.orEmpty().forEach { e ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS)) {
                         Text(e.rank, color = colors.gold, modifier = Modifier.widthIn(min = 32.dp), style = LogicMixTokens.typography.bodyLarge)
-                        Text(e.name, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f), maxLines = 1, style = LogicMixTokens.typography.bodyLarge)
+                        Text(e.name, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f), style = LogicMixTokens.typography.bodyLarge)
                         Text(e.score, color = MaterialTheme.colorScheme.onSurfaceVariant, style = LogicMixTokens.typography.bodyLarge)
                     }
                 }

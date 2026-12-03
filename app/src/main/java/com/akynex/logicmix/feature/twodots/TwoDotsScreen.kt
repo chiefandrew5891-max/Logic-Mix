@@ -106,7 +106,7 @@ private fun Note(text: String) {
 @Composable
 private fun Stat(modifier: Modifier, label: String, value: String, gain: String?, icon: @Composable () -> Unit) {
     Column(modifier) {
-        Text(label, style = LogicMixTokens.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f), maxLines = 1)
+        Text(label, style = LogicMixTokens.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             icon()
             Text(value, style = LogicMixTokens.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)

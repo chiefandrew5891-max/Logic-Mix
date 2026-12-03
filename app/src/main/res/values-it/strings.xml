@@ -544,4 +544,11 @@
     <string name="nm_mz_state_even">Prossima casella: pari</string>
     <string name="nm_mz_state_odd">Prossima casella: dispari</string>
     <string name="nm_mz_state_value">Valore: %1$d / %2$d</string>
+    <string name="settings_app_background">Sfondo dell\'app</string>
+    <string name="bg_classic">Classic Wave</string>
+    <string name="bg_emerald">Emerald Wave</string>
+    <string name="bg_violet">Violet Wave</string>
+    <string name="bg_golden">Golden Wave</string>
+    <string name="bg_hexagon">Hexagon</string>
+    <string name="bg_crystal">Crystal Geometry</string>
 </resources>

@@ -120,7 +120,7 @@ fun WordSearchScreen(
                 }
                 else -> {
                     var path by remember(level.id) { mutableStateOf(emptyList<Cell>()) }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             stringResource(R.string.ws_words_progress, state.mainFound.size, level.mainWords.size),
                             style = LogicMixTokens.typography.titleMedium,

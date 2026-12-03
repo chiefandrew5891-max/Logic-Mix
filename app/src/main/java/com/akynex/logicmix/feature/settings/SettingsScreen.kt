@@ -37,6 +37,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -104,6 +105,8 @@ fun SettingsScreen(
         onEffectsVolume = viewModel::setEffectsVolume,
         onVibration = viewModel::setVibrationEnabled,
         onTheme = viewModel::setThemeMode,
+        appBackground = viewModel.appBackground.collectAsState(initial = com.akynex.logicmix.core.designsystem.AppBackground.CLASSIC).value,
+        onAppBackground = viewModel::setAppBackground,
         onLanguage = viewModel::setLanguage,
         gameStyle = gameStyle,
         onArcade = viewModel::selectArcade,
@@ -125,6 +128,8 @@ internal fun SettingsContent(
     onEffectsVolume: (Float) -> Unit,
     onVibration: (Boolean) -> Unit,
     onTheme: (ThemeMode) -> Unit,
+    appBackground: com.akynex.logicmix.core.designsystem.AppBackground = com.akynex.logicmix.core.designsystem.AppBackground.CLASSIC,
+    onAppBackground: (com.akynex.logicmix.core.designsystem.AppBackground) -> Unit = {},
     onLanguage: (AppLanguage) -> Unit,
     gameStyle: GameStylePrefs = GameStylePrefs(),
     onArcade: () -> Unit = {},
@@ -180,6 +185,10 @@ internal fun SettingsContent(
                     ThemeTile(R.drawable.ic_theme_light, R.string.theme_light, theme == ThemeMode.LIGHT, { onTheme(ThemeMode.LIGHT) }, Modifier.weight(1f))
                     ThemeTile(R.drawable.ic_theme_dark, R.string.theme_dark, theme == ThemeMode.DARK, { onTheme(ThemeMode.DARK) }, Modifier.weight(1f))
                 }
+            }
+
+            Section(stringResource(R.string.settings_app_background)) {
+                BackgroundGrid(appBackground, onAppBackground)
             }
 
             Section(stringResource(R.string.settings_section_privacy)) {
@@ -471,5 +480,70 @@ private fun InfoRow(title: String, status: String?, onClick: (() -> Unit)? = nul
         LogicMixIcon(R.drawable.ic_info, MaterialTheme.colorScheme.secondary)
         Text(title, style = LogicMixTokens.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
         if (status != null) Text(status, style = LogicMixTokens.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+private val backgroundNames = mapOf(
+    com.akynex.logicmix.core.designsystem.AppBackground.CLASSIC to R.string.bg_classic,
+    com.akynex.logicmix.core.designsystem.AppBackground.EMERALD_WAVE to R.string.bg_emerald,
+    com.akynex.logicmix.core.designsystem.AppBackground.VIOLET_WAVE to R.string.bg_violet,
+    com.akynex.logicmix.core.designsystem.AppBackground.GOLDEN_WAVE to R.string.bg_golden,
+    com.akynex.logicmix.core.designsystem.AppBackground.HEXAGON to R.string.bg_hexagon,
+    com.akynex.logicmix.core.designsystem.AppBackground.CRYSTAL to R.string.bg_crystal,
+)
+
+/** Сетка 2×3 миниатюр; миниатюры рисуются тем же программным механизмом, что и полноэкранный фон. */
+@Composable
+private fun BackgroundGrid(selected: com.akynex.logicmix.core.designsystem.AppBackground, onSelect: (com.akynex.logicmix.core.designsystem.AppBackground) -> Unit) {
+    val all = com.akynex.logicmix.core.designsystem.AppBackground.entries
+    Column(verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS)) {
+        all.chunked(2).forEach { rowItems ->
+            Row(horizontalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS)) {
+                rowItems.forEach { bg -> BackgroundTile(bg, bg == selected, { onSelect(bg) }, Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BackgroundTile(bg: com.akynex.logicmix.core.designsystem.AppBackground, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val colors = LogicMixTokens.colors
+    val shape = LogicMixTokens.radii.medium
+    val name = stringResource(backgroundNames.getValue(bg))
+    val neon = InteractiveTokens.neon(colors.isDark)
+    Column(
+        modifier
+            .semantics { this.selected = selected }
+            .clip(shape)
+            .border(BorderStroke(2.dp, if (selected) neon else colors.cardBorder), shape)
+            .clickable(role = Role.RadioButton, onClick = onClick),
+    ) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1.6f)) {
+            if (bg == com.akynex.logicmix.core.designsystem.AppBackground.CLASSIC) {
+                androidx.compose.foundation.Image(
+                    androidx.compose.ui.res.painterResource(if (colors.isDark) R.drawable.premium_background_dark else R.drawable.premium_background_light),
+                    null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                )
+            } else {
+                com.akynex.logicmix.core.designsystem.ProgrammaticBackground(bg, colors.isDark, Modifier.fillMaxSize())
+            }
+            if (selected) {
+                Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(neon.copy(alpha = 0.28f), androidx.compose.ui.graphics.Color.Transparent))))
+                androidx.compose.foundation.Canvas(Modifier.align(Alignment.TopEnd).padding(6.dp).size(20.dp)) {
+                    drawCircle(neon)
+                    val tick = androidx.compose.ui.graphics.Path().apply {
+                        moveTo(size.width * 0.26f, size.height * 0.52f)
+                        lineTo(size.width * 0.44f, size.height * 0.70f)
+                        lineTo(size.width * 0.76f, size.height * 0.32f)
+                    }
+                    drawPath(tick, androidx.compose.ui.graphics.Color.White, style = androidx.compose.ui.graphics.drawscope.Stroke(width = size.width * 0.12f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                }
+            }
+        }
+        Text(
+            name, style = LogicMixTokens.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp),
+        )
     }
 }

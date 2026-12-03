@@ -68,6 +68,11 @@ fun Modifier.backdropVerticalScroll(resetKey: Any? = null): Modifier {
  */
 @Composable
 fun LogicMixBackdrop(modifier: Modifier = Modifier, scroll: BackdropScroll? = null) {
+    val chosen = LocalAppBackground.current
+    if (chosen != AppBackground.CLASSIC) {
+        ProgrammaticBackground(chosen, LogicMixTokens.colors.isDark, modifier)
+        return
+    }
     val resId = if (LogicMixTokens.colors.isDark) R.drawable.premium_background_dark else R.drawable.premium_background_light
     val bitmap = BackdropBitmapCache.get(LocalContext.current.resources, resId)
     Image(

@@ -32,6 +32,8 @@ class SettingsViewModel @Inject constructor(
     val audio = repository.audio
     val themeMode = repository.themeMode
     val language = repository.language
+    val appBackground = repository.appBackground
+    fun setAppBackground(b: com.akynex.logicmix.core.designsystem.AppBackground) = launch { sfx.play(Sfx.BUTTON_TAP); repository.setAppBackground(b) }
     val gameStyle = repository.gameStyle
 
     private fun launch(block: suspend () -> Unit) { viewModelScope.launch { block() } }

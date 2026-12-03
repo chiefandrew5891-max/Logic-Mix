@@ -135,8 +135,8 @@ private fun ArcadePanel(run: ArcadeRun, onSkip: () -> Unit, onExit: () -> Unit, 
 @Composable
 private fun Stat(modifier: Modifier, label: String, value: String) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, style = LogicMixTokens.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-        Text(value, style = LogicMixTokens.typography.titleMedium, color = LogicMixTokens.colors.gold, maxLines = 1)
+        Text(label, style = LogicMixTokens.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Text(value, style = LogicMixTokens.typography.titleMedium, color = LogicMixTokens.colors.gold)
     }
 }
 

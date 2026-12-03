@@ -85,7 +85,9 @@ class MainActivity : AppCompatActivity() {
             val themeMode by settings.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
             val language by settings.language.collectAsState(initial = null)
             LaunchedEffect(language) { language?.let { LocaleApplier.apply(it) } }
+            val appBackground by settings.appBackground.collectAsState(initial = com.akynex.logicmix.core.designsystem.AppBackground.CLASSIC)
             LogicMixTheme(themeMode) {
+              CompositionLocalProvider(com.akynex.logicmix.core.designsystem.LocalAppBackground provides appBackground) {
                 val gameStyle by settings.gameStyle.collectAsState(initial = null)
                 CompositionLocalProvider(LocalUiFeedback provides sfx) {
                     androidx.compose.foundation.layout.Box {
@@ -98,6 +100,7 @@ class MainActivity : AppCompatActivity() {
                         if (revealHome) HomeReveal { revealHome = false }
                     }
                 }
+              }
             }
         }
         // After setContent: the consent form needs the window's content container to exist.
