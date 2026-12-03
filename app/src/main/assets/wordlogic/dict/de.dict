@@ -1,0 +1,555 @@
+#logicmix-dict	1
+#lang	de
+#version	catalog-1
+#source	akynex-original	ORIGINAL	catalog-1
+abend	3				
+adler	2		vögel		
+ahorn	2		bäume		
+akkordeon	2		instrumente		
+allein	3				
+aller	3				
+alles	3				
+als	3				
+alt	1				
+am	3				
+ameise	2				
+an	3				
+andere	3				
+andern	3				
+anfang	3				
+apfel	2		obst		
+aprikose	2		obst		
+arbeit	3				
+arzt	2		berufe		
+auch	3				
+auf	3				
+auge	2				
+augen	3				
+aus	3				
+auto	2		fahrzeuge		
+axt	2		werkzeug		
+bad	2		zimmer		
+bahn	1				
+bald	1				
+ball	1				
+banane	2		obst		
+band	1				
+bank	1				
+base	1				
+bauch	2		körper		
+bauer	2		berufe		
+baum	1				
+bein	1				
+beine	3				
+beißen	3				
+bellen	3				
+besser	3				
+besten	3				
+bett	1		möbel		
+biene	2				
+bier	1				
+birke	2		bäume		
+birne	2		obst		
+blatt	2				
+blau	1		farben		
+blei	2		metalle		
+bleistift	2				
+blume	2				
+blut	1				
+bohrer	2		werkzeug		
+bonbon	2		süßes		
+boot	1		fahrzeuge		
+braun	2		farben		
+brei	3				
+brett	1				
+bringt	3				
+bronze	2		metalle		
+brot	1				
+brücke	2				
+buch	1				
+buche	2		bäume		
+bund	1				
+burg	2				
+bus	2		fahrzeuge		
+bäcker	2		berufe		
+bär	2		tiere		
+büro	2		zimmer		
+cello	2		instrumente		
+dach	2				
+dachboden	2		zimmer		
+dank	1				
+dann	1				
+das	3				
+dein	1				
+dem	3				
+den	3				
+denkt	3				
+der	3				
+des	3				
+die	3				
+diebe	3				
+doktor	3				
+dornen	3				
+dose	1				
+drachen	2				
+dreieck	2		formen		
+durch	3				
+ehrlich	3				
+ehrt	3				
+ei	2				
+eiche	2		bäume		
+eile	3				
+ein	3				
+eine	3				
+einem	3				
+eis	2		süßes		
+eisen	2		metalle		
+ellbogen	2		körper		
+ende	3				
+ente	2		vögel		
+erbaut	3				
+erbse	2		gemüse		
+erde	2		planeten		
+ersten	3				
+es	3				
+esche	2		bäume		
+esszimmer	2		zimmer		
+eule	2		vögel		
+faden	2				
+fahne	2				
+fahrer	2		berufe		
+fahrrad	2		fahrzeuge		
+fall	1				
+fast	1				
+fein	1				
+fell	1				
+fenster	2				
+fern	3				
+fett	1				
+feuer	2				
+findet	3				
+finger	2		körper		
+fisch	1				
+flasche	2				
+fleiß	3				
+flugzeug	2		fahrzeuge		
+flur	2		zimmer		
+flöte	2		instrumente		
+flügel	2				
+forte	1				
+freunde	3				
+frosch	2				
+frost	2		wetter		
+frühling	2		jahreszeiten		
+fuchs	2		tiere		
+fund	1				
+fuß	2		körper		
+fällt	3				
+gabel	2		geschirr		
+gans	2		vögel		
+garage	2		zimmer		
+geduld	3				
+geige	2		instrumente		
+gelb	2		farben		
+geld	3				
+gelee	2		süßes		
+gelegenheit	3				
+gern	3				
+gesellt	3				
+gewinnt	3				
+gewissen	3				
+gewitter	2		wetter		
+gibt	3				
+gitarre	2		instrumente		
+gleich	3				
+glocke	2				
+glänzt	3				
+glück	3				
+glückes	3				
+gold	1		metalle		
+gott	3				
+grau	1		farben		
+grube	3				
+gräbt	3				
+grün	2		farben		
+gurke	2		gemüse		
+gut	3				
+gute	3				
+guten	3				
+gutes	3				
+gürtel	2				
+haar	1				
+haben	3				
+hagel	2		wetter		
+hall	1				
+halm	1				
+hals	2		körper		
+halt	1				
+hammer	2		werkzeug		
+hand	1		körper		
+handschuh	2		kleidung		
+harfe	2		instrumente		
+hart	1				
+harte	1				
+hase	1		tiere		
+hat	3				
+haus	1				
+heil	1				
+heim	1				
+heiß	3				
+hell	1				
+hemd	2		kleidung		
+heraus	3				
+herbst	2		jahreszeiten		
+herd	1				
+herz	1				
+hier	1				
+hinein	3				
+hineinruft	3				
+hitze	2		wetter		
+hobel	2		werkzeug		
+hocker	2		möbel		
+honig	2		süßes		
+hose	1				
+huhn	2				
+hund	1		tiere		
+hunde	3				
+hut	2		kleidung		
+hält	3				
+hügel	2				
+im	3				
+in	3				
+ist	3				
+jacke	2		kleidung		
+jeder	3				
+jupiter	2		planeten		
+kahn	1				
+kalt	1				
+kamm	2				
+karotte	2		gemüse		
+karte	1				
+kartoffel	2		gemüse		
+katze	2		tiere		
+kegel	2		formen		
+keim	1				
+kein	1				
+keine	3				
+keks	2		süßes		
+keller	2		zimmer		
+kerze	1				
+kessel	2		geschirr		
+kette	1				
+kiefer	2		bäume		
+kind	1				
+kirsche	2		obst		
+klavier	2		instrumente		
+kleid	2		kleidung		
+kleinvieh	3				
+klug	3				
+klügere	3				
+knie	2		körper		
+knochen	2				
+kohl	2		gemüse		
+kommode	2		möbel		
+kommt	3				
+kopf	1		körper		
+kraft	3				
+krebs	2				
+kreis	2		formen		
+krone	2				
+krähe	2		vögel		
+kuchen	2		süßes		
+kugel	2		formen		
+kuh	2		tiere		
+kupfer	2		metalle		
+kurze	3				
+köche	3				
+küche	2		zimmer		
+lacht	3				
+lage	1				
+lampe	2				
+land	1				
+last	1				
+lastwagen	2		fahrzeuge		
+laus	1				
+leben	3				
+lehrer	2		berufe		
+leim	1				
+leiter	2				
+lenkt	3				
+letzten	3				
+liebe	3				
+liebt	3				
+liegt	3				
+lila	2		farben		
+linie	2				
+list	1				
+loben	3				
+lose	1				
+lust	1				
+länder	3				
+längsten	3				
+lässt	3				
+löffel	2		geschirr		
+löwe	2		tiere		
+lügen	3				
+macht	3				
+maler	2		berufe		
+man	3				
+mann	1				
+mantel	2		kleidung		
+mars	2		planeten		
+mast	1				
+mauer	2				
+maus	1				
+mausen	3				
+meer	2				
+mein	1				
+meister	3				
+meißel	2		werkzeug		
+melone	2		obst		
+mensch	3				
+merkur	2		planeten		
+messer	2		geschirr		
+miene	2				
+milch	2				
+mine	2				
+mist	1				
+mit	3				
+mond	2				
+morgen	3				
+morgenstund	3				
+motorrad	2		fahrzeuge		
+mund	1				
+muschel	2				
+muss	3				
+münze	2				
+nach	3				
+nachtigall	2		vögel		
+nadel	2				
+nagel	2				
+nase	1				
+nebel	2		wetter		
+neckt	3				
+neptun	2		planeten		
+nest	2				
+nett	1				
+netz	2				
+nicht	3				
+nichts	3				
+nickel	2		metalle		
+not	1				
+nur	3				
+nuss	2				
+ohne	3				
+ohr	2				
+orange	2		farben;obst		
+orgel	2		instrumente		
+ort	1				
+ost	1				
+oval	2		formen		
+paar	1				
+papagei	2		vögel		
+pappel	2		bäume		
+paprika	2		gemüse		
+perle	2				
+pfanne	2		geschirr		
+pfennig	3				
+pferd	2		tiere		
+pfirsich	2		obst		
+pflaume	2		obst		
+pfleger	2		berufe		
+pilot	2		berufe		
+pinsel	2				
+preis	3				
+puppe	2				
+quadrat	2		formen		
+rad	2				
+radieschen	2		gemüse		
+rampe	2				
+rand	1				
+rank	1				
+rastet	3				
+rat	3				
+raum	1				
+raus	1				
+reden	3				
+regal	2		möbel		
+regen	2		wetter		
+reim	1				
+rein	1				
+reise	3				
+riese	2				
+rind	1				
+ring	2				
+rinne	2				
+rock	2		kleidung		
+rom	3				
+rosa	2		farben		
+rose	1				
+rosen	3				
+rostet	3				
+rot	1		farben		
+ruhe	3				
+ruhekissen	3				
+rund	1				
+rübe	2		gemüse		
+rücken	2		körper		
+sage	1				
+salz	1				
+samen	2				
+sand	1				
+sanftes	3				
+saturn	2		planeten		
+schaden	3				
+schaf	2		tiere		
+schal	2		kleidung		
+schallt	3				
+schiff	2		fahrzeuge		
+schlafzimmer	2		zimmer		
+schlüssel	2		werkzeug		
+schmied	3				
+schmieden	3				
+schnee	2		wetter		
+schokolade	2		süßes		
+schrank	2		möbel		
+schraubenzieher	2		werkzeug		
+schuh	2		kleidung		
+schulter	2		körper		
+schwalbe	2		vögel		
+schwan	2		vögel		
+schwanz	2				
+schwarz	2		farben		
+schweigen	3				
+schwein	2		tiere		
+schwer	3				
+schüssel	2		geschirr		
+see	2				
+seil	2				
+sein	1				
+seines	3				
+selbst	3				
+selten	3				
+sessel	2		möbel		
+sich	3				
+silber	2		metalle		
+sind	3				
+sinn	3				
+sitten	3				
+so	3				
+socke	2		kleidung		
+sofa	2		möbel		
+solange	3				
+soll	3				
+sommer	2		jahreszeiten		
+sonne	1				
+sorte	1				
+spaten	2		werkzeug		
+spatz	2		vögel		
+spiegel	2				
+spinne	2				
+stahl	2		metalle		
+stamm	3				
+stein	2				
+stern	2				
+stift	2				
+stille	3				
+straße	2				
+straßenbahn	2		fahrzeuge		
+stuhl	2		möbel		
+sucht	3				
+säge	2		werkzeug		
+sänger	2		berufe		
+süß	3				
+tag	3				
+tage	1				
+tal	1				
+talers	3				
+tank	1				
+tart	1				
+tasche	2				
+tasse	2		geschirr		
+taube	3				
+teil	1				
+teller	2		geschirr		
+tief	3				
+tier	1				
+tiger	2		tiere		
+tisch	1		möbel		
+tomate	2		gemüse		
+tonne	1				
+topf	1		geschirr		
+torte	1		süßes		
+tot	1				
+traube	2		obst		
+trommel	2		instrumente		
+trompete	2		instrumente		
+tuch	1				
+turm	2				
+tür	2				
+uhr	2				
+ulme	2		bäume		
+und	3				
+unglück	3				
+uranus	2		planeten		
+vase	1				
+venus	2		planeten		
+verderben	3				
+viel	3				
+viele	3				
+vom	3				
+von	3				
+vor	3				
+wagen	2				
+wagt	3				
+wal	2				
+wald	1				
+wall	1				
+wand	1				
+warte	1				
+was	3				
+wasser	3				
+weg	3				
+weide	2		bäume		
+weil	1				
+weile	3				
+wein	1				
+weit	1				
+weiß	2		farben		
+welle	2				
+wer	3				
+werden	3				
+wert	1				
+wie	3				
+wiese	2				
+wille	3				
+wind	1		wetter		
+winter	2		jahreszeiten		
+wird	3				
+wissen	3				
+wo	3				
+wolf	1		tiere		
+wolke	2		wetter		
+wort	1				
+wurde	3				
+wurst	3				
+währt	3				
+würfel	2		formen		
+zahn	1				
+zange	2		werkzeug		
+zart	1				
+zeder	2		bäume		
+zehn	1				
+zeit	1				
+zelt	2				
+ziege	2		tiere		
+zink	2		metalle		
+zinn	2		metalle		
+zitrone	2		obst		
+zopf	1				
+zug	2		fahrzeuge		
+zuletzt	3				
+zwei	3				
+zwiebel	2		gemüse		
+zylinder	2		formen		
+übung	3				

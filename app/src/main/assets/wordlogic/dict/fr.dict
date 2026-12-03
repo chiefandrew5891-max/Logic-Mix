@@ -1,0 +1,526 @@
+#logicmix-dict	1
+#lang	fr
+#version	catalog-1
+#source	akynex-original	ORIGINAL	catalog-1
+a	3				
+abeille	2				
+aboie	3				
+aboient	3				
+abricot	2		fruits		
+accompagné	3				
+accordéon	2		instruments		
+acier	2		métaux		
+acquis	3				
+aigle	2		oiseaux		
+aiguille	2				
+aile	2				
+aime	3				
+amis	3				
+après	3				
+araignée	2				
+arbre	2				
+argent	2		métaux		
+armoire	2		meubles		
+assiette	2		vaisselle		
+attendre	3				
+audacieux	3				
+automne	2		saisons		
+autres	3				
+aux	3				
+avare	3				
+avion	2		véhicules		
+bac	1				
+bague	2				
+bain	1				
+baleine	2				
+ballon	2				
+banane	2		fruits		
+bateau	1		véhicules		
+beau	1				
+bec	1				
+bien	3				
+bille	1				
+biscuit	2		douceurs		
+blanc	2		couleurs		
+bleu	2		couleurs		
+boeuf	3				
+bol	2		vaisselle		
+bon	1				
+bonbon	2		douceurs		
+bonjour	3				
+bonne	3				
+bonnes	3				
+bons	3				
+bouche	2				
+boulanger	2		métiers		
+boule	2				
+bouleau	2		arbres		
+bouteille	2				
+bronze	2		métaux		
+brouillard	2		météo		
+bureau	2		pièces		
+bus	2		véhicules		
+cable	1				
+cachés	3				
+camion	2		véhicules		
+canapé	2		meubles		
+canard	2		oiseaux		
+caravane	3				
+carotte	2		légumes		
+carré	2		formes		
+carte	2				
+casserole	2		vaisselle		
+cave	2		pièces		
+ceinture	2				
+cent	1				
+cercle	2		formes		
+cerf	2				
+cerise	2		fruits		
+chacun	3				
+chaise	2		meubles		
+chaleur	2		météo		
+chambre	2		pièces		
+chance	3				
+chandelle	3				
+change	3				
+chanteur	2		métiers		
+chapeau	1		vêtements		
+chaque	3				
+chat	1		animaux		
+chats	3				
+chaud	1				
+chauffeur	2		métiers		
+chaussette	2		vêtements		
+chaussure	2		vêtements		
+chaussés	3				
+chemins	3				
+chemise	2		vêtements		
+chers	3				
+cheval	2		animaux		
+chien	2		animaux		
+chiens	3				
+chocolat	2		douceurs		
+chose	3				
+chou	2		légumes		
+château	2				
+châtie	3				
+chèvre	2		animaux		
+chêne	2		arbres		
+ciseau	2		outils		
+citron	2		fruits		
+cloche	2				
+clou	2				
+clé	2		outils		
+cochon	2		animaux		
+coeur	1				
+colline	2				
+comme	3				
+commode	2		meubles		
+comptes	3				
+concombre	2		légumes		
+connaît	3				
+conseil	3				
+contentement	3				
+coquille	2				
+cor	1				
+corbeau	2		oiseaux		
+corde	2				
+cordonniers	3				
+cou	2		corps		
+coude	2		corps		
+coule	2				
+couloir	2		pièces		
+coup	1				
+courir	3				
+couronne	2				
+couteau	2		vaisselle		
+crabe	2				
+crayon	2				
+cube	2		formes		
+cuillère	2		vaisselle		
+cuir	1				
+cuisine	1		pièces		
+cuisiniers	3				
+cuivre	2		métaux		
+cure	1				
+cygne	2		oiseaux		
+cylindre	2		formes		
+cèdre	2		arbres		
+cône	2		formes		
+dame	1				
+de	3				
+dent	1				
+dernier	3				
+des	3				
+dire	3				
+dit	1				
+doigt	2		corps		
+don	1				
+dort	3				
+dos	1		corps		
+dot	1				
+drapeau	2				
+du	3				
+due	3				
+dune	1				
+dur	1				
+dé	2				
+dîne	3				
+eau	1				
+embrasse	3				
+en	3				
+enfants	3				
+est	3				
+et	3				
+fable	1				
+faire	3				
+fait	1				
+fame	1				
+faut	3				
+fauteuil	2		meubles		
+faux	1				
+fenêtre	2				
+fer	2		métaux		
+fermier	2		métiers		
+feu	2				
+feuille	2				
+fil	2				
+filet	2				
+fille	1				
+fils	3				
+fin	3				
+finit	3				
+fleur	1				
+flûte	2		instruments		
+fond	1				
+font	3				
+fort	1				
+fortune	3				
+foule	2				
+fourchette	2		vaisselle		
+fourmi	2				
+fous	3				
+frêne	2		arbres		
+gagne	3				
+gain	1				
+gant	2		vêtements		
+garage	2		pièces		
+gardées	3				
+gel	2		météo		
+gelée	2		douceurs		
+genou	2		corps		
+glace	2		douceurs		
+grain	1				
+graine	2				
+grandes	3				
+grenier	2		pièces		
+grenouille	2				
+gris	2		couleurs		
+grêle	2		météo		
+guitare	2		instruments		
+guérir	3				
+gâteau	1		douceurs		
+gâtent	3				
+hache	2		outils		
+harpe	2		instruments		
+haut	1				
+herbe	3				
+heureux	3				
+hibou	2		oiseaux		
+hirondelle	2		oiseaux		
+hiver	2		saisons		
+homme	1				
+honore	3				
+horloge	2				
+huile	1				
+hêtre	2		arbres		
+il	3				
+infirmier	2		métiers		
+jamais	3				
+jaune	2		couleurs		
+jeu	3				
+jour	3				
+jupe	2		vêtements		
+jupiter	2		planètes		
+justifie	3				
+la	3				
+lac	1				
+laisser	3				
+lait	1				
+lame	1				
+lampe	2				
+lapin	2		animaux		
+le	3				
+lent	1				
+lentement	3				
+les	3				
+lion	2		animaux		
+lit	1		meubles		
+livre	2				
+loin	3				
+lot	1				
+loup	1		animaux		
+lune	1				
+main	1		corps		
+maison	2				
+mal	3				
+manteau	2		vêtements		
+mare	1				
+marron	2		couleurs		
+mars	2		planètes		
+marteau	2		outils		
+mauvaise	3				
+maître	2		métiers		
+melon	2		fruits		
+mente	1				
+menthe	1				
+mer	2				
+mercure	2		planètes		
+mes	3				
+miel	2		douceurs		
+mieux	3				
+mille	1				
+miroir	2				
+moeurs	3				
+moineau	2		oiseaux		
+mon	1				
+mont	1				
+mord	3				
+mort	1				
+mot	1				
+moto	2		véhicules		
+moule	2				
+mouton	2		animaux		
+moyens	3				
+mur	1				
+murs	3				
+mènent	3				
+médecin	2		métiers		
+métier	3				
+navet	2		légumes		
+navire	2		véhicules		
+ne	3				
+neige	2		météo		
+neptune	2		planètes		
+nez	2				
+nickel	2		métaux		
+nid	1				
+noir	2		couleurs		
+noix	2				
+nom	1				
+non	1				
+nord	1				
+nouveau	3				
+nouvelles	3				
+nuage	2		météo		
+nuit	3				
+oeil	2				
+oeuf	2				
+oie	2		oiseaux		
+oignon	2		légumes		
+on	3				
+ont	3				
+or	1		métaux		
+orage	2		météo		
+orange	2		couleurs;fruits		
+oreille	2				
+oreilles	3				
+orgue	2		instruments		
+orme	2		arbres		
+os	2				
+ours	2		animaux		
+ovale	2		formes		
+pain	1				
+partir	3				
+pas	3				
+passe	3				
+peau	1				
+peigne	2				
+peine	3				
+peintre	2		métiers		
+pelle	2		outils		
+perceuse	2		outils		
+perle	2				
+perroquet	2		oiseaux		
+petits	3				
+peuplier	2		arbres		
+peur	1				
+peut	3				
+piano	2		instruments		
+pied	2		corps		
+pierre	2				
+pilote	2		métiers		
+pin	2		arbres		
+pince	2		outils		
+pinceau	2				
+pièce	2				
+plat	1				
+pleur	1				
+pleut	1				
+plomb	2		métaux		
+pluie	2		météo		
+plume	1				
+plus	1				
+point	3				
+poire	2		fruits		
+pois	2		légumes		
+poisson	2				
+poivron	2		légumes		
+pomme	1		fruits;légumes		
+pont	1				
+port	1				
+porte	2				
+pot	1		vaisselle		
+poule	2				
+poupée	2				
+pour	3				
+pousse	3				
+poêle	2		vaisselle		
+printemps	2		saisons		
+prodigue	3				
+profite	3				
+promise	3				
+prune	1		fruits		
+prévenir	3				
+pur	1				
+père	3				
+pêche	2		fruits		
+quand	3				
+que	3				
+queue	2				
+qui	3				
+rable	1				
+rabot	2		outils		
+radis	2		légumes		
+rain	1				
+raisin	2		fruits		
+rame	1				
+rare	1				
+rat	1				
+renard	2		animaux		
+rente	1				
+richesse	3				
+rien	3				
+rira	3				
+rit	3				
+rivières	3				
+robe	2		vêtements		
+rome	3				
+rond	1				
+rose	2		couleurs		
+rossignol	2		oiseaux		
+rouge	2		couleurs		
+roule	2				
+ruban	1				
+rubis	1				
+ruisseaux	3				
+récolte	3				
+sa	3				
+sable	1				
+sac	1				
+saints	3				
+sait	3				
+salon	2		pièces		
+same	1				
+saturne	2		planètes		
+sauce	3				
+saule	2		arbres		
+scie	2		outils		
+seau	1				
+sec	1				
+sent	1				
+seront	3				
+sert	3				
+ses	3				
+seul	3				
+soleil	2				
+somme	1				
+son	1				
+sont	3				
+sort	1				
+sot	1				
+soule	2				
+souris	2				
+sourit	3				
+sphère	2		formes		
+suffit	3				
+sur	1				
+sème	3				
+sûrement	3				
+sœur	1				
+table	1		meubles		
+tableau	1				
+tabouret	2		meubles		
+tambour	2		instruments		
+tard	3				
+tarte	2		douceurs		
+tasse	2		vaisselle		
+taux	1				
+tel	3				
+temps	3				
+tempête	3				
+tente	1				
+terre	2		planètes		
+tigre	2		animaux		
+toit	2				
+tomate	1		légumes		
+ton	1				
+tort	1				
+toujours	3				
+tour	2				
+tournevis	2		outils		
+tous	3				
+tout	3				
+train	1		véhicules		
+trait	1				
+tramway	2		véhicules		
+triangle	2		formes		
+trompette	2		instruments		
+trop	1				
+trou	1				
+tuile	1				
+tête	2		corps		
+un	3				
+une	1				
+uranus	2		planètes		
+va	3				
+vache	2		animaux		
+vaches	3				
+vague	2				
+vain	1				
+vaut	3				
+vent	1		météo		
+vente	1				
+ventre	2		corps		
+verra	3				
+vert	2		couleurs		
+veste	2		vêtements		
+veut	3				
+vient	3				
+ville	1				
+violet	2		couleurs		
+violon	2		instruments		
+violoncelle	2		instruments		
+vit	1				
+vivons	3				
+vivra	3				
+vivre	3				
+voiture	2		véhicules		
+vole	3				
+voyage	3				
+vélo	2		véhicules		
+vénus	2		planètes		
+vérité	3				
+yeux	3				
+zinc	2		métaux		
+à	3				
+écharpe	2		vêtements		
+échelle	2				
+épaule	2		corps		
+équipe	3				
+érable	2		arbres		
+étagère	2		meubles		
+étain	2		métaux		
+étoile	2				
+étreint	3				
+été	2		saisons		

@@ -1,0 +1,544 @@
+#logicmix-dict	1
+#lang	es
+#version	catalog-1
+#source	akynex-original	ORIGINAL	catalog-1
+a	3				
+abarca	3				
+abedul	2		árboles		
+abeja	2				
+abre	3				
+abrigo	2		ropa		
+acaba	3				
+acero	2		metales		
+acompañado	3				
+acordeón	2		instrumentos		
+agua	3				
+aguja	2				
+al	3				
+ala	1				
+albaricoque	2		frutas		
+alicates	2		herramientas		
+amanece	3				
+amarillo	2		colores		
+amores	3				
+anda	3				
+andas	3				
+anillo	2				
+aprieta	3				
+araña	2				
+arce	2		árboles		
+arena	2				
+armario	2		muebles		
+arpa	2		instrumentos		
+arrima	3				
+astilla	3				
+autobús	2		vehículos		
+ave	1				
+avión	2		vehículos		
+ayuda	3				
+azul	2		colores		
+ballena	2				
+bandera	2				
+barato	3				
+barco	2		vehículos		
+barriga	2		cuerpo		
+baño	2		habitaciones		
+beber	3				
+bella	3				
+bici	2		vehículos		
+bien	3				
+blanco	2		colores		
+boca	2				
+bolsa	2				
+botella	2				
+bronce	2		metales		
+buen	3				
+buena	3				
+buenas	3				
+buenos	3				
+bufanda	2		ropa		
+búho	2		aves		
+caballo	2		animales		
+cabeza	2		cuerpo		
+cabra	2		animales		
+cada	3				
+calcetín	2		ropa		
+calor	2		tiempo		
+cama	1		muebles		
+camarón	3				
+camino	2				
+camisa	2		ropa		
+camión	2		vehículos		
+campana	2				
+cana	1				
+cangrejo	2				
+cano	1				
+cantante	2		oficios		
+capa	1				
+cara	1				
+caramelo	2		dulces		
+caro	1				
+carro	2				
+casa	1				
+castillo	2				
+cebolla	2		verduras		
+cedro	2		árboles		
+cena	1				
+cepa	1				
+cepillo	2		herramientas		
+cera	1				
+cerdo	2		animales		
+cereza	2		frutas		
+cero	1				
+cerrada	3				
+chaqueta	2		ropa		
+chocolate	2		dulces		
+ciento	3				
+cierra	3				
+cilindro	2		formas		
+cincel	2		herramientas		
+cinturón	2				
+ciruela	2		frutas		
+cisne	2		aves		
+clavo	2				
+cobija	3				
+cobre	2		metales		
+coche	2		vehículos		
+cocina	2		habitaciones		
+codo	2		cuerpo		
+col	2		verduras		
+cola	2				
+colina	2				
+comedor	2		habitaciones		
+cometa	2				
+con	3				
+concha	2				
+conductor	2		oficios		
+conejo	2		animales		
+confirma	3				
+cono	2		formas		
+consigue	3				
+consuelo	3				
+copa	1				
+corazón	2				
+corona	2				
+correr	3				
+corriente	3				
+cortés	3				
+cosa	1				
+creer	3				
+cría	3				
+cuadrado	2		formas		
+cuando	3				
+cubo	2		formas		
+cuchara	2		vajilla		
+cuchillo	2		vajilla		
+cuello	2		cuerpo		
+cuenco	2		vajilla		
+cuerda	2				
+cuerpo	3				
+cuervo	2		aves		
+cuervos	3				
+cuna	1				
+cura	1				
+curar	3				
+cántaro	3				
+círculo	2		formas		
+cómoda	2		muebles		
+dado	2				
+dato	1				
+de	3				
+dedo	2		cuerpo		
+dejes	3				
+del	3				
+desespera	3				
+despacho	2		habitaciones		
+destornillador	2		herramientas		
+desván	2		habitaciones		
+dicho	3				
+diente	2				
+dime	3				
+dios	3				
+diré	3				
+dormitorio	2		habitaciones		
+dos	1				
+duerme	3				
+déjala	3				
+días	3				
+el	3				
+en	3				
+enfermero	2		oficios		
+entran	3				
+equivoca	3				
+eres	3				
+es	3				
+escalera	2				
+esfera	2		formas		
+espalda	2		cuerpo		
+espejo	2				
+espera	3				
+estante	2		muebles		
+estaño	2		metales		
+estrella	2				
+excepción	3				
+falda	2		ropa		
+figura	3				
+fin	3				
+flauta	2		instrumentos		
+flor	2				
+fresno	2		árboles		
+fuego	2				
+fuente	3				
+fuerza	3				
+furgoneta	2		vehículos		
+galleta	2		dulces		
+gallina	2				
+ganso	2		aves		
+garaje	2		habitaciones		
+gata	1				
+gato	1		animales		
+gelatina	2		dulces		
+genio	3				
+golondrina	2		aves		
+gorrión	2		aves		
+granizo	2		tiempo		
+granjero	2		oficios		
+gris	2		colores		
+guante	2		ropa		
+guisante	2		verduras		
+guitarra	2		instrumentos		
+hace	3				
+hacer	3				
+hacha	2		herramientas		
+has	3				
+hasta	3				
+hay	3				
+haya	2		árboles		
+hecho	3				
+helada	2		tiempo		
+helado	2		dulces		
+herrero	3				
+hervidor	2		vajilla		
+hielo	2				
+hierro	2		metales		
+hilo	2				
+hoja	2				
+hombro	2		cuerpo		
+hormiga	2				
+hoy	3				
+hueso	2				
+huevo	2				
+hábito	3				
+invierno	2		estaciones		
+júpiter	2		planetas		
+la	3				
+ladrador	3				
+lago	1				
+lama	1				
+lana	1				
+lava	1				
+le	3				
+leche	2				
+lejos	3				
+ley	1				
+león	2		animales		
+libro	2				
+limón	2		frutas		
+llave	2		herramientas		
+lleva	3				
+lluvia	2		tiempo		
+lo	3				
+lobo	1		animales		
+lodo	2				
+logo	1				
+loro	2		aves		
+los	3				
+lote	2				
+lugar	3				
+lujo	2				
+luna	1				
+luz	1				
+lámpara	2				
+lápiz	2				
+madruga	3				
+madrugar	3				
+maestro	2		oficios		
+mal	1				
+mala	1				
+malo	1				
+mano	1		cuerpo		
+manzana	2		frutas		
+mapa	2				
+mar	1				
+marrón	2		colores		
+marte	2		planetas		
+martillo	2		herramientas		
+mata	1				
+mate	1				
+mayo	2				
+mañana	3				
+mejor	3				
+melocotón	2		frutas		
+mente	3				
+mercurio	2		planetas		
+mes	1				
+mesa	1		muebles		
+mesilla	2		muebles		
+meta	1				
+miel	2		dulces		
+mina	1				
+mira	1				
+mires	3				
+misa	1				
+mito	1				
+moda	1				
+modo	1				
+moho	2				
+molde	2				
+moler	2				
+moneda	2				
+monje	3				
+mono	1				
+mora	1				
+morado	2		colores		
+mordedor	3				
+moscas	3				
+moto	2		vehículos		
+mucho	3				
+muchos	3				
+muro	2				
+muñeca	2				
+más	3				
+médico	2		oficios		
+nadie	3				
+naranja	2		colores;frutas		
+nariz	2				
+nata	1				
+necias	3				
+negro	2		colores		
+neptuno	2		planetas		
+nido	1				
+niebla	2		tiempo		
+nieve	2		tiempo		
+no	3				
+nota	1				
+nube	1		tiempo		
+nudo	1				
+nueve	2				
+nuevo	2				
+nuez	2				
+nunca	3				
+níquel	2		metales		
+obras	3				
+ocupa	3				
+ojo	1				
+ojos	3				
+ola	2				
+olla	2		vajilla		
+olmo	2		árboles		
+oreja	2				
+oro	1		metales		
+oso	2		animales		
+otoño	2		estaciones		
+otra	3				
+oveja	2		animales		
+oídos	3				
+oír	3				
+pala	1		herramientas		
+palabras	3				
+palo	1				
+pan	1				
+panadero	2		oficios		
+par	1				
+para	3				
+pareja	3				
+pase	1				
+paso	1				
+pastel	2		dulces		
+pata	1				
+patata	2		verduras		
+pato	1		aves		
+paz	1				
+peine	2				
+pelo	1				
+pelota	2				
+peor	3				
+pepino	2		verduras		
+pera	1		frutas		
+perla	2				
+pero	1				
+perro	1		animales		
+peso	1				
+pez	1				
+piano	2		instrumentos		
+pico	1				
+pie	1		cuerpo		
+piloto	2		oficios		
+pimiento	2		verduras		
+pincel	2				
+pino	2		árboles		
+pintor	2		oficios		
+piso	1				
+pita	1				
+plata	2		metales		
+plato	2		vajilla		
+plomo	2		metales		
+pluma	2				
+plátano	2		frutas		
+poco	3				
+polo	1				
+por	3				
+pose	1				
+pozo	2				
+prevenir	3				
+primavera	2		estaciones		
+profeta	3				
+práctica	3				
+puedas	3				
+puente	2				
+puerta	2				
+puma	2				
+pájaro	3				
+que	3				
+quien	3				
+quiere	3				
+quita	3				
+quién	3				
+rama	2				
+ramo	2				
+rana	2				
+rata	1				
+rato	1				
+ratón	2				
+razones	3				
+recoge	3				
+red	1				
+regalado	3				
+regla	3				
+reloj	2				
+reluce	3				
+remolacha	2		verduras		
+rey	1				
+roble	2		árboles		
+roca	2				
+rodilla	2		cuerpo		
+rojo	2		colores		
+rompe	3				
+ropa	2				
+rosa	1		colores		
+rueda	2				
+ruiseñor	2		aves		
+ruta	2				
+rábano	2		verduras		
+río	3				
+saber	3				
+sacarán	3				
+sal	1				
+sala	1				
+sale	3				
+sana	3				
+sandía	2		frutas		
+sano	2				
+sartén	2		vajilla		
+saturno	2		planetas		
+sauce	2		árboles		
+se	3				
+seco	2				
+sed	1				
+seda	2				
+semilla	2				
+sepultura	3				
+siembra	3				
+siente	3				
+sierra	2		herramientas		
+sigue	3				
+silla	2		muebles		
+sillón	2		muebles		
+sin	1				
+sofá	2		muebles		
+sol	1				
+sola	1				
+solo	1				
+sombra	3				
+sombrero	2		ropa		
+son	1				
+sopa	1				
+sordo	3				
+sordos	3				
+su	3				
+suena	3				
+sótano	2		habitaciones		
+tal	3				
+taladro	2		herramientas		
+tambor	2		instrumentos		
+tanto	3				
+tarde	3				
+tarta	2		dulces		
+taza	2		vajilla		
+te	3				
+techo	2				
+tela	1				
+tema	1				
+tempestades	3				
+temprano	3				
+tenedor	2		vajilla		
+tiempo	3				
+tienda	2				
+tiene	3				
+tierra	1		planetas		
+tigre	2		animales		
+tira	1				
+tiro	1				
+todo	3				
+todos	3				
+tomate	2		verduras		
+tono	1				
+tontos	3				
+tormenta	2		tiempo		
+toro	1				
+torre	1				
+tos	1				
+tranvía	2		vehículos		
+trecho	3				
+tren	2		vehículos		
+triángulo	2		formas		
+trompeta	2		instrumentos		
+una	1				
+unión	3				
+uno	1				
+urano	2		planetas		
+uva	1		frutas		
+va	3				
+vaca	1		animales		
+vale	3				
+valiente	3				
+vaso	1				
+vela	1				
+velo	1				
+ven	3				
+venga	3				
+ventana	2				
+venus	2		planetas		
+ver	3				
+verano	2		estaciones		
+verde	2		colores		
+vestido	2		ropa		
+vestíbulo	2		habitaciones		
+vida	1				
+viento	2		tiempo		
+vientos	3				
+vino	1				
+violonchelo	2		instrumentos		
+violín	2		instrumentos		
+volando	3				
+voz	1				
+y	3				
+zanahoria	2		verduras		
+zapato	2		ropa		
+zinc	2		metales		
+zorro	2		animales		
+águila	2		aves		
+álamo	2		árboles		
+árbol	2				
+órgano	2		instrumentos		
+óvalo	2		formas		

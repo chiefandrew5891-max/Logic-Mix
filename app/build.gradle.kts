@@ -40,6 +40,9 @@ android {
             // The 33-task Number Logic debug sequence is off in normal play; enable it explicitly with
             // ./gradlew installDebug -PnumberLogicVisualTest=true
             buildConfigField("boolean", "NUMBER_LOGIC_VISUAL_TEST", (findProperty("numberLogicVisualTest") == "true").toString())
+            // Word Logic mechanics test screen (all six new mechanics, whole catalog, no XP/HP); enable with
+            // ./gradlew installDebug -PwordLogicDebug=true
+            buildConfigField("boolean", "WORD_LOGIC_DEBUG", (findProperty("wordLogicDebug") == "true").toString())
         }
         release {
             isMinifyEnabled = false
@@ -47,6 +50,7 @@ android {
             buildConfigField("String", "ADMOB_REWARDED_UNIT_ID", "\"${admobRewardedUnitId ?: testRewardedUnitId}\"")
             buildConfigField("boolean", "ADS_TEST_MODE", (admobAppId == null || admobRewardedUnitId == null).toString())
             buildConfigField("boolean", "NUMBER_LOGIC_VISUAL_TEST", "false")
+            buildConfigField("boolean", "WORD_LOGIC_DEBUG", "false")
         }
     }
 

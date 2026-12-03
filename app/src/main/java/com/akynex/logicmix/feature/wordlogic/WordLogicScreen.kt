@@ -38,7 +38,7 @@ private fun WordLogicType.prompt(): Int = when (this) {
 }
 
 @Composable
-fun WordLogicRoute(onBack: () -> Unit, viewModel: WordLogicViewModel = hiltViewModel()) {
+fun WordLogicRoute(onBack: () -> Unit, onOpenDebug: () -> Unit = {}, viewModel: WordLogicViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     val game = state.game
     CategoryScaffold {
@@ -48,6 +48,7 @@ fun WordLogicRoute(onBack: () -> Unit, viewModel: WordLogicViewModel = hiltViewM
             subtitle = if (game != null) stringResource(R.string.cat_level, state.index + 1, state.puzzles.size) else null,
         )
         if (state.unavailable) InfoNote(stringResource(R.string.wl_unavailable))
+        if (com.akynex.logicmix.BuildConfig.WORD_LOGIC_DEBUG) ActionButton(stringResource(R.string.wlm_dbg_open), onOpenDebug, filled = false)
         if (state.allDone) {
             Card {
                 Text(stringResource(R.string.game_all_done), style = LogicMixTokens.typography.headlineMedium, color = LogicMixTokens.colors.success, textAlign = TextAlign.Center)

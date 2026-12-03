@@ -104,7 +104,7 @@ object ProverbsMechanic : WordMechanic<ProverbPuzzle, ProverbState, ProverbActio
     override fun initial(p: ProverbPuzzle) = ProverbState()
 
     private fun accepted(p: ProverbPuzzle) = (p.variants + p.entry.text).map { p.words(it).joinToString(" ") { w -> p.n(w) } }.toSet()
-    private fun halves(p: ProverbPuzzle, e: ProverbEntry): Pair<String, String> {
+    fun halves(p: ProverbPuzzle, e: ProverbEntry): Pair<String, String> {
         val w = p.words(e.text); val cut = w.size / 2
         return w.take(cut).joinToString(" ") to w.drop(cut).joinToString(" ")
     }

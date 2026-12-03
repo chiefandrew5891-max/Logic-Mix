@@ -1,0 +1,207 @@
+package com.akynex.logicmix.domain.wordlogic.play
+
+import com.akynex.logicmix.domain.content.ContentLanguage
+import com.akynex.logicmix.domain.wordlogic.engine.MechanicType
+import com.akynex.logicmix.domain.wordlogic.engine.WordPuzzle
+import com.akynex.logicmix.domain.wordlogic.mech.*
+import com.akynex.logicmix.domain.wordlogic.pack.InMemoryLastVerifiedStore
+import com.akynex.logicmix.domain.wordlogic.pack.PackRepository
+import com.akynex.logicmix.feature.wordlogic.rebus.RebusPlayable
+import com.akynex.logicmix.feature.wordlogic.rebus.RebusRenderModel
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.coroutines.startCoroutine
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+
+/**
+ * Stage 4C: what the game UI relies on, driven through the same action objects the boards send. These tests do not
+ * replace Compose UI tests (the Android toolchain is not available in this environment); they prove that the action
+ * layer under every board changes the domain state and reaches the win condition for the whole shipped catalog.
+ */
+class WordPlayTest {
+    private val assets = listOf("src/main/assets/wordlogic", "app/src/main/assets/wordlogic").map(::File).first { it.isDirectory }
+    private fun read(path: String): String? = File(assets, path).takeIf { it.isFile }?.readText(Charsets.UTF_8)
+    private val catalog = WordCatalog(PackRepository(InMemoryLastVerifiedStore()) { key -> read("packs/$key.json") })
+    private val dictionaries = LadderDictionaries { read("dict/${it.tag}.dict") }
+    private val mechanics = WordMechanics(dictionaries)
+
+    private fun all(type: MechanicType): List<WordPuzzle> = catalog.languages(type).flatMap { catalog.puzzles(type, it) }
+
+    @Test fun catalogCountsMatchStage4B3() {
+        val counts = MechanicType.entries.associateWith { all(it).size }
+        assertEquals(mapOf(
+            MechanicType.ANCIENT_CIPHER to 310, MechanicType.WORD_LADDER to 340, MechanicType.REBUS to 229,
+            MechanicType.CRYPTOGRAM to 286, MechanicType.PROVERBS to 399, MechanicType.SEMANTIC_GROUPING to 400,
+        ), counts)
+    }
+
+    @Test fun chineseHasNoLaddersAndNoCryptogramsAndNoEnglishFallback() {
+        assertFalse(catalog.isAvailable(MechanicType.WORD_LADDER, ContentLanguage.ZH_CN))
+        assertFalse(catalog.isAvailable(MechanicType.CRYPTOGRAM, ContentLanguage.ZH_CN))
+        assertTrue(catalog.puzzles(MechanicType.CRYPTOGRAM, ContentLanguage.ZH_CN).isEmpty())
+        assertFalse(catalog.languages(MechanicType.CRYPTOGRAM).contains(ContentLanguage.ZH_CN))
+        assertTrue(catalog.isAvailable(MechanicType.ANCIENT_CIPHER, null))
+        assertTrue(catalog.isAvailable(MechanicType.PROVERBS, ContentLanguage.ZH_CN))
+    }
+
+    @Test fun everyPuzzleOpensByItsStableId() {
+        MechanicType.entries.flatMap(::all).forEach { assertEquals(it.id, catalog.find(it.id)?.id) }
+        assertNull(catalog.find("nonsense"))
+    }
+
+    @Test fun rebusPictureCoverageIsExactlyTheDocumentedExclusions() {
+        val rebus = all(MechanicType.REBUS)
+        val excluded = rebus.filter { !RebusPlayable.allows(it) }.map { it.id }.toSet()
+        val expected = setOf(
+            "reb-en-0004", "reb-en-0008", "reb-en-0022", "reb-es-0002", "reb-es-0005", "reb-es-0008",
+            "reb-it-0007", "reb-it-0008", "reb-it-0011", "reb-it-0023", "reb-it-0024", "reb-it-0028", "reb-it-0031", "reb-it-0032",
+            "reb-ru-0012", "reb-ru-0019", "reb-uk-0007",
+        )
+        assertEquals(expected, excluded)
+        rebus.filter { RebusPlayable.allows(it) }.forEach { p ->
+            val cells = RebusRenderModel.rows(p as RebusPuzzle).flatten()
+            assertTrue(p.id, cells.isNotEmpty())
+            assertTrue(p.id, cells.all { it.concept != null || it.literal != null })
+        }
+    }
+
+    /** Solves a puzzle the way a player would: only through actions. Returns the final game. */
+    private fun solve(p: WordPuzzle): WordGame {
+        var g = mechanics.start(p)
+        fun send(a: Any) { g = g.act(a) }
+        when (p) {
+            is AncientCipherPuzzle -> p.glyphs.filter { it.id !in p.revealed }.forEach { gl ->
+                send(CipherAction.Select(gl.id)); send(CipherAction.AssignSelected(p.legend.getValue(gl.id)))
+            }
+            is WordLadderPuzzle -> {
+                val d = dictionaries.get(p.language)!!
+                LadderSolver.shortestPath(d, p.start, p.end)!!.drop(1).forEach { send(LadderAction.Append(it)) }
+            }
+            is RebusPuzzle -> { send(RebusAction.SetInput(p.answers.first())); send(RebusAction.Submit) }
+            is CryptogramPuzzle -> p.key.forEach { (plain, cipher) -> if (cipher !in p.givens) send(CryptogramAction.Guess(cipher, plain)) }
+            is ProverbPuzzle -> when (val t = p.task) {
+                is ProverbTask.FillBlank -> send(ProverbAction.Choose(p.words()[t.maskedIndex]))
+                is ProverbTask.OrderWords -> p.words().forEach { send(ProverbAction.Place(it)) }
+                is ProverbTask.MatchHalves -> ProverbLayout.pairs(p, t).forEach { send(ProverbAction.Match(it.left, it.right)) }
+                is ProverbTask.ByMeaning -> send(ProverbAction.Choose(p.entry.text))
+            }
+            is SemanticPuzzle -> p.solutions.first().forEach { id ->
+                val members = p.members(p.groups.first { it.id == id })
+                p.words.filter { p.n(it) in members }.forEach { send(SemanticAction.Toggle(it)) }
+                send(SemanticAction.SubmitSelection)
+            }
+        }
+        return g
+    }
+
+    @Test fun everyCatalogPuzzleIsSolvableThroughBoardActionsInEveryLanguage() {
+        val unsolved = MechanicType.entries.flatMap(::all).filter { RebusPlayable.allows(it) && ProverbPlayable.allows(it) }.filter { !solve(it).solved }.map { it.id }
+        assertEquals(emptyList<String>(), unsolved)
+    }
+
+    @Test fun solvedStateSurvivesSaveAndRestartAndIsRecomputed() {
+        listOf(MechanicType.ANCIENT_CIPHER, MechanicType.CRYPTOGRAM, MechanicType.PROVERBS, MechanicType.SEMANTIC_GROUPING, MechanicType.WORD_LADDER).forEach { type ->
+            // Single-choice proverb tasks keep no intermediate state (they finish in one tap), so use a multi-step one.
+            val p = all(type).first { it.difficulty >= 2 && (it !is ProverbPuzzle || it.task is ProverbTask.OrderWords) }
+            val g = solve(p)
+            assertTrue(p.id, g.solved)
+            val restored = mechanics.restore(p, g.encode())
+            assertEquals(p.id, g.encode(), restored.encode())
+            assertTrue(p.id, restored.solved)
+        }
+    }
+
+    @Test fun partialProgressRestoresAndUndoResetWork() {
+        val p = all(MechanicType.CRYPTOGRAM).first { it.language == ContentLanguage.EN }  as CryptogramPuzzle
+        val (plain, cipher) = p.key.entries.first { it.value !in p.givens }.let { it.key to it.value }
+        var g = mechanics.start(p).act(CryptogramAction.Guess(cipher, plain))
+        assertEquals(plain, (g.state as CryptogramState).guesses[cipher])
+        val restored = mechanics.restore(p, g.encode())
+        assertEquals(plain, (restored.state as CryptogramState).guesses[cipher])
+        assertTrue(g.canUndo)
+        g = g.undo()
+        assertNull((g.state as CryptogramState).guesses[cipher])
+        g = g.act(CryptogramAction.Guess(cipher, plain)).reset()
+        assertNull((g.state as CryptogramState).guesses[cipher])
+    }
+
+    @Test fun ladderAcceptsAlternativeRoutesAndExplainsRefusals() {
+        val p = all(MechanicType.WORD_LADDER).first { it.language == ContentLanguage.EN } as WordLadderPuzzle
+        var g = mechanics.start(p)
+        g = g.act(LadderAction.Append(p.start))
+        assertEquals("SAME_WORD", g.lastRejection)
+        g = mechanics.start(p).act(LadderAction.Append("zzzzz".take(p.start.length)))
+        assertNotNull(g.lastRejection)
+        assertEquals(1, (g.state as LadderState).chain.size)
+    }
+
+    @Test fun hintsDoNotSolveChangeTheBoardOrChargeWhenUseless() {
+        val p = all(MechanicType.SEMANTIC_GROUPING).first { it.language == ContentLanguage.EN }
+        var g = mechanics.start(p)
+        val before = g.state
+        repeat(3) { g = g.requestHint() }
+        assertEquals(before, g.state)
+        assertFalse(g.solved)
+        assertEquals(3, g.hintsUsed)
+        g = g.act(SemanticAction.Toggle(p.let { (it as SemanticPuzzle).words.first() }))
+        assertNull("a hint is dropped once the board changes", g.hint)
+
+        val ac = all(MechanicType.ANCIENT_CIPHER).first()
+        val solved = solve(ac)
+        var h = solved
+        repeat(3) { h = h.requestHint() }
+        assertEquals(solved.state, h.state)
+    }
+
+    @Test fun cipherWrongLevel3ThenDoneHintIsFree() {
+        val p = all(MechanicType.ANCIENT_CIPHER).first() as AncientCipherPuzzle
+        var g = mechanics.start(p)
+        p.glyphs.filter { it.id !in p.revealed }.forEach { gl -> g = g.act(CipherAction.Select(gl.id)).act(CipherAction.AssignSelected(p.legend.getValue(gl.id))) }
+        val used = g.hintsUsed
+        g = g.requestHint()
+        assertEquals(used, g.hintsUsed)
+    }
+
+    @Test fun debugSinkAwardsNothingAndWinIsReportedOnce() {
+        var xp = -1
+        suspend { NoReward.solved("x", 0, 0, 3) }.startCoroutine(Continuation(EmptyCoroutineContext) { xp = it.getOrThrow() })
+        assertEquals(0, xp)
+        val once = WinOnce()
+        assertTrue(once.first("a"))
+        assertFalse(once.first("a"))
+        assertTrue(once.first("b"))
+    }
+
+    @Test fun cryptogramLayoutNeverSplitsAWordAndKeepsAccentsTogether() {
+        all(MechanicType.CRYPTOGRAM).map { it as CryptogramPuzzle }.forEach { p ->
+            val words = CryptoLayout.words(p)
+            val joined = words.joinToString(" ") { w -> w.joinToString("") { it.unit } }
+            assertEquals(p.id, p.cipherText.trim().split(Regex("\\s+")).joinToString(" "), joined)
+        }
+    }
+
+    @Test fun semanticLayoutHidesFoundWordsFromThePool() {
+        val p = all(MechanicType.SEMANTIC_GROUPING).first() as SemanticPuzzle
+        val g = solve(p)
+        val s = g.state as SemanticState
+        assertTrue(SemanticLayout.remaining(p, s).isEmpty())
+        assertEquals(p.solutions.first().size, SemanticLayout.found(p, s).size)
+    }
+
+    @Test fun glyphGeometryParsesShippedGlyphs() {
+        val glyphs = all(MechanicType.ANCIENT_CIPHER).flatMap { (it as AncientCipherPuzzle).glyphs }
+        glyphs.forEach { GlyphGeometry.parse(it.vector).let { shape -> assertTrue(shape.strokes.isNotEmpty() || shape.dots.isNotEmpty()) } }
+    }
+}
+
+class ProverbPlayableCountTest {
+    @Test fun collidingMatchPuzzlesAreFewAndExcluded() {
+        val assets = listOf("src/main/assets/wordlogic", "app/src/main/assets/wordlogic").map(::File).first { it.isDirectory }
+        val cat = WordCatalog(PackRepository(InMemoryLastVerifiedStore()) { k -> File(assets, "packs/$k.json").takeIf { it.isFile }?.readText() })
+        val bad = cat.languages(MechanicType.PROVERBS).flatMap { cat.puzzles(MechanicType.PROVERBS, it) }.filter { !ProverbPlayable.allows(it) }
+        println("PROVERB COLLISIONS: " + bad.map { it.id })
+        assertTrue(bad.size < 40)
+    }
+}

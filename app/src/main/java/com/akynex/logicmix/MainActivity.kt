@@ -156,6 +156,7 @@ object Routes {
     const val ORB_LINES = "orb_lines"
     const val TWO_DOTS = "two_dots"
     const val WORD_LOGIC = "word_logic"
+    const val WORD_LOGIC_DEBUG = "word_logic_debug"
     const val MINI_CROSSWORD = "mini_crossword"
     const val VISUAL_LOGIC = "visual_logic"
     const val CATEGORY_SOON = "category_soon/{category}"
@@ -278,7 +279,10 @@ private fun LogicMixNavigation(navController: NavHostController, gameStyle: Game
             TwoDotsRoute(onBack = goBack)
         }
         composable(Routes.WORD_LOGIC) {
-            WordLogicRoute(onBack = goBack)
+            WordLogicRoute(onBack = goBack, onOpenDebug = { navController.navigate(Routes.WORD_LOGIC_DEBUG) })
+        }
+        if (com.akynex.logicmix.BuildConfig.WORD_LOGIC_DEBUG) composable(Routes.WORD_LOGIC_DEBUG) {
+            com.akynex.logicmix.feature.wordlogic.ui.WordLogicDebugRoute(onBack = goBack)
         }
         composable(Routes.MINI_CROSSWORD) {
             CrosswordRoute(onBack = goBack)

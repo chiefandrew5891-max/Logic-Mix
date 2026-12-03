@@ -21,6 +21,14 @@
 - Debug-каталог Word Logic (33 задания) и debug-вход.
 - Тесты: ViewModel (`runTest`), Compose UI (`createComposeRule`) на каждую доску, скриншот-проверки светлой/тёмной тем, длинные тексты на 8 языках, `Pixel`/Galaxy S25 размеры.
 
+### Фактически реализовано в Stage 4C (отличия от плана выше)
+- Шесть досок реализованы поверх существующих `WordSession`/мех-классов; `BoardLayout`/`hitTest` не понадобились: управление только нажатиями, без drag-and-drop. `ProverbBoard` — **4** подрежима (в домене нет «лишнего элемента»).
+- Debug-каталог — не 33 задания, а весь каталог (1946 активных заданий) через экран выбора; запуск: `./gradlew installDebug -PwordLogicDebug=true` (см. `WORD_LOGIC_DEBUG_TESTING.md`).
+- Rebus: 148 программных концептов, 17 заданий исключено из пула (нет рисунка); Proverbs: 1 задание исключено (коллизия половин, prv-es-0041). Каталог не менялся.
+- Словари лесенок (`assets/wordlogic/dict/*.dict`, 7 языков) добавлены для проверки слов.
+- Подключение к Career/Arcade — только адаптер `openById`; массовая активация осталась на 4D.
+- Android-код не компилировался в среде агента; Compose UI-тесты не написаны. См. `WORD_LOGIC_UI_ARCHITECTURE.md`, `WORD_LOGIC_UI_COMPONENTS.md`, `WORD_LOGIC_REBUS_RENDERER.md`, `WORD_LOGIC_INPUT_AND_LOCALIZATION.md`, `WORD_LOGIC_DEBUG_TESTING.md`.
+
 ## Stage 4D — подсказки, локализация, интеграция
 - Трёхуровневые подсказки каждой механики; инструкции (цель, правила, управление, победа, Undo/Reset).
 - Строки 8 языков (`wlm_*`), проверка полноты; явное сообщение при отсутствии пака.
