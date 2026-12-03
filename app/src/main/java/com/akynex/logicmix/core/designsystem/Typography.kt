@@ -21,7 +21,7 @@ private val Display = FontFamily(
 
 private val Base = Typography()
 
-internal private val RawTypography = Typography(
+private val RawTypography = Typography(
     displayMedium = Base.displayMedium.copy(fontFamily = Display),
     displaySmall = Base.displaySmall.copy(fontFamily = Display),
     headlineSmall = Base.headlineSmall.copy(fontFamily = Display, fontWeight = FontWeight.Bold),
@@ -43,7 +43,7 @@ internal private val RawTypography = Typography(
  * Все стили используют LineBreak.Paragraph: перенос только по границам слов (для китайского и японского — по правилам
  * языка), без разрыва слова посередине, пока слово помещается в строку.
  */
-val LogicMixTypography = RawTypography.copy(
+internal val LogicMixTypography = RawTypography.copy(
     displayLarge = RawTypography.displayLarge.copy(lineBreak = LineBreak.Paragraph),
     displayMedium = RawTypography.displayMedium.copy(lineBreak = LineBreak.Paragraph),
     displaySmall = RawTypography.displaySmall.copy(lineBreak = LineBreak.Paragraph),
