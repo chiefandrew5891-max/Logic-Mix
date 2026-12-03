@@ -28,25 +28,25 @@ enum class AppBackground(val storedValue: String) {
 
 val LocalAppBackground = compositionLocalOf { AppBackground.CLASSIC }
 
-private class Palette(val base0: Color, val base1: Color, val a: Color, val b: Color, val glow: Color)
+private class BgPalette(val base0: Color, val base1: Color, val a: Color, val b: Color, val glow: Color)
 
-private fun palette(bg: AppBackground, dark: Boolean): Palette = when (bg) {
+private fun palette(bg: AppBackground, dark: Boolean): BgPalette = when (bg) {
     AppBackground.EMERALD_WAVE ->
-        if (dark) Palette(Color(0xFF03211F), Color(0xFF062E2A), Color(0xFF14B8A6), Color(0xFF10B981), Color(0xFF5EEAD4))
-        else Palette(Color(0xFFE6FAF5), Color(0xFFCFF3EA), Color(0xFF2DD4BF), Color(0xFF34D399), Color(0xFFFFFFFF))
+        if (dark) BgPalette(Color(0xFF03211F), Color(0xFF062E2A), Color(0xFF14B8A6), Color(0xFF10B981), Color(0xFF5EEAD4))
+        else BgPalette(Color(0xFFE6FAF5), Color(0xFFCFF3EA), Color(0xFF2DD4BF), Color(0xFF34D399), Color(0xFFFFFFFF))
     AppBackground.VIOLET_WAVE ->
-        if (dark) Palette(Color(0xFF1A0833), Color(0xFF2B0C4D), Color(0xFF9333EA), Color(0xFFD946EF), Color(0xFFE9B3FF))
-        else Palette(Color(0xFFF5EBFF), Color(0xFFEAD5FB), Color(0xFFA855F7), Color(0xFFE879F9), Color(0xFFFFFFFF))
+        if (dark) BgPalette(Color(0xFF1A0833), Color(0xFF2B0C4D), Color(0xFF9333EA), Color(0xFFD946EF), Color(0xFFE9B3FF))
+        else BgPalette(Color(0xFFF5EBFF), Color(0xFFEAD5FB), Color(0xFFA855F7), Color(0xFFE879F9), Color(0xFFFFFFFF))
     AppBackground.GOLDEN_WAVE ->
-        if (dark) Palette(Color(0xFF2A1604), Color(0xFF3B2008), Color(0xFFF59E0B), Color(0xFFFBBF24), Color(0xFFFFE08A))
-        else Palette(Color(0xFFFFF6E0), Color(0xFFFDE9B8), Color(0xFFF59E0B), Color(0xFFFCD34D), Color(0xFFFFFFFF))
+        if (dark) BgPalette(Color(0xFF2A1604), Color(0xFF3B2008), Color(0xFFF59E0B), Color(0xFFFBBF24), Color(0xFFFFE08A))
+        else BgPalette(Color(0xFFFFF6E0), Color(0xFFFDE9B8), Color(0xFFF59E0B), Color(0xFFFCD34D), Color(0xFFFFFFFF))
     AppBackground.HEXAGON ->
-        if (dark) Palette(Color(0xFF070C1F), Color(0xFF101A3D), Color(0xFF38BDF8), Color(0xFF818CF8), Color(0xFF7DD3FC))
-        else Palette(Color(0xFFEAF2FF), Color(0xFFD9E6FB), Color(0xFF3B82F6), Color(0xFF6366F1), Color(0xFFFFFFFF))
+        if (dark) BgPalette(Color(0xFF070C1F), Color(0xFF101A3D), Color(0xFF38BDF8), Color(0xFF818CF8), Color(0xFF7DD3FC))
+        else BgPalette(Color(0xFFEAF2FF), Color(0xFFD9E6FB), Color(0xFF3B82F6), Color(0xFF6366F1), Color(0xFFFFFFFF))
     AppBackground.CRYSTAL ->
-        if (dark) Palette(Color(0xFF0A0F26), Color(0xFF1B1245), Color(0xFF6366F1), Color(0xFFEC4899), Color(0xFFC4B5FD))
-        else Palette(Color(0xFFEEF0FF), Color(0xFFF3E8FF), Color(0xFF818CF8), Color(0xFFF472B6), Color(0xFFFFFFFF))
-    AppBackground.CLASSIC -> Palette(Color.Black, Color.Black, Color.Black, Color.Black, Color.Black)
+        if (dark) BgPalette(Color(0xFF0A0F26), Color(0xFF1B1245), Color(0xFF6366F1), Color(0xFFEC4899), Color(0xFFC4B5FD))
+        else BgPalette(Color(0xFFEEF0FF), Color(0xFFF3E8FF), Color(0xFF818CF8), Color(0xFFF472B6), Color(0xFFFFFFFF))
+    AppBackground.CLASSIC -> BgPalette(Color.Black, Color.Black, Color.Black, Color.Black, Color.Black)
 }
 
 /**
@@ -70,7 +70,7 @@ fun DrawScope.drawAppBackground(bg: AppBackground, dark: Boolean) {
     drawRect(Brush.verticalGradient(listOf(Color.Transparent, p.base0.copy(alpha = if (dark) 0.55f else 0.35f)), startY = h * 0.55f))
 }
 
-private fun DrawScope.waves(p: Palette, k: Float, salt: Int) {
+private fun DrawScope.waves(p: BgPalette, k: Float, salt: Int) {
     val w = size.width
     val h = size.height
     val rnd = Random(700 + salt)
@@ -96,7 +96,7 @@ private fun DrawScope.waves(p: Palette, k: Float, salt: Int) {
     }
 }
 
-private fun DrawScope.hexagons(p: Palette, k: Float) {
+private fun DrawScope.hexagons(p: BgPalette, k: Float) {
     val r = size.width / 7f
     val dx = r * 1.5f
     val dy = r * 0.866f * 2
@@ -124,7 +124,7 @@ private fun DrawScope.hexagons(p: Palette, k: Float) {
     }
 }
 
-private fun DrawScope.crystals(p: Palette, k: Float) {
+private fun DrawScope.crystals(p: BgPalette, k: Float) {
     val w = size.width
     val h = size.height
     val rnd = Random(9001)
