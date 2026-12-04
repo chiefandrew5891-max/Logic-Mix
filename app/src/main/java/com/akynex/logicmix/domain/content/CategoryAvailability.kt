@@ -64,8 +64,13 @@ object CategoryAvailability {
      * recovers by itself when a valid pack appears or the app language changes.
      */
     fun hasContent(category: GameCategory, language: AppLanguage): Boolean = when (category) {
-        GameCategory.WORD_LOGIC ->
-            WordLogicPacks.resolve(ContentLanguage.forInterface(language)).puzzles.isNotEmpty()
+        GameCategory.WORD_LOGIC -> {
+            val lang = ContentLanguage.forInterface(language)
+            WordLogicPacks.resolve(lang).puzzles.isNotEmpty() ||
+                com.akynex.logicmix.domain.wordlogic.engine.MechanicType.entries.any {
+                    com.akynex.logicmix.domain.wordlogic.engine.MechanicPolicy.allows(it, lang)
+                }
+        }
         else -> true
     }
 

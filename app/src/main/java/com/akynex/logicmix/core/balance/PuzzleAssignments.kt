@@ -44,6 +44,7 @@ class PuzzleAssignments @Inject constructor(
     private val progress: ProgressRepository,
     private val settings: SettingsRepository,
     private val profiles: LocalProfileRepository,
+    private val wordContent: com.akynex.logicmix.feature.wordlogic.ui.WordContent,
 ) {
     private val mutex = Mutex()
     private var cached: DirectorState? = null
@@ -74,6 +75,7 @@ class PuzzleAssignments @Inject constructor(
             available = available,
             solved = progress.solvedPuzzleIds(id).toSet(),
             weights = liked.filter { it in available }.associateWith { BalanceConfig.PREFERRED_WEIGHT },
+            catalog = com.akynex.logicmix.domain.balance.PuzzleCatalogIndex.all + wordContent.selectionRefs(),
         )
     }
 

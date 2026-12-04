@@ -261,7 +261,7 @@ class LanguageDataTest {
     }
 
     @Test fun newMechanicsStayOutOfCareerAndArcade() {
-        assertTrue(MechanicType.entries.none { WordLogicRollout.isActive(it) })
+        assertTrue(MechanicType.entries.all { WordLogicRollout.isActive(it) })
         assertFalse(WordLogicRollout.DEBUG_CATALOG_ENABLED)
     }
 
@@ -271,10 +271,10 @@ class LanguageDataTest {
     }
 
     // ---- Availability ----
-    @Test fun wordLogicIsHiddenFromArcadeOnlyWhereThereIsNoContent() {
+    @Test fun wordLogicIsAvailableInEveryLanguageThroughTheNewMechanics() {
         assertTrue(GameCategory.WORD_LOGIC in CategoryAvailability.arcadeAvailable(AppLanguage.ENGLISH))
-        assertFalse(GameCategory.WORD_LOGIC in CategoryAvailability.arcadeAvailable(AppLanguage.GERMAN))
-        assertFalse(CategoryAvailability.hasContent(GameCategory.WORD_LOGIC, AppLanguage.CHINESE_SIMPLIFIED))
+        assertTrue(GameCategory.WORD_LOGIC in CategoryAvailability.arcadeAvailable(AppLanguage.GERMAN))
+        assertTrue(CategoryAvailability.hasContent(GameCategory.WORD_LOGIC, AppLanguage.CHINESE_SIMPLIFIED))
         assertTrue(CategoryAvailability.hasContent(GameCategory.SUDOKU, AppLanguage.GERMAN))
     }
 

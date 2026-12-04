@@ -12,6 +12,9 @@ import com.akynex.logicmix.domain.content.ContentLanguage
 import com.akynex.logicmix.domain.wordlogic.WordLogicGame
 import com.akynex.logicmix.domain.wordlogic.WordLogicPacks
 import com.akynex.logicmix.domain.wordlogic.WordLogicPuzzle
+import com.akynex.logicmix.domain.wordlogic.engine.MechanicPolicy
+import com.akynex.logicmix.domain.wordlogic.engine.MechanicType
+import com.akynex.logicmix.domain.wordlogic.engine.PuzzleId
 import com.akynex.logicmix.domain.wordlogic.progress.WordProgress
 import com.akynex.logicmix.domain.wordlogic.progress.WordProgressMigration
 import com.akynex.logicmix.core.analytics.GameContext
@@ -32,6 +35,8 @@ data class WordLogicUiState(
     val unavailable: Boolean = false,
     val allDone: Boolean = false,
     val xpAwarded: Int = 0,
+    /** Stable id of a puzzle of the six new mechanics chosen by the global engine; shown by the mechanic host instead of [game]. */
+    val mechanicId: String? = null,
 )
 
 @HiltViewModel
@@ -57,10 +62,13 @@ class WordLogicViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val resolved = WordLogicPacks.resolve(ContentLanguage.forInterface(settings.effectiveLanguage().first()))
+            val lang = ContentLanguage.forInterface(settings.effectiveLanguage().first())
+            val resolved = WordLogicPacks.resolve(lang)
+            val hasNewContent = MechanicType.entries.any { MechanicPolicy.allows(it, lang) }
             progress = loadProgress()
-            _state.value = WordLogicUiState(loading = false, puzzles = resolved.puzzles, unavailable = resolved.unavailable)
+            _state.value = WordLogicUiState(loading = false, puzzles = resolved.puzzles, unavailable = false)
             openAssigned()
+            if (_state.value.allDone && resolved.puzzles.isEmpty() && !hasNewContent) _state.update { it.copy(allDone = false, unavailable = true) }
         }
     }
 
@@ -69,10 +77,24 @@ class WordLogicViewModel @Inject constructor(
         val assigned = assignments.open(GameCategory.WORD_LOGIC, arcade) as? com.akynex.logicmix.core.balance.Assignment.Puzzle
         val index = assigned?.let { a -> puzzles.indexOfFirst { it.id == a.id } } ?: -1
         if (index < 0) {
-            _state.update { it.copy(index = puzzles.size, game = null, allDone = puzzles.isNotEmpty(), xpAwarded = 0) }
+            val newId = assigned?.id?.takeIf { PuzzleId.isValid(it) }
+            if (newId != null) {
+                careerPending = false
+                _state.update { it.copy(game = null, mechanicId = newId, allDone = false, unavailable = false, xpAwarded = 0) }
+                return
+            }
+            // Nothing left to assign: "unavailable" only when the language has no Word Logic content at all.
+            _state.update { it.copy(index = puzzles.size, game = null, mechanicId = null, allDone = true, unavailable = false, xpAwarded = 0) }
             return
         }
+        _state.update { it.copy(mechanicId = null) }
         open(index)
+    }
+
+    /** A puzzle of the new mechanics was solved and its XP is recorded: tell the director, exactly once per puzzle. */
+    fun mechanicSolved(id: String) {
+        if (_state.value.mechanicId != id) return
+        viewModelScope.launch { careerPending = assignments.solved(id, arcade) }
     }
 
     /** Reads the id-based progress and merges XP-recorded solves into it; safe to run on every start (idempotent, only adds). */

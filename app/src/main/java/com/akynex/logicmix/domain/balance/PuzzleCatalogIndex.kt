@@ -122,5 +122,18 @@ object PuzzleCatalogIndex {
         WordLogicPacks.all().map { ref(it.id, GameCategory.WORD_LOGIC, "word.classic", it.difficulty, setOf(it.language.tag)) }
     }
 
+    private fun wordMechanic(type: com.akynex.logicmix.domain.wordlogic.engine.MechanicType) = when (type) {
+        com.akynex.logicmix.domain.wordlogic.engine.MechanicType.ANCIENT_CIPHER -> "word.ancient_cipher"
+        com.akynex.logicmix.domain.wordlogic.engine.MechanicType.WORD_LADDER -> "word.ladder"
+        com.akynex.logicmix.domain.wordlogic.engine.MechanicType.REBUS -> "word.rebus"
+        com.akynex.logicmix.domain.wordlogic.engine.MechanicType.CRYPTOGRAM -> "word.cryptogram"
+        com.akynex.logicmix.domain.wordlogic.engine.MechanicType.PROVERBS -> "word.proverb"
+        com.akynex.logicmix.domain.wordlogic.engine.MechanicType.SEMANTIC_GROUPING -> "word.semantic"
+    }
+
+    /** Задания шести новых механик Word Logic (пул уже отфильтрован по играбельности). Универсальные Ancient Cipher — без языка. */
+    fun wordLogicNew(puzzles: List<com.akynex.logicmix.domain.wordlogic.engine.WordPuzzle>): List<PuzzleRef> =
+        puzzles.map { ref(it.id, GameCategory.WORD_LOGIC, wordMechanic(it.type), it.difficulty, it.language?.let { l -> setOf(l.tag) }) }
+
     val all: List<PuzzleRef> by lazy { numberLogic + matchsticks + visual + crosswords + wordSearch + sudoku + wordLogicClassic }
 }

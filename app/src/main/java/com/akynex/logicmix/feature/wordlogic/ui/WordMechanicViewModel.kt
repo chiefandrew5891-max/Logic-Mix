@@ -55,6 +55,8 @@ data class WordMechanicUi(
     val ladderDictionary: WordDictionary? = null,
     /** Bumped when the game is replaced from outside the board (open, undo, reset, restore) so input buffers resync. */
     val epoch: Long = 0,
+    /** True once the win of a normal (non-debug) puzzle has been recorded (XP written), so the host may report it to the director. */
+    val rewarded: Boolean = false,
 )
 
 /**
@@ -188,7 +190,7 @@ class WordMechanicViewModel @Inject constructor(
                 games.store.clearState(key, id)
                 if (!before.solved && winOnce.first(id)) {
                     val xp = sink.solved(id, startedAt, after.hintsUsed, after.puzzle.difficulty)
-                    _state.update { it.copy(xpAwarded = xp) }
+                    _state.update { it.copy(xpAwarded = xp, rewarded = !it.debug) }
                 }
             } else {
                 games.store.saveState(key, id, after.encode())

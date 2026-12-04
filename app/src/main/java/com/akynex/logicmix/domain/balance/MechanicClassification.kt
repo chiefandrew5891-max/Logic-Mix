@@ -73,13 +73,13 @@ object MechanicClassification {
         m("word.classic", WORD, 1, 3, 5, 2, 8),
         // Sudoku: easy=D2 … expert=D5
         m("sudoku.classic", GameCategory.SUDOKU, 2, 5, 4, 4, 25),
-        // Word Logic Stage 4B.3: данные готовы, интерфейсов нет — НЕАКТИВНЫ до Stage 4C/4D
-        m("word.ancient_cipher", WORD, 2, 5, 5, 4, 30, ready = false),
-        m("word.ladder", WORD, 1, 5, 5, 3, 20, ready = false),
-        m("word.rebus", WORD, 1, 5, 5, 3, 20, ready = false),
-        m("word.cryptogram", WORD, 2, 5, 5, 4, 30, ready = false),
-        m("word.proverb", WORD, 1, 5, 5, 2, 15, ready = false),
-        m("word.semantic", WORD, 1, 5, 5, 3, 15, ready = false),
+        // Word Logic Stage 4B.3 / 4C: данные и интерфейсы готовы, механики участвуют в Career и Arcade (Stage 4C.1)
+        m("word.ancient_cipher", WORD, 2, 5, 5, 4, 30),
+        m("word.ladder", WORD, 1, 5, 5, 3, 20),
+        m("word.rebus", WORD, 1, 5, 5, 3, 20),
+        m("word.cryptogram", WORD, 2, 5, 5, 4, 30),
+        m("word.proverb", WORD, 1, 5, 5, 2, 15),
+        m("word.semantic", WORD, 1, 5, 5, 3, 15),
     )
 
     private val byKey = profiles.associateBy { it.key }

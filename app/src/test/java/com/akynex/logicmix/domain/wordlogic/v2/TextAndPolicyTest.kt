@@ -72,11 +72,11 @@ class TextAndPolicyTest {
         assertEquals(6, MechanicType.entries.map { it.code }.toSet().size)
     }
 
-    @Test fun newMechanicsAreNotActiveInCareerOrArcade() {
-        assertTrue(MechanicType.entries.none { WordLogicRollout.isActive(it) })
+    @Test fun newMechanicsAreActiveInCareerAndArcadeSinceStage4C1() {
+        assertTrue(MechanicType.entries.all { WordLogicRollout.isActive(it) })
         assertFalse(WordLogicRollout.DEBUG_CATALOG_ENABLED)
         assertTrue(com.akynex.logicmix.domain.wordlogic.samples.WordLogicDebugCatalog.puzzles().isEmpty())
-        // the playable catalog still contains only the legacy puzzles
+        // the classic catalog index still contains only the legacy puzzles; the new ones are added by WordContent
         val legacy = com.akynex.logicmix.domain.wordlogic.WordLogicPacks.all()
         assertEquals(20, legacy.size)
         assertTrue(legacy.all { it.id.startsWith("wl-") })

@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -28,6 +29,8 @@ import com.akynex.logicmix.core.designsystem.XpLine
 import com.akynex.logicmix.domain.wordlogic.WordLogicType
 import com.akynex.logicmix.feature.game.ActionButton
 import com.akynex.logicmix.feature.game.Card
+import com.akynex.logicmix.feature.wordlogic.ui.WordMechanicBody
+import com.akynex.logicmix.feature.wordlogic.ui.WordMechanicViewModel
 
 private fun WordLogicType.prompt(): Int = when (this) {
     WordLogicType.ODD_ONE_OUT -> R.string.wl_prompt_odd
@@ -38,9 +41,10 @@ private fun WordLogicType.prompt(): Int = when (this) {
 }
 
 @Composable
-fun WordLogicRoute(onBack: () -> Unit, onOpenDebug: () -> Unit = {}, viewModel: WordLogicViewModel = hiltViewModel()) {
+fun WordLogicRoute(onBack: () -> Unit, onOpenDebug: (() -> Unit)? = null, viewModel: WordLogicViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     val game = state.game
+    val mechanicId = state.mechanicId
     CategoryScaffold {
         GameHeader(
             title = stringResource(R.string.category_word_logic),
@@ -48,7 +52,15 @@ fun WordLogicRoute(onBack: () -> Unit, onOpenDebug: () -> Unit = {}, viewModel: 
             subtitle = if (game != null) stringResource(R.string.cat_level, state.index + 1, state.puzzles.size) else null,
         )
         if (state.unavailable) InfoNote(stringResource(R.string.wl_unavailable))
-        if (com.akynex.logicmix.BuildConfig.WORD_LOGIC_DEBUG) ActionButton(stringResource(R.string.wlm_dbg_open), onOpenDebug, filled = false)
+        if (onOpenDebug != null && com.akynex.logicmix.BuildConfig.WORD_LOGIC_DEBUG) ActionButton(stringResource(R.string.wlm_dbg_open), onOpenDebug, filled = false)
+        if (mechanicId != null) {
+            // One ViewModel per puzzle id: its win is recorded once and a new assignment always starts from a clean board.
+            val mech: WordMechanicViewModel = hiltViewModel(key = "wlm:$mechanicId")
+            LaunchedEffect(mechanicId) { mech.openById(mechanicId) }
+            val mechUi by mech.state.collectAsState()
+            LaunchedEffect(mechUi.rewarded, mechanicId) { if (mechUi.rewarded) viewModel.mechanicSolved(mechanicId) }
+            WordMechanicBody(mech, onNext = if (mechUi.rewarded) viewModel::next else null)
+        }
         if (state.allDone) {
             Card {
                 Text(stringResource(R.string.game_all_done), style = LogicMixTokens.typography.headlineMedium, color = LogicMixTokens.colors.success, textAlign = TextAlign.Center)

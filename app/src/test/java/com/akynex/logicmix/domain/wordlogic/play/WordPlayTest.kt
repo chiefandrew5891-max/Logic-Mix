@@ -205,3 +205,65 @@ class ProverbPlayableCountTest {
         assertTrue(bad.size < 40)
     }
 }
+
+/** Stage 4C.1: the new mechanics are in the global selection pool, per language, without English fallback. */
+class WordActivationTest {
+    private val assets = listOf("src/main/assets/wordlogic", "app/src/main/assets/wordlogic").map(::File).first { it.isDirectory }
+    private val catalog = WordCatalog(PackRepository(InMemoryLastVerifiedStore()) { key -> File(assets, "packs/$key.json").takeIf { it.isFile }?.readText() })
+    private val refs: List<com.akynex.logicmix.domain.balance.PuzzleRef> by lazy {
+        com.akynex.logicmix.domain.balance.PuzzleCatalogIndex.wordLogicNew(
+            MechanicType.entries.flatMap { t -> catalog.languages(t).flatMap { l -> catalog.playable(t, l) { RebusPlayable.allows(it) && ProverbPlayable.allows(it) } } },
+        )
+    }
+
+    @Test fun poolHasEveryActivePuzzleWithUniqueIds() {
+        assertEquals(1946, refs.size)
+        assertEquals(refs.size, refs.map { it.id }.toSet().size)
+        assertTrue(refs.all { it.category == com.akynex.logicmix.domain.content.GameCategory.WORD_LOGIC && it.difficulty in 1..5 })
+    }
+
+    @Test fun everyMechanicIsServedInEveryLanguageThatHasIt() {
+        for (lang in ContentLanguage.entries) {
+            val served = servedMechanics(lang.tag)
+            val expected = MechanicType.entries.filter { t -> catalog.languages(t).any { it == lang || it == null } }.map { "word." + keyOf(t = it) }.toSet()
+            assertEquals("language ${lang.tag}", expected, served)
+        }
+    }
+
+    @Test fun chineseNeverGetsLaddersOrCryptograms() {
+        val zh = servedMechanics("zh-CN")
+        assertFalse("word.ladder" in zh); assertFalse("word.cryptogram" in zh)
+        assertTrue(refs.none { it.languages?.contains("zh-CN") == true && (it.mechanic == "word.ladder" || it.mechanic == "word.cryptogram") })
+    }
+
+    @Test fun wordLogicHasContentInEveryInterfaceLanguage() {
+        for (l in com.akynex.logicmix.core.locale.AppLanguage.entries) {
+            assertTrue("$l", com.akynex.logicmix.domain.content.CategoryAvailability.hasContent(com.akynex.logicmix.domain.content.GameCategory.WORD_LOGIC, l))
+        }
+    }
+
+    private fun keyOf(t: MechanicType) = when (t) {
+        MechanicType.ANCIENT_CIPHER -> "ancient_cipher"; MechanicType.WORD_LADDER -> "ladder"; MechanicType.REBUS -> "rebus"
+        MechanicType.CRYPTOGRAM -> "cryptogram"; MechanicType.PROVERBS -> "proverb"; MechanicType.SEMANTIC_GROUPING -> "semantic"
+    }
+
+    /** Plays 400 consecutive Word Logic assignments at a high level and reports which mechanics the engine produced. */
+    private fun servedMechanics(lang: String): Set<String> {
+        val cat = com.akynex.logicmix.domain.content.GameCategory.WORD_LOGIC
+        val pool = com.akynex.logicmix.domain.balance.PuzzleCatalogIndex.all + refs
+        val first = com.akynex.logicmix.domain.balance.SelectionRequest(
+            com.akynex.logicmix.domain.balance.SelectionMode.ARCADE, 80, setOf(cat), emptyMap(), lang, setOf(cat),
+            com.akynex.logicmix.domain.balance.SelectionHistory(), 0,
+        )
+        val rnd = kotlin.random.Random(7)
+        var h = first.history
+        val out = HashSet<String>()
+        repeat(400) {
+            val r = com.akynex.logicmix.domain.balance.PuzzleSelectionEngine.select(first.copy(history = h), pool, rnd)
+            if (r !is com.akynex.logicmix.domain.balance.SelectionResult.Picked) return out
+            if (r.ref.mechanic != "word.classic") out += r.ref.mechanic
+            h = r.history.solved(r.ref.id)
+        }
+        return out
+    }
+}

@@ -1,13 +1,8 @@
 # Word Logic — debug-режим и тестирование (Stage 4C)
 
 ## Запуск в Android Studio
-Debug-режим включается флагом сборки `WORD_LOGIC_DEBUG` (BuildConfig): `true` только в debug-сборке с параметром Gradle.
-
-```
-./gradlew installDebug -PwordLogicDebug=true
-```
-В Android Studio: Settings → Build → Gradle → Gradle VM options / либо добавьте `wordLogicDebug=true` в `~/.gradle/gradle.properties`, затем Run.
-Далее: Главная → Word Logic → кнопка «Тестовый режим Word Logic». В release-сборке и без параметра кнопки и маршрута `word_logic_debug` нет.
+С Stage 4C.1 никаких параметров не нужно: флаг `WORD_LOGIC_DEBUG` всегда `true` в debug-сборке и `false` в release. Обычная кнопка Run → Главная → Word Logic → кнопка «Тестовый режим Word Logic» вверху экрана. В release-сборке кнопки и маршрута `word_logic_debug` нет. Кнопка показывается только на экране категории (не внутри Arcade).
+Обычный игровой режим от этого инструмента не зависит: новые механики выдаёт глобальный движок (Career/Arcade), см. `WORD_LOGIC_UI_ARCHITECTURE.md`.
 
 ## Возможности
 - выбор механики (6), языка (включая «Универсальные» для Ancient Cipher), сложности (все / 1–5);

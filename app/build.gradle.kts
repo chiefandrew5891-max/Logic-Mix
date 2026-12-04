@@ -40,9 +40,9 @@ android {
             // The 33-task Number Logic debug sequence is off in normal play; enable it explicitly with
             // ./gradlew installDebug -PnumberLogicVisualTest=true
             buildConfigField("boolean", "NUMBER_LOGIC_VISUAL_TEST", (findProperty("numberLogicVisualTest") == "true").toString())
-            // Word Logic mechanics test screen (all six new mechanics, whole catalog, no XP/HP); enable with
-            // ./gradlew installDebug -PwordLogicDebug=true
-            buildConfigField("boolean", "WORD_LOGIC_DEBUG", (findProperty("wordLogicDebug") == "true").toString())
+            // Word Logic mechanics test tool (button on the Word Logic screen; whole catalog, no XP/HP): always on in debug builds,
+            // always off in release builds. No Gradle parameters needed.
+            buildConfigField("boolean", "WORD_LOGIC_DEBUG", "true")
         }
         release {
             isMinifyEnabled = false

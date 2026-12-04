@@ -57,13 +57,13 @@ object PuzzleId {
 }
 
 /**
- * Activation switches. The new mechanics have no game screens yet (Stage 4C), so they must not reach Career or Arcade.
- * Flipping a flag is the only change needed when a mechanic gets its UI; the check lives in one place.
+ * Activation switches. Since Stage 4C.1 all six mechanics have game screens and are served by Career and Arcade;
+ * removing one from the set (together with its MechanicClassification `ready` flag) takes it out of play again.
  */
 object WordLogicRollout {
-    private val inCareerAndArcade: Set<MechanicType> = emptySet()
+    private val inCareerAndArcade: Set<MechanicType> = MechanicType.entries.toSet()
 
-    /** Debug catalog of the new mechanics: structure exists, but no entry point yet. */
+    /** Legacy switch of the sample catalog; the in-app test tool of Stage 4C works on the real catalog instead. */
     const val DEBUG_CATALOG_ENABLED = false
 
     fun isActive(type: MechanicType) = type in inCareerAndArcade

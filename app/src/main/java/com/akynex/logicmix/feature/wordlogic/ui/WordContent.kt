@@ -8,6 +8,7 @@ import com.akynex.logicmix.domain.wordlogic.play.LadderDictionaries
 import com.akynex.logicmix.domain.wordlogic.play.WordCatalog
 import com.akynex.logicmix.domain.wordlogic.play.WordMechanics
 import java.io.IOException
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -20,6 +21,20 @@ class WordContent @Inject constructor(@ApplicationContext private val context: C
     val catalog: WordCatalog by lazy { WordCatalog(PackRepository(InMemoryLastVerifiedStore()) { key -> read("wordlogic/packs/$key.json") }) }
     val dictionaries = LadderDictionaries { read("wordlogic/dict/${it.tag}.dict") }
     val mechanics = WordMechanics(dictionaries)
+
+    /** Playable new-mechanic puzzles as refs for the global selection engine; built once, off the main thread. */
+    private val refsLock = kotlinx.coroutines.sync.Mutex()
+    private var refs: List<com.akynex.logicmix.domain.balance.PuzzleRef>? = null
+
+    suspend fun selectionRefs(): List<com.akynex.logicmix.domain.balance.PuzzleRef> = refsLock.withLock {
+        refs ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            com.akynex.logicmix.domain.balance.PuzzleCatalogIndex.wordLogicNew(
+                com.akynex.logicmix.domain.wordlogic.engine.MechanicType.entries.flatMap { type ->
+                    catalog.languages(type).flatMap { lang -> catalog.playable(type, lang, PlayableAll) }
+                },
+            )
+        }.also { refs = it }
+    }
 
     private fun read(path: String): String? = try {
         context.assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() }

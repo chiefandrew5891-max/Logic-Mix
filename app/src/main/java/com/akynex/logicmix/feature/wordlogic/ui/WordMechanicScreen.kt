@@ -90,7 +90,7 @@ private fun hintText(key: String): Int? = when (key) {
     else -> null
 }
 
-/** Debug entry (Android Studio: -PwordLogicDebug=true). Never reachable in release builds or normal play. */
+/** Debug entry: a button on the Word Logic screen of debug builds (BuildConfig.WORD_LOGIC_DEBUG), absent in release. */
 @Composable
 fun WordLogicDebugRoute(onBack: () -> Unit, viewModel: WordMechanicViewModel = hiltViewModel()) {
     LaunchedEffect(Unit) { viewModel.enterDebug() }
@@ -108,23 +108,33 @@ fun WordMechanicRoute(puzzleId: String, onBack: () -> Unit, viewModel: WordMecha
 private fun WordMechanicScreen(onBack: () -> Unit, vm: WordMechanicViewModel) {
     val ui by vm.state.collectAsState()
     val game = ui.game
-    val io = remember(vm) { BoardIo(vm::act, vm::tap) }
-
     CategoryScaffold {
         GameHeader(
             title = stringResource(if (game != null) game.puzzle.type.title() else ui.type.title()),
             onBack = onBack,
             subtitle = if (game != null && ui.ids.isNotEmpty()) stringResource(R.string.cat_level, ui.index + 1, ui.ids.size) else null,
         )
-        Column(Modifier.fillMaxWidth().imePadding(), verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingM)) {
-            if (ui.debug) DebugPanel(ui, vm)
-            if (ui.unavailable) InfoNote(stringResource(R.string.wlm_not_available))
-            if (game != null) {
-                PuzzleInstruction(stringResource(instruction(game)))
-                Board(game, ui, io)
-                Feedback(ui, game)
-                if (game.solved) Solved(game, ui, vm) else PuzzleActionBar(game.canUndo, vm::undo, vm::reset, vm::hint, game.hintsUsed)
-            }
+        WordMechanicBody(vm, onNext = null)
+    }
+}
+
+/**
+ * The playable part (instruction, board, feedback, actions) without a scaffold, so the Word Logic category screen can host
+ * it for puzzles chosen by the global engine. [onNext] != null means hosted: "next" asks the engine instead of the debug list.
+ */
+@Composable
+fun WordMechanicBody(vm: WordMechanicViewModel, onNext: (() -> Unit)?) {
+    val ui by vm.state.collectAsState()
+    val game = ui.game
+    val io = remember(vm) { BoardIo(vm::act, vm::tap) }
+    Column(Modifier.fillMaxWidth().imePadding(), verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingM)) {
+        if (ui.debug) DebugPanel(ui, vm)
+        if (ui.unavailable) InfoNote(stringResource(R.string.wlm_not_available))
+        if (game != null) {
+            PuzzleInstruction(stringResource(instruction(game)))
+            Board(game, ui, io)
+            Feedback(ui, game)
+            if (game.solved) Solved(game, ui, vm, onNext) else PuzzleActionBar(game.canUndo, vm::undo, vm::reset, vm::hint, game.hintsUsed)
         }
     }
 }
@@ -166,7 +176,7 @@ private fun HintPanel(hint: Hint) {
 }
 
 @Composable
-private fun Solved(game: WordGame, ui: WordMechanicUi, vm: WordMechanicViewModel) {
+private fun Solved(game: WordGame, ui: WordMechanicUi, vm: WordMechanicViewModel, onNext: (() -> Unit)?) {
     Card {
         Text(stringResource(R.string.game_correct), style = LogicMixTokens.typography.headlineMedium, color = LogicMixTokens.colors.success, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         val extra = when (val p = game.puzzle) {
@@ -178,7 +188,8 @@ private fun Solved(game: WordGame, ui: WordMechanicUi, vm: WordMechanicViewModel
         if (ui.debug) Text(stringResource(R.string.wlm_dbg_no_reward), color = LogicMixTokens.colors.gold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         else XpLine(ui.xpAwarded)
     }
-    if (ui.index + 1 < ui.ids.size) ActionButton(stringResource(R.string.game_next), vm::next, filled = true)
+    if (onNext != null) ActionButton(stringResource(R.string.game_next), onNext, filled = true)
+    else if (ui.index + 1 < ui.ids.size) ActionButton(stringResource(R.string.game_next), vm::next, filled = true)
 }
 
 @Composable
