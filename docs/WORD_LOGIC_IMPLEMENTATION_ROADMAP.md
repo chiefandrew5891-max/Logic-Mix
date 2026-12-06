@@ -24,7 +24,7 @@
 ### Фактически реализовано в Stage 4C (отличия от плана выше)
 - Шесть досок реализованы поверх существующих `WordSession`/мех-классов; `BoardLayout`/`hitTest` не понадобились: управление только нажатиями, без drag-and-drop. `ProverbBoard` — **4** подрежима (в домене нет «лишнего элемента»).
 - Debug-каталог — не 33 задания, а весь каталог (1946 активных заданий) через экран выбора; кнопка на экране Word Logic в любой debug-сборке, без параметров (Stage 4C.1; см. `WORD_LOGIC_DEBUG_TESTING.md`).
-- Rebus: 148 программных концептов, 17 заданий исключено из пула (нет рисунка); Proverbs: 1 задание исключено (коллизия половин, prv-es-0041). Каталог не менялся.
+- Rebus: 154 программных концепта, исключённых заданий нет (Stage 4D дорисовал 7 образов); Proverbs: prv-es-0041 исправлено в 4D. Пул — 1964 задания.
 - Словари лесенок (`assets/wordlogic/dict/*.dict`, 7 языков) добавлены для проверки слов.
 - Stage 4C.1: новые механики подключены к Career и Arcade через общий движок (см. `WORD_LOGIC_UI_ARCHITECTURE.md`); QA подсказок и локализации — по-прежнему 4D.
 - Android-код не компилировался в среде агента; Compose UI-тесты не написаны. См. `WORD_LOGIC_UI_ARCHITECTURE.md`, `WORD_LOGIC_UI_COMPONENTS.md`, `WORD_LOGIC_REBUS_RENDERER.md`, `WORD_LOGIC_INPUT_AND_LOCALIZATION.md`, `WORD_LOGIC_DEBUG_TESTING.md`.

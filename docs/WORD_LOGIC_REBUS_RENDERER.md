@@ -27,3 +27,6 @@
 
 ## Известные ограничения
 Слабейшие рисунки: arm, leg, nose, eagle, sheep. Визуальная проверка на устройстве не выполнялась.
+
+## Stage 4D
+154 концепта, `RebusArt.unsupported` пуст, все 229 ребусов рисуются. Перерисованы: leg, eagle, sheep; добавлены wing, tail, hair. Галерея: `RebusGallery` (кнопка в `DebugPanel`).
