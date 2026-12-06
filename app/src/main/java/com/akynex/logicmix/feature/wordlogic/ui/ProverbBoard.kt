@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.akynex.logicmix.R
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
+import com.akynex.logicmix.core.designsystem.hintFrame
 import com.akynex.logicmix.domain.wordlogic.mech.ProverbAction
 import com.akynex.logicmix.domain.wordlogic.mech.ProverbPuzzle
 import com.akynex.logicmix.domain.wordlogic.mech.ProverbState

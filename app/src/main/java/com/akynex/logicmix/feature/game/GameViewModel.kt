@@ -35,11 +35,14 @@ import kotlinx.coroutines.launch
 enum class Feedback { NONE, CORRECT, WRONG, INVALID }
 
 /** Task of one of the new mechanics. [rev] changes after every action so the board recomposes; [notice] is a string resource. */
-/** Temporary debug-only navigation over the visual-test sequence. */
-data class VisualTestUi(val index: Int, val total: Int, val id: String)
+/**
+ * Debug-only test mode of Number Logic: [kind] is "all", "classic" or a mechanic code; [difficulty] 0 means any;
+ * [id] is empty when the filter matches nothing; [notFound] marks a failed open-by-id.
+ */
+data class VisualTestUi(val index: Int, val total: Int, val id: String, val kind: String = "all", val difficulty: Int = 0, val notFound: Boolean = false)
 
 /** [hint] — текущая подсказка-карточка, [hintLevel] — сколько уровней подсказки показано в этой позиции; любое действие игрока их сбрасывает. */
-data class MechUi(val entry: NumMechEntry, val session: NumMechSession, val rev: Int = 0, val notice: Int? = null, val hint: HintAdvice? = null, val hintLevel: Int = 0)
+data class MechUi(val entry: NumMechEntry, val session: NumMechSession, val rev: Int = 0, val notice: Int? = null, val hint: HintAdvice? = null, val hintLevel: Int = 0, val hintRev: Int = -1)
 
 data class GameUiState(
     val loading: Boolean = true,
@@ -57,7 +60,8 @@ data class GameUiState(
 ) {
     val solved: Boolean get() = feedback == Feedback.CORRECT
     val shownHints: List<String> get() = puzzle?.hints?.take(hintsUsed).orEmpty()
-    val canUseHint: Boolean get() = puzzle != null && !solved && hintsUsed < puzzle.hints.size
+    val maxHints: Int get() = minOf(MechHints.MAX_LEVEL, puzzle?.hints?.size ?: MechHints.MAX_LEVEL)
+    val canUseHint: Boolean get() = puzzle != null && !solved && hintsUsed < maxHints
     val canSubmit: Boolean get() = puzzle != null && !solved && input.isNotBlank()
 }
 
@@ -69,6 +73,7 @@ class GameViewModel @Inject constructor(
     private val sfx: SoundEffectsController,
     monetization: com.akynex.logicmix.core.monetization.Monetization,
     private val assignments: com.akynex.logicmix.core.balance.PuzzleAssignments,
+    handle: androidx.lifecycle.SavedStateHandle,
 ) : ViewModel() {
     private val analytics = monetization.newGameAnalytics()
     /** Non-null while hosted by Arcade: the task itself is chosen by PuzzleSelectionEngine for this stage (difficulty included). */
@@ -89,31 +94,70 @@ class GameViewModel @Inject constructor(
     private val _state = MutableStateFlow(GameUiState())
     val state: StateFlow<GameUiState> = _state.asStateFlow()
 
-    private val visualTest = com.akynex.logicmix.BuildConfig.NUMBER_LOGIC_VISUAL_TEST
+    /** Test mode is reached only through the debug route (BuildConfig.DEBUG); it never runs in a release build. */
+    private val visualTest = com.akynex.logicmix.BuildConfig.DEBUG && handle.get<String>("test") != null
     private var testIndex = 0
+    private var testKind = "all"
+    private var testDifficulty = 0
+    private var lastHintAt = 0L
 
     init { if (visualTest) loadTest() else load() }
 
-    /** Opens test task [testIndex] with a fresh session; nothing is stored, no XP, progress or analytics. */
-    private fun loadTest() {
-        val seq = NumberLogicCatalog.visualTestSequence()
-        testIndex = testIndex.coerceIn(0, seq.size - 1)
-        val item = seq[testIndex] as NumberLogicItem.Mech
+    private fun testItems(): List<NumberLogicItem> = NumberLogicCatalog.playable(NumMechBoards.ready).filter { it ->
+        (testDifficulty == 0 || it.difficulty == testDifficulty) && when (testKind) {
+            "all" -> true
+            "classic" -> it is NumberLogicItem.Classic
+            else -> it is NumberLogicItem.Mech && it.entry.mechanic.code == testKind
+        }
+    }
+
+    /** Opens test task [testIndex] with a fresh session and a full hint allowance; nothing is stored, no XP, progress or analytics. */
+    private fun loadTest(notFound: Boolean = false) {
+        val seq = testItems()
         completionClaimed = false
-        val session = NumMechSessions.open(item.entry) ?: return
-        _state.value = GameUiState(
-            loading = false, mech = MechUi(item.entry, session), number = testIndex + 1, total = seq.size,
-            startedAt = System.currentTimeMillis(), visualTest = VisualTestUi(testIndex, seq.size, item.id),
-        )
+        if (seq.isEmpty()) {
+            _state.value = GameUiState(loading = false, visualTest = VisualTestUi(0, 0, "", testKind, testDifficulty, notFound))
+            return
+        }
+        testIndex = testIndex.coerceIn(0, seq.size - 1)
+        val item = seq[testIndex]
+        val ui = VisualTestUi(testIndex, seq.size, item.id, testKind, testDifficulty, notFound)
+        val now = System.currentTimeMillis()
+        _state.value = when (item) {
+            is NumberLogicItem.Classic -> GameUiState(loading = false, puzzle = NumberLogicCareer.levelAt(item.careerIndex), number = testIndex + 1, total = seq.size, startedAt = now, visualTest = ui)
+            is NumberLogicItem.Mech -> {
+                val session = NumMechSessions.open(item.entry) ?: return
+                GameUiState(loading = false, mech = MechUi(item.entry, session), number = testIndex + 1, total = seq.size, startedAt = now, visualTest = ui)
+            }
+        }
     }
 
     fun testStep(delta: Int) {
         if (!visualTest) return
-        testIndex = (testIndex + delta).coerceIn(0, NumberLogicCatalog.visualTestSequence().size - 1)
+        testIndex = (testIndex + delta).coerceIn(0, (testItems().size - 1).coerceAtLeast(0))
         loadTest()
     }
 
     fun testRestart() { if (visualTest) loadTest() }
+
+    fun testSelect(kind: String, difficulty: Int) {
+        if (!visualTest) return
+        testKind = kind; testDifficulty = difficulty; testIndex = 0
+        loadTest()
+    }
+
+    fun testOpen(id: String) {
+        if (!visualTest) return
+        val key = id.trim()
+        val at = testItems().indexOfFirst { it.id.equals(key, ignoreCase = true) }
+        if (at >= 0) { testIndex = at; loadTest(); return }
+        // The id may belong to another mechanic or difficulty: widen the filter instead of failing.
+        val item = NumberLogicCatalog.playable(NumMechBoards.ready).firstOrNull { it.id.equals(key, ignoreCase = true) }
+        if (item == null) { _state.update { st -> st.copy(visualTest = st.visualTest?.copy(notFound = true)) }; return }
+        testKind = "all"; testDifficulty = 0
+        testIndex = testItems().indexOfFirst { it.id == item.id }
+        loadTest()
+    }
 
     private fun load() {
         viewModelScope.launch {
@@ -141,7 +185,7 @@ class GameViewModel @Inject constructor(
                     analytics.puzzleStarted(puzzle.id, ctx(puzzle.family.name.lowercase(), puzzle.difficulty, puzzle.id), resumed = resumed != null, hints = session.hintsUsed)
                     _state.value = GameUiState(
                         loading = false, puzzle = puzzle, number = number, total = queue.size,
-                        hintsUsed = session.hintsUsed.coerceAtMost(puzzle.hints.size), startedAt = session.startedAt,
+                        hintsUsed = session.hintsUsed.coerceAtMost(minOf(MechHints.MAX_LEVEL, puzzle.hints.size)), startedAt = session.startedAt,
                     )
                 }
                 is NumberLogicItem.Mech -> {
@@ -155,7 +199,7 @@ class GameViewModel @Inject constructor(
                     analytics.puzzleStarted(item.id, ctx(item.entry.mechanic.code, item.entry.difficulty, item.id), resumed = resumed != null, hints = session.hintsUsed)
                     _state.value = GameUiState(
                         loading = false, mech = MechUi(item.entry, mechSession), number = number, total = queue.size,
-                        hintsUsed = session.hintsUsed, startedAt = session.startedAt,
+                        hintsUsed = session.hintsUsed.coerceAtMost(MechHints.MAX_LEVEL), startedAt = session.startedAt,
                     )
                     if (mechSession.solved) claimMech(item.entry, session.hintsUsed, session.startedAt)
                 }
@@ -165,7 +209,7 @@ class GameViewModel @Inject constructor(
 
     // ---- new mechanics ----
 
-    private fun bump(notice: Int? = null) = _state.update { st -> st.mech?.let { st.copy(mech = it.copy(rev = it.rev + 1, notice = notice, hint = null, hintLevel = 0)) } ?: st }
+    private fun bump(notice: Int? = null) = _state.update { st -> st.mech?.let { st.copy(mech = it.copy(rev = it.rev + 1, notice = notice)) } ?: st }
 
     private fun saveMech() {
         val s = _state.value.mech ?: return
@@ -197,18 +241,27 @@ class GameViewModel @Inject constructor(
         sfx.play(Sfx.BUTTON_TAP); if (!visualTest) analytics.restarted(); m.session.reset(); bump(); saveMech()
     }
 
-    /** Показывает текстовую подсказку следующего уровня; игровое состояние никогда не меняется. Повтор последнего уровня ничего не списывает. */
+    /**
+     * Подсказка следующего уровня (1..3) для текущей позиции; игровое состояние она не меняет. Лимит — три на задание,
+     * счётчик растёт только после того, как подсказка вычислена и опубликована в состоянии. «Тупик» и отсутствие подсказки лимит не тратят.
+     */
     fun mechHint() {
+        val now = System.currentTimeMillis()
+        if (now - lastHintAt < HINT_DEBOUNCE_MS) return
+        lastHintAt = now
         val s = _state.value; val m = s.mech ?: return
-        if (s.solved || completionClaimed) return
-        if (m.hintLevel >= MechHints.MAX_LEVEL && m.hint != null) { _state.update { st -> st.mech?.let { st.copy(mech = it.copy(rev = it.rev + 1)) } ?: st }; return }
-        val level = (m.hintLevel + 1).coerceAtMost(MechHints.MAX_LEVEL)
+        if (s.solved || completionClaimed || s.hintsUsed >= MechHints.MAX_LEVEL) return
+        val level = s.hintsUsed + 1
         val advice = m.session.advise(level)
         if (advice == null) { bump(R.string.nm_hint_none); return }
+        if (advice.dead) {
+            _state.update { st -> st.copy(mech = st.mech?.copy(rev = m.rev + 1, notice = null, hint = advice, hintLevel = s.hintsUsed, hintRev = m.rev + 1)) }
+            return
+        }
         sfx.play(Sfx.HINT)
         if (!visualTest) { analytics.hintRequested(); analytics.hintUsed() }
-        val used = s.hintsUsed + 1
-        _state.update { st -> st.copy(hintsUsed = used, mech = st.mech?.copy(rev = m.rev + 1, notice = null, hint = advice, hintLevel = level)) }
+        val used = level
+        _state.update { st -> st.copy(hintsUsed = used, mech = st.mech?.copy(rev = m.rev + 1, notice = null, hint = advice, hintLevel = level, hintRev = m.rev + 1)) }
         if (!visualTest) viewModelScope.launch { sessions.setHintsUsed(m.entry.id, used) }
     }
 
@@ -251,12 +304,15 @@ class GameViewModel @Inject constructor(
     fun useHint() {
         val s = _state.value
         val puzzle = s.puzzle ?: return
+        val now = System.currentTimeMillis()
+        if (now - lastHintAt < HINT_DEBOUNCE_MS) return
+        lastHintAt = now
         if (!s.canUseHint) return
         val used = s.hintsUsed + 1
         sfx.play(Sfx.HINT)
-        analytics.hintRequested(); analytics.hintUsed()
+        if (!visualTest) { analytics.hintRequested(); analytics.hintUsed() }
         _state.update { it.copy(hintsUsed = used) }
-        viewModelScope.launch { sessions.setHintsUsed(puzzle.id, used) }
+        if (!visualTest) viewModelScope.launch { sessions.setHintsUsed(puzzle.id, used) }
     }
 
     fun submit() {
@@ -268,13 +324,13 @@ class GameViewModel @Inject constructor(
             SolveResult.Incorrect -> {
                 sfx.play(Sfx.WRONG)
                 _state.update { it.copy(feedback = Feedback.WRONG) }
-                analytics.attemptFailed()
-                record(puzzle, s, AttemptOutcome.INCORRECT)
+                if (!visualTest) { analytics.attemptFailed(); record(puzzle, s, AttemptOutcome.INCORRECT) }
             }
             SolveResult.Correct -> {
                 // Lock the screen immediately so a double tap cannot submit twice.
                 sfx.play(Sfx.CORRECT)
                 _state.update { it.copy(feedback = Feedback.CORRECT) }
+                if (visualTest) { sfx.play(Sfx.LEVEL_COMPLETE); return } // test runs never pay XP or touch progress
                 viewModelScope.launch {
                     val result = progress.recordAttempt(
                         profileId, puzzle.id, GameMode.CAREER, AttemptOutcome.CORRECT,
@@ -293,6 +349,7 @@ class GameViewModel @Inject constructor(
     }
 
     fun next() {
+        if (visualTest) { testStep(1); return }
         if (!_state.value.solved) return
         if (arcade != null) { load(); return }
         viewModelScope.launch { if (assignments.next(GameCategory.NUMBER_SEQUENCE, careerPending) != null) load() }
@@ -302,7 +359,7 @@ class GameViewModel @Inject constructor(
     fun restart() {
         if (_state.value.solved || _state.value.puzzle == null) return
         sfx.play(Sfx.BUTTON_TAP)
-        analytics.restarted()
+        if (!visualTest) analytics.restarted()
         _state.update { it.copy(input = "", feedback = Feedback.NONE) }
     }
 
@@ -314,5 +371,6 @@ class GameViewModel @Inject constructor(
 
     private companion object {
         const val MAX_INPUT = 12
+        const val HINT_DEBOUNCE_MS = 350L
     }
 }

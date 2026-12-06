@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.akynex.logicmix.R
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
+import com.akynex.logicmix.core.designsystem.hintFrame
 import com.akynex.logicmix.domain.wordlogic.mech.CryptogramAction
 import com.akynex.logicmix.domain.wordlogic.mech.CryptogramPuzzle
 import com.akynex.logicmix.domain.wordlogic.mech.CryptogramState

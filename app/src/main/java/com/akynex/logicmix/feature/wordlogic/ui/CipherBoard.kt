@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.akynex.logicmix.R
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
+import com.akynex.logicmix.core.designsystem.hintFrame
 import com.akynex.logicmix.domain.wordlogic.mech.AncientCipherPuzzle
 import com.akynex.logicmix.domain.wordlogic.mech.AncientCipherState
 import com.akynex.logicmix.domain.wordlogic.mech.CipherAction

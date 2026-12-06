@@ -52,9 +52,10 @@ internal fun CounterfeitBoard(session: NumMechSession, rev: Int, act: ((NumMechS
     val shown = game.weighings.lastOrNull()?.takeIf { it.first == onLeft && it.second == onRight }?.third
     val locked = game.solved || game.failed
     val sel = selected
+    val focus = LocalMechHint.current?.focus.orEmpty()
 
     fun item(c: Int, side: Int) = PanItem(c, (c + 1).toString(), ItemKind.COIN, selected = c == sel,
-        glow = game.solved && c == def.hiddenCoin)
+        glow = (game.solved && c == def.hiddenCoin) || c in focus)
 
     val selNow by rememberUpdatedState(sel)
     fun put(c: Int, pan: Int) = act { s ->
@@ -98,7 +99,7 @@ internal fun CounterfeitBoard(session: NumMechSession, rev: Int, act: ((NumMechS
             verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingXs),
         ) {
             (0 until def.n).filter { it !in onLeft && it !in onRight }.forEach { c ->
-                ItemChip(ItemKind.COIN, (c + 1).toString(), selected = c == sel, dim = c in game.excluded, size = 52.dp, onClick = { if (!locked) selected = if (selected == c) null else c })
+                ItemChip(ItemKind.COIN, (c + 1).toString(), selected = c == sel, dim = c in game.excluded, size = 52.dp, glow = c in focus, onClick = { if (!locked) selected = if (selected == c) null else c })
             }
         }
 

@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.akynex.logicmix.R
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
+import com.akynex.logicmix.core.designsystem.hintFrame
 import com.akynex.logicmix.domain.wordlogic.mech.SemanticAction
 import com.akynex.logicmix.domain.wordlogic.mech.SemanticPuzzle
 import com.akynex.logicmix.domain.wordlogic.mech.SemanticState

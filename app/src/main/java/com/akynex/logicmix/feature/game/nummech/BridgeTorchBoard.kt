@@ -131,6 +131,7 @@ internal fun BridgeTorchBoard(session: NumMechSession, rev: Int, act: ((NumMechS
     val n = def.times.size
     val feedback = LocalUiFeedback.current
     val dark = LogicMixTokens.colors.isDark
+    val hintFocus = LocalMechHint.current?.focus.orEmpty()
 
     var shown by remember { mutableStateOf(game.state) }
     var shownElapsed by remember { mutableStateOf(game.elapsed) }
@@ -223,6 +224,16 @@ internal fun BridgeTorchBoard(session: NumMechSession, rev: Int, act: ((NumMechS
                 val pill = if (i in selected) Color(0xFFFFC83D) else Color(0xCC14203F)
                 drawRoundRect(pill, Offset(lx - s * 6f, ly - s * 4.6f), Size(s * 12f, s * 9.2f), CornerRadius(s * 3f))
                 centredText(measurer, def.times[i].toString(), lx, ly, labelStyle, if (i in selected) Color(0xFF1A1A1A) else Color.White, s * 12f)
+                if (i in hintFocus) {
+                    // hint: a frame round the person's time label and an arrow in the direction of the crossing (torch side decides)
+                    val gold = Color(0xFFF5C451)
+                    drawRoundRect(gold, Offset(lx - s * 7.5f, ly - s * 6f), Size(s * 15f, s * 12f), CornerRadius(s * 3.5f), style = Stroke(s * 0.9f))
+                    val dir = if (!shown.torchFar) 1f else -1f
+                    val ax = lx + dir * s * 11f
+                    drawLine(gold, Offset(lx + dir * s * 8f, ly), Offset(ax + dir * s * 3f, ly), s * 0.9f, StrokeCap.Round)
+                    drawLine(gold, Offset(ax + dir * s * 3f, ly), Offset(ax, ly - s * 2.2f), s * 0.9f, StrokeCap.Round)
+                    drawLine(gold, Offset(ax + dir * s * 3f, ly), Offset(ax, ly + s * 2.2f), s * 0.9f, StrokeCap.Round)
+                }
             }
             val torchPos = lantern ?: Offset(s * (if (shown.torchFar) SW - 56f else 56f), s * (GROUND - 11f))
             withTransform({ translate(torchPos.x, torchPos.y) }) { drawLantern(s * 0.85f, 1f) }

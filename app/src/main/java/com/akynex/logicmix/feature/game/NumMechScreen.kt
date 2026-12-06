@@ -113,18 +113,10 @@ internal fun mechTitle(m: NumMechanic): Int = when (m) {
 internal fun NumMechContent(state: GameUiState, mech: MechUi, actions: MechActions, onNext: () -> Unit) {
     val board = NumMechBoards.boards[mech.entry.mechanic]
     val solved = state.solved
-    state.visualTest?.let { t ->
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            CompactButton("◀", { actions.testStep(-1) }, Modifier.width(48.dp), enabled = t.index > 0)
-            Text("TEST ${t.index + 1}/${t.total} · ${t.id}", style = LogicMixTokens.typography.bodyMedium, color = LogicMixTokens.colors.gold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            CompactButton("↻", actions.testRestart, Modifier.width(48.dp))
-            CompactButton("▶", { actions.testStep(1) }, Modifier.width(48.dp), enabled = t.index < t.total - 1)
-        }
-    }
     // Поле неизвестной механики не показывается: такие задания в очередь не попадают.
     // Each board draws its own playfield (PlayField) and puts its control buttons below it.
     var showHowTo by remember(mech.entry.id) { mutableStateOf(false) }
-    CompositionLocalProvider(LocalHowTo provides { showHowTo = true }, LocalMechHint provides mech.hint) {
+    CompositionLocalProvider(LocalHowTo provides { showHowTo = true }, LocalMechHint provides mech.hint?.takeIf { mech.hintRev == mech.rev }) {
         board?.invoke(mech.session, mech.rev, actions.act)
     }
     if (showHowTo) {
@@ -143,7 +135,8 @@ internal fun NumMechContent(state: GameUiState, mech: MechUi, actions: MechActio
     if (solved) {
         ActionButton(stringResource(R.string.game_next), onNext, filled = true)
     } else {
-        val hint = if (state.hintsUsed > 0) stringResource(R.string.nm_hint, state.hintsUsed) else stringResource(R.string.nm_hint_plain)
+        val hint = stringResource(R.string.wlh_counter, state.hintsUsed)
+        val canHint = state.hintsUsed < MechHints.MAX_LEVEL
         val undo = stringResource(R.string.nm_undo)
         val reset = stringResource(R.string.nm_reset)
         val measurer = rememberTextMeasurer()
@@ -158,13 +151,13 @@ internal fun NumMechContent(state: GameUiState, mech: MechUi, actions: MechActio
             val canReset = mech.session.moves > 0 || mech.session.canUndo
             if (needed <= cell) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    CompactButton(hint, actions.hint, Modifier.weight(1f))
+                    CompactButton(hint, actions.hint, Modifier.weight(1f), enabled = canHint)
                     CompactButton(undo, actions.undo, Modifier.weight(1f), enabled = canUndo)
                     CompactButton(reset, actions.reset, Modifier.weight(1f), enabled = canReset)
                 }
             } else {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
-                    CompactButton(hint, actions.hint, Modifier.fillMaxWidth())
+                    CompactButton(hint, actions.hint, Modifier.fillMaxWidth(), enabled = canHint)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
                         CompactButton(undo, actions.undo, Modifier.weight(1f), enabled = canUndo)
                         CompactButton(reset, actions.reset, Modifier.weight(1f), enabled = canReset)
@@ -186,13 +179,13 @@ private fun HintCard(text: String, level: Int, dead: Boolean) {
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(stringResource(R.string.nm_hint_card_title, level, MechHints.MAX_LEVEL), style = LogicMixTokens.typography.bodyMedium, color = colors.gold)
+        Text(if (level > 0) stringResource(R.string.nm_hint_card_title, level, MechHints.MAX_LEVEL) else stringResource(R.string.cat_hint), style = LogicMixTokens.typography.bodyMedium, color = colors.gold)
         Text(text, style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
 @Composable
-private fun CompactButton(label: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true) {
+internal fun CompactButton(label: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true) {
     val colors = LogicMixTokens.colors
     val shape = LogicMixTokens.radii.large
     Box(

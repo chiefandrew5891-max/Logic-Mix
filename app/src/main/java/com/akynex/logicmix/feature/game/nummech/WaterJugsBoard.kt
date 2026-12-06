@@ -143,6 +143,11 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
     val res = androidx.compose.ui.platform.LocalContext.current.resources
     val description = (0 until n).joinToString(". ") { res.getString(R.string.nm_cd_jug, it + 1, levels[it], def.caps[it]) }
     val density = LocalDensity.current
+    // A hint marks the jugs to use: a dashed frame (not only colour) and, for a pour, an arrow from the source to the target.
+    val hintFocus = LocalMechHint.current?.focus.orEmpty().filter { it in 0 until n }
+    val hintPulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "jugHint").animateFloat(
+        0.5f, 1f, androidx.compose.animation.core.infiniteRepeatable(tween(700), androidx.compose.animation.core.RepeatMode.Reverse), label = "jugHintAlpha",
+    )
     val goals = def.goal.withIndex().filter { it.value != null }
     val goalText = if (goals.size == 1) "${goals[0].value} $unit" else goals.joinToString(" · ") { "${it.index + 1}: ${it.value} $unit" }
 
@@ -242,6 +247,26 @@ internal fun WaterJugsBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
                         }
                     }
                     centredText(measurer, "${Math.round(levelAt(i))} / ${def.caps[i]} $unit", r.center.x, bodyBottom + frameM + 8.dp.toPx() + labelH / 2, TextStyle(fontSize = (baseW * LABEL_FONT).toSp(), fontWeight = FontWeight.SemiBold), if (selected == i) violet else Color(0xFFE6ECFF), slotPx)
+                }
+                if (hintFocus.isNotEmpty()) {
+                    val dash = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(16f, 10f))
+                    hintFocus.forEach { i ->
+                        val g = geo[i]
+                        drawRoundRect(
+                            Gold.copy(alpha = hintPulse), Offset(g.left + g.width * BODY_X0 - frameM, g.top + g.height * BODY_TOP - frameM),
+                            Size(g.width * (BODY_X1 - BODY_X0) + 2 * frameM, g.height * (BODY_BOTTOM - BODY_TOP) + 2 * frameM), CornerRadius(22f),
+                            style = Stroke(5f, pathEffect = dash),
+                        )
+                    }
+                    if (hintFocus.size == 2) {
+                        val a = geo[hintFocus[0]]; val b = geo[hintFocus[1]]
+                        val y = minOf(a.top + a.height * BODY_TOP, b.top + b.height * BODY_TOP) - frameM - 4.dp.toPx()
+                        val dir = if (b.center.x > a.center.x) 1f else -1f
+                        val head = 8.dp.toPx()
+                        drawLine(Gold, Offset(a.center.x, y), Offset(b.center.x, y), strokeWidth = 5f, cap = StrokeCap.Round)
+                        drawLine(Gold, Offset(b.center.x, y), Offset(b.center.x - dir * head, y - head * 0.7f), strokeWidth = 5f, cap = StrokeCap.Round)
+                        drawLine(Gold, Offset(b.center.x, y), Offset(b.center.x - dir * head, y + head * 0.7f), strokeWidth = 5f, cap = StrokeCap.Round)
+                    }
                 }
                 // streams
                 val strokeW = baseW * 0.05f

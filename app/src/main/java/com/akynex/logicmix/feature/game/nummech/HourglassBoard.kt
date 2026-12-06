@@ -54,8 +54,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.akynex.logicmix.R
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
+import com.akynex.logicmix.core.designsystem.hintFrame
 import com.akynex.logicmix.domain.game.nummech.HourAction
 import com.akynex.logicmix.domain.game.nummech.HourglassDef
+import com.akynex.logicmix.domain.game.nummech.HintKey
 import com.akynex.logicmix.domain.game.nummech.HourglassGame
 import com.akynex.logicmix.domain.game.nummech.HourglassRules
 import com.akynex.logicmix.domain.game.nummech.HourglassState
@@ -142,6 +144,7 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
     val state = game.state
     val colors = LogicMixTokens.colors
 
+    val hint = LocalMechHint.current
     var shown by remember(def) { mutableStateOf(state) }
     var animatedFor by remember(def) { mutableStateOf<HourglassState?>(null) }
     var kind by remember(def) { mutableStateOf(HgAnim.NONE) }
@@ -194,7 +197,7 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
         Text(stringResource(R.string.nm_hg_time, timeNow, def.target), style = LogicMixTokens.typography.titleMedium, color = if (game.solved) colors.success else MaterialTheme.colorScheme.onSurface)
         Row(Modifier.fillMaxWidth().widthIn(max = 560.dp), horizontalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS)) {
             def.caps.indices.forEach { i ->
-                Box(Modifier.weight(1f)) {
+                Box(Modifier.weight(1f).hintFrame(hint?.key == HintKey.HG_3_FLIP && i in hint.focus)) {
                     GlassView(
                         cap = def.caps[i], status = if (!state.started[i]) 0 else if (state.upper[i] > 0) 1 else 2,
                         fromUpper = HourglassRules.sandUp(from, i).toFloat(), toUpper = HourglassRules.sandUp(state, i).toFloat(),
@@ -210,7 +213,7 @@ internal fun HourglassBoard(session: NumMechSession, rev: Int, act: ((NumMechSes
         }
       }
         // the control button sits below the playfield
-        Box(Modifier.fillMaxWidth().widthIn(max = 560.dp)) {
+        Box(Modifier.fillMaxWidth().widthIn(max = 560.dp).hintFrame(hint?.key == HintKey.HG_3_ADVANCE)) {
             ActionButton(stringResource(R.string.nm_hg_advance), onClick = {
                 act { it.typed<HourAction, HourglassGame>().act(HourAction.Advance) }
             }, filled = true, enabled = canAdvance && !locked && !animating)

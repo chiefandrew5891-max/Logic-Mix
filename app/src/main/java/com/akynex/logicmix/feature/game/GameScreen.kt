@@ -65,10 +65,11 @@ import com.akynex.logicmix.core.designsystem.rememberButtonFit
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 
 @Composable
-fun GameRoute(onBack: () -> Unit, viewModel: GameViewModel = hiltViewModel()) {
+fun GameRoute(onBack: () -> Unit, onOpenTest: (() -> Unit)? = null, viewModel: GameViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     val mech = remember(viewModel) { MechActions(viewModel::mechAct, viewModel::mechUndo, viewModel::mechReset, viewModel::mechHint, viewModel::testStep, viewModel::testRestart) }
-    GameScreen(state, onBack, viewModel::onInput, viewModel::submit, viewModel::useHint, viewModel::next, viewModel::restart, mech)
+    val test = remember(viewModel) { NumberTestActions(viewModel::testSelect, viewModel::testOpen, viewModel::testStep, viewModel::testRestart) }
+    GameScreen(state, onBack, viewModel::onInput, viewModel::submit, viewModel::useHint, viewModel::next, viewModel::restart, mech, test, onOpenTest)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -82,6 +83,8 @@ fun GameScreen(
     onNext: () -> Unit,
     onRestart: () -> Unit = {},
     mech: MechActions = MechActions.None,
+    test: NumberTestActions? = null,
+    onOpenTest: (() -> Unit)? = null,
 ) {
     val colors = LogicMixTokens.colors
     LogicMixScreen(Modifier.safeDrawingPadding().imePadding()) {
@@ -95,9 +98,11 @@ fun GameScreen(
             verticalArrangement = com.akynex.logicmix.core.designsystem.stickyFooterArrangement(LogicMixTokens.spacing),
         ) {
             Header(state, onBack, onRestart)
+            if (test != null) state.visualTest?.let { NumberTestPanel(it, test) }
             when {
                 state.loading -> Box(Modifier.fillMaxWidth().padding(LogicMixTokens.spacingL), Alignment.Center) { CircularProgressIndicator() }
                 state.mech != null -> NumMechContent(state, state.mech, mech, onNext)
+                state.visualTest != null && state.puzzle == null -> {}
                 state.finished || state.puzzle == null -> FinishedCard(onBack)
                 else -> {
                     val puzzle = state.puzzle
@@ -182,6 +187,7 @@ fun GameScreen(
                     }
                 }
             }
+            if (onOpenTest != null && state.visualTest == null) ActionButton(stringResource(R.string.nlt_open), onOpenTest, filled = false)
             BrandFooter()
         }
     }

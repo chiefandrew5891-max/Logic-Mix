@@ -56,6 +56,7 @@ internal fun BalanceScalesBoard(session: NumMechSession, rev: Int, act: ((NumMec
     val violet = MaterialTheme.colorScheme.primary
     val feedback = LocalUiFeedback.current
     val locked = game.solved
+    val focus = LocalMechHint.current?.focus.orEmpty()
 
     fun place(w: Int, pan: Int) {
         if (locked) return
@@ -65,8 +66,8 @@ internal fun BalanceScalesBoard(session: NumMechSession, rev: Int, act: ((NumMec
     }
 
     val objectLabel = if (def.massVisible) def.itemMass.toString() else "?"
-    val left = listOf(PanItem(-1, objectLabel, ItemKind.WEIGHT_HEAVY)) + def.weights.indices.filter { assign[it] == 1 }.map { PanItem(it, def.weights[it].toString(), weightKind(weightTier(def.weights[it], maxW)), selected = it == sel) }
-    val right = def.weights.indices.filter { assign[it] == 2 }.map { PanItem(it, def.weights[it].toString(), weightKind(weightTier(def.weights[it], maxW)), selected = it == sel) }
+    val left = listOf(PanItem(-1, objectLabel, ItemKind.WEIGHT_HEAVY)) + def.weights.indices.filter { assign[it] == 1 }.map { PanItem(it, def.weights[it].toString(), weightKind(weightTier(def.weights[it], maxW)), selected = it == sel, glow = it in focus) }
+    val right = def.weights.indices.filter { assign[it] == 2 }.map { PanItem(it, def.weights[it].toString(), weightKind(weightTier(def.weights[it], maxW)), selected = it == sel, glow = it in focus) }
     val lean = if (def.massVisible) leanOf(ScaleRules.left(def, assign), ScaleRules.right(def, assign)) else game.tilt * 0.6f
     val statusRes = when (game.tilt) { 0 -> R.string.nm_bs_balanced; -1 -> R.string.nm_bs_left_heavier; else -> R.string.nm_bs_right_heavier }
 
@@ -113,7 +114,7 @@ internal fun BalanceScalesBoard(session: NumMechSession, rev: Int, act: ((NumMec
                 verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingXs),
             ) {
                 def.weights.indices.filter { assign[it] == 0 }.forEach { i ->
-                    ItemChip(weightKind(weightTier(def.weights[i], maxW)), def.weights[i].toString(), selected = i == sel, onClick = {
+                    ItemChip(weightKind(weightTier(def.weights[i], maxW)), def.weights[i].toString(), selected = i == sel, glow = i in focus, onClick = {
                         if (!locked) selected = if (selected == i) null else i
                     })
                 }

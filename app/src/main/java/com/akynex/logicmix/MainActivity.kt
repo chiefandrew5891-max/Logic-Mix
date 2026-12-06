@@ -149,6 +149,7 @@ object Routes {
     const val SETTINGS = "settings"
     const val COMING_SOON = "coming_soon"
     const val GAME = "game"
+    const val GAME_TEST = "game_test/{test}"
     const val CAREER = "career"
     const val WORD_SEARCH = "word_search"
     const val SUDOKU = "sudoku"
@@ -185,7 +186,7 @@ object Routes {
 
     /** Category whose screen a route shows, for per-category music; null for menus and other screens. */
     fun categoryOf(route: String?): GameCategory? = when (route) {
-        GAME -> GameCategory.NUMBER_SEQUENCE
+        GAME, GAME_TEST -> GameCategory.NUMBER_SEQUENCE
         WORD_SEARCH -> GameCategory.WORD_SEARCH
         SUDOKU -> GameCategory.SUDOKU
         MATCHSTICKS -> GameCategory.MATCHSTICK
@@ -264,6 +265,10 @@ private fun LogicMixNavigation(navController: NavHostController, gameStyle: Game
             )
         }
         composable(Routes.GAME) {
+            GameRoute(onBack = goBack, onOpenTest = if (com.akynex.logicmix.BuildConfig.DEBUG) ({ navController.navigate("game_test/1") }) else null)
+        }
+        // Debug-only test mode of Number Logic: the same screen and ViewModel, switched by the "test" argument.
+        if (com.akynex.logicmix.BuildConfig.DEBUG) composable(Routes.GAME_TEST, arguments = listOf(navArgument("test") { type = NavType.StringType })) {
             GameRoute(onBack = goBack)
         }
         composable(Routes.WORD_SEARCH) {
