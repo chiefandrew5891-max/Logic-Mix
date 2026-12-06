@@ -83,9 +83,6 @@ object ProverbLayout {
     /** Deterministic order of a column so the right column does not mirror the left one (stable across restarts). */
     fun shuffled(p: ProverbPuzzle, items: List<String>, salt: Int): List<String> =
         items.sortedBy { (p.id + salt + p.n(it)).hashCode() }
-
-    /** Words of a half for display: Chinese idioms are shown without the internal separators. */
-    fun show(language: ContentLanguage, half: String): String = if (language == ContentLanguage.ZH_CN) half.replace(" ", "") else half
 }
 
 /** One accepted group of a semantic puzzle: [number] (1-based) is shown as a badge so colour is never the only cue. */

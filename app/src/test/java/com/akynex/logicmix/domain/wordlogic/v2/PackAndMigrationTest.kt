@@ -72,8 +72,8 @@ class PackAndMigrationTest {
     }
 
     @Test fun policyDuplicateAndMismatchProblemsAreReported() {
-        val ladderZh = WordPack(rebusEn.manifest.copy(mechanic = MechanicType.WORD_LADDER, language = ZH_CN), rebusEn.puzzles)
-        assertTrue(PackVerifier.verify(ladderZh).any { it.code == "POLICY" })
+        val universalLadder = WordPack(rebusEn.manifest.copy(mechanic = MechanicType.WORD_LADDER, language = null), rebusEn.puzzles)
+        assertTrue(PackVerifier.verify(universalLadder).any { it.code == "POLICY" })
         val dup = rebusEn.puzzles + rebusEn.puzzles.first()
         assertTrue(PackVerifier.verify(packOf(MechanicType.REBUS, EN, dup)).any { it.code == "DUPLICATE_ID" })
         val wrongLang = packOf(MechanicType.REBUS, RU, S.rebuses.filter { it.language == EN })
@@ -186,7 +186,7 @@ class PackAndMigrationTest {
     }
 
     @Test fun legacyIdsStayValidAndSessionStateKeysAreUnchanged() {
-        assertTrue(WordIds.isWordLogicId("wl-zh-CN-01")); assertTrue(WordIds.isWordLogicId("wl-ru-20"))
+        assertFalse(WordIds.isWordLogicId("wl-zh-CN-01")); assertTrue(WordIds.isWordLogicId("wl-ru-20"))
         assertFalse(WordIds.isWordLogicId("wl-xx-01"))
         val ids = com.akynex.logicmix.domain.wordlogic.WordLogicPacks.all().map { it.id }
         assertTrue(ids.all { WordIds.isWordLogicId(it) })

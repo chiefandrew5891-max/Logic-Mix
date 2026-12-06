@@ -1,5 +1,7 @@
 # Word Logic — ввод и локализация (Stage 4C)
 
+> **Stage 4D.2:** китайский язык удалён, поддерживаются 7 языков — см. [LANGUAGES_AND_CHINESE_REMOVAL.md](LANGUAGES_AND_CHINESE_REMOVAL.md). Упоминания zh-CN ниже — историческая справка.
+
 ## Ввод по механикам
 | Механика | Ввод |
 |---|---|

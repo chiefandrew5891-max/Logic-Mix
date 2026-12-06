@@ -31,11 +31,9 @@ object SeedCatalog {
         for (lang in ContentLanguage.entries) {
             val dict = SeedLanguageData.dictionary(lang)
             for (level in 1..5) {
-                if (lang != ContentLanguage.ZH_CN) {
-                    cell("ladder", lang, level) { s, i -> LadderGenerator.generate(dict, level, s, i, guard) }
-                    cell("cipher-language", lang, level) { s, i -> CipherGenerator.generateForLanguage(dict, level, s, i) }
-                    cell("rebus", lang, level) { s, i -> RebusBuilder.generate(dict, level, s, i, guard) }
-                }
+                cell("ladder", lang, level) { s, i -> LadderGenerator.generate(dict, level, s, i, guard) }
+                cell("cipher-language", lang, level) { s, i -> CipherGenerator.generateForLanguage(dict, level, s, i) }
+                cell("rebus", lang, level) { s, i -> RebusBuilder.generate(dict, level, s, i, guard) }
                 cell("cryptogram", lang, level) { s, i -> CryptogramGenerator.generate(dict, SeedLanguageData.cryptoTexts(lang), level, s, i, guard) }
                 cell("proverb", lang, level) { s, i -> ProverbTaskBuilder.generate(SeedLanguageData.proverbs.getValue(lang), lang, level, s, i, guard) }
                 cell("semantic", lang, level) { s, i -> SemanticGenerator.generate(SeedLanguageData.lexicons.getValue(lang), lang, level, s, i, SeedLanguageData.authorSource, guard) }

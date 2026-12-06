@@ -12,14 +12,13 @@ import com.akynex.logicmix.domain.wordlogic.text.TextRules
 /**
  * Rebus (№57) builder for the formal part only: a dictionary word is transformed by letter operations and the
  * result must be a dictionary word. The evaluator proves the arithmetic; whether the picture clue is funny or fair
- * is not checkable, so every result is NEEDS_REVIEW. Letter operations are not defined for zh-CN (authored there).
+ * is not checkable, so every result is NEEDS_REVIEW.
  */
 object RebusBuilder {
     private val AUTHOR = ContentSource("AKYneX studio (formal rebus builder)", "ORIGINAL")
 
     fun generate(dict: WordDictionary, level: Int, seed: Long, number: Int, guard: DuplicateGuard? = null): Generated<RebusPuzzle> {
         val lang = dict.language
-        if (lang == ContentLanguage.ZH_CN) return Generated.Failed("UNSUPPORTED_LANGUAGE", 0)
         val rnd = DetRandom(Seeds.derive(seed, level, lang.tag))
         val letters = dict.upToBand(5).flatMap { TextRules.units(it.normalized, lang) }.distinct().sorted()
         var attempts = 0
@@ -66,7 +65,7 @@ object ProverbTaskBuilder {
     fun generate(library: List<ProverbEntry>, language: ContentLanguage, level: Int, seed: Long, number: Int, guard: DuplicateGuard? = null): Generated<ProverbPuzzle> {
         val rnd = DetRandom(Seeds.derive(seed, level, language.tag))
         val pool = library.flatMap { TextRules.tokens(it.text, language) }.distinct()
-        val minLen = if (language == ContentLanguage.ZH_CN) 1 else 3
+        val minLen = 3
         var attempts = 0
         for (entry in rnd.shuffled(library)) {
             attempts++

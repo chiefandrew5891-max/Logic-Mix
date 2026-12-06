@@ -14,7 +14,7 @@ import com.akynex.logicmix.domain.crossword.Direction.DOWN
 /**
  * Hand-authored grids, one set per language: word lengths and crossings differ between languages,
  * so a translation of the clues would break the grid. Every pack is checked by [CrosswordPuzzle.problems]
- * in unit tests. A language without a pack (Chinese: no letter alphabet) has no crosswords at all;
+ * in unit tests. A language without a pack has no crosswords at all;
  * words are never taken from another language. Latin-script grids follow the crossword convention of
  * their language: Spanish keeps Ñ, German keeps Ä Ö Ü, Italian and French drop accents.
  */

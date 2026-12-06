@@ -60,7 +60,7 @@ fun main(args: Array<String>) {
                     bases.any { (picUse[it] ?: 0) >= picCap } -> rej("picture over-used")
                     else -> {
                         seen += ans; bases.forEach { picUse[it] = (picUse[it] ?: 0) + 1 }
-                        val needs = lang == ContentLanguage.ZH_CN || bases.any { "${lang.tag}:$it" in flagged }
+                        val needs = bases.any { "${lang.tag}:$it" in flagged }
                         if (needs) review += p.copy(review = ReviewStatus.NEEDS_REVIEW) else verified += p.copy(review = ReviewStatus.AUTO_VALIDATED)
                         perL[level]++; have++; number++
                     }

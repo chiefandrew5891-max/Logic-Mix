@@ -175,10 +175,9 @@ class DirectorIntegrationTest {
     }
 
     @Test fun languageLimitsAreHonoured() {
-        val zh = avail(AppLanguage.CHINESE_SIMPLIFIED)
-        assertFalse(WORD_SEARCH in zh && refs.none { it.category == WORD_SEARCH && it.languages?.contains("zh-CN") != false })
-        val a = arcadeRun(zh.toList(), 60, AppLanguage.CHINESE_SIMPLIFIED)
-        assertTrue(a.seen.all { (it.second.languages == null || "zh-CN" in it.second.languages!!) })
+        val it = avail(AppLanguage.ITALIAN)
+        val a = arcadeRun(it.toList(), 60, AppLanguage.ITALIAN)
+        assertTrue(a.seen.all { x -> x.second.languages == null || "it" in x.second.languages!! })
         // смена языка пересчитывает пул, решённое не теряется
         val app = App(AppLanguage.RUSSIAN, 30, avail(AppLanguage.RUSSIAN))
         repeat(15) { app.careerStep() }
@@ -249,7 +248,7 @@ class DirectorIntegrationTest {
         var maxJump = 0
         var seedN = 0
         while (picks < 10_000) {
-            val lang = AppLanguage.entries.filter { it != AppLanguage.SYSTEM }[rnd.nextInt(8)]
+            val lang = AppLanguage.entries.filter { it != AppLanguage.SYSTEM }[rnd.nextInt(7)]
             val level = 1 + rnd.nextInt(99)
             if (rnd.nextBoolean()) {
                 val app = App(lang, level, CategoryAvailability.arcadeAvailable(lang))

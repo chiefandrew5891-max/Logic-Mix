@@ -22,7 +22,7 @@ class GameStyleViewModel @Inject constructor(private val settings: SettingsRepos
     val prefs: StateFlow<GameStylePrefs?> =
         settings.gameStyle.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** Categories offered for the active language (Fillwords is absent for zh-CN), in display order. */
+    /** Categories offered for the active language, in display order. */
     val categories: StateFlow<List<GameCategory>> =
         settings.effectiveLanguage().map { CategoryAvailability.orderedPlayable(it) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GameCategory.entries.filter { it.isPlayable })

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "app/src/main/assets/privacy"
 OUT = ROOT / "privacy-site"
 LANGS = [("en", "English"), ("ru", "Русский"), ("uk", "Українська"), ("it", "Italiano"),
-         ("de", "Deutsch"), ("fr", "Français"), ("es", "Español"), ("zh-CN", "简体中文")]
+         ("de", "Deutsch"), ("fr", "Français"), ("es", "Español")]
 URL = re.compile(r"https://[^\s)]+")
 
 def config():

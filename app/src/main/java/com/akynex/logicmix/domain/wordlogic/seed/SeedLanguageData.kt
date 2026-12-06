@@ -32,7 +32,6 @@ object SeedLanguageData {
         ES to "mesa/1 misa/2 mira/1 mora/2 moda/1 modo/1 mano/1 mono/2 cama/1 cana/2 capa/1 copa/1 sopa/1 pato/1 palo/2 pelo/1 pero/1",
         DE to "hund/1 hand/1 land/1 sand/1 wand/1 wind/1 rind/2 kind/1 band/2 bank/1 bald/1 halt/1 hart/2 fast/1 last/1 mast/3 mist/2 list/2 lust/2",
         FR to "pain/1 main/1 vain/2 bain/1 gain/2 rain/3 sain/2 pont/1 mont/2 fond/1 bond/2 mur/1 dur/1 pur/1 sur/1 mer/1 fer/1 ver/2",
-        ZH_CN to "",
     )
 
     val lexicons: Map<ContentLanguage, Lexicon> = mapOf(
@@ -43,7 +42,6 @@ object SeedLanguageData {
         ES to lex("animales: perro gato caballo vaca oveja cabra; frutas: manzana pera ciruela uva limón melocotón; colores: rojo azul verde amarillo negro blanco; herramientas: martillo sierra taladro llave alicates cincel; cuerpo: mano pie rodilla codo cuello hombro", "limón amarillo"),
         DE to lex("Tiere: Hund Katze Pferd Kuh Schaf Ziege; Obst: Apfel Birne Pflaume Traube Zitrone Pfirsich; Farben: rot blau grün gelb schwarz weiß; Werkzeug: Hammer Säge Bohrer Schlüssel Zange Meißel; Körper: Hand Fuß Knie Ellbogen Hals Schulter", "Zitrone gelb"),
         FR to lex("animaux: chien chat cheval vache mouton chèvre; fruits: pomme poire prune raisin citron pêche; couleurs: rouge bleu vert jaune noir blanc; outils: marteau scie perceuse clé pince ciseau; corps: main pied genou coude cou épaule", "citron jaune"),
-        ZH_CN to lex("动物: 狗 猫 马 牛 羊 鸡; 水果: 苹果 梨 李子 葡萄 柠檬 桃子; 颜色: 红 蓝 绿 黄 黑 白; 工具: 锤子 锯子 钻头 扳手 钳子 凿子; 身体: 手 脚 膝盖 手肘 脖子 肩膀", "柠檬 黄"),
     )
 
     private fun lex(cats: String, assoc: String): Lexicon =
@@ -111,21 +109,10 @@ object SeedLanguageData {
             p("mieux vaut tard que jamais", "Mieux vaut faire tard que ne pas faire."),
             p("à chaque jour suffit sa peine", "Ne t'inquiète pas trop de demain."),
         ),
-        ZH_CN to listOf(
-            p("三人行必有我师", "与他人同行，总能从中学到东西。"),
-            p("千里之行始于足下", "再大的事业也从第一步开始。"),
-            p("有志者事竟成", "有决心的人终能成功。"),
-            p("活到老学到老", "学习没有终点。"),
-            p("失败是成功之母", "从失败中吸取教训才能成功。"),
-            p("不入虎穴焉得虎子", "不冒风险就得不到成果。"),
-        ),
     )
 
-    /** Chengyu used as cryptogram material for zh-CN (four distinct characters each; cryptogram texts pair two of them). */
-    val chengyu = listOf("画蛇添足", "守株待兔", "亡羊补牢", "掩耳盗铃", "井底之蛙", "对牛弹琴")
-
     fun cryptoTexts(lang: ContentLanguage): List<CryptoText> =
-        if (lang == ZH_CN) (0..2).map { CryptoText(chengyu[it] + " " + chengyu[(it + 3) % chengyu.size], folk) } else proverbs.getValue(lang).map { CryptoText(it.text, it.source) }
+        proverbs.getValue(lang).map { CryptoText(it.text, it.source) }
 
     /** Ladder words, lexicon words (tagged with their category) and proverb words, built through the normal quality pipeline. */
     fun dictionary(lang: ContentLanguage): WordDictionary {
@@ -140,8 +127,7 @@ object SeedLanguageData {
             val cats = lexicons.getValue(lang).categories.filterValues { ws -> ws.any { it.lowercase() == k } }.keys
             if (cats.isEmpty()) e else e.copy(categories = cats)
         }
-        val tokens = (proverbs.getValue(lang).map { it.text } + if (lang == ZH_CN) chengyu else emptyList())
-            .flatMap { if (lang == ZH_CN) listOf(it) else it.split(" ") }.map { it.trim('\'') }
+        val tokens = proverbs.getValue(lang).map { it.text }.flatMap { it.split(" ") }.map { it.trim('\'') }
         val all = ArrayList(tagged.values)
         tokens.forEach { t -> if (t.lowercase() !in tagged) all += DictEntry(t, lang, 3, source = source) }
         return InMemoryWordDictionary(lang, DictBuilder.build(lang, all).kept, "seed-1")

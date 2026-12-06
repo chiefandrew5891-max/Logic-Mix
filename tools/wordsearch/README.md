@@ -1,8 +1,7 @@
 # Word-search dictionaries
 
 Each language has its own file `app/src/main/resources/wordsearch/<tag>.txt` (`#core` = words the generator may
-place, `#extra` = additional accepted words). Languages: en, uk, ru, it, es, de, fr. There is no zh-CN file:
-the category is hidden for Chinese (see `CategoryAvailability`).
+place, `#extra` = additional accepted words). Languages: en, uk, ru, it, es, de, fr. Every supported language has a file.
 
 ## Current status (honest)
 

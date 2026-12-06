@@ -11,12 +11,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private val WORD_LANGUAGES = ContentLanguage.entries.filter { it != ContentLanguage.ZH_CN }
+private val WORD_LANGUAGES = ContentLanguage.entries
 
 class WordSearchGeneratorTest {
-    @Test fun everyLanguageHasItsOwnDictionaryAndChineseHasNone() {
+    @Test fun everyLanguageHasItsOwnDictionary() {
         WORD_LANGUAGES.forEach { assertNotNull(it.tag, WordDictionaries.load(it)) }
-        assertNull(WordDictionaries.load(ContentLanguage.ZH_CN))
     }
 
     @Test fun dictionariesContainOnlyLettersOfTheirLanguage() {
@@ -172,16 +171,9 @@ class WordSearchRulesTest {
 }
 
 class CategoryAvailabilityTest {
-    @Test fun wordSearchIsHiddenOnlyForChinese() {
-        assertFalse(CategoryAvailability.isAvailable(GameCategory.WORD_SEARCH, AppLanguage.CHINESE_SIMPLIFIED))
-        AppLanguage.entries.filter { it != AppLanguage.CHINESE_SIMPLIFIED }.forEach {
+    @Test fun wordSearchIsOfferedInEveryLanguage() {
+        AppLanguage.entries.forEach {
             assertTrue(it.name, CategoryAvailability.isAvailable(GameCategory.WORD_SEARCH, it))
         }
-    }
-
-    @Test fun categoryReturnsWhenSwitchingBackFromChinese() {
-        assertTrue(GameCategory.WORD_SEARCH in CategoryAvailability.available(AppLanguage.ITALIAN))
-        assertTrue(GameCategory.WORD_SEARCH !in CategoryAvailability.available(AppLanguage.CHINESE_SIMPLIFIED))
-        assertTrue(GameCategory.WORD_SEARCH in CategoryAvailability.available(AppLanguage.ENGLISH))
     }
 }

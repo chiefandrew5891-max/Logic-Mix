@@ -48,7 +48,7 @@ data class WordMechanicUi(
     val languages: List<ContentLanguage?> = emptyList(),
     val ids: List<String> = emptyList(),
     val index: Int = 0,
-    /** The pack for this mechanic/language is not installed or not allowed (zh-CN ladders, zh-CN cryptograms...). */
+    /** The pack for this mechanic/language is not installed or not allowed. */
     val unavailable: Boolean = false,
     val notice: Notice? = null,
     val xpAwarded: Int = 0,

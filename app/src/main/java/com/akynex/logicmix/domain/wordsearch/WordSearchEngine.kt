@@ -125,7 +125,7 @@ class WordDictionary(
 
 object WordDictionaries {
     /**
-     * Bundled dictionary, or null when the language has no word-search content (e.g. Chinese). The optional
+     * Bundled dictionary, or null when the language has no word-search content. The optional
      * `wordsearch/<tag>.words.gz` is the bulk bonus list; it is the slot a Firebase content pack can later replace.
      */
     fun load(language: ContentLanguage): WordDictionary? {

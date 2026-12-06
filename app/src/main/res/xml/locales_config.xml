@@ -7,5 +7,4 @@
     <locale android:name="es" />
     <locale android:name="de" />
     <locale android:name="fr" />
-    <locale android:name="zh-CN" />
 </locale-config>

@@ -84,7 +84,7 @@ data class SelectionRequest(
     val level: Int,
     val categories: Set<GameCategory>,
     val weights: Map<GameCategory, Int> = emptyMap(),
-    /** Тег языка контента (en, uk, ru, it, es, de, fr, zh-CN). */
+    /** Тег языка контента (en, uk, ru, it, es, de, fr). */
     val language: String,
     /** Категории, доступные в текущем языке (CategoryAvailability.arcadeAvailable / available). */
     val available: Set<GameCategory>,

@@ -233,7 +233,6 @@ private fun languageLabel(language: AppLanguage): String = when (language) {
     AppLanguage.SPANISH -> stringResource(R.string.language_name_es)
     AppLanguage.GERMAN -> stringResource(R.string.language_name_de)
     AppLanguage.FRENCH -> stringResource(R.string.language_name_fr)
-    AppLanguage.CHINESE_SIMPLIFIED -> stringResource(R.string.language_name_zh)
 }
 
 @Composable

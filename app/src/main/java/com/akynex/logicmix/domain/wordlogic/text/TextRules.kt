@@ -33,7 +33,7 @@ object TextRules {
 
     private fun letters(s: String): Set<String> = s.codePoints().toArray().map { String(Character.toChars(it)) }.toSet()
 
-    /** Lowercase letters of the language's alphabet; empty for zh-CN, whose letters are Han characters (see [isLetter]). */
+    /** Lowercase letters of the language's alphabet; empty for a language without one. */
     fun alphabet(language: ContentLanguage): List<String> = alphabets[language]?.toList() ?: emptyList()
 
     fun normalize(text: String, language: ContentLanguage, mode: TextMode = TextMode.EXACT): String {
@@ -51,9 +51,8 @@ object TextRules {
         return s.trim().replace(Regex("\\s+"), " ")
     }
 
-    /** Strips accents and expands ligatures for flexible matching. Han text is never folded. */
+    /** Strips accents and expands ligatures for flexible matching. */
     fun fold(text: String, language: ContentLanguage): String {
-        if (language == ZH_CN) return text
         val expanded = text.replace("ß", "ss").replace("æ", "ae").replace("œ", "oe")
         val decomposed = Normalizer.normalize(expanded, Normalizer.Form.NFD).replace(Regex("\\p{Mn}"), "")
         return Normalizer.normalize(decomposed, Normalizer.Form.NFC)
@@ -63,7 +62,6 @@ object TextRules {
     fun units(text: String, language: ContentLanguage): List<String> {
         val s = normalize(text, language).replace(" ", "")
         if (s.isEmpty()) return emptyList()
-        if (language == ZH_CN) return s.codePoints().toArray().map { String(Character.toChars(it)) }
         val it = BreakIterator.getCharacterInstance(Locale.ROOT)
         it.setText(s)
         val out = ArrayList<String>()
@@ -76,10 +74,6 @@ object TextRules {
     fun length(text: String, language: ContentLanguage): Int = units(text, language).size
 
     fun isLetter(unit: String, language: ContentLanguage): Boolean {
-        if (language == ZH_CN) {
-            return unit.isNotEmpty() && unit.codePointCount(0, unit.length) == 1 &&
-                Character.UnicodeScript.of(unit.codePointAt(0)) == Character.UnicodeScript.HAN
-        }
         return unit in alphabets.getValue(language)
     }
 
@@ -93,9 +87,9 @@ object TextRules {
     /** Display form of a unit: uppercase, except `ß`, whose capital form would change the word length. */
     fun display(unit: String): String = if (unit == "ß") unit else unit.uppercase(Locale.ROOT)
 
-    /** Words of a phrase: whitespace-separated, but one token per Han character for zh-CN idioms. */
+    /** Words of a phrase: whitespace-separated. */
     fun tokens(text: String, language: ContentLanguage): List<String> =
-        if (language == ZH_CN) units(text, language) else normalize(text, language).split(" ").filter { it.isNotEmpty() }
+        normalize(text, language).split(" ").filter { it.isNotEmpty() }
 
     /** The single comparison every mechanic uses for typed or stored answers. */
     fun same(a: String, b: String, language: ContentLanguage, mode: TextMode = TextMode.EXACT): Boolean =
@@ -113,7 +107,6 @@ object FlexibleMatcher {
         if (typed.isEmpty()) return false
         val exact = accepted.map { TextRules.normalize(it, language) }
         if (typed in exact) return true
-        if (language == ZH_CN) return false
         val folded = TextRules.fold(typed, language)
         if (exact.none { TextRules.fold(it, language) == folded }) return false
         val others = rivals.map { TextRules.normalize(it, language) }.filter { it !in exact }

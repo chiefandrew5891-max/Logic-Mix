@@ -16,7 +16,4 @@ class WordBreaksTest {
         assertFalse(breaksInsideWord("Ежедневное испытание", listOf(10)))
     }
 
-    @Test fun chineseMayBreakAnywhere() {
-        assertFalse(breaksInsideWord("每日挑战", listOf(2)))
-    }
 }

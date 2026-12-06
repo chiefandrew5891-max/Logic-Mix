@@ -26,7 +26,7 @@ Gradle/Android SDK в среде аудита недоступны: сборка
 | `domain/wordlogic/WordLogicPacks.kt` | паки RU и EN, `resolve`, `all`, `supported` |
 | `feature/wordlogic/WordLogicViewModel.kt` | `StateFlow<WordLogicUiState>`, выбор, подсказка, перезапуск, завершение/XP, Next, Play again, Arcade-режим |
 | `feature/wordlogic/WordLogicScreen.kt` | экран: `ChoiceCard` 2×N, `GameToolRow` (только «Подсказка»), карточка результата |
-| `domain/content/ContentLanguage.kt` | 8 языков контента, отделены от языка интерфейса |
+| `domain/content/ContentLanguage.kt` | 7 языков контента, отделены от языка интерфейса |
 | `domain/content/CategoryAvailability.kt` | единый механизм скрытия категорий по языку (`WORD_SEARCH` и `MINI_CROSSWORD` скрыты для zh-CN; `WORD_LOGIC` доступна всем) |
 | `core/data/CategoryStore.kt` | `levelIndex`, `state/saveState/clearState` по ключу `word_logic`, `CategoryGames.complete` |
 | `res/values*/strings.xml` | `wl_prompt_*`, `cat_*`, `game_*` на 8 языках |

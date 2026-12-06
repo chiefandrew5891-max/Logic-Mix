@@ -14,7 +14,7 @@ import com.akynex.logicmix.domain.wordlogic.text.TextRules
 /**
  * Structured rebuses: a target word is split into 2-3 pieces and each piece is produced by a picture (or a letter)
  * through a letter operation. The evaluator proves the arithmetic; picture fairness stays NEEDS_REVIEW and the pictures
- * themselves are only referenced by id (drawn in Stage 4C). Works for every language including zh-CN (characters are units).
+ * themselves are only referenced by id (drawn in Stage 4C). Works for every supported language.
  */
 object RebusCatalog {
     private val AUTHOR = com.akynex.logicmix.domain.wordlogic.engine.ContentSource("AKYneX studio (structured rebus)", "ORIGINAL")
@@ -49,8 +49,8 @@ object RebusCatalog {
         val pieces = atoms(nouns, lang)
         val rnd = DetRandom(Seeds.derive(seed, level, lang.tag))
         val nounSet = nouns.map { TextRules.normalize(it, lang) }.toSet()
-        val minLen = if (lang == ContentLanguage.ZH_CN) 2 else 4
-        val maxLen = if (lang == ContentLanguage.ZH_CN) 4 else 9
+        val minLen = 4
+        val maxLen = 9
         var attempts = 0
         val targets = dict.upToBand(if (level <= 2) 3 else 5).filter { it.length in minLen..maxLen }.map { it.normalized }.distinct().sorted()
         for (target in rnd.shuffled(targets)) {
@@ -69,7 +69,7 @@ object RebusCatalog {
                 if (level == 1 && chosen.any { it.cost > 1 }) continue
                 val terms = chosen.map { it.term }
                 if (RebusEvaluator.evalAll(terms, lang) != target) continue
-                val rows = if (lang != ContentLanguage.ZH_CN && terms.size == 2 && rnd.nextInt(4) == 0) listOf(listOf(0), listOf(1)) else emptyList()
+                val rows = if (terms.size == 2 && rnd.nextInt(4) == 0) listOf(listOf(0), listOf(1)) else emptyList()
                 val p = RebusPuzzle(
                     PuzzleId.format(MechanicType.REBUS, lang, number), lang, level, terms, rows, setOf(target),
                     explain(terms, lang, target), formal = true, source = AUTHOR, review = ReviewStatus.NEEDS_REVIEW,
@@ -105,7 +105,6 @@ object RebusCatalog {
                 ContentLanguage.ES -> Words("primera letra", "última letra", "sin la primera letra", "sin la última letra", "al revés")
                 ContentLanguage.DE -> Words("erster Buchstabe", "letzter Buchstabe", "ohne den ersten Buchstaben", "ohne den letzten Buchstaben", "rückwärts")
                 ContentLanguage.FR -> Words("première lettre", "dernière lettre", "sans la première lettre", "sans la dernière lettre", "à l'envers")
-                ContentLanguage.ZH_CN -> Words("第一个字", "最后一个字", "去掉第一个字", "去掉最后一个字", "倒过来")
             }
         }
     }

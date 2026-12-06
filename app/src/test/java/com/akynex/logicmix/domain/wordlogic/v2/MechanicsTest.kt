@@ -102,11 +102,6 @@ class MechanicsTest {
         assertEquals("NO_DICTIONARY", rejected(none.apply(cat, none.initial(cat), LadderAction.Append("cot"))))
     }
 
-    @Test fun ladderIsNotAvailableForChinese() {
-        val zh = cat.copy(language = ZH_CN)
-        assertTrue(zh.problems().any { "zh-CN" in it })
-    }
-
     @Test fun diacriticsAreSignificantInLadders() {
         val ukDict = S.dictionaries.getValue(UK)
         assertTrue(ukDict.contains("кіт")); assertTrue(ukDict.contains("кит"))
@@ -189,7 +184,7 @@ class MechanicsTest {
     }
 
     @Test fun cryptogramSolverFindsTheOnlyReadingInADictionary() {
-        for (p in S.cryptograms.filter { it.language != ZH_CN }) {
+        for (p in S.cryptograms) {
             val r = CryptogramSolver.solve(p, S.cryptogramDictionaries.getValue(p.language), limit = 3)
             assertTrue("${p.id} complete", r.complete)
             assertTrue("${p.id} reading is the author's text", r.readings.containsAll(p.accepted().filter { it in r.readings }) && r.readings.isNotEmpty())
@@ -235,11 +230,6 @@ class MechanicsTest {
         val bad = p.copy(variants = setOf("a stitch in time saves ten"))
         assertTrue(bad.problems().any { "recreates" in it })
         assertTrue(p.copy(entry = p.entry.copy(source = p.entry.source.copy(license = ""))).problems().any { "license" in it })
-    }
-
-    @Test fun chineseProverbWorksPerCharacter() {
-        val p = S.proverbs.first { it.language == ZH_CN }
-        assertTrue(WordSession.start(p, ProverbsMechanic).act(ProverbAction.Choose("师")).solved)
     }
 
     // ---- Semantic grouping ----

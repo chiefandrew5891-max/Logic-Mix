@@ -59,7 +59,7 @@ object CryptogramCodec {
     fun normalizeText(s: String, lang: ContentLanguage): String = TextRules.normalize(s, lang)
 
     fun unitsOf(text: String, lang: ContentLanguage): List<String> =
-        if (lang == ContentLanguage.ZH_CN) TextRules.units(text, lang) else TextRules.units(text.replace(" ", ""), lang)
+        TextRules.units(text.replace(" ", ""), lang)
 
     fun lettersOf(text: String, alphabet: List<String>): List<String> = splitUnits(text).filter { it in alphabet }
 

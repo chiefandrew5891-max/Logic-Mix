@@ -28,17 +28,24 @@ class LanguageAndThemeTest {
     }
 
     @Test
-    fun chineseMatchesOnlySimplified() {
-        assertEquals(AppLanguage.CHINESE_SIMPLIFIED, AppLanguage.matchSystemTag("zh-CN"))
-        assertEquals(AppLanguage.CHINESE_SIMPLIFIED, AppLanguage.matchSystemTag("zh-Hans-SG"))
-        assertNull(AppLanguage.matchSystemTag("zh-TW"))
-        assertNull(AppLanguage.matchSystemTag("zh-Hant"))
+    fun removedLanguageFallsBackToEnglish() {
+        listOf("zh-CN", "zh-Hans-SG", "zh-TW", "zh-Hant").forEach { assertNull(it, AppLanguage.matchSystemTag(it)) }
+        assertEquals(AppLanguage.ENGLISH, LanguageResolver.effective(AppLanguage.SYSTEM, listOf("zh-CN", "zh-Hant")))
+        assertEquals(AppLanguage.ITALIAN, LanguageResolver.effective(AppLanguage.SYSTEM, listOf("zh-CN", "it")))
     }
 
     @Test
-    fun allEightLanguagesRoundTripThroughStorage() {
+    fun legacyStoredChineseMigratesToEnglish() {
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.fromStored("zh-CN"))
+        assertTrue(AppLanguage.isRemovedStored("zh-CN"))
+        assertFalse(AppLanguage.isRemovedStored("en"))
+    }
+
+    @Test
+    fun allSevenLanguagesRoundTripThroughStorage() {
         val real = AppLanguage.entries.filter { it != AppLanguage.SYSTEM }
-        assertEquals(8, real.size)
+        assertEquals(7, real.size)
+        assertEquals(listOf("en", "uk", "ru", "it", "es", "de", "fr"), real.map { it.storedValue })
         real.forEach { assertEquals(it, AppLanguage.fromStored(it.storedValue)) }
         assertEquals(AppLanguage.SYSTEM, AppLanguage.fromStored(null))
         assertEquals(AppLanguage.SYSTEM, AppLanguage.fromStored("garbage"))
@@ -47,7 +54,7 @@ class LanguageAndThemeTest {
     @Test
     fun contentLanguageFollowsInterfaceWithEnglishFallback() {
         assertEquals(ContentLanguage.RU, ContentLanguage.forInterface(AppLanguage.RUSSIAN))
-        assertEquals(ContentLanguage.ZH_CN, ContentLanguage.forInterface(AppLanguage.CHINESE_SIMPLIFIED))
+        assertEquals(7, ContentLanguage.entries.size)
         assertEquals(ContentLanguage.EN, ContentLanguage.forInterface(AppLanguage.SYSTEM))
     }
 

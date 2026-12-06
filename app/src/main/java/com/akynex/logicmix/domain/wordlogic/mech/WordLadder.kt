@@ -7,7 +7,7 @@ import com.akynex.logicmix.domain.wordlogic.text.TextRules
 
 /**
  * Word Ladder (№56): turn [start] into [end] changing exactly one letter per step; every step must be a dictionary word.
- * Not available for zh-CN in the first version (see MechanicPolicy). Diacritics are significant (`ё` ≠ `е`, `ß` ≠ `ss`).
+ * Diacritics are significant (`ё` ≠ `е`, `ß` ≠ `ss`).
  */
 data class WordLadderPuzzle(
     override val id: String,
@@ -31,15 +31,12 @@ data class WordLadderPuzzle(
     override fun problems(): List<String> {
         val out = mutableListOf<String>()
         if (difficulty !in 1..5) out += "difficulty must be 1..5"
-        if (language == ContentLanguage.ZH_CN) out += "word ladders are not available for zh-CN"
+        if (!TextRules.isPlainWord(start, language) || !TextRules.isPlainWord(end, language)) out += "start and end must be plain words"
         else {
-            if (!TextRules.isPlainWord(start, language) || !TextRules.isPlainWord(end, language)) out += "start and end must be plain words"
-            else {
-                val n = TextRules.length(start, language)
-                if (TextRules.length(end, language) != n) out += "start and end must have the same length"
-                if (n !in 3..6) out += "word length must be 3..6"
-                if (TextRules.same(start, end, language)) out += "start equals end"
-            }
+            val n = TextRules.length(start, language)
+            if (TextRules.length(end, language) != n) out += "start and end must have the same length"
+            if (n !in 3..6) out += "word length must be 3..6"
+            if (TextRules.same(start, end, language)) out += "start equals end"
         }
         if (minSteps < 2) out += "minSteps must be at least 2"
         if (maxSteps != null && maxSteps < minSteps) out += "maxSteps is below minSteps"

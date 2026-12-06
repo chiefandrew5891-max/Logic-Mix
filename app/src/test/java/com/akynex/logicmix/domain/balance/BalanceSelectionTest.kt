@@ -112,14 +112,14 @@ class BalanceSelectionTest {
 
     @Test fun emptySelectionOrUnavailableCategoriesGiveNoSession() {
         assertEquals(SelectionResult.NoCategories, PuzzleSelectionEngine.select(req(5, emptySet()), catalog, Random(1)))
-        assertEquals(SelectionResult.NoCategories, PuzzleSelectionEngine.select(req(5, setOf(MINI_CROSSWORD), "zh-CN", avail = allCats - MINI_CROSSWORD), catalog, Random(1)))
+        assertEquals(SelectionResult.NoCategories, PuzzleSelectionEngine.select(req(5, setOf(MINI_CROSSWORD), "en", avail = allCats - MINI_CROSSWORD), catalog, Random(1)))
         assertEquals(SelectionResult.NoCategories, PuzzleSelectionEngine.select(req(5, setOf(MECHANIC_LOGIC, LOGIC_QUEST)), catalog, Random(1)))
     }
 
     @Test fun missingLanguagePackIsNeverReplacedByEnglish() {
-        val zh = run(200, req(60, lang = "zh-CN", avail = allCats - setOf(MINI_CROSSWORD, WORD_SEARCH)), 1)
-        assertTrue(zh.none { it.ref.category == WORD_LOGIC || it.ref.category == MINI_CROSSWORD || it.ref.category == WORD_SEARCH })
-        assertEquals(SelectionResult.NoContent, PuzzleSelectionEngine.select(req(10, setOf(WORD_LOGIC), "zh-CN"), catalog, Random(1)))
+        val none = run(200, req(60, lang = "xx", avail = allCats - setOf(MINI_CROSSWORD, WORD_SEARCH)), 1)
+        assertTrue(none.none { it.ref.category == WORD_LOGIC || it.ref.category == MINI_CROSSWORD || it.ref.category == WORD_SEARCH })
+        assertEquals(SelectionResult.NoContent, PuzzleSelectionEngine.select(req(10, setOf(WORD_LOGIC), "xx"), catalog, Random(1)))
         val it = run(200, req(20, lang = "it"), 2)
         assertTrue(it.none { p -> p.ref.category == WORD_LOGIC })
         assertTrue(it.all { p -> p.ref.languages?.contains("it") != false })

@@ -55,11 +55,9 @@ class CatalogTest {
         assertEquals(emptyList<Any>(), report.findings.filter { it.errors.isNotEmpty() }.map { it.id to it.errors })
     }
 
-    @Test fun cheapCellsRegenerateIdentically() {
-        val result = CatalogBuilder.build(CatalogBuilder.loadData(dataDir).filterKeys { it.tag == "zh-CN" })
-        result.packs.filter { it.manifest.key in setOf("prv-zh-CN", "sem-zh-CN") }.forEach { fresh ->
-            val shipped = packs.first { it.manifest.key == fresh.manifest.key }
-            assertEquals(shipped.manifest.sha256, fresh.manifest.sha256)
-        }
+    @Test fun noChineseDataOrPacksRemain() {
+        assertTrue(packs.none { it.manifest.key.endsWith("zh-CN") })
+        assertTrue(com.akynex.logicmix.domain.content.ContentLanguage.entries.none { it.tag.startsWith("zh") })
+        assertEquals(7, com.akynex.logicmix.domain.content.ContentLanguage.entries.size)
     }
 }

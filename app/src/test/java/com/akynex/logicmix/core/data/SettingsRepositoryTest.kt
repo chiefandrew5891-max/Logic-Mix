@@ -56,9 +56,21 @@ class SettingsRepositoryTest {
 
     @Test fun themeAndLanguageRoundTrip() = runBlocking {
         repo.setThemeMode(ThemeMode.DARK)
-        repo.setLanguage(AppLanguage.CHINESE_SIMPLIFIED)
+        repo.setLanguage(AppLanguage.GERMAN)
         assertEquals(ThemeMode.DARK, repo.themeMode.first())
-        assertEquals(AppLanguage.CHINESE_SIMPLIFIED, repo.language.first())
+        assertEquals(AppLanguage.GERMAN, repo.language.first())
+    }
+
+    @Test fun removedChineseLanguageMigratesToEnglishOnceAndKeepsOtherSettings() = runBlocking {
+        repo.setThemeMode(ThemeMode.DARK)
+        repo.setMusicVolume(0.4f)
+        val key = stringPreferencesKey("language")
+        store.edit { it[key] = "zh-CN" }
+        assertEquals(AppLanguage.ENGLISH, repo.language.first())
+        assertEquals("en", store.data.first()[key])
+        assertEquals(AppLanguage.ENGLISH, repo.language.first())
+        assertEquals(ThemeMode.DARK, repo.themeMode.first())
+        assertEquals(0.4f, repo.audio.first().musicVolume, 0f)
     }
 
     @Test fun volumeIsClamped() = runBlocking {

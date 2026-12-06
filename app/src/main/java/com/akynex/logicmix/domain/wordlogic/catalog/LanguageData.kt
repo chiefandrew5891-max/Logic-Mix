@@ -1,7 +1,6 @@
 package com.akynex.logicmix.domain.wordlogic.catalog
 
 import com.akynex.logicmix.domain.content.ContentLanguage
-import com.akynex.logicmix.domain.content.ContentLanguage.ZH_CN
 import com.akynex.logicmix.domain.wordlogic.dict.DictEntry
 import com.akynex.logicmix.domain.wordlogic.dict.DictQuality
 import com.akynex.logicmix.domain.wordlogic.dict.InMemoryWordDictionary
@@ -76,10 +75,7 @@ object LanguageDataParser {
         proverbs.forEach { p -> TextRules.tokens(p.text, lang).forEach { add(it, 3) } }
         sec("crypto").forEach { l -> TextRules.tokens(l, lang).forEach { add(it, 3) } }
         val extra = sec("crypto").map { CryptoText(it, ORIGINAL) }
-        val crypto = if (lang == ZH_CN) {
-            val four = proverbs.map { it.text }.filter { it.length == 4 }
-            four.indices.flatMap { i -> listOf(3, 7, 11).map { k -> CryptoText(four[i] + " " + four[(i + k) % four.size], TRADITIONAL) } }
-        } else proverbs.map { CryptoText(it.text, TRADITIONAL) }
+        val crypto = proverbs.map { CryptoText(it.text, TRADITIONAL) }
         val allCrypto = crypto + extra
         val dict = InMemoryWordDictionary(lang, entries.values.toList(), DICT_VERSION)
         return LanguageData(lang, dict, nouns, Lexicon(cats, group("assoc")), proverbs, allCrypto, rejected)

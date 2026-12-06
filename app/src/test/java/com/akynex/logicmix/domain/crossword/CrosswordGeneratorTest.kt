@@ -60,7 +60,6 @@ class CrosswordGeneratorTest {
     }
 
     @Test fun noLanguageSubstitution() {
-        assertNull(CrosswordCareer.forLanguage(ContentLanguage.ZH_CN))
         for (lang in langs) {
             val letters = CrosswordPacks.forLanguage(lang)!!.flatMap { it.entries }.flatMap { it.answer.toList() }.toSet()
             CrosswordCareer.forLanguage(lang)!!.flatMap { it.entries }.forEach { e -> assertTrue("$lang ${e.answer}", e.answer.all { it in letters }) }

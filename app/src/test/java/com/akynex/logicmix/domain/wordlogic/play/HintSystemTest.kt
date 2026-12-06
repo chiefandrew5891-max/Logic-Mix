@@ -43,9 +43,9 @@ class HintSystemTest {
         }
     }
 
-    @Test fun everyHintKeyTheDomainCanEmitHasATextInAllEightLocales() {
+    @Test fun everyHintKeyTheDomainCanEmitHasATextInAllSevenLocales() {
         val res = listOf("src/main/res", "app/src/main/res").map(::File).first { it.isDirectory }
-        val dirs = listOf("values", "values-ru", "values-uk", "values-it", "values-es", "values-de", "values-fr", "values-zh-rCN")
+        val dirs = listOf("values", "values-ru", "values-uk", "values-it", "values-es", "values-de", "values-fr")
         val names = dirs.associateWith { d -> Regex("name=\"(wlh_[a-z0-9_]+)\"").findAll(File(res, "$d/hint_strings.xml").readText()).map { it.groupValues[1] }.toSet() }
         val keys = mutableSetOf<String>()
         for (type in MechanicType.entries) for (p in all(type)) {

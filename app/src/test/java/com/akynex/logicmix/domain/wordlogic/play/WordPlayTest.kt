@@ -35,18 +35,9 @@ class WordPlayTest {
     @Test fun catalogCountsMatchStage4B3() {
         val counts = MechanicType.entries.associateWith { all(it).size }
         assertEquals(mapOf(
-            MechanicType.ANCIENT_CIPHER to 310, MechanicType.WORD_LADDER to 340, MechanicType.REBUS to 736,
-            MechanicType.CRYPTOGRAM to 286, MechanicType.PROVERBS to 399, MechanicType.SEMANTIC_GROUPING to 400,
+            MechanicType.ANCIENT_CIPHER to 310, MechanicType.WORD_LADDER to 340, MechanicType.REBUS to 728,
+            MechanicType.CRYPTOGRAM to 286, MechanicType.PROVERBS to 349, MechanicType.SEMANTIC_GROUPING to 350,
         ), counts)
-    }
-
-    @Test fun chineseHasNoLaddersAndNoCryptogramsAndNoEnglishFallback() {
-        assertFalse(catalog.isAvailable(MechanicType.WORD_LADDER, ContentLanguage.ZH_CN))
-        assertFalse(catalog.isAvailable(MechanicType.CRYPTOGRAM, ContentLanguage.ZH_CN))
-        assertTrue(catalog.puzzles(MechanicType.CRYPTOGRAM, ContentLanguage.ZH_CN).isEmpty())
-        assertFalse(catalog.languages(MechanicType.CRYPTOGRAM).contains(ContentLanguage.ZH_CN))
-        assertTrue(catalog.isAvailable(MechanicType.ANCIENT_CIPHER, null))
-        assertTrue(catalog.isAvailable(MechanicType.PROVERBS, ContentLanguage.ZH_CN))
     }
 
     @Test fun everyPuzzleOpensByItsStableId() {
@@ -222,7 +213,7 @@ class WordActivationTest {
     }
 
     @Test fun poolHasEveryActivePuzzleWithUniqueIds() {
-        assertEquals(2389, refs.size)
+        assertEquals(2281, refs.size)
         assertEquals(refs.size, refs.map { it.id }.toSet().size)
         assertTrue(refs.all { it.category == com.akynex.logicmix.domain.content.GameCategory.WORD_LOGIC && it.difficulty in 1..5 })
     }
@@ -233,12 +224,6 @@ class WordActivationTest {
             val expected = MechanicType.entries.filter { t -> catalog.languages(t).any { it == lang || it == null } }.map { "word." + keyOf(t = it) }.toSet()
             assertEquals("language ${lang.tag}", expected, served)
         }
-    }
-
-    @Test fun chineseNeverGetsLaddersOrCryptograms() {
-        val zh = servedMechanics("zh-CN")
-        assertFalse("word.ladder" in zh); assertFalse("word.cryptogram" in zh)
-        assertTrue(refs.none { it.languages?.contains("zh-CN") == true && (it.mechanic == "word.ladder" || it.mechanic == "word.cryptogram") })
     }
 
     @Test fun wordLogicHasContentInEveryInterfaceLanguage() {

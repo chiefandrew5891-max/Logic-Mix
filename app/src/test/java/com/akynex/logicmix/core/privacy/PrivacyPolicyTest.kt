@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PrivacyPolicyTest {
-    private val tags = listOf("en", "ru", "uk", "it", "de", "fr", "es", "zh-CN")
+    private val tags = listOf("en", "ru", "uk", "it", "de", "fr", "es")
     private val dir = listOf("src/main/assets/privacy", "app/src/main/assets/privacy").map(::File).first { it.isDirectory }
     private fun policy(tag: String) = File(dir, "policy_$tag.md").readText(Charsets.UTF_8)
     private val config get() = PrivacyConfig.parse(File(dir, "config.properties").readText())

@@ -21,14 +21,10 @@ class CategoryGridTest {
         assertEquals(9, GameCategory.puzzles.size)
     }
 
-    @Test fun chineseHidesLetterGamesAndOthersRemain() {
-        val zh = CategoryAvailability.ordered(AppLanguage.CHINESE_SIMPLIFIED).filter { !it.isCasual }
-        assertTrue(GameCategory.WORD_SEARCH !in zh)
-        assertTrue(GameCategory.MINI_CROSSWORD !in zh)
-        assertEquals(7, zh.size)
-        assertEquals(listOf(3, 3, 1), categoryRows(zh).map { it.size })
-        assertTrue(GameCategory.MINI_CROSSWORD in CategoryAvailability.ordered(AppLanguage.UKRAINIAN))
-        assertTrue(GameCategory.WORD_SEARCH in CategoryAvailability.ordered(AppLanguage.FRENCH))
+    @Test fun everyLanguageOffersAllCategories() {
+        AppLanguage.entries.forEach { l ->
+            assertEquals(GameCategory.entries.toList(), CategoryAvailability.ordered(l))
+        }
     }
 
     @Test fun imageNamesMatchTheAssetManifestAndAreUnique() {
@@ -52,8 +48,8 @@ class CategoryGridTest {
         val single = GameStylePrefs(true, GameStyle.CATEGORIES, preferredCategory = GameCategory.SUDOKU)
         assertEquals(StartTarget.Category(GameCategory.SUDOKU), StartTarget.resolve(false, single, all))
         val fill = single.copy(preferredCategory = GameCategory.WORD_SEARCH)
-        val zh = CategoryAvailability.available(AppLanguage.CHINESE_SIMPLIFIED)
-        assertEquals(StartTarget.Default, StartTarget.resolve(false, fill, zh))
+        val noFill = all - GameCategory.WORD_SEARCH
+        assertEquals(StartTarget.Default, StartTarget.resolve(false, fill, noFill))
     }
 
     @Test fun cardsAreSquareIconOnlyTilesWithAccessibleTitles() {

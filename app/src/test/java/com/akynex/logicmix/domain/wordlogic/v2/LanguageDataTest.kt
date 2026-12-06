@@ -51,12 +51,6 @@ class LanguageDataTest {
         assertFalse(FlexibleMatcher.accepts("", listOf("año"), ES))
     }
 
-    @Test fun chineseUsesCharactersNotEuropeanLetterRules() {
-        assertEquals(4, TextRules.length("画蛇添足", ZH_CN))
-        assertEquals(TextRules.normalize("画蛇添足", ZH_CN), TextRules.normalize("画蛇添足", ZH_CN, TextMode.FLEXIBLE))
-        assertFalse(FlexibleMatcher.accepts("画蛇添", listOf("画蛇添足"), ZH_CN))
-    }
-
     // ---- Dictionary operations ----
     @Test fun dictionaryAnswersLengthPatternLetterNeighbourAndCategoryQueries() {
         assertTrue(en.contains("cat")); assertFalse(en.contains("zzz"))
@@ -141,8 +135,7 @@ class LanguageDataTest {
     @Test fun ladderSearchRespectsItsBudgetAndUnsupportedLanguage() {
         val r = LadderGenerator.generate(en, 5, 1, 1, budget = Budget(maxNodes = 1, timeLimitMs = 1000))
         assertTrue(r is Generated.Failed)
-        assertTrue(RebusBuilder.generate(SeedLanguageData.dictionary(ZH_CN), 1, 1, 1) is Generated.Failed)
-        assertFalse(MechanicPolicy.allows(MechanicType.WORD_LADDER, ZH_CN))
+        assertFalse(MechanicPolicy.allows(MechanicType.WORD_LADDER, null))
     }
 
     // ---- Ciphers ----
@@ -240,7 +233,6 @@ class LanguageDataTest {
         assertTrue(qa.findings.filter { it.errors.isNotEmpty() }.toString() + qa.duplicates, qa.ok)
         for (lang in ContentLanguage.entries) for (t in listOf(MechanicType.CRYPTOGRAM, MechanicType.PROVERBS, MechanicType.SEMANTIC_GROUPING))
             assertTrue("$t ${lang.tag}", ps.any { it.type == t && it.language == lang })
-        assertTrue(ps.none { it.type == MechanicType.WORD_LADDER && it.language == ZH_CN })
         assertTrue(ps.any { it.type == MechanicType.ANCIENT_CIPHER && it.language == null })
         assertEquals(setOf(1, 2, 3, 4, 5), ps.map { it.difficulty }.toSet())
         assertTrue(qa.needsReview.isNotEmpty())
@@ -256,8 +248,8 @@ class LanguageDataTest {
         assertTrue(PackCodec.decode(json.dropLast(40)) is PackParse.Invalid)
         val tampered = (PackCodec.decode(json.replace("stitch", "stitcx")) as? PackParse.Ok)?.pack
         if (tampered != null) assertTrue(PackVerifier.verify(tampered).any { it.code == "HASH_MISMATCH" })
-        val zhLadder = PackBuilder.build(MechanicType.WORD_LADDER, ZH_CN, 1, "g", listOf(ContentSource("x", "ORIGINAL")), emptyList())
-        assertTrue(PackVerifier.verify(zhLadder).any { it.code == "POLICY" })
+        val universalLadder = PackBuilder.build(MechanicType.WORD_LADDER, null, 1, "g", listOf(ContentSource("x", "ORIGINAL")), emptyList())
+        assertTrue(PackVerifier.verify(universalLadder).any { it.code == "POLICY" })
     }
 
     @Test fun newMechanicsStayOutOfCareerAndArcade() {
@@ -274,7 +266,7 @@ class LanguageDataTest {
     @Test fun wordLogicIsAvailableInEveryLanguageThroughTheNewMechanics() {
         assertTrue(GameCategory.WORD_LOGIC in CategoryAvailability.arcadeAvailable(AppLanguage.ENGLISH))
         assertTrue(GameCategory.WORD_LOGIC in CategoryAvailability.arcadeAvailable(AppLanguage.GERMAN))
-        assertTrue(CategoryAvailability.hasContent(GameCategory.WORD_LOGIC, AppLanguage.CHINESE_SIMPLIFIED))
+        AppLanguage.entries.forEach { assertTrue(it.name, CategoryAvailability.hasContent(GameCategory.WORD_LOGIC, it)) }
         assertTrue(CategoryAvailability.hasContent(GameCategory.SUDOKU, AppLanguage.GERMAN))
     }
 

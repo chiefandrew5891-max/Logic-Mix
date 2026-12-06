@@ -51,7 +51,7 @@ private val PictureCard = Color(0xFFF3EEFB)
 
 /**
  * Rebus (№57): vector pictures and letters arranged as the author specified, operation badges, and a text answer typed
- * with the system keyboard (the only input that covers every alphabet, accents and Chinese). The text field is an IME
+ * with the system keyboard (the only input that covers every alphabet, accents). The text field is an IME
  * buffer; the domain state ([RebusState.input]) stays the source of truth and the buffer follows it (undo, reset, restore).
  */
 @Composable

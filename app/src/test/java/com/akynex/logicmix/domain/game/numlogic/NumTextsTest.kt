@@ -9,7 +9,7 @@ import org.junit.Test
 import java.io.File
 
 class NumTextsTest {
-    private val langs = listOf("values", "values-ru", "values-uk", "values-it", "values-de", "values-fr", "values-es", "values-zh-rCN")
+    private val langs = listOf("values", "values-ru", "values-uk", "values-it", "values-de", "values-fr", "values-es")
 
     private fun resDir(): File = listOf(File("src/main/res"), File("app/src/main/res")).first { it.isDirectory }
 
@@ -22,7 +22,7 @@ class NumTextsTest {
     private fun all(): List<com.akynex.logicmix.domain.game.NumberSequencePuzzle> =
         NumFamily.entries.flatMap { f -> (1..5).flatMap { d -> (1L..25L).map { s -> NumGenerators.generate(f, d, s * 31 + d) } } }
 
-    @Test fun everyMessageIsLocalizedInAllEightLanguages() {
+    @Test fun everyMessageIsLocalizedInAllSevenLanguages() {
         for (lang in langs) {
             val s = strings(lang)
             for (m in NumMsg.entries) {
@@ -33,10 +33,10 @@ class NumTextsTest {
                 val letters = text.replace(Regex("%\\d\\$" + "s"), "")
                 val latin = letters.any { it in 'a'..'z' || it in 'A'..'Z' }
                 when (lang) {
-                    "values-ru", "values-uk", "values-zh-rCN" -> assertFalse("$lang ${m.resName} has Latin text", latin)
+                    "values-ru", "values-uk" -> assertFalse("$lang ${m.resName} has Latin text", latin)
                     else -> assertFalse("$lang ${m.resName} has Cyrillic", letters.any { it in 'Ѐ'..'ӿ' })
                 }
-                if (lang != "values-zh-rCN") assertFalse("$lang ${m.resName} has CJK", letters.any { it in '一'..'鿿' })
+                assertFalse("$lang ${m.resName} has CJK", letters.any { it in '一'..'鿿' })
                 for (bad in listOf("Σ", "∈", "{", "Δ")) assertFalse("$lang ${m.resName} contains $bad", text.contains(bad))
                 assertFalse("$lang ${m.resName} has max/min", Regex("\\b(max|min)\\b").containsMatchIn(text))
             }

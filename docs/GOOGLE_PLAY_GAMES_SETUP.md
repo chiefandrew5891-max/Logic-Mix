@@ -30,7 +30,7 @@ Package name: `com.akynex.logicmix`. Firebase-проект и applicationId не
 | `leaderboard_two_dots` | Two Dots | лучший счёт (максимум по режимам) |
 
 XP категории считается только с версии, в которой появились рейтинги (старый XP по категориям не восстановить).
-Названия можно локализовать на 8 языков в самой консоли.
+Названия можно локализовать на 7 языков в самой консоли.
 
 ## 3. Куда вписать ID
 - **Application ID** → `app/src/main/res/values/game_services.xml`, строка `game_services_project_id` (она же уходит в manifest `com.google.android.gms.games.APP_ID`).

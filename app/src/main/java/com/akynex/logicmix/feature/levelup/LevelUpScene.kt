@@ -176,7 +176,6 @@ private fun FitText(text: String, modifier: Modifier) {
             when (TitleFont.forLanguage(language)) {
                 TitleFont.TITAN -> FontFamily(Font(R.font.titan_one))
                 TitleFont.ROUNDED_BLACK -> FontFamily(Font(R.font.nunito, FontWeight.Black, variationSettings = FontVariation.Settings(FontVariation.weight(900))))
-                TitleFont.SYSTEM_CJK -> FontFamily.SansSerif
             }
         }
         val weight = if (TitleFont.forLanguage(language) == TitleFont.TITAN) FontWeight.Normal else FontWeight.Black

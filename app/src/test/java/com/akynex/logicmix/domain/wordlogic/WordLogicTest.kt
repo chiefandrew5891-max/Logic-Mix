@@ -23,10 +23,6 @@ class WordLogicTest {
     }
 
     @Test fun unsupportedLanguageHasNoPuzzlesAndIsNeverReplacedByEnglish() {
-        val r = WordLogicPacks.resolve(ContentLanguage.ZH_CN)
-        assertTrue(r.unavailable)
-        assertTrue(r.puzzles.isEmpty())
-        assertEquals(ContentLanguage.ZH_CN, r.language)
         assertFalse(WordLogicPacks.resolve(ContentLanguage.RU).unavailable)
     }
 

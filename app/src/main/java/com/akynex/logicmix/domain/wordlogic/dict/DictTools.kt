@@ -43,7 +43,6 @@ object SeedBlocklists {
         ES to listOf("mierda", "joder", "puta"),
         DE to listOf("scheiße", "arsch", "fotze"),
         FR to listOf("merde", "putain", "salope"),
-        ZH_CN to listOf("他妈的", "傻逼"),
     )
 
     fun filter(language: ContentLanguage) = ContentFilter(language, words.getValue(language))
@@ -61,9 +60,8 @@ object DictQuality {
         val units = TextRules.units(word, language)
         if (units.isEmpty()) return listOf("EMPTY")
         if (!TextRules.isPlainWord(word, language)) out += "NOT_PLAIN_WORD"
-        val max = if (language == ZH_CN) 4 else 15
-        if (units.size < (if (language == ZH_CN) 1 else 2)) out += "TOO_SHORT"
-        if (units.size > max) out += "TOO_LONG"
+        if (units.size < 2) out += "TOO_SHORT"
+        if (units.size > 15) out += "TOO_LONG"
         if ((2 until units.size).any { units[it] == units[it - 1] && units[it] == units[it - 2] }) out += "REPEATED_RUN"
         val v = vowels[language]
         if (v != null && units.size >= 4 && units.none { it in v }) out += "NO_VOWEL"

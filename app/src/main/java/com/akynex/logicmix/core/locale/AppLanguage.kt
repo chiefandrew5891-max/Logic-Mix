@@ -10,27 +10,23 @@ enum class AppLanguage(val storedValue: String, val tag: String?) {
     ITALIAN("it", "it"),
     SPANISH("es", "es"),
     GERMAN("de", "de"),
-    FRENCH("fr", "fr"),
-    CHINESE_SIMPLIFIED("zh-CN", "zh-CN");
+    FRENCH("fr", "fr");
 
     companion object {
         val DEFAULT = ENGLISH
 
-        fun fromStored(value: String?): AppLanguage = entries.firstOrNull { it.storedValue == value } ?: SYSTEM
+        /** Values written by earlier versions for a language that is no longer supported; they migrate to English. */
+        private val REMOVED_STORED = setOf("zh-CN")
+
+        fun isRemovedStored(value: String?) = value in REMOVED_STORED
+
+        fun fromStored(value: String?): AppLanguage =
+            if (value in REMOVED_STORED) ENGLISH else entries.firstOrNull { it.storedValue == value } ?: SYSTEM
 
         /** Supported language matching a system locale tag, or null if the tag is unsupported. */
         fun matchSystemTag(tag: String): AppLanguage? {
             val locale = Locale.forLanguageTag(tag)
-            return when (locale.language) {
-                "zh" -> CHINESE_SIMPLIFIED.takeIf { isSimplifiedChinese(locale) }
-                else -> entries.firstOrNull { it != SYSTEM && it.tag == locale.language }
-            }
-        }
-
-        private fun isSimplifiedChinese(locale: Locale): Boolean = when {
-            locale.script.isNotEmpty() -> locale.script == "Hans"
-            locale.country.isNotEmpty() -> locale.country in setOf("CN", "SG")
-            else -> true
+            return entries.firstOrNull { it != SYSTEM && it.tag == locale.language }
         }
     }
 }

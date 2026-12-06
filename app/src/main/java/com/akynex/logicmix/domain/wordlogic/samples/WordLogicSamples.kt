@@ -51,7 +51,7 @@ object WordLogicSamples {
         )
     }
 
-    // ---------------- Word Ladders (zh-CN intentionally absent) ----------------
+    // ---------------- Word Ladders ----------------
     private fun dict(lang: ContentLanguage, vararg words: String) = InMemoryWordDictionary(lang, words.map { DictEntry(it, lang) })
 
     /** Tiny per-language dictionaries: enough for the sample ladders and for solver tests; not a real word list. */
@@ -91,8 +91,7 @@ object WordLogicSamples {
             r(ES, 1, 2, listOf(RebusTerm.Replace(RebusTerm.Pic("gato", "cat"), "g", "p")), "pato", "En «gato» la «g» se cambia por «p»."),
             r(DE, 1, 2, listOf(RebusTerm.Replace(RebusTerm.Pic("maus", "mouse"), "m", "h")), "haus", "Im Wort «Maus» wird das «M» durch «H» ersetzt."),
             r(FR, 1, 2, listOf(RebusTerm.Replace(RebusTerm.Pic("pain", "bread"), "p", "m")), "main", "Dans «pain», la lettre «p» devient «m»."),
-            r(ZH_CN, 1, 2, listOf(RebusTerm.Lit("大"), RebusTerm.Pic("学", "school")), "大学", "「大」加上「学」组成「大学」。"),
-            r(ZH_CN, 2, 3, listOf(RebusTerm.Pic("木", "tree"), RebusTerm.Pic("木", "tree")), "林", "两棵树并排，表示「林」（树林）。", formal = false),
+            r(EN, 2, 3, listOf(RebusTerm.Pic("sun", "sun"), RebusTerm.Pic("flower", "flower")), "sunflower", "A sun and a flower together make \"sunflower\".", formal = false),
         )
     }
 
@@ -110,14 +109,14 @@ object WordLogicSamples {
             crypto(EN, 1, 2, "knowledge is power", 11, 3), crypto(UK, 1, 3, "тиха вода греблі рве", 12, 2),
             crypto(RU, 1, 3, "тише едешь дальше будешь", 13, 2), crypto(IT, 1, 2, "chi dorme non piglia pesci", 14, 3),
             crypto(ES, 1, 2, "al que madruga dios le ayuda", 15, 3), crypto(DE, 1, 4, "übung macht den meister", 16, 1),
-            crypto(FR, 1, 4, "petit à petit l'oiseau fait son nid", 17, 1), crypto(ZH_CN, 1, 5, "千里之行始于足下", 18, 0),
+            crypto(FR, 1, 4, "petit à petit l'oiseau fait son nid", 17, 1),
         )
     }
 
     /** Dictionaries of the words used by the cryptogram samples (for solver tests; not a real word list). */
     val cryptogramDictionaries: Map<ContentLanguage, WordDictionary> by lazy {
         cryptograms.groupBy { it.language }.mapValues { (lang, list) ->
-            if (lang == ZH_CN) dict(lang) else dict(lang, *list.flatMap { it.accepted().flatMap { s -> s.split(" ") } }.map { it.trim('\'') }.distinct().toTypedArray())
+            dict(lang, *list.flatMap { it.accepted().flatMap { s -> s.split(" ") } }.map { it.trim('\'') }.distinct().toTypedArray())
         }
     }
 
@@ -135,7 +134,6 @@ object WordLogicSamples {
                 ProverbTask.MatchHalves(listOf(e("camarón que se duerme se lo lleva la corriente", "Quien se descuida pierde su oportunidad.")))),
             ProverbPuzzle(id(t, DE, 1), DE, 3, e("alles hat ein ende nur die wurst hat zwei", "Alles ist einmal vorbei."), ProverbTask.FillBlank(3, listOf("ende", "anfang", "ziel", "preis"))),
             ProverbPuzzle(id(t, FR, 1), FR, 3, e("qui sème le vent récolte la tempête", "Les actes imprudents ont de graves conséquences."), ProverbTask.OrderWords(listOf("récolte", "le", "la", "qui", "tempête", "vent", "sème"))),
-            ProverbPuzzle(id(t, ZH_CN, 1), ZH_CN, 3, e("三人行必有我师", "与他人同行，总能从中学到东西。"), ProverbTask.FillBlank(6, listOf("师", "友", "书", "农"))),
         )
     }
 
@@ -155,7 +153,6 @@ object WordLogicSamples {
             sem(ES, 1, 2, listOf("días" to listOf("lunes", "martes", "jueves", "sábado"), "meses" to listOf("enero", "marzo", "mayo", "junio"))),
             sem(DE, 1, 3, listOf("Tiere" to listOf("hund", "katze", "pferd"), "Farben" to listOf("rot", "blau", "grün"), "Möbel" to listOf("tisch", "stuhl", "schrank"))),
             sem(FR, 1, 3, listOf("fruits" to listOf("pomme", "poire", "fraise"), "jours" to listOf("lundi", "mardi", "jeudi"), "couleurs" to listOf("rouge", "bleu", "vert"))),
-            sem(ZH_CN, 1, 1, listOf("水果" to listOf("苹果", "香蕉", "西瓜", "葡萄"), "动物" to listOf("猫", "狗", "马", "牛"))),
         )
     }
 

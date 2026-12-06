@@ -28,42 +28,34 @@ class TextAndPolicyTest {
         assertFalse(TextRules.same("ёж", "еж", UK, TextMode.LENIENT_YO)) // only Russian has е/ё
     }
 
-    @Test fun chineseUsesHanCharactersAsUnits() {
-        assertEquals(listOf("三", "人", "行"), TextRules.units("三人行", ZH_CN))
-        assertEquals(4, TextRules.tokens("千里之行", ZH_CN).size)
-        assertTrue(TextRules.isLetter("人", ZH_CN)); assertFalse(TextRules.isLetter("a", ZH_CN))
-    }
-
     @Test fun plainWordRejectsDigitsSpacesAndOtherScripts() {
         assertTrue(TextRules.isPlainWord("hund", DE)); assertFalse(TextRules.isPlainWord("hu nd", DE))
         assertFalse(TextRules.isPlainWord("k1t", EN)); assertFalse(TextRules.isPlainWord("кіт", EN))
     }
 
     @Test fun languageConstraintsFollowTheApprovedDecisions() {
-        assertFalse(MechanicPolicy.allows(MechanicType.WORD_LADDER, ZH_CN))
         assertFalse(MechanicPolicy.allows(MechanicType.WORD_LADDER, null))
         assertTrue(MechanicPolicy.allows(MechanicType.ANCIENT_CIPHER, null))
-        assertFalse(MechanicPolicy.allows(MechanicType.ANCIENT_CIPHER, ZH_CN))
         for (t in listOf(MechanicType.REBUS, MechanicType.CRYPTOGRAM, MechanicType.PROVERBS, MechanicType.SEMANTIC_GROUPING)) {
-            assertEquals(8, MechanicPolicy.languages(t).size); assertFalse(MechanicPolicy.allowsUniversal(t))
+            assertEquals(7, MechanicPolicy.languages(t).size); assertFalse(MechanicPolicy.allowsUniversal(t))
         }
     }
 
-    @Test fun approvedCatalogTargetsAddUpTo2180() {
+    @Test fun approvedCatalogTargetsAddUpTo1990() {
         val per = MechanicType.entries.associateWith { MechanicPolicy.targetTotal(it) }
         assertEquals(310, per.getValue(MechanicType.ANCIENT_CIPHER))
         assertEquals(350, per.getValue(MechanicType.WORD_LADDER))
-        assertEquals(320, per.getValue(MechanicType.REBUS))
-        assertEquals(400, per.getValue(MechanicType.CRYPTOGRAM))
-        assertEquals(400, per.getValue(MechanicType.PROVERBS))
-        assertEquals(400, per.getValue(MechanicType.SEMANTIC_GROUPING))
-        assertEquals(2180, per.values.sum())
+        assertEquals(280, per.getValue(MechanicType.REBUS))
+        assertEquals(350, per.getValue(MechanicType.CRYPTOGRAM))
+        assertEquals(350, per.getValue(MechanicType.PROVERBS))
+        assertEquals(350, per.getValue(MechanicType.SEMANTIC_GROUPING))
+        assertEquals(1990, per.values.sum())
     }
 
     @Test fun puzzleIdsAreStableParsableAndRoundTrip() {
         assertEquals("reb-ru-0001", PuzzleId.format(MechanicType.REBUS, RU, 1))
         assertEquals("ac-uni-0100", PuzzleId.format(MechanicType.ANCIENT_CIPHER, null, 100))
-        assertEquals("cry-zh-CN-0050", PuzzleId.format(MechanicType.CRYPTOGRAM, ZH_CN, 50))
+        assertEquals("cry-fr-0050", PuzzleId.format(MechanicType.CRYPTOGRAM, FR, 50))
         for (t in MechanicType.entries) for (l in listOf(null) + com.akynex.logicmix.domain.content.ContentLanguage.entries) {
             val id = PuzzleId.format(t, l, 7)
             assertEquals(PuzzleId.Parsed(t, l, 7), PuzzleId.parse(id))

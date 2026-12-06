@@ -1,7 +1,6 @@
 package com.akynex.logicmix.domain.wordlogic.catalog
 
 import com.akynex.logicmix.domain.content.ContentLanguage
-import com.akynex.logicmix.domain.content.ContentLanguage.ZH_CN
 import com.akynex.logicmix.domain.wordlogic.engine.ContentSource
 import com.akynex.logicmix.domain.wordlogic.engine.MechanicType
 import com.akynex.logicmix.domain.wordlogic.engine.WordPuzzle
@@ -72,12 +71,10 @@ object CatalogBuilder {
         }
         for ((lang, d) in data) {
             val guard = DuplicateGuard(maxEndpointUses = 2, maxTasksPerProverb = 1)
-            if (lang != ZH_CN) {
-                cell(MechanicType.ANCIENT_CIPHER, lang, 30, listOf(ORIGINAL), GeneratorVersions.CIPHER, guard) { l, s, n ->
-                    CipherGenerator.generateForLanguage(d.dictionary, l, s, n).let { g -> if (g is Generated.Ok && guard.check(g.value).duplicate) Generated.Failed("DUP", 1) else g.also { if (it is Generated.Ok) guard.admit(it.value) } }
-                }
-                cell(MechanicType.WORD_LADDER, lang, 50, listOf(ORIGINAL), GeneratorVersions.LADDER, guard) { l, s, n -> LadderGenerator.generate(d.dictionary, l, s, n, guard) }
+            cell(MechanicType.ANCIENT_CIPHER, lang, 30, listOf(ORIGINAL), GeneratorVersions.CIPHER, guard) { l, s, n ->
+                CipherGenerator.generateForLanguage(d.dictionary, l, s, n).let { g -> if (g is Generated.Ok && guard.check(g.value).duplicate) Generated.Failed("DUP", 1) else g.also { if (it is Generated.Ok) guard.admit(it.value) } }
             }
+            cell(MechanicType.WORD_LADDER, lang, 50, listOf(ORIGINAL), GeneratorVersions.LADDER, guard) { l, s, n -> LadderGenerator.generate(d.dictionary, l, s, n, guard) }
             cell(MechanicType.REBUS, lang, 40, listOf(ORIGINAL), GeneratorVersions.REBUS, guard) { l, s, n -> RebusCatalog.generate(d.dictionary, d.nouns, l, s, n, guard) }
             cell(MechanicType.CRYPTOGRAM, lang, 50, listOf(ORIGINAL, TRADITIONAL), GeneratorVersions.CRYPTOGRAM, guard) { l, s, n -> CryptogramGenerator.generate(d.dictionary, d.crypto, l, s, n, guard) }
             cell(MechanicType.PROVERBS, lang, 50, listOf(ORIGINAL, TRADITIONAL), GeneratorVersions.PROVERBS, guard) { l, s, n -> ProverbTaskBuilder.generate(d.proverbs, lang, l, s, n, guard) }

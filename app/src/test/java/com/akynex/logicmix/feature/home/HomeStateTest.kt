@@ -58,7 +58,7 @@ class StringResourceParityTest {
         val res = File("src/main/res")
         val base = keys(File(res, "values/strings.xml"))
         assertTrue(base.isNotEmpty())
-        listOf("uk", "ru", "it", "es", "de", "fr", "zh-rCN").forEach {
+        listOf("uk", "ru", "it", "es", "de", "fr").forEach {
             assertEquals("values-$it", base, keys(File(res, "values-$it/strings.xml")))
         }
     }

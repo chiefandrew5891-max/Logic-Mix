@@ -104,17 +104,15 @@ class CrosswordTest {
         assertFalse(typed.letters.values.contains('Я'))
     }
 
-    private val letterLanguages = ContentLanguage.entries.filter { it != ContentLanguage.ZH_CN }
+    private val letterLanguages = ContentLanguage.entries
 
-    @Test fun everyLetterLanguageHasAtLeastFivePuzzlesAndChineseHasNone() {
+    @Test fun everyLetterLanguageHasAtLeastFivePuzzles() {
         letterLanguages.forEach { lang ->
             val list = CrosswordPacks.forLanguage(lang)
             assertNotNull(lang.name, list)
             assertTrue(lang.name, list!!.size >= 5)
             assertTrue(lang.name, list.all { it.language == lang && it.id.startsWith("cw-${lang.tag}-") })
         }
-        assertEquals(null, CrosswordPacks.forLanguage(ContentLanguage.ZH_CN))
-        assertTrue(LetterLayouts.forLanguage(ContentLanguage.ZH_CN).isEmpty())
     }
 
     @Test fun answersUseOnlyLettersOfTheirKeyboard() {

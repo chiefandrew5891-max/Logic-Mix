@@ -11,7 +11,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/** Nunito (SIL OFL 1.1, see licenses/Nunito-OFL.txt): rounded game face. CJK glyphs fall back to the system font. */
+/** Nunito (SIL OFL 1.1, see licenses/Nunito-OFL.txt): rounded game face. */
 @OptIn(ExperimentalTextApi::class)
 private val Display = FontFamily(
     listOf(

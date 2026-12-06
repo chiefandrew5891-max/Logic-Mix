@@ -8,7 +8,7 @@ import com.akynex.logicmix.core.locale.AppLanguage
  * Language-neutral puzzles (numbers, shapes) carry no ContentLanguage and suit every UI language.
  */
 enum class ContentLanguage(val tag: String) {
-    EN("en"), UK("uk"), RU("ru"), IT("it"), ES("es"), DE("de"), FR("fr"), ZH_CN("zh-CN");
+    EN("en"), UK("uk"), RU("ru"), IT("it"), ES("es"), DE("de"), FR("fr");
 
     companion object {
         // English when the language has no content pack.

@@ -27,8 +27,7 @@ import androidx.compose.ui.unit.sp
 import com.akynex.logicmix.domain.content.ContentLanguage
 
 /**
- * Key rows of the shared letter keyboard per content alphabet. Chinese has no letter layout and no crosswords
- * (see CrosswordPacks), so it returns no rows. The Latin grids drop accents except Ñ (es) and Ä Ö Ü (de).
+ * Key rows of the shared letter keyboard per content alphabet. The Latin grids drop accents except Ñ (es) and Ä Ö Ü (de).
  */
 object LetterLayouts {
     private val latin = listOf("QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM")
@@ -39,7 +38,6 @@ object LetterLayouts {
         ContentLanguage.ES -> listOf("QWERTYUIOP", "ASDFGHJKLÑ", "ZXCVBNM")
         ContentLanguage.DE -> listOf("QWERTZUIOPÜ", "ASDFGHJKLÖÄ", "YXCVBNM")
         ContentLanguage.FR -> listOf("AZERTYUIOP", "QSDFGHJKLM", "WXCVBN")
-        ContentLanguage.ZH_CN -> emptyList()
         ContentLanguage.EN, ContentLanguage.IT -> latin
     }
 

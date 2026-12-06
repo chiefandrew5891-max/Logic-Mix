@@ -4,12 +4,8 @@ import com.akynex.logicmix.domain.content.ContentLanguage
 
 /** Which language (or language-independence, `null`) each mechanic may have content for. Approved Stage 4B.1 decisions. */
 object MechanicPolicy {
-    private val european = ContentLanguage.entries - ContentLanguage.ZH_CN
-
     /** Languages a mechanic may have language-specific puzzles in. */
     fun languages(type: MechanicType): Set<ContentLanguage> = when (type) {
-        MechanicType.WORD_LADDER -> european.toSet() // zh-CN excluded from the first version
-        MechanicType.ANCIENT_CIPHER -> european.toSet() // zh-CN uses only the universal symbol puzzles
         else -> ContentLanguage.entries.toSet()
     }
 

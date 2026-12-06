@@ -37,7 +37,6 @@ data class DataSource(
  */
 object DataSources {
     private const val DATE = "2026-12-02"
-    private val european = ContentLanguage.entries - ZH_CN
 
     const val ORIGINAL_ID = "akynex-original"
 
@@ -74,8 +73,8 @@ object DataSources {
         ),
         DataSource(
             "libreoffice-dictionaries", "LibreOffice dictionaries (Hunspell)", "https://github.com/LibreOffice/dictionaries", "per dictionary: en_US = SCOWL permissive; others vary (GPL/LGPL/MPL)",
-            ApkDecision.REVIEW_REQUIRED, "depends on each dictionary", "depends on each dictionary; GPL/LGPL need a decision", "per dictionary README", false, european.toSet(),
-            "spell-check lists with affix rules: valid spellings, not game vocabulary; no frequency or meaning; zh-CN is not covered",
+            ApkDecision.REVIEW_REQUIRED, "depends on each dictionary", "depends on each dictionary; GPL/LGPL need a decision", "per dictionary README", false, ContentLanguage.entries.toSet(),
+            "spell-check lists with affix rules: valid spellings, not game vocabulary; no frequency or meaning",
             "a few hundred KB to a few MB each, but needs affix expansion",
             Verification.VERIFIED_FROM_LICENSE_TEXT, DATE,
             "Verified only for en_US (README_en_US.txt: SCOWL, permissive notices, parts public domain). The other languages' licenses must be read per dictionary before use.",
@@ -88,13 +87,6 @@ object DataSources {
             "best-list files are small (≈100 KB–1 MB per language) but only ranks are needed",
             Verification.VERIFIED_FROM_LICENSE_TEXT, DATE,
             "README License section: code under Apache, data files 'may be redistributed under CC BY-SA 4.0' and include other Creative Commons-licensed sources.",
-        ),
-        DataSource(
-            "cc-cedict", "CC-CEDICT (Chinese–English dictionary)", "https://cc-cedict.org/", "CC BY-SA (4.0 as published by MDBG)",
-            ApkDecision.REVIEW_REQUIRED, "allowed with attribution and share-alike", "possible only after a share-alike decision", "credit CC-CEDICT and keep the license notice", true,
-            setOf(ZH_CN), "good simplified/traditional words with pinyin; definitions are English, so they must not be shown as zh-CN meanings", "≈10 MB raw; a filtered pinyin/word list would be far smaller",
-            Verification.FROM_PUBLIC_KNOWLEDGE_UNVERIFIED, DATE,
-            "The host could not be reached from the build environment, so terms were not re-read. Use only for pinyin of words the project already authored.",
         ),
     )
 

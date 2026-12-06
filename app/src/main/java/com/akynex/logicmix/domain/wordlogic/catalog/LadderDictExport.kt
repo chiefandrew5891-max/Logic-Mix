@@ -14,7 +14,6 @@ object LadderDictExport {
     fun main(args: Array<String>) {
         val out = File(args[1]).apply { mkdirs() }
         for ((lang, data) in CatalogBuilder.loadData(File(args[0]))) {
-            if (lang == ContentLanguage.ZH_CN) continue
             val entries = (data.dictionary as com.akynex.logicmix.domain.wordlogic.dict.InMemoryWordDictionary)
                 .let { d -> (1..15).flatMap { n -> d.ofLength(n) } }
             File(out, "${lang.tag}.dict").writeText(DictFile.write(lang, LanguageDataParser.DICT_VERSION, LanguageDataParser.dictSource, entries), Charsets.UTF_8)

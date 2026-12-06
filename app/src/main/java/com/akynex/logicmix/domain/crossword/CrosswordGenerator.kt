@@ -108,7 +108,7 @@ object CrosswordCareer {
 
     private val cache = HashMap<ContentLanguage, List<CrosswordPuzzle>>()
 
-    /** Null when the language has no crosswords (e.g. Chinese). */
+    /** Null when the language has no crosswords. */
     fun forLanguage(language: ContentLanguage): List<CrosswordPuzzle>? {
         val classic = CrosswordPacks.forLanguage(language) ?: return null
         return synchronized(cache) { cache.getOrPut(language) { classic + generated(language, classic) } }

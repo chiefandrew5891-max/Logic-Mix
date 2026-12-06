@@ -18,6 +18,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 
 private val Context.settingsDataStore by preferencesDataStore(name = "settings")
 
@@ -59,7 +60,10 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
     val appBackground: Flow<com.akynex.logicmix.core.designsystem.AppBackground> =
         store.data.map { com.akynex.logicmix.core.designsystem.AppBackground.fromStored(it[APP_BACKGROUND]) }
     suspend fun setAppBackground(bg: com.akynex.logicmix.core.designsystem.AppBackground) { store.edit { it[APP_BACKGROUND] = bg.storedValue } }
-    val language: Flow<AppLanguage> = store.data.map { AppLanguage.fromStored(it[LANGUAGE]) }
+    /** A stored language that is no longer supported is rewritten to English once; no other preference is touched. */
+    val language: Flow<AppLanguage> = store.data
+        .onEach { if (AppLanguage.isRemovedStored(it[LANGUAGE])) store.edit { p -> if (AppLanguage.isRemovedStored(p[LANGUAGE])) p[LANGUAGE] = AppLanguage.ENGLISH.storedValue } }
+        .map { AppLanguage.fromStored(it[LANGUAGE]) }
 
     suspend fun setThemeMode(mode: ThemeMode) {
         store.edit { it[THEME_MODE] = mode.storedValue }

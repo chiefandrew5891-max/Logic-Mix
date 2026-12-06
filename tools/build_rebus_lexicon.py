@@ -7,7 +7,7 @@ Usage (repository root): build_rebus_lexicon.py
 """
 import re, sys, unicodedata
 
-LANGS = ["en", "uk", "ru", "it", "es", "de", "fr", "zh-CN"]
+LANGS = ["en", "uk", "ru", "it", "es", "de", "fr"]
 ART = "app/src/main/java/com/akynex/logicmix/feature/wordlogic/rebus/RebusArt.kt"
 KT = "app/src/main/java/com/akynex/logicmix/feature/wordlogic/rebus/RebusLexicon.kt"
 MAP = "tools/rebus_vector_map.tsv"
@@ -28,7 +28,7 @@ def main():
         if not line.strip() or line.startswith("#"):
             continue
         f = line.rstrip("\n").split("|")
-        assert len(f) == 11, line
+        assert len(f) == 10, line
         concept, cp, cat, names = f[0], f[1], f[2], f[3:]
         if concept not in mapped and cp != "=":
             newmap.append(f"{concept}\t{cp}\t{cat}\t")
