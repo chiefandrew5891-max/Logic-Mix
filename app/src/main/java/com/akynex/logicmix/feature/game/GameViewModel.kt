@@ -197,9 +197,12 @@ class GameViewModel @Inject constructor(
                         return@launch
                     }
                     analytics.puzzleStarted(item.id, ctx(item.entry.mechanic.code, item.entry.difficulty, item.id), resumed = resumed != null, hints = session.hintsUsed)
+                    val used = session.hintsUsed.coerceAtMost(MechHints.MAX_LEVEL)
+                    // a resumed task shows its last hint again (recomputed for the restored position, never charged twice)
+                    val again = if (used > 0 && !mechSession.solved) mechSession.advise(used) else null
                     _state.value = GameUiState(
-                        loading = false, mech = MechUi(item.entry, mechSession), number = number, total = queue.size,
-                        hintsUsed = session.hintsUsed.coerceAtMost(MechHints.MAX_LEVEL), startedAt = session.startedAt,
+                        loading = false, mech = MechUi(item.entry, mechSession, hint = again, hintLevel = if (again?.dead == true) 0 else used, hintRev = 0),
+                        number = number, total = queue.size, hintsUsed = used, startedAt = session.startedAt,
                     )
                     if (mechSession.solved) claimMech(item.entry, session.hintsUsed, session.startedAt)
                 }
