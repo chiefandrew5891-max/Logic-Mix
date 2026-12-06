@@ -22,6 +22,8 @@
     <string name="nlt_next">Siguiente</string>
     <string name="nlt_restart">Reiniciar (reiniciar pistas)</string>
     <string name="wlg_open">Galería de jeroglíficos (prueba)</string>
+    <string name="wlg_review_open">Jeroglíficos en revisión lingüística (prueba)</string>
+    <string name="wlg_review_close">Cerrar lista de revisión</string>
     <string name="wlg_close">Cerrar galería</string>
     <string name="wlg_summary">Dibujos: %1$s, vínculos palabra→dibujo: %2$s</string>
     <string name="wlg_unmapped">no usado por ningún idioma</string>

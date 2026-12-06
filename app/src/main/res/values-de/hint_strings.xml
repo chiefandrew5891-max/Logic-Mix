@@ -22,6 +22,8 @@
     <string name="nlt_next">Weiter</string>
     <string name="nlt_restart">Neu starten (Hinweise zurücksetzen)</string>
     <string name="wlg_open">Rebus-Galerie (Test)</string>
+    <string name="wlg_review_open">Rebusse in Sprachprüfung (Test)</string>
+    <string name="wlg_review_close">Prüfliste schließen</string>
     <string name="wlg_close">Galerie schließen</string>
     <string name="wlg_summary">Zeichnungen: %1$s, Wort→Bild-Zuordnungen: %2$s</string>
     <string name="wlg_unmapped">von keiner Sprache verwendet</string>

@@ -22,6 +22,8 @@
     <string name="nlt_next">Suivant</string>
     <string name="nlt_restart">Recommencer (réinit. indices)</string>
     <string name="wlg_open">Galerie de rébus (test)</string>
+    <string name="wlg_review_open">Rébus en relecture linguistique (test)</string>
+    <string name="wlg_review_close">Fermer la liste de relecture</string>
     <string name="wlg_close">Fermer la galerie</string>
     <string name="wlg_summary">Dessins : %1$s, liens mot→dessin : %2$s</string>
     <string name="wlg_unmapped">utilisé par aucune langue</string>

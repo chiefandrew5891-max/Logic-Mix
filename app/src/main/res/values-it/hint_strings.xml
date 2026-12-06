@@ -22,6 +22,8 @@
     <string name="nlt_next">Successivo</string>
     <string name="nlt_restart">Riavvia (azzera suggerimenti)</string>
     <string name="wlg_open">Galleria rebus (test)</string>
+    <string name="wlg_review_open">Rebus in revisione linguistica (test)</string>
+    <string name="wlg_review_close">Chiudi elenco revisione</string>
     <string name="wlg_close">Chiudi galleria</string>
     <string name="wlg_summary">Disegni: %1$s, collegamenti parola→disegno: %2$s</string>
     <string name="wlg_unmapped">non usato da nessuna lingua</string>

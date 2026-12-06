@@ -158,4 +158,7 @@ private fun DebugPanel(ui: WordMechanicUi, vm: WordMechanicViewModel) {
     var gallery by remember { androidx.compose.runtime.mutableStateOf(false) }
     ActionButton(stringResource(if (gallery) R.string.wlg_close else R.string.wlg_open), { gallery = !gallery }, filled = false)
     if (gallery) RebusGallery(vm)
+    var review by remember { androidx.compose.runtime.mutableStateOf(false) }
+    ActionButton(stringResource(if (review) R.string.wlg_review_close else R.string.wlg_review_open), { review = !review }, filled = false)
+    if (review) RebusReviewList()
 }

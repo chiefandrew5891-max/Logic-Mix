@@ -22,6 +22,8 @@
     <string name="nlt_next">Далее</string>
     <string name="nlt_restart">Заново (сбросить подсказки)</string>
     <string name="wlg_open">Галерея ребусов (тест)</string>
+    <string name="wlg_review_open">Ребусы на языковой проверке (тест)</string>
+    <string name="wlg_review_close">Закрыть список проверки</string>
     <string name="wlg_close">Закрыть галерею</string>
     <string name="wlg_summary">Рисунков: %1$s, связей слово→рисунок: %2$s</string>
     <string name="wlg_unmapped">не привязан ни к одному языку</string>

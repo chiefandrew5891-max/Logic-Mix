@@ -35,7 +35,7 @@ class WordPlayTest {
     @Test fun catalogCountsMatchStage4B3() {
         val counts = MechanicType.entries.associateWith { all(it).size }
         assertEquals(mapOf(
-            MechanicType.ANCIENT_CIPHER to 310, MechanicType.WORD_LADDER to 340, MechanicType.REBUS to 229,
+            MechanicType.ANCIENT_CIPHER to 310, MechanicType.WORD_LADDER to 340, MechanicType.REBUS to 736,
             MechanicType.CRYPTOGRAM to 286, MechanicType.PROVERBS to 399, MechanicType.SEMANTIC_GROUPING to 400,
         ), counts)
     }
@@ -222,7 +222,7 @@ class WordActivationTest {
     }
 
     @Test fun poolHasEveryActivePuzzleWithUniqueIds() {
-        assertEquals(1882, refs.size)
+        assertEquals(2389, refs.size)
         assertEquals(refs.size, refs.map { it.id }.toSet().size)
         assertTrue(refs.all { it.category == com.akynex.logicmix.domain.content.GameCategory.WORD_LOGIC && it.difficulty in 1..5 })
     }
