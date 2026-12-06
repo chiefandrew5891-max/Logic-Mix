@@ -1,20 +1,9 @@
 package com.akynex.logicmix.domain.wordlogic.engine
 
-/** Why a hint request produced no new paid hint. */
-enum class HintDenial { SOLVED, LIMIT, NOTHING_USEFUL, NOT_PERMITTED }
-
-/** What the permit is asked about; a future rewarded-video permit can look at [nextLevel] and decide asynchronously. */
-data class HintRequest(val puzzleId: String, val nextLevel: Int)
-
-/**
- * Permission to deliver a hint. Today it is always granted locally; a rewarded-video implementation will be plugged in here
- * later without touching any mechanic. It is asked only after a useful hint exists, so nobody is offered an ad for nothing.
- */
-fun interface HintPermit {
-    fun allow(request: HintRequest): Boolean
-
-    companion object { val Local = HintPermit { true } }
-}
+// HintDenial, HintRequest and HintPermit moved to the shared domain.hint package (Stage 5B); the aliases keep Word Logic source-compatible.
+typealias HintDenial = com.akynex.logicmix.domain.hint.HintDenial
+typealias HintRequest = com.akynex.logicmix.domain.hint.HintRequest
+typealias HintPermit = com.akynex.logicmix.domain.hint.HintPermit
 
 /** Result of one request: [hint] is set when something is to be shown, [charged] tells whether the allowance was spent. */
 class HintAttempt<P : WordPuzzle, S, A>(
