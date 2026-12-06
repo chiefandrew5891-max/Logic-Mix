@@ -41,7 +41,7 @@ fun GroupBoard(game: WordGame, io: BoardIo) {
             TileFlow {
                 remaining.forEach { w ->
                     val st = if (p.n(w) in s.selected) TileState.SELECTED else TileState.NORMAL
-                    WordTile(w, st, onClick = { io.tap(); io.act(SemanticAction.Toggle(w)) })
+                    WordTile(w, st, Modifier.hintFrame("word:${p.n(w)}" in game.focus), onClick = { io.tap(); io.act(SemanticAction.Toggle(w)) })
                 }
             }
             Text(stringResource(R.string.wlm_sem_selected, s.selected.size), style = LogicMixTokens.typography.labelMedium)

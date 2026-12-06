@@ -4,6 +4,8 @@ import com.akynex.logicmix.domain.content.ContentLanguage
 import com.akynex.logicmix.domain.wordlogic.dict.DictFile
 import com.akynex.logicmix.domain.wordlogic.dict.WordDictionary
 import com.akynex.logicmix.domain.wordlogic.engine.Hint
+import com.akynex.logicmix.domain.wordlogic.engine.HintDenial
+import com.akynex.logicmix.domain.wordlogic.engine.HintPermit
 import com.akynex.logicmix.domain.wordlogic.engine.WordMechanic
 import com.akynex.logicmix.domain.wordlogic.engine.WordPuzzle
 import com.akynex.logicmix.domain.wordlogic.engine.WordSession
@@ -25,13 +27,21 @@ class LadderDictionaries(private val loader: (ContentLanguage) -> String?) {
  */
 class WordGame internal constructor(
     val session: WordSession<WordPuzzle, Any?, Any?>,
-    val hint: Hint? = null,
+    /** A free informational note ("all correct so far", "go back", "no new hint"); never charged, dropped on the next change. */
+    val note: Hint? = null,
+    /** Why the last request produced nothing new, or null. */
+    val denial: HintDenial? = null,
 ) {
     val puzzle: WordPuzzle get() = session.puzzle
     val state: Any? get() = session.state
     val solved: Boolean get() = session.solved
     val canUndo: Boolean get() = session.canUndo
     val hintsUsed: Int get() = session.hintsUsed
+    val hintsLeft: Int get() = session.hintsLeft
+    val canHint: Boolean get() = !solved && session.hintsLeft > 0
+
+    /** Every hint received in this session (levels 1..3), shown in a persistent card and re-viewable for free. */
+    val hints: List<Hint> get() = session.issued
     val revision: Long get() = session.revision
     val lastRejection: String? get() = session.lastRejection
 
@@ -46,21 +56,24 @@ class WordGame internal constructor(
     /** Applies a mechanic action (the type must match the mechanic; each board only emits its own actions). */
     fun act(action: Any): WordGame {
         val next = session.act(action)
-        return if (next === session) this else WordGame(next, if (next.state == session.state) hint else null)
+        return if (next === session) this else WordGame(next)
     }
 
-    fun undo(): WordGame = session.undo().let { if (it === session) this else WordGame(it, null) }
+    fun undo(): WordGame = session.undo().let { if (it === session) this else WordGame(it) }
 
-    fun reset(): WordGame = session.reset().let { if (it === session) this else WordGame(it, null) }
+    fun reset(): WordGame = session.reset().let { if (it === session) this else WordGame(it) }
 
     /**
-     * The next hint (levels 1..3). A hint with nothing useful to say (the board is already right, or no step exists) is
-     * shown but does not count as used, so it cannot spend the allowance or affect a no-hint bonus.
+     * Requests the next hint through the permit. The allowance is spent only when a valid new hint is published in the
+     * returned game; otherwise the same session comes back (with a free note or a denial reason).
      */
-    fun requestHint(): WordGame {
-        val (next, h) = session.requestHint()
-        if (h == null) return this
-        return if (h.key.endsWith(".done") || h.key.endsWith(".back")) WordGame(session, h) else WordGame(next, h)
+    fun requestHint(permit: HintPermit = HintPermit.Local): WordGame {
+        val r = session.requestHint(permit)
+        return when {
+            r.charged -> WordGame(r.session)
+            r.hint != null -> WordGame(session, note = r.hint)
+            else -> WordGame(session, denial = r.denial)
+        }
     }
 
     fun encode(): String = session.encode()

@@ -22,7 +22,6 @@ import com.akynex.logicmix.core.designsystem.InfoNote
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.core.designsystem.XpLine
 import com.akynex.logicmix.domain.content.ContentLanguage
-import com.akynex.logicmix.domain.wordlogic.engine.Hint
 import com.akynex.logicmix.domain.wordlogic.engine.MechanicType
 import com.akynex.logicmix.domain.wordlogic.mech.ProverbPuzzle
 import com.akynex.logicmix.domain.wordlogic.mech.RebusPuzzle
@@ -65,59 +64,6 @@ private fun rejection(code: String): Int = when (code) {
     else -> R.string.wlm_rej_generic
 }
 
-private fun hintText(key: String): Int? = when (key) {
-    "wl.hint.49.1" -> R.string.wlm_hint_49_1
-    "wl.hint.49.2" -> R.string.wlm_hint_49_2
-    "wl.hint.49.3" -> R.string.wlm_hint_49_3
-    "wl.hint.49.3.done" -> R.string.wlm_hint_49_3_done
-    "wl.hint.56.1" -> R.string.wlm_hint_56_1
-    "wl.hint.56.2" -> R.string.wlm_hint_56_2
-    "wl.hint.56.3" -> R.string.wlm_hint_56_3
-    "wl.hint.56.3.back" -> R.string.wlm_hint_56_3_back
-    "wl.hint.57.1" -> R.string.wlm_hint_57_1
-    "wl.hint.57.2" -> R.string.wlm_hint_57_2
-    "wl.hint.57.3" -> R.string.wlm_hint_57_3
-    "wl.hint.58.1" -> R.string.wlm_hint_58_1
-    "wl.hint.58.2" -> R.string.wlm_hint_58_2
-    "wl.hint.58.3" -> R.string.wlm_hint_58_3
-    "wl.hint.58.3.done" -> R.string.wlm_hint_58_3_done
-    "wl.hint.59.1" -> R.string.wlm_hint_59_1
-    "wl.hint.59.2" -> R.string.wlm_hint_59_2
-    "wl.hint.59.3" -> R.string.wlm_hint_59_3
-    "wl.hint.60.1" -> R.string.wlm_hint_60_1
-    "wl.hint.60.2" -> R.string.wlm_hint_60_2
-    "wl.hint.60.3" -> R.string.wlm_hint_60_3
-    else -> null
-}
-
-/** Debug entry: a button on the Word Logic screen of debug builds (BuildConfig.WORD_LOGIC_DEBUG), absent in release. */
-@Composable
-fun WordLogicDebugRoute(onBack: () -> Unit, viewModel: WordMechanicViewModel = hiltViewModel()) {
-    LaunchedEffect(Unit) { viewModel.enterDebug() }
-    WordMechanicScreen(onBack, viewModel)
-}
-
-/** Opens exactly the puzzle chosen by the global engine (stable id); the normal Career/Arcade wiring is Stage 4D. */
-@Composable
-fun WordMechanicRoute(puzzleId: String, onBack: () -> Unit, viewModel: WordMechanicViewModel = hiltViewModel()) {
-    LaunchedEffect(puzzleId) { viewModel.openById(puzzleId) }
-    WordMechanicScreen(onBack, viewModel)
-}
-
-@Composable
-private fun WordMechanicScreen(onBack: () -> Unit, vm: WordMechanicViewModel) {
-    val ui by vm.state.collectAsState()
-    val game = ui.game
-    CategoryScaffold {
-        GameHeader(
-            title = stringResource(if (game != null) game.puzzle.type.title() else ui.type.title()),
-            onBack = onBack,
-            subtitle = if (game != null && ui.ids.isNotEmpty()) stringResource(R.string.cat_level, ui.index + 1, ui.ids.size) else null,
-        )
-        WordMechanicBody(vm, onNext = null)
-    }
-}
-
 /**
  * The playable part (instruction, board, feedback, actions) without a scaffold, so the Word Logic category screen can host
  * it for puzzles chosen by the global engine. [onNext] != null means hosted: "next" asks the engine instead of the debug list.
@@ -132,9 +78,10 @@ fun WordMechanicBody(vm: WordMechanicViewModel, onNext: (() -> Unit)?) {
         if (ui.unavailable) InfoNote(stringResource(R.string.wlm_not_available))
         if (game != null) {
             PuzzleInstruction(stringResource(instruction(game)))
+            if (!game.solved) HintCards(game)
             Board(game, ui, io)
-            Feedback(ui, game)
-            if (game.solved) Solved(game, ui, vm, onNext) else PuzzleActionBar(game.canUndo, vm::undo, vm::reset, vm::hint, game.hintsUsed)
+            Feedback(ui)
+            if (game.solved) Solved(game, ui, vm, onNext) else PuzzleActionBar(game.canUndo, vm::undo, vm::reset, vm::hint, game.hintsUsed, canHint = game.canHint)
         }
     }
 }
@@ -152,26 +99,13 @@ private fun Board(game: WordGame, ui: WordMechanicUi, io: BoardIo) {
 }
 
 @Composable
-private fun Feedback(ui: WordMechanicUi, game: WordGame) {
+private fun Feedback(ui: WordMechanicUi) {
     val color = LogicMixTokens.colors.gold
     val modifier = Modifier.fillMaxWidth()
     when (val n = ui.notice) {
         is Notice.Rejected -> Text(stringResource(rejection(n.code)), color = color, textAlign = TextAlign.Center, modifier = modifier, style = LogicMixTokens.typography.bodyMedium)
         is Notice.WrongTry -> Text(stringResource(R.string.wlm_wrong), color = color, textAlign = TextAlign.Center, modifier = modifier, style = LogicMixTokens.typography.bodyMedium)
         null -> {}
-    }
-    val hint = game.hint
-    if (hint != null && !game.solved) HintPanel(hint)
-}
-
-@Composable
-private fun HintPanel(hint: Hint) {
-    val res = hintText(hint.key) ?: return
-    // Two padded arguments: a hint may carry fewer values than its text references; extra ones are ignored by the formatter.
-    val a = hint.args + List(2) { "" }
-    Card {
-        Text(stringResource(R.string.wlm_hint_level, hint.level), style = LogicMixTokens.typography.labelMedium, color = LogicMixTokens.colors.gold)
-        Text(stringResource(res, a[0], a[1]), color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
     }
 }
 
@@ -218,5 +152,6 @@ private fun DebugPanel(ui: WordMechanicUi, vm: WordMechanicViewModel) {
         ActionButton(stringResource(R.string.wlm_dbg_prev), vm::previous, filled = false, enabled = ui.index > 0)
         ActionButton(stringResource(R.string.wlm_dbg_next), vm::next, filled = false, enabled = ui.index + 1 < ui.ids.size)
         ActionButton(stringResource(R.string.wlm_dbg_restore), vm::simulateRestore, filled = false, enabled = ui.game != null)
+        ActionButton(stringResource(R.string.wlh_dbg_reset_hints), vm::resetHintsForTest, filled = false, enabled = ui.game != null)
     }
 }

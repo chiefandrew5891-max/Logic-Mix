@@ -55,6 +55,29 @@ object RebusEvaluator {
     fun evalAll(terms: List<RebusTerm>, lang: ContentLanguage): String? =
         terms.map { eval(it, lang) ?: return null }.flatten().joinToString("")
 
+    /** The innermost picture of a term, or null for literals and numbers. */
+    fun picture(t: RebusTerm): RebusTerm.Pic? = when (t) {
+        is RebusTerm.Pic -> t
+        is RebusTerm.Lit, is RebusTerm.Num -> null
+        is RebusTerm.Drop -> picture(t.src)
+        is RebusTerm.Replace -> picture(t.src)
+        is RebusTerm.Reverse -> picture(t.src)
+        is RebusTerm.Add -> picture(t.src)
+        is RebusTerm.Pick -> picture(t.src)
+        is RebusTerm.Swap -> picture(t.src)
+    }
+
+    /** Operations of a term in the order they are applied (innermost first), as language-independent tokens for the UI. */
+    fun operations(t: RebusTerm): List<String> = when (t) {
+        is RebusTerm.Lit, is RebusTerm.Pic, is RebusTerm.Num -> emptyList()
+        is RebusTerm.Drop -> operations(t.src) + "drop:${t.index}"
+        is RebusTerm.Replace -> operations(t.src) + "replace:${t.from}:${t.to}"
+        is RebusTerm.Reverse -> operations(t.src) + "reverse"
+        is RebusTerm.Add -> operations(t.src) + (if (t.atEnd) "addEnd:" else "addStart:") + t.text
+        is RebusTerm.Pick -> operations(t.src) + "pick:${t.index}"
+        is RebusTerm.Swap -> operations(t.src) + "swap:${t.i}:${t.j}"
+    }
+
     fun hasPicture(t: RebusTerm): Boolean = when (t) {
         is RebusTerm.Pic -> true
         is RebusTerm.Drop -> hasPicture(t.src)
@@ -145,13 +168,38 @@ object RebusMechanic : WordMechanic<RebusPuzzle, RebusState, RebusAction> {
 
     override fun isSolved(p: RebusPuzzle, s: RebusState) = s.solved
 
-    override fun hint(p: RebusPuzzle, s: RebusState, level: Int): Hint = when (level) {
-        1 -> Hint(1, hintKey(type, 1))
-        2 -> Hint(2, hintKey(type, 2), listOf(p.terms.size.toString()))
-        else -> {
-            val first = p.terms.firstNotNullOfOrNull { RebusEvaluator.eval(it, p.language) }?.joinToString("")
-            Hint(3, hintKey(type, 3), listOfNotNull(first))
+    /**
+     * Follows the real structure of the rebus. Level 1 explains the first picture term (what is drawn and what is done to
+     * it); if that would give away the whole answer (a bare picture), it only says how long the answer is. Level 2 shows the
+     * result of the first terms, level 3 about 90% of the answer's letters.
+     */
+    override fun hint(p: RebusPuzzle, s: RebusState, level: Int): Hint? {
+        val answer = TextRules.units(p.answers.minOrNull() ?: return null, p.language)
+        val evaluated = p.terms.map { RebusEvaluator.eval(it, p.language) }
+        val idx = p.terms.indexOfFirst { RebusEvaluator.picture(it) != null }.takeIf { it >= 0 } ?: 0
+        val pic = RebusEvaluator.picture(p.terms[idx])
+        val shownTerms = p.terms.indices.take(HintDepth.reveal(level, p.terms.size).coerceAtLeast(1))
+        return when (level) {
+            1 -> {
+                val ops = RebusEvaluator.operations(p.terms[idx])
+                val whole = evaluated[idx]?.size == answer.size && p.terms.size == 1 && ops.isEmpty()
+                if (pic == null || whole) Hint(1, hintKey(type, 1) + ".short", listOf(answer.size.toString(), answer.first()), listOf("term:$idx"))
+                else if (ops.isEmpty()) Hint(1, hintKey(type, 1) + ".plain", listOf(pic.word), listOf("term:$idx"))
+                else Hint(1, hintKey(type, 1), listOf(pic.word, ops.joinToString(";")), listOf("term:$idx"))
+            }
+            2 -> {
+                val parts = shownTerms.mapNotNull { i -> evaluated[i]?.joinToString("") }
+                if (p.terms.size == 1) Hint(2, hintKey(type, 2) + ".pattern", listOf(pattern(answer, 0.6)), shownTerms.map { "term:$it" })
+                else Hint(2, hintKey(type, 2), listOf(parts.joinToString(" + ")), shownTerms.map { "term:$it" })
+            }
+            else -> Hint(3, hintKey(type, 3), listOf(pattern(answer, 0.9)))
         }
+    }
+
+    /** The first [fraction] of the letters (at least one, never all of a longer word) followed by dots for the hidden ones. */
+    private fun pattern(units: List<String>, fraction: Double): String {
+        val shown = Math.ceil(units.size * fraction).toInt().coerceAtMost(maxOf(1, units.size - 1))
+        return units.mapIndexed { i, u -> if (i < shown) u else "·" }.joinToString("")
     }
 
     override fun encode(s: RebusState) = Enc.pack(listOf(s.input, s.attempts.toString()))

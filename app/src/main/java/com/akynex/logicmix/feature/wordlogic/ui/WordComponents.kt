@@ -234,12 +234,12 @@ fun PuzzleInstruction(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun PuzzleActionBar(canUndo: Boolean, onUndo: () -> Unit, onReset: () -> Unit, onHint: () -> Unit, hintsUsed: Int, enabled: Boolean = true) {
+fun PuzzleActionBar(canUndo: Boolean, onUndo: () -> Unit, onReset: () -> Unit, onHint: () -> Unit, hintsUsed: Int, enabled: Boolean = true, canHint: Boolean = true) {
     GameToolRow(
         listOf(
             GameTool(stringResource(R.string.wlm_undo), onUndo, enabled && canUndo),
             GameTool(stringResource(R.string.wlm_reset), onReset, enabled),
-            GameTool(if (hintsUsed > 0) stringResource(R.string.wlm_hint_with_count, hintsUsed) else stringResource(R.string.cat_hint), onHint, enabled),
+            GameTool(stringResource(R.string.wlh_counter, hintsUsed), onHint, enabled && canHint),
         ),
     )
 }

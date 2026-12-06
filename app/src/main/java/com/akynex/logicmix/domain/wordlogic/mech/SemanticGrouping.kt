@@ -124,13 +124,19 @@ object SemanticMechanic : WordMechanic<SemanticPuzzle, SemanticState, SemanticAc
 
     override fun isSolved(p: SemanticPuzzle, s: SemanticState) = p.solutions.any { it == s.found.toSet() }
 
-    override fun hint(p: SemanticPuzzle, s: SemanticState, level: Int): Hint {
-        val next = p.solutions.firstOrNull { it.containsAll(s.found) }?.let { sol -> sol.firstOrNull { it !in s.found } }?.let { id -> p.groups.first { g -> g.id == id } }
-        return when (level) {
-            1 -> Hint(1, hintKey(type, 1))
-            2 -> Hint(2, hintKey(type, 2), listOfNotNull(next?.label))
-            else -> Hint(3, hintKey(type, 3), listOfNotNull(next?.let { g -> p.members(g).minOrNull() }))
-        }
+    /**
+     * The group to work on next: among declared solutions that agree with the groups already found, prefer the group that
+     * contains the player's current selection. Level 1/2/3 name the shared feature and show about 30/60/90% of its words.
+     */
+    override fun hint(p: SemanticPuzzle, s: SemanticState, level: Int): Hint? {
+        val found = foundWords(p, s)
+        val candidates = p.solutions.filter { it.containsAll(s.found) }.flatMap { sol -> sol.filter { it !in s.found } }.distinct()
+            .mapNotNull { id -> p.groups.firstOrNull { it.id == id } }
+        if (candidates.isEmpty()) return null
+        val g = candidates.firstOrNull { c -> s.selected.isNotEmpty() && p.members(c).containsAll(s.selected) } ?: candidates.first()
+        val open = p.members(g).filter { it !in found }.sorted()
+        val shown = open.take(HintDepth.reveal(level, open.size))
+        return Hint(level, hintKey(type, level), listOf(g.label, shown.joinToString(", ")), shown.map { "word:$it" })
     }
 
     override fun encode(s: SemanticState) = Enc.pack(listOf(Enc.packList(s.selected.sorted()), Enc.packList(s.found), s.mistakes.toString()))

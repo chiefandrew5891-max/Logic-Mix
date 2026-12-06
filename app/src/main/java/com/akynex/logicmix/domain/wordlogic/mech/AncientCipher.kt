@@ -164,17 +164,21 @@ object AncientCipherMechanic : WordMechanic<AncientCipherPuzzle, AncientCipherSt
         return p.acceptedAnswers().any { it == text || (p.language != null && TextRules.same(it, text, p.language!!)) }
     }
 
-    override fun hint(p: AncientCipherPuzzle, s: AncientCipherState, level: Int): Hint {
-        val wrongOrMissing = p.message.distinct().filter { s.assignment[it] != p.legend[it] }
-        return when (level) {
-            1 -> Hint(1, hintKey(type, 1))
-            2 -> {
-                val clued = wrongOrMissing.firstOrNull { g -> p.clues.any { g in AncientCipherPuzzle.glyphsOf(it) } } ?: wrongOrMissing.firstOrNull()
-                Hint(2, hintKey(type, 2), listOfNotNull(clued?.toString()))
-            }
-            else -> wrongOrMissing.firstOrNull()?.let { Hint(3, hintKey(type, 3), listOf(it.toString(), p.legend.getValue(it))) }
-                ?: Hint(3, hintKey(type, 3) + ".done")
-        }
+    /**
+     * Glyphs of the message that the player has not got right yet (missing or wrong), most constrained (used by clues) first.
+     * Level 1/2/3 reveal the key of about 30/60/90% of them, cumulatively, highlighting exactly those signs.
+     */
+    override fun hint(p: AncientCipherPuzzle, s: AncientCipherState, level: Int): Hint? {
+        val open = p.message.distinct().filter { s.assignment[it] != p.legend[it] }
+        if (open.isEmpty()) return Hint(level, infoKey(type, "done"))
+        val byClue = open.sortedBy { g -> if (p.clues.any { g in AncientCipherPuzzle.glyphsOf(it) }) 0 else 1 }
+        val shown = byClue.take(HintDepth.reveal(level, open.size)).toSet()
+        val inMessageOrder = p.message.distinct().filter { it in shown }
+        return Hint(
+            level, hintKey(type, level),
+            listOf(inMessageOrder.joinToString(", ") { p.legend.getValue(it) }),
+            inMessageOrder.map { "glyph:$it" },
+        )
     }
 
     override fun encode(s: AncientCipherState) =

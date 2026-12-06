@@ -295,7 +295,7 @@ class MechanicsTest {
         assertEquals("${p.id} restore", s.state, restored.state)
         assertEquals(s.hintsUsed, restored.hintsUsed)
         // reset returns to the initial board but keeps the hint counter
-        val withHint = s.requestHint().first
+        val withHint = s.requestHint().session
         assertEquals(start, withHint.reset().state); assertEquals(1, withHint.reset().hintsUsed)
         // undo walks back step by step
         var u = s; repeat(actions.size) { u = u.undo() }
@@ -331,10 +331,15 @@ class MechanicsTest {
             var s = WordSession.start(p, m)
             val before = s.state
             val levels = mutableListOf<Int>()
-            repeat(5) { val (n, h) = s.requestHint(); s = n; levels += h!!.level; assertEquals("${p.id} hint changed state", before, s.state); assertFalse(s.solved) }
-            assertEquals(listOf(1, 2, 3, 3, 3), levels)
-            assertEquals(5, s.hintsUsed)
-            assertTrue(s.requestHint().second!!.key.startsWith("wl.hint.${p.type.code}."))
+            repeat(5) {
+                val r = s.requestHint(); s = r.session
+                if (r.charged) levels += r.hint!!.level
+                assertEquals("${p.id} hint changed state", before, s.state); assertFalse(s.solved)
+            }
+            assertTrue("${p.id} charged levels $levels", levels.isNotEmpty() && levels == (1..levels.size).toList())
+            assertEquals(levels.size, s.hintsUsed)
+            assertTrue("${p.id} ${s.issued}", s.issued.all { it.key.startsWith("wl.hint.${p.type.code}.") })
+            if (s.hintsUsed >= 3) assertEquals(HintDenial.LIMIT, s.requestHint().denial)
         }
         check(ac, AncientCipherMechanic); check(cat, ladderMech); check(rebusEn, RebusMechanic); check(cryEn, CryptogramMechanic)
         check(S.proverbs.first { it.language == EN }, ProverbsMechanic); check(semEn, SemanticMechanic)

@@ -68,7 +68,7 @@ fun RebusBoard(game: WordGame, ui: WordMechanicUi, io: BoardIo) {
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingM), horizontalAlignment = Alignment.CenterHorizontally) {
-        rows.forEach { row -> RebusRow(row, solved) }
+        rows.forEach { row -> RebusRow(row, solved, game.focus) }
         if (legend.isNotEmpty()) RebusLegend(legend)
         if (!solved) {
             OutlinedTextField(
@@ -90,20 +90,20 @@ fun RebusBoard(game: WordGame, ui: WordMechanicUi, io: BoardIo) {
 }
 
 @Composable
-private fun RebusRow(row: List<RebusCell>, solved: Boolean) {
+private fun RebusRow(row: List<RebusCell>, solved: Boolean, focus: Set<String>) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val n = row.size.coerceAtLeast(1)
         val gap = LogicMixTokens.spacingS
         val cell = ((maxWidth - gap * (n - 1)) / n).coerceIn(48.dp, 96.dp)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally), verticalAlignment = Alignment.Top) {
-            row.forEach { RebusCellView(it, cell, solved) }
+            row.forEach { RebusCellView(it, cell, solved, "term:${it.term}" in focus) }
         }
     }
 }
 
 @Composable
-private fun RebusCellView(cell: RebusCell, size: androidx.compose.ui.unit.Dp, solved: Boolean) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingXs)) {
+private fun RebusCellView(cell: RebusCell, size: androidx.compose.ui.unit.Dp, solved: Boolean, marked: Boolean) {
+    Column(Modifier.hintFrame(marked), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingXs)) {
         val shape = LogicMixTokens.radii.medium
         val border = if (solved) LogicMixTokens.colors.success else LogicMixTokens.colors.cardBorder
         when {

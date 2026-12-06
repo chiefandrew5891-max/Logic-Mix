@@ -37,6 +37,7 @@ fun CipherBoard(game: WordGame, io: BoardIo) {
     val s = game.state as AncientCipherState
     val solved = game.solved
     val byId = p.glyphs.associateBy { it.id }
+    val focus = game.focus
 
     fun slotState(g: Glyph): TileState = when {
         solved -> TileState.CONFIRMED
@@ -57,7 +58,7 @@ fun CipherBoard(game: WordGame, io: BoardIo) {
                 p.message.forEach { id ->
                     val g = byId.getValue(id)
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingXs)) {
-                        SymbolTile(g.vector, glyphState(g), size = cell, onClick = if (solved) null else ({ select(g) }))
+                        SymbolTile(g.vector, glyphState(g), Modifier.hintFrame("glyph:${g.id}" in focus), size = cell, onClick = if (solved) null else ({ select(g) }))
                         AnswerSlot(s.assignment[id], slotState(g), size = cell * 0.8f, onClick = if (solved) null else ({ select(g) }))
                     }
                 }

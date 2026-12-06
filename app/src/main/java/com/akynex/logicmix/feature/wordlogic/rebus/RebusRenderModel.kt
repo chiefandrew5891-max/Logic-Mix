@@ -12,6 +12,8 @@ data class RebusCell(
     /** Literal text (letters, a number) shown instead of a picture. */
     val literal: String?,
     val badges: List<RebusBadge>,
+    /** Index of the term in the puzzle, so a hint ("term:2") can mark exactly this cell. */
+    val term: Int = -1,
 )
 
 /** An operation applied to the term; rendered as a compact symbol, explained by the instruction legend. */
@@ -28,7 +30,7 @@ sealed interface RebusBadge {
 object RebusRenderModel {
     /** Rows of cells in the order the author arranged them (a single row when the puzzle has no layout). */
     fun rows(p: RebusPuzzle): List<List<RebusCell>> {
-        val cells = p.terms.map { cell(p, it) }
+        val cells = p.terms.mapIndexed { i, t -> cell(p, t).copy(term = i) }
         return if (p.rows.isEmpty()) listOf(cells) else p.rows.map { r -> r.map { cells[it] } }
     }
 

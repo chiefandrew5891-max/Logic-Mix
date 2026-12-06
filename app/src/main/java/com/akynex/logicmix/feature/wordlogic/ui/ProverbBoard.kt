@@ -44,10 +44,10 @@ fun ProverbBoard(game: WordGame, io: BoardIo) {
     val s = game.state as ProverbState
     Column(verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingM), horizontalAlignment = Alignment.CenterHorizontally) {
         when (val t = p.task) {
-            is ProverbTask.FillBlank -> FillBlank(p, t, s, game.solved, io)
-            is ProverbTask.OrderWords -> OrderWords(p, t, s, game.solved, io)
-            is ProverbTask.MatchHalves -> MatchHalves(p, t, s, game.solved, io)
-            is ProverbTask.ByMeaning -> ByMeaning(p, t, s, game.solved, io)
+            is ProverbTask.FillBlank -> FillBlank(p, t, s, game.solved, io, game.focus)
+            is ProverbTask.OrderWords -> OrderWords(p, t, s, game.solved, io, game.focus)
+            is ProverbTask.MatchHalves -> MatchHalves(p, t, s, game.solved, io, game.focus)
+            is ProverbTask.ByMeaning -> ByMeaning(p, t, s, game.solved, io, game.focus)
         }
         if (s.mistakes > 0 && !game.solved) {
             Text(stringResource(R.string.wlm_prv_mistakes, s.mistakes), style = LogicMixTokens.typography.labelMedium, color = LogicMixTokens.colors.gold)
@@ -56,21 +56,21 @@ fun ProverbBoard(game: WordGame, io: BoardIo) {
 }
 
 @Composable
-private fun FillBlank(p: ProverbPuzzle, t: ProverbTask.FillBlank, s: ProverbState, solved: Boolean, io: BoardIo) {
+private fun FillBlank(p: ProverbPuzzle, t: ProverbTask.FillBlank, s: ProverbState, solved: Boolean, io: BoardIo, focus: Set<String>) {
     val words = p.words()
     TileFlow {
         words.forEachIndexed { i, w ->
-            if (i == t.maskedIndex) AnswerSlot(if (solved) s.chosen.firstOrNull() else null, if (solved) TileState.CONFIRMED else TileState.SELECTED, Modifier.widthIn(min = 72.dp), size = 44.dp)
+            if (i == t.maskedIndex) AnswerSlot(if (solved) s.chosen.firstOrNull() else null, if (solved) TileState.CONFIRMED else TileState.SELECTED, Modifier.widthIn(min = 72.dp).hintFrame("blank" in focus), size = 44.dp)
             else WordTile(w, TileState.LOCKED)
         }
     }
     if (!solved) TileFlow {
-        t.options.forEach { o -> WordTile(o, TileState.NORMAL, onClick = { io.act(ProverbAction.Choose(o)) }) }
+        t.options.forEach { o -> WordTile(o, TileState.NORMAL, Modifier.hintFrame("option:$o" in focus), onClick = { io.act(ProverbAction.Choose(o)) }) }
     }
 }
 
 @Composable
-private fun OrderWords(p: ProverbPuzzle, t: ProverbTask.OrderWords, s: ProverbState, solved: Boolean, io: BoardIo) {
+private fun OrderWords(p: ProverbPuzzle, t: ProverbTask.OrderWords, s: ProverbState, solved: Boolean, io: BoardIo, focus: Set<String>) {
     val tiles = ProverbLayout.tiles(p, t, s)
     SectionTitle(stringResource(R.string.wlm_prv_answer_line))
     TileFlow {
@@ -81,7 +81,7 @@ private fun OrderWords(p: ProverbPuzzle, t: ProverbTask.OrderWords, s: ProverbSt
         TileFlow {
             tiles.forEach { tile ->
                 if (tile.used) WordTile(tile.word, TileState.LOCKED)
-                else WordTile(tile.word, TileState.NORMAL, onClick = { io.act(ProverbAction.Place(tile.word)) })
+                else WordTile(tile.word, TileState.NORMAL, Modifier.hintFrame("word:${tile.word}" in focus), onClick = { io.act(ProverbAction.Place(tile.word)) })
             }
         }
         ActionButton(stringResource(R.string.wlm_prv_remove_last), { io.act(ProverbAction.RemoveLast) }, filled = false, enabled = s.chosen.isNotEmpty())
@@ -89,7 +89,7 @@ private fun OrderWords(p: ProverbPuzzle, t: ProverbTask.OrderWords, s: ProverbSt
 }
 
 @Composable
-private fun MatchHalves(p: ProverbPuzzle, t: ProverbTask.MatchHalves, s: ProverbState, solved: Boolean, io: BoardIo) {
+private fun MatchHalves(p: ProverbPuzzle, t: ProverbTask.MatchHalves, s: ProverbState, solved: Boolean, io: BoardIo, focus: Set<String>) {
     val pairs = remember(p.id) { ProverbLayout.pairs(p, t) }
     val lefts = remember(p.id) { ProverbLayout.shuffled(p, pairs.map { it.left }, 1) }
     val rights = remember(p.id) { ProverbLayout.shuffled(p, pairs.map { it.right }, 2) }
@@ -104,13 +104,13 @@ private fun MatchHalves(p: ProverbPuzzle, t: ProverbTask.MatchHalves, s: Proverb
                     l == pickedLeft -> TileState.SELECTED
                     else -> TileState.NORMAL
                 }
-                WordTile(ProverbLayout.show(lang, l), st, Modifier.fillMaxWidth(), onClick = if (solved || l in s.matched) null else { { io.tap(); pickedLeft = if (pickedLeft == l) null else l } })
+                WordTile(ProverbLayout.show(lang, l), st, Modifier.fillMaxWidth().hintFrame("left:$l" in focus), onClick = if (solved || l in s.matched) null else { { io.tap(); pickedLeft = if (pickedLeft == l) null else l } })
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS)) {
             rights.forEach { r ->
                 val st = if (r in doneRights) TileState.CONFIRMED else TileState.NORMAL
-                WordTile(ProverbLayout.show(lang, r), st, Modifier.fillMaxWidth(), onClick = if (solved || r in doneRights) null else {
+                WordTile(ProverbLayout.show(lang, r), st, Modifier.fillMaxWidth().hintFrame("right:$r" in focus), onClick = if (solved || r in doneRights) null else {
                     {
                         val l = pickedLeft
                         if (l != null) { io.act(ProverbAction.Match(l, r)); pickedLeft = null }
@@ -122,7 +122,7 @@ private fun MatchHalves(p: ProverbPuzzle, t: ProverbTask.MatchHalves, s: Proverb
 }
 
 @Composable
-private fun ByMeaning(p: ProverbPuzzle, t: ProverbTask.ByMeaning, s: ProverbState, solved: Boolean, io: BoardIo) {
+private fun ByMeaning(p: ProverbPuzzle, t: ProverbTask.ByMeaning, s: ProverbState, solved: Boolean, io: BoardIo, focus: Set<String>) {
     Text(
         p.entry.meaning, style = LogicMixTokens.typography.titleMedium, textAlign = TextAlign.Center,
         color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.fillMaxWidth().padding(LogicMixTokens.spacingS),
@@ -130,7 +130,7 @@ private fun ByMeaning(p: ProverbPuzzle, t: ProverbTask.ByMeaning, s: ProverbStat
     Column(verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS)) {
         t.options.forEach { o ->
             val picked = solved && s.chosen.firstOrNull() == o
-            WordTile(o, if (picked) TileState.CONFIRMED else if (solved) TileState.LOCKED else TileState.NORMAL, Modifier.fillMaxWidth(), onClick = if (solved) null else { { io.act(ProverbAction.Choose(o)) } })
+            WordTile(o, if (picked) TileState.CONFIRMED else if (solved) TileState.LOCKED else TileState.NORMAL, Modifier.fillMaxWidth().hintFrame("option:$o" in focus), onClick = if (solved) null else { { io.act(ProverbAction.Choose(o)) } })
         }
     }
 }

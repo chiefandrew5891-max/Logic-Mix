@@ -143,9 +143,26 @@ class WordMechanicViewModel @Inject constructor(
     fun reset() { change { it.reset() }; bumpEpoch() }
     fun tap() = sfx.play(Sfx.LETTER_SELECT)
     private fun bumpEpoch() = _state.update { it.copy(epoch = it.epoch + 1) }
+    private var lastHintAt = 0L
+
+    /** The domain enforces the limit; the debounce only absorbs double taps and duplicated click events. */
     fun hint() {
+        val now = System.currentTimeMillis()
+        if (now - lastHintAt < HINT_DEBOUNCE_MS) return
+        lastHintAt = now
+        val used = _state.value.game?.hintsUsed ?: return
         change { it.requestHint() }
-        if (_state.value.game?.hint != null) sfx.play(Sfx.HINT)
+        if ((_state.value.game?.hintsUsed ?: used) > used) sfx.play(Sfx.HINT)
+    }
+
+    /** Test mode only: starts the current puzzle over with all three hints available again. */
+    fun resetHintsForTest() {
+        if (!_state.value.debug) return
+        val g = _state.value.game ?: return
+        val fresh = content.mechanics.start(g.puzzle)
+        _state.update { it.copy(game = fresh, notice = null, epoch = it.epoch + 1) }
+        val id = g.puzzle.id
+        viewModelScope.launch { games.store.clearState(saveKey, id) }
     }
 
     /** Debug: throws the in-memory game away and rebuilds it from its own encoded form, like an app restart. */
@@ -207,5 +224,6 @@ class WordMechanicViewModel @Inject constructor(
     companion object {
         const val KEY = "wlm"
         const val DEBUG_KEY = "wlm_dbg"
+        private const val HINT_DEBOUNCE_MS = 350L
     }
 }

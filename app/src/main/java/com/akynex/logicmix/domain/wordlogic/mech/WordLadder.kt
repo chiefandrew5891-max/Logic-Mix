@@ -87,22 +87,29 @@ class WordLadderMechanic(private val dictionaries: (ContentLanguage) -> WordDict
     override fun isSolved(p: WordLadderPuzzle, s: LadderState): Boolean =
         s.chain.last() == norm(p, p.end) && (!p.requireMinimal || s.chain.size - 1 == p.minSteps)
 
-    override fun hint(p: WordLadderPuzzle, s: LadderState, level: Int): Hint {
-        val dict = dictionaries(p.language)
+    /**
+     * Computed from the *current* chain with the real route search (any valid route, not a stored one). Level 1 gives the
+     * next word and the letter to change, 2 the next few words, 3 most of the remaining route. In a dead end it names the
+     * earlier word to go back to (a free note).
+     */
+    override fun hint(p: WordLadderPuzzle, s: LadderState, level: Int): Hint? {
+        val dict = dictionaries(p.language) ?: return null
         val end = norm(p, p.end)
         val cur = s.chain.last()
-        return when (level) {
-            1 -> Hint(1, hintKey(type, 1))
-            2 -> {
-                val a = TextRules.units(cur, p.language); val b = TextRules.units(end, p.language)
-                val pos = a.indices.firstOrNull { a[it] != b[it] }
-                Hint(2, hintKey(type, 2), listOfNotNull(pos?.plus(1)?.toString()))
+        if (cur == end) return Hint(level, infoKey(type, "done"))
+        val route = LadderSolver.route(dict, cur, end, s.chain.toSet())
+        if (route == null) {
+            for (k in s.chain.size - 2 downTo 0) {
+                if (LadderSolver.route(dict, s.chain[k], end, s.chain.take(k + 1).toSet()) != null) {
+                    return Hint(level, infoKey(type, "back"), listOf(s.chain[k]), listOf("word:${s.chain[k]}"))
+                }
             }
-            else -> {
-                val next = dict?.let { LadderSolver.nextStep(it, cur, end, s.chain.toSet()) }
-                if (next != null) Hint(3, hintKey(type, 3), listOf(next)) else Hint(3, hintKey(type, 3) + ".back")
-            }
+            return null
         }
+        val shown = route.take(HintDepth.reveal(level, route.size))
+        val a = TextRules.units(cur, p.language); val b = TextRules.units(shown.first(), p.language)
+        val pos = a.indices.firstOrNull { a[it] != b[it] }?.plus(1) ?: return null
+        return Hint(level, hintKey(type, level), listOf(shown.joinToString(" → "), pos.toString()), listOf("word:${shown.first()}", "pos:$pos"))
     }
 
     override fun encode(s: LadderState) = Enc.packList(s.chain)
@@ -161,6 +168,28 @@ object LadderSolver {
     }
 
     /** First word of a shortest route from [current] to [end] that avoids words already in the chain; null = dead end. */
+    /** A shortest route from [current] to [end] that avoids [used] words, excluding [current]; null when none exists. */
+    fun route(d: WordDictionary, current: String, end: String, used: Set<String>): List<String>? {
+        val lang = d.language
+        val e = TextRules.normalize(end, lang)
+        val cur = TextRules.normalize(current, lang)
+        if (cur == e) return emptyList()
+        val dist = HashMap<String, Int>().apply { put(e, 0) }
+        val queue = ArrayDeque<String>().apply { add(e) }
+        while (queue.isNotEmpty() && cur !in dist) {
+            val w = queue.removeFirst()
+            for (n in d.neighbors(w)) if (n !in dist && (n !in used || n == cur)) { dist[n] = dist.getValue(w) + 1; queue.add(n) }
+        }
+        if (cur !in dist) return null
+        val out = ArrayList<String>()
+        var at = cur
+        while (at != e) {
+            at = d.neighbors(at).filter { it !in used && dist[it] == dist.getValue(at) - 1 }.minOrNull() ?: return null
+            out += at
+        }
+        return out
+    }
+
     fun nextStep(d: WordDictionary, current: String, end: String, used: Set<String>): String? {
         val lang = d.language
         val e = TextRules.normalize(end, lang)

@@ -146,7 +146,7 @@ class WordPlayTest {
         assertFalse(g.solved)
         assertEquals(3, g.hintsUsed)
         g = g.act(SemanticAction.Toggle(p.let { (it as SemanticPuzzle).words.first() }))
-        assertNull("a hint is dropped once the board changes", g.hint)
+        assertEquals("issued hints stay in the card after the board changes", 3, g.hints.size)
 
         val ac = all(MechanicType.ANCIENT_CIPHER).first()
         val solved = solve(ac)

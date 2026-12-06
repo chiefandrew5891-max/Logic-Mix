@@ -152,10 +152,51 @@ object ProverbsMechanic : WordMechanic<ProverbPuzzle, ProverbState, ProverbActio
 
     override fun isSolved(p: ProverbPuzzle, s: ProverbState) = s.solved
 
-    override fun hint(p: ProverbPuzzle, s: ProverbState, level: Int): Hint = when (level) {
-        1 -> Hint(1, hintKey(type, 1))
-        2 -> Hint(2, hintKey(type, 2), listOf(p.entry.meaning))
-        else -> Hint(3, hintKey(type, 3), listOf(p.words().first()))
+    /** Hints follow the task type; each level adds information that depends on the current state (the correct prefix, unmatched pairs). */
+    override fun hint(p: ProverbPuzzle, s: ProverbState, level: Int): Hint? = when (val t = p.task) {
+        is ProverbTask.FillBlank -> {
+            val answer = p.words()[t.maskedIndex]
+            val units = TextRules.units(answer, p.language)
+            val wrong = t.options.filter { p.n(it) != p.n(answer) }.sorted()
+            when (level) {
+                1 -> Hint(1, "wl.hint.prv.f1", listOf(p.entry.meaning, units.size.toString()), listOf("blank"))
+                2 -> eliminate(level, "wl.hint.prv.f2", wrong, maxOf(1, wrong.size / 2), units.take(1).joinToString(""))
+                else -> eliminate(level, "wl.hint.prv.f3", wrong, maxOf(1, wrong.size - 1), units.take(2).joinToString(""))
+            }
+        }
+        is ProverbTask.ByMeaning -> {
+            val words = p.words()
+            val wrong = t.options.filter { p.n(it) != p.n(p.entry.text) }.sorted()
+            when (level) {
+                1 -> Hint(1, "wl.hint.prv.b1", listOf(words.first()))
+                2 -> eliminate(level, "wl.hint.prv.b2", wrong, maxOf(1, wrong.size / 2), words.take(2).joinToString(" "))
+                else -> eliminate(level, "wl.hint.prv.b3", wrong, maxOf(1, wrong.size - 1), words.take(3).joinToString(" "))
+            }
+        }
+        is ProverbTask.OrderWords -> {
+            val orders = (p.variants + p.entry.text).map { p.words(it) }
+            val chosen = s.chosen.map { p.n(it) }
+            fun prefix(o: List<String>) = chosen.indices.takeWhile { it < o.size && p.n(o[it]) == chosen[it] }.size
+            val best = orders.maxByOrNull { prefix(it) } ?: p.words()
+            val ok = prefix(best)
+            if (chosen.size > ok) Hint(level, infoKey(type, "back"), listOf(ok.toString()))
+            else {
+                val rest = best.drop(ok)
+                val shown = rest.take(HintDepth.reveal(level, rest.size))
+                if (shown.isEmpty()) null else Hint(level, "wl.hint.prv.o$level", listOf(shown.joinToString(" "), (ok + 1).toString()), shown.map { "word:$it" })
+            }
+        }
+        is ProverbTask.MatchHalves -> {
+            val pairs = (listOf(p.entry) + t.others).map { halves(p, it) }.filter { it.first !in s.matched }
+            val shown = pairs.take(HintDepth.reveal(level, pairs.size))
+            if (shown.isEmpty()) null
+            else Hint(level, "wl.hint.prv.m$level", listOf(shown.joinToString("; ") { "${it.first} … ${it.second}" }), shown.flatMap { listOf("left:${it.first}", "right:${it.second}") })
+        }
+    }
+
+    private fun eliminate(level: Int, key: String, wrong: List<String>, count: Int, start: String): Hint? {
+        val out = wrong.take(count)
+        return if (out.isEmpty()) null else Hint(level, key, listOf(out.joinToString(", "), start), out.map { "option:$it" })
     }
 
     override fun encode(s: ProverbState) = Enc.pack(listOf(Enc.packList(s.chosen), Enc.packList(s.matched.sorted()), s.mistakes.toString()))

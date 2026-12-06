@@ -37,6 +37,7 @@ fun CryptoBoard(game: WordGame, io: BoardIo) {
     val words = remember(p.id) { CryptoLayout.words(p) }
     val solved = game.solved
     val lang = p.language
+    val focus = game.focus
 
     Column(verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingM), horizontalAlignment = Alignment.CenterHorizontally) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -45,7 +46,7 @@ fun CryptoBoard(game: WordGame, io: BoardIo) {
             TileFlow(horizontal = Arrangement.spacedBy(LogicMixTokens.spacingM, Alignment.CenterHorizontally)) {
                 words.forEach { word ->
                     Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Top) {
-                        word.forEach { u -> UnitCell(u, s, p, cell, solved) { io.tap(); io.act(CryptogramAction.Select(if (s.selected == u.unit) null else u.unit)) } }
+                        word.forEach { u -> UnitCell(u, s, p, cell, solved, "cipher:${u.unit}" in focus) { io.tap(); io.act(CryptogramAction.Select(if (s.selected == u.unit) null else u.unit)) } }
                     }
                 }
             }
@@ -76,7 +77,7 @@ fun CryptoBoard(game: WordGame, io: BoardIo) {
 }
 
 @Composable
-private fun UnitCell(u: CryptoUnit, s: CryptogramState, p: CryptogramPuzzle, size: Dp, solved: Boolean, onSelect: () -> Unit) {
+private fun UnitCell(u: CryptoUnit, s: CryptogramState, p: CryptogramPuzzle, size: Dp, solved: Boolean, marked: Boolean, onSelect: () -> Unit) {
     if (!u.isLetter) {
         Text(u.unit, style = LogicMixTokens.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(width = size * 0.6f, height = size * 1.7f))
         return
@@ -91,6 +92,6 @@ private fun UnitCell(u: CryptoUnit, s: CryptogramState, p: CryptogramPuzzle, siz
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(TextRules.display(u.unit), style = LogicMixTokens.typography.labelSmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f), maxLines = 1)
-        AnswerSlot(guess, state, size = size, onClick = if (solved) null else onSelect)
+        AnswerSlot(guess, state, Modifier.hintFrame(marked), size = size, onClick = if (solved) null else onSelect)
     }
 }

@@ -142,15 +142,14 @@ object CryptogramMechanic : WordMechanic<CryptogramPuzzle, CryptogramState, Cryp
 
     override fun isSolved(p: CryptogramPuzzle, s: CryptogramState): Boolean = reading(p, s)?.let { it in p.accepted() } == true
 
-    override fun hint(p: CryptogramPuzzle, s: CryptogramState, level: Int): Hint {
+    /** Cipher letters not yet right, most frequent first (they unlock the most text); every occurrence of a shown letter is highlighted. */
+    override fun hint(p: CryptogramPuzzle, s: CryptogramState, level: Int): Hint? {
         val inv = inverse(p)
         val counts = CryptogramCodec.splitUnits(p.cipherText).filter { it in p.alphabet }.groupingBy { it }.eachCount()
         val open = counts.keys.filter { s.guesses[it] != inv[it] }.sortedWith(compareByDescending<String> { counts.getValue(it) }.thenBy { it })
-        return when (level) {
-            1 -> Hint(1, hintKey(type, 1))
-            2 -> Hint(2, hintKey(type, 2), listOfNotNull(open.firstOrNull()))
-            else -> open.firstOrNull()?.let { Hint(3, hintKey(type, 3), listOf(it, inv.getValue(it))) } ?: Hint(3, hintKey(type, 3) + ".done")
-        }
+        if (open.isEmpty()) return Hint(level, infoKey(type, "done"))
+        val shown = open.take(HintDepth.reveal(level, open.size))
+        return Hint(level, hintKey(type, level), listOf(shown.joinToString(", ") { "$it = ${inv.getValue(it)}" }), shown.map { "cipher:$it" })
     }
 
     override fun encode(s: CryptogramState) = Enc.pack(listOf(Enc.packMap(s.guesses), s.selected ?: ""))
