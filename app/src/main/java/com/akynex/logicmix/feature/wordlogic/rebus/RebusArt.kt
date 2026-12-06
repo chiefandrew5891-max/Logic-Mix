@@ -187,5 +187,10 @@ object RebusArt {
         concept("pearl", "en:pearl")
         concept("nest", "de:nest", "en:nest")
         concept("horn", "en:horn")
+        // Stage 4D.1 lexicon: authored per language, never overrides an existing word.
+        for (e in RebusLexicon.entries) {
+            val (id, words) = e.split('|')
+            for (w in words.split(',')) putIfAbsent(w.replaceFirst(":", ":pic:"), id)
+        }
     }
 }

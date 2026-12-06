@@ -1,0 +1,5 @@
+# Noto pictures the converter refuses to approximate: codepoint<TAB>reason
+1f32a	element clipPath
+1f337	element clipPath
+1f47b	element clipPath
+1f99f	focal SVGID_1_

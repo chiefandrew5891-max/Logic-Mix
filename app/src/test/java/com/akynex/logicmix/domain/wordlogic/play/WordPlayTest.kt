@@ -222,7 +222,7 @@ class WordActivationTest {
     }
 
     @Test fun poolHasEveryActivePuzzleWithUniqueIds() {
-        assertEquals(1880, refs.size)
+        assertEquals(1882, refs.size)
         assertEquals(refs.size, refs.map { it.id }.toSet().size)
         assertTrue(refs.all { it.category == com.akynex.logicmix.domain.content.GameCategory.WORD_LOGIC && it.difficulty in 1..5 })
     }

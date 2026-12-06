@@ -30,13 +30,22 @@ def fetch(cp):
 def main():
     rows = [l.rstrip("\n").split("\t") for l in open("tools/rebus_vector_map.tsv", encoding="utf8") if l.strip() and not l.startswith("#")]
     os.makedirs(ASSET_DIR, exist_ok=True)
-    files = {}
+    files, skipped = {}, {}
     for r in rows:
         cp = r[1]
-        if cp not in files:
-            text = conv.dump(conv.convert(fetch(cp)))
+        if cp not in files and cp not in skipped:
+            try:
+                text = conv.dump(conv.convert(fetch(cp)))
+            except ValueError as e:  # construct Android canvas cannot reproduce exactly (e.g. focal gradients): no approximation
+                skipped[cp] = str(e)
+                continue
             open(f"{ASSET_DIR}/noto_{cp}.json", "w").write(text)
             files[cp] = len(text.encode())
+    rows = [r for r in rows if r[1] not in skipped]
+    with open("tools/rebus_vector_unsupported.txt", "w", encoding="utf8") as f:
+        f.write("# Noto pictures the converter refuses to approximate: codepoint<TAB>reason\n")
+        for cp, why in sorted(skipped.items()):
+            f.write(f"{cp}\t{why}\n")
     open(f"{ASSET_DIR}/NOTICE.txt", "w", encoding="utf8").write(
         "Rebus pictures: Noto Emoji by Google (https://github.com/googlefonts/noto-emoji), release " + TAG + ", commit " + COMMIT + ".\n"
         "Copyright 2013 Google, Inc. Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).\n"
