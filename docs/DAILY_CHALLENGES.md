@@ -3,7 +3,7 @@
 ## Что реализовано (код)
 | Слой | Файл | Статус |
 |---|---|---|
-| Backend: план дня (5 ступеней × 5 заданий, seed, цели Lines/Two Dots, пины пакетов слов, замена категорий для zh-CN) | `LogicMIX-backend/src/logicmix_backend/daily.py` | реализовано, 5 тестов |
+| Backend: план дня (5 ступеней × 5 заданий, seed, цели Lines/Two Dots, пины пакетов слов) | `LogicMIX-backend/src/logicmix_backend/daily.py` | реализовано, 5 тестов |
 | Backend: публикация без перезаписи, идемпотентность, запрет прошлых дат, production только для verified | `daily.DailyPublisher` | реализовано |
 | Backend: Cloud Run Job (завтрашний день UTC, 5 ступеней × языки) | `daily_job.py`, `deploy/daily-scheduler.yaml` (шаблон, не применён) | реализовано локально, тест |
 | Android: ступень по уровню, фиксация ступени на день, UTC-день и обратный отсчёт, XP один раз на задание | `domain/daily/Daily.kt` + `DailyTest` | реализовано (чистый Kotlin) |

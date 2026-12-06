@@ -25,7 +25,7 @@
 `GameCategory` (порядок = порядок на экране; в хранилище — по `name`):
 `MATCHSTICK, NUMBER_SEQUENCE, WORD_LOGIC, MINI_CROSSWORD, VISUAL_LOGIC, WORD_SEARCH, SUDOKU, ORB_LINES, TWO_DOTS`.
 
-`ContentLanguage` (`…/domain/content/ContentLanguage.kt`): `EN("en"), UK("uk"), RU("ru"), IT("it"), ES("es"), DE("de"), FR("fr"), ZH_CN("zh-CN")`. `ContentLanguage.forInterface(AppLanguage)` падает в EN. `CategoryAvailability` скрывает WORD_SEARCH и MINI_CROSSWORD для zh-CN.
+`ContentLanguage` (`…/domain/content/ContentLanguage.kt`): `EN("en"), UK("uk"), RU("ru"), IT("it"), ES("es"), DE("de"), FR("fr")`. `ContentLanguage.forInterface(AppLanguage)` падает в EN. `CategoryAvailability` проверяет фактическое наличие контента.
 
 ### 1.2 Сводная таблица
 
@@ -124,7 +124,7 @@ WordLogicPuzzle(id /*wl-<lang>-NN*/, type /*ODD_ONE_OUT|ANALOGY|PAIR|COMMON_CATE
 CrosswordPuzzle(id /*cw-<lang>-NN*/, language, size, difficulty,
   entries /*List<CrosswordEntry(row, col, direction ACROSS|DOWN, answer, clue)>*/)
 ```
-- Языки ru, uk, en, it, es, de, fr — по 5 сеток (`CrosswordPacks`). Для zh `forLanguage` = null.
+- Языки ru, uk, en, it, es, de, fr — по 5 сеток (`CrosswordPacks`).
 - Решение выводится из `entries` (карта клетка→буква); номера клеток вычисляются. `problems()` проверяет границы, конфликты букв, случайные слова, связность.
 - Состояние `CrosswordGame.encode()` = `letters;revealed;hintsUsed`. Ключ прогресса `mini_crossword_<tag>` — языки не смешиваются.
 
@@ -251,7 +251,6 @@ VisualPuzzle(id /*vl-NN*/, rule, difficulty, tiles, gapIndex, columns, options /
 - Клиент выбирает контент по `ContentLanguage.forInterface(...)`; прогресс уже хранится отдельно на язык.
 - UK: слова и подсказки только украинские (алфавит с І, Ї, Є, Ґ); RU — русские; без смешения и транслитерации. Валидация алфавита на сервере.
 - Нейтральные (спички, числа, визуальные, судоку) — `language: null`.
-- zh-CN: Word Search и Mini Crossword скрыты.
 
 ---
 

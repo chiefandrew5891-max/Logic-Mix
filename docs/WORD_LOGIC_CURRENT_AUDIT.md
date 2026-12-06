@@ -1,5 +1,7 @@
 # Word Logic — аудит текущей реализации (Stage 4A)
 
+> **Исторический аудит Stage 4A.** Актуальный список языков (7) и удаление китайского — в [LANGUAGES_AND_CHINESE_REMOVAL.md](LANGUAGES_AND_CHINESE_REMOVAL.md).
+
 Источник: исходный код ветки `feature/stage-b` (HEAD на момент аудита — `49ffc64`). Все цифры проверены по коду, а не по историческим описаниям.
 Gradle/Android SDK в среде аудита недоступны: сборка, Compose-слой и устройство **не проверялись**; тесты не запускались.
 
@@ -29,7 +31,7 @@ Gradle/Android SDK в среде аудита недоступны: сборка
 | `domain/content/ContentLanguage.kt` | 7 языков контента, отделены от языка интерфейса |
 | `domain/content/CategoryAvailability.kt` | единый механизм скрытия категорий по языку (`WORD_SEARCH` и `MINI_CROSSWORD` скрыты для zh-CN; `WORD_LOGIC` доступна всем) |
 | `core/data/CategoryStore.kt` | `levelIndex`, `state/saveState/clearState` по ключу `word_logic`, `CategoryGames.complete` |
-| `res/values*/strings.xml` | `wl_prompt_*`, `cat_*`, `game_*` на 8 языках |
+| `res/values*/strings.xml` | `wl_prompt_*`, `cat_*`, `game_*` на 7 языках |
 | `test/.../WordLogicTest.kt` | 7 JUnit-тестов домена (формат, 10 заданий на язык, fallback, проверка по id, подсказки, restart, round-trip сохранения) |
 
 ## 3. Подсказки
@@ -56,7 +58,7 @@ Gradle/Android SDK в среде аудита недоступны: сборка
 
 | # | Проблема | Серьёзность |
 |---|---|---|
-| 1 | Только 2 языка из 8; остальные получают **тихую подмену EN** (с плашкой `cat_fallback_notice`). Для zh-CN это противоречит правилу «не подменять» (`BACKEND_IMPLEMENTATION_PLAN.md`, п. 9) | высокая |
+| 1 | Только 2 языка из 8 (на момент аудита 4A); остальные получают **тихую подмену EN** (с плашкой `cat_fallback_notice`). Для zh-CN это противоречит правилу «не подменять» (`BACKEND_IMPLEMENTATION_PLAN.md`, п. 9) | высокая |
 | 2 | 20 заданий — на 5–10 минут игры; нет механик взаимодействия | высокая |
 | 3 | Прогресс позиционный: вставка/сортировка заданий сместит `levelIndex` (в `BACKEND_IMPLEMENTATION_PLAN.md` это уже запрещено — только дописывать в конец) | средняя |
 | 4 | Сложность 1–3, не отсортирована; пять уровней приложения не используются | средняя |
@@ -78,4 +80,4 @@ Gradle/Android SDK в среде аудита недоступны: сборка
 ## 8. Смежные проверки
 
 - Number Logic: в коде подтверждены 295 заданий `NumMechCatalog` (тесты `NumMechCatalogTest`/`Stage3D1Test`) и каталог `NumberLogicCatalog`; общее число 408 соответствует документации. В Stage 4A не менялся.
-- В enum `GameCategory` уже существуют `MECHANIC_LOGIC` и `LOGIC_QUEST` (отображаются как «скоро»; строки `category_mechanic_logic`, `category_logic_quest` на 8 языках уже совпадают с утверждёнными названиями). Это существующее состояние, Stage 4A его не менял.
+- В enum `GameCategory` уже существуют `MECHANIC_LOGIC` и `LOGIC_QUEST` (отображаются как «скоро»; строки `category_mechanic_logic`, `category_logic_quest` на 7 языках уже совпадают с утверждёнными названиями). Это существующее состояние, Stage 4A его не менял.

@@ -8,8 +8,8 @@
 | Number Logic | 408 (113 + 295, подтверждено) | 12 | универсальные | `nl-NNN`, `ns-*`, `wj-/bs-/…` | порядок `NumberLogicCatalog` | Room (first solve), `GameSessionStore` |
 | Matchsticks | 262 | 4 | универсальные | `matchstick-N`, `matchfig-N`, `matchshape-N` | `MatchLevels` (позиция) | Room + store |
 | Visual Logic | 438 | 5 | универсальные | `vl-`, `vg-`, `vi-` | `VisualMix` (позиция) | Room + store |
-| Mini Crossword | 35 | 1 | en, uk, ru, it, es, de, fr (нет zh-CN) | `cw-<lang>-NN` | индекс уровня | Room + store |
-| Word Search / Fillwords | 84 | 1 | те же 7 (нет zh-CN) | `ws-<lang>-NN` | индекс уровня | `WordSearchStore` |
+| Mini Crossword | 35 | 1 | en, uk, ru, it, es, de, fr | `cw-<lang>-NN` | индекс уровня | Room + store |
+| Word Search / Fillwords | 84 | 1 | те же 7 | `ws-<lang>-NN` | индекс уровня | `WordSearchStore` |
 | Sudoku | генерация (в индексе 160 = 4×40 seed) | 1 | универсальный | `sudoku-<diff>-<seed>` | seed | `SudokuStore` |
 | Word Logic (активные) | 20 (ru 10, en 10) | 1 | ru, en | `wl-ru-NN`, `wl-en-NN` | индекс уровня; нет английского fallback | Room + store |
 | Word Logic 4B.3 | 1964 в пакетах | 6 | 8 | стабильные | **неактивны**, интерфейсов нет | — |
@@ -85,7 +85,7 @@ TOTAL 1407
   для неподготовленного человека 9×9 требует понимания правил и рабочей памяти выше D1; занижать сложность искусственно не стали. Категория
   открывается с уровня Career 25. При явном выборе только Sudoku в Arcade используется исключение входа (самые лёгкие задания категории).
 - **Fillwords:** отдельной категории нет — `GameCategory.WORD_SEARCH` использует иконку `game_fillwords`; это одна категория
-  «Word Search / Fillwords» (84 задания `ws-<lang>-NN`, 7 языков, без zh-CN). Новая категория не создавалась.
+  «Word Search / Fillwords» (84 задания `ws-<lang>-NN`, 7 языков). Новая категория не создавалась.
 - **D5:** число экспертных заданий не увеличивалось; на уровнях 90+ доля D5 ниже таблицы (≈7.5% вместо 40%), это зафиксированное отклонение.
-- **Итоговая статистика 4P.1 (10 000 выборов, Career + Arcade, все 8 языков):** D1 44.4%, D2 27.2%, D3 15.2%, D4 9.5%, D5 3.7%;
+- **Итоговая статистика 4P.1 (10 000 выборов, Career + Arcade, все 7 языков):** D1 44.4%, D2 27.2%, D3 15.2%, D4 9.5%, D5 3.7%;
   максимальный скачок между соседними заданиями +2.

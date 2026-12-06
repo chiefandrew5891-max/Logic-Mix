@@ -9,7 +9,7 @@ en, uk, ru, it, es, de, fr. Английский — язык по умолча�
 ## Что удалено
 
 - Ресурсы интерфейса `values-zh-rCN`, запись в `locales_config.xml`, `AppLanguage.CHINESE_SIMPLIFIED`, `ContentLanguage.ZH_CN`.
-- Политика политики конфиденциальности `policy_zh-CN.md` и страница privacy-site.
+- Политика конфиденциальности `policy_zh-CN.md` и страница privacy-site.
 - Китайские паки Word Logic (ребусы, пословицы/чэнъюй, семантические группы), словарь `wordlogic-data/zh-CN.txt`, слова `zh-CN` в Rebus Lexicon и `RebusArt`.
 - Ветви обработки иероглифов в `TextRules`, `DictTools`, `MechanicPolicy`, клавиатура ZH, шрифт `SYSTEM_CJK`.
 - Особые ограничения: скрытие Mini Crossword и Word Search, запрет Word Ladders и Cryptograms, особые правила Ancient Cipher и Rebus для китайского (`CategoryAvailability.unavailable` теперь пуст; проверка фактического наличия контента сохранена).
@@ -21,3 +21,7 @@ en, uk, ru, it, es, de, fr. Английский — язык по умолча�
 ## Стандарт для будущих категорий
 
 Visual Logic, Mechanic Logic и Logic Quest разрабатываются только с поддержкой этих семи языков. Задачи по китайской локализации, ребусам, словарям, Word Ladders, Cryptograms и чэнъюй из дорожной карты удалены. Более ранние документы, упоминающие zh-CN или восемь языков, отражают историю решений и не являются действующими.
+
+## Правка 4D.2-final
+
+Восстановлено 31 некитайское задание. Ребусы REVIEW_REQUIRED (`assets/wordlogic/review/reb-{de,en,fr,it,ru,uk}.json`: 3/4/9/3/7/5, ES — 0). Они не входят в игровой пул и видны только в тестовой панели (`RebusReviewList`). Китайские 53 удалены окончательно.

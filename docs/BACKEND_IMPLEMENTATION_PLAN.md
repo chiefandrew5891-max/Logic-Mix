@@ -42,13 +42,13 @@ Android-код остаётся в `app/`.
 6. Room v2, есть только `MIGRATION_1_2`; новая миграция — отдельно, с тестами, без `fallbackToDestructiveMigration`.
 7. Пак нельзя удалять, пока на него ссылается незавершённое состояние.
 8. Повторное начисление XP при смене ID — запрещена смена ID; смена смысла = новый ID.
-9. `zh-CN` сохраняется: WORD_SEARCH и MINI_CROSSWORD скрываются только через `CategoryAvailability`; нельзя добавлять скрытие в обход него. Для WORD_LOGIC на zh — сообщение «нет заданий», без подмены на EN.
+9. Поддерживаются 7 языков (китайский исключён, Stage 4D.2). Недоступность категории определяется только через `CategoryAvailability` по фактическому наличию контента; без подмены на EN.
 10. Обновление пакета во время игры: применять только при следующем запуске/выходе в меню.
 
 ## 5. Android-файлы, которые придётся менять (пути под `app/src/main/java/com/akynex/logicmix/`)
 
 - Сборка: `app/build.gradle.kts`, `gradle/libs.versions.toml`, `AndroidManifest.xml` (INTERNET, этап D/E).
-- Локаль (zh-CN сохраняется, ничего не удаляется): `domain/content/CategoryAvailability.kt` (единый механизм скрытия; проверить, что его используют все режимы), `domain/content/ContentLanguage.kt` и `WordLogicPacks.kt` (поведение при отсутствии пака), при необходимости `LetterKeyboard.kt`.
+- Локаль (7 языков): `domain/content/CategoryAvailability.kt` (единый механизм скрытия; проверить, что его используют все режимы), `domain/content/ContentLanguage.kt` и `WordLogicPacks.kt` (поведение при отсутствии пака).
 - Контент: `NumberSequencePack.kt`, `GameViewModel.kt`, `WordLogicPacks.kt` (убрать тихий EN-fallback), `CrosswordPacks.kt`, `VisualPacks.kt`, `CrosswordViewModel.kt`, `VisualViewModel.kt`, `WordLogicViewModel`, `CategoryStore.kt`.
 - Прогресс: `ProgressRepository.kt` (XP для DAILY), `core/database/*` (миграция), `WordSearchStore.kt`, `WordSearchEngine.kt`.
 - Новое: `PuzzleSource`, кэш пакетов, `ContentSyncWorker` (WorkManager), экран Daily, маршруты в `MainActivity.kt`.

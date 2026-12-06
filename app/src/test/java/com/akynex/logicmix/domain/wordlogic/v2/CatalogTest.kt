@@ -55,6 +55,18 @@ class CatalogTest {
         assertEquals(emptyList<Any>(), report.findings.filter { it.errors.isNotEmpty() }.map { it.id to it.errors })
     }
 
+    @Test fun reviewRequiredRebusesAreRestoredIsolatedAndNotChinese() {
+        val dir = packDir.parentFile.resolve("review")
+        val rf = dir.listFiles { f -> f.name.endsWith(".json") }!!.sortedBy { it.name }
+        assertEquals(listOf("de", "en", "fr", "it", "ru", "uk"), rf.map { it.name.removePrefix("reb-").removeSuffix(".json") })
+        val rp = rf.map { f -> (PackCodec.decode(f.readText(Charsets.UTF_8)) as PackParse.Ok).pack }
+        assertEquals(mapOf("de" to 3, "en" to 4, "fr" to 9, "it" to 3, "ru" to 7, "uk" to 5), rp.associate { it.manifest.language!!.tag to it.puzzles.size })
+        assertEquals(31, rp.sumOf { it.puzzles.size })
+        rp.forEach { assertEquals(it.manifest.key, emptyList<Any>(), PackVerifier.verify(it)) }
+        val active = packs.flatMap { p -> p.puzzles.map { it.id } }.toSet()
+        assertTrue(rp.flatMap { p -> p.puzzles.map { it.id } }.none { it in active })
+    }
+
     @Test fun noChineseDataOrPacksRemain() {
         assertTrue(packs.none { it.manifest.key.endsWith("zh-CN") })
         assertTrue(com.akynex.logicmix.domain.content.ContentLanguage.entries.none { it.tag.startsWith("zh") })

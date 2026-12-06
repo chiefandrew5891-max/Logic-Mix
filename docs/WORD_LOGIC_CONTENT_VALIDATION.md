@@ -2,7 +2,7 @@
 
 `ContentQa.review(puzzles, dictionaries)` независим от генераторов и проверяет каждое задание:
 1. `problems()` — структура механики.
-2. Формат id (`PuzzleId`) и политика механика×язык (`MechanicPolicy`; zh-CN без Ladders и без языковых Cipher).
+2. Формат id (`PuzzleId`) и политика механика×язык (`MechanicPolicy`).
 3. Дубликаты (`DuplicateGuard`).
 4. Решаемость: Ladder — маршрут существует и не короче заявленного; Cipher — ровно один ключ; Cryptogram — ровно одно прочтение в словаре и в пределах бюджета.
 5. Список ручной проверки: Rebus, Proverbs, Semantic (`QaReport.needsReview`).

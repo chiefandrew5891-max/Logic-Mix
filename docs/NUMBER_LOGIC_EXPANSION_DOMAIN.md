@@ -15,7 +15,7 @@ Gradle/Android не проверялись, тесты запускались а
 - `NumMechSessions/TypedSession` — общая сессия: действие, Undo, Reset, Hint (в тупике откатывает ход), encode/restore.
 - `GameViewModel` обслуживает и старые, и новые задания (Career и Arcade используют один `GameRoute`): состояние поля хранится в `GameSessionStore.setState`, награда запрашивается один раз за загрузку (`completionClaimed`), повторный XP исключён `solved`-таблицей репозитория.
 - `NumMechScreen.kt`: контейнер (ходы, Hint/Undo/Reset, результат) и реестр `NumMechBoards`. Он пуст, поэтому новые механики пока не показываются; добавление поля в реестр включает механику.
-- Строки контейнера и названия механик — на 8 языках (`nm_*`).
+- Строки контейнера и названия механик — на 7 языках (`nm_*`).
 - Не проверено: компиляция Compose/Hilt-слоя, Gradle, устройство, обе темы.
 
 ## 3B.1 — Integration verification
