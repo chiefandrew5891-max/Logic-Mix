@@ -65,6 +65,27 @@ private fun rejection(code: String): Int = when (code) {
     else -> R.string.wlm_rej_generic
 }
 
+/** Debug entry: a button on the Word Logic screen of debug builds (BuildConfig.WORD_LOGIC_DEBUG), absent in release. */
+@Composable
+fun WordLogicDebugRoute(onBack: () -> Unit, viewModel: WordMechanicViewModel = hiltViewModel()) {
+    LaunchedEffect(Unit) { viewModel.enterDebug() }
+    WordMechanicScreen(onBack, viewModel)
+}
+
+@Composable
+private fun WordMechanicScreen(onBack: () -> Unit, vm: WordMechanicViewModel) {
+    val ui by vm.state.collectAsState()
+    val game = ui.game
+    CategoryScaffold {
+        GameHeader(
+            title = stringResource(if (game != null) game.puzzle.type.title() else ui.type.title()),
+            onBack = onBack,
+            subtitle = if (game != null && ui.ids.isNotEmpty()) stringResource(R.string.cat_level, ui.index + 1, ui.ids.size) else null,
+        )
+        WordMechanicBody(vm, onNext = null)
+    }
+}
+
 /**
  * The playable part (instruction, board, feedback, actions) without a scaffold, so the Word Logic category screen can host
  * it for puzzles chosen by the global engine. [onNext] != null means hosted: "next" asks the engine instead of the debug list.
