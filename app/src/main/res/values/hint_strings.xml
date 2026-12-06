@@ -25,6 +25,16 @@
     <string name="wlg_close">Close gallery</string>
     <string name="wlg_summary">%1$s drawings, %2$s word-to-picture links</string>
     <string name="wlg_unmapped">not used by any language</string>
+    <string name="wlg_search">Search by name or id</string>
+    <string name="wlg_all">All</string>
+    <string name="wlg_light">Light background</string>
+    <string name="wlg_dark">Dark background</string>
+    <string name="wlg_uses">Puzzles using it: %1$s</string>
+    <string name="wlg_source">Source: %1$s, licence %2$s</string>
+    <string name="wlg_restricted">Excluded from play: %1$s</string>
+    <string name="wlg_verified">Visual check: matches the original</string>
+    <string name="wlg_no_match">Nothing found</string>
+    <string name="wlg_credits">Rebus pictures: Noto Emoji by Google, Apache License 2.0.</string>
     <string name="wlh_ac_1">The highlighted signs, in message order, stand for: %1$s.</string>
     <string name="wlh_ac_2">More of the key (highlighted signs, in message order): %1$s.</string>
     <string name="wlh_ac_3">Almost the whole key (highlighted): %1$s. The last signs are up to you.</string>

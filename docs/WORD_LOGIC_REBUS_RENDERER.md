@@ -30,3 +30,11 @@
 
 ## Stage 4D
 154 концепта, `RebusArt.unsupported` пуст, все 229 ребусов рисуются. Перерисованы: leg, eagle, sheep; добавлены wing, tail, hair. Галерея: `RebusGallery` (кнопка в `DebugPanel`).
+
+## Stage 4D Final — профессиональная векторная графика
+- Самодельные рисунки удалены. Источник — Google Noto Emoji (Apache-2.0), тег v2.038, коммит `e8073ab7…`. Конвейер: `tools/build_rebus_vectors.py` → `tools/rebus_svg_to_model.py` (SVG → компактная JSON-модель с оригинальной геометрией, матрицами, градиентами) → `assets/wordlogic/rebus/noto_<cp>.json`. Сверка JSON→SVG с оригиналом: 125 файлов, ≤34 из 16384 пикселей отличаются.
+- Отрисовка: `RebusVectorModel.kt` (парсер, JVM-тестируется) и `RebusPicture.kt` (android Path/Paint/шейдеры, без сети и без перекраски). Каталог: `RebusVectorCatalog.kt` (генерируется). Реестр ресурсов: `docs/REBUS_GRAPHICS_REGISTRY.md`.
+- 126 концептов, 125 файлов. Ограниченные (`restriction`: berry, nut, pot, wave) показываются только в галерее. Для 25 понятий нет лицензированной картинки (tail, hare, table, gold, seed, net, fork, sand, doll, lake, tower, roof, lamp, harp, hill, horn, pan, cart, belt, stairs, comb, pearl, plate, nail, plum) — их ребусы выведены из пула, ID сохранены.
+- Активных ребусов 145 из 229; пул Word Logic 1880. Fluent/Twemoji в приложение не включены, OpenMoji не используется.
+- Галерея (debug): поиск, категории, источник, увеличенный просмотр на светлом/тёмном фоне, имена, лицензия, число ребусов, статус; в release не показывается.
+- Атрибуция: строка `wlg_credits` в Настройках и `assets/wordlogic/rebus/NOTICE.txt`.

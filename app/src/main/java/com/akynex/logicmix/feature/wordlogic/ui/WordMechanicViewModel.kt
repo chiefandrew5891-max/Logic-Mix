@@ -156,6 +156,13 @@ class WordMechanicViewModel @Inject constructor(
     }
 
     /** Test mode only: starts the current puzzle over with all three hints available again. */
+    /** Debug gallery: how many rebus puzzles use each picture concept (all languages). */
+    suspend fun rebusUsage(): Map<String, Int> = withContext(Dispatchers.Default) {
+        com.akynex.logicmix.feature.wordlogic.rebus.RebusRenderModel.usage(
+            ContentLanguage.entries.flatMap { l -> content.catalog.puzzles(MechanicType.REBUS, l).filterIsInstance<com.akynex.logicmix.domain.wordlogic.mech.RebusPuzzle>() },
+        )
+    }
+
     fun resetHintsForTest() {
         if (!_state.value.debug) return
         val g = _state.value.game ?: return

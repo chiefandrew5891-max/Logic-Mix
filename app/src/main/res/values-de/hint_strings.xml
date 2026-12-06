@@ -25,6 +25,16 @@
     <string name="wlg_close">Galerie schließen</string>
     <string name="wlg_summary">Zeichnungen: %1$s, Wort→Bild-Zuordnungen: %2$s</string>
     <string name="wlg_unmapped">von keiner Sprache verwendet</string>
+    <string name="wlg_search">Suche nach Name oder ID</string>
+    <string name="wlg_all">Alle</string>
+    <string name="wlg_light">Heller Hintergrund</string>
+    <string name="wlg_dark">Dunkler Hintergrund</string>
+    <string name="wlg_uses">Rätsel mit Bild: %1$s</string>
+    <string name="wlg_source">Quelle: %1$s, Lizenz %2$s</string>
+    <string name="wlg_restricted">Vom Spiel ausgeschlossen: %1$s</string>
+    <string name="wlg_verified">Sichtprüfung: entspricht dem Original</string>
+    <string name="wlg_no_match">Nichts gefunden</string>
+    <string name="wlg_credits">Rebus-Bilder: Noto Emoji von Google, Apache-Lizenz 2.0.</string>
     <string name="wlh_ac_1">Die markierten Zeichen bedeuten, in der Reihenfolge der Nachricht: %1$s.</string>
     <string name="wlh_ac_2">Mehr vom Schlüssel (markierte Zeichen, in Nachrichtenreihenfolge): %1$s.</string>
     <string name="wlh_ac_3">Fast der ganze Schlüssel (markiert): %1$s. Den Rest löst du selbst.</string>

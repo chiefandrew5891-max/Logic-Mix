@@ -40,6 +40,11 @@ object RebusRenderModel {
     /** Concept of every picture of the puzzle; null elements mean "cannot be drawn". */
     fun concepts(p: RebusPuzzle): List<String?> = p.terms.flatMap { pictures(it) }.map { RebusArt.conceptOf(p.language, it) }
 
+    /** Number of puzzles that use each concept (a concept counts once per puzzle), ignoring use restrictions. */
+    fun usage(puzzles: List<RebusPuzzle>): Map<String, Int> =
+        puzzles.flatMap { p -> p.terms.flatMap { pictures(it) }.mapNotNull { RebusArt.rawConceptOf(p.language, it) }.distinct() }
+            .groupingBy { it }.eachCount()
+
     fun drawable(p: RebusPuzzle) = concepts(p).all { it != null }
 
     private fun pictures(t: RebusTerm): List<String> = when (t) {

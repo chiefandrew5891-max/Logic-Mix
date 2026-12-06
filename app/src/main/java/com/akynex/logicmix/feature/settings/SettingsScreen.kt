@@ -212,6 +212,7 @@ internal fun SettingsContent(
 
             Section(stringResource(R.string.settings_section_info)) {
                 InfoRow(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), null)
+                Text(stringResource(R.string.wlg_credits), style = LogicMixTokens.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(R.string.settings_about), style = LogicMixTokens.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text(stringResource(R.string.settings_about_body), style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 InfoRow(stringResource(R.string.settings_help), stringResource(R.string.settings_planned))

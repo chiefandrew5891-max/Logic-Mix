@@ -25,6 +25,16 @@
     <string name="wlg_close">Закрыть галерею</string>
     <string name="wlg_summary">Рисунков: %1$s, связей слово→рисунок: %2$s</string>
     <string name="wlg_unmapped">не привязан ни к одному языку</string>
+    <string name="wlg_search">Поиск по названию или id</string>
+    <string name="wlg_all">Все</string>
+    <string name="wlg_light">Светлый фон</string>
+    <string name="wlg_dark">Тёмный фон</string>
+    <string name="wlg_uses">Заданий с картинкой: %1$s</string>
+    <string name="wlg_source">Источник: %1$s, лицензия %2$s</string>
+    <string name="wlg_restricted">Исключено из игры: %1$s</string>
+    <string name="wlg_verified">Визуальная проверка: совпадает с оригиналом</string>
+    <string name="wlg_no_match">Ничего не найдено</string>
+    <string name="wlg_credits">Картинки ребусов: Noto Emoji (Google), лицензия Apache 2.0.</string>
     <string name="wlh_ac_1">Выделенные знаки в порядке следования в сообщении означают: %1$s.</string>
     <string name="wlh_ac_2">Ещё часть ключа (выделенные знаки по порядку в сообщении): %1$s.</string>
     <string name="wlh_ac_3">Почти весь ключ (выделено): %1$s. Остальное за вами.</string>

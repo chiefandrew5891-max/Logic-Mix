@@ -25,6 +25,16 @@
     <string name="wlg_close">Cerrar galería</string>
     <string name="wlg_summary">Dibujos: %1$s, vínculos palabra→dibujo: %2$s</string>
     <string name="wlg_unmapped">no usado por ningún idioma</string>
+    <string name="wlg_search">Buscar por nombre o id</string>
+    <string name="wlg_all">Todos</string>
+    <string name="wlg_light">Fondo claro</string>
+    <string name="wlg_dark">Fondo oscuro</string>
+    <string name="wlg_uses">Jeroglíficos que la usan: %1$s</string>
+    <string name="wlg_source">Fuente: %1$s, licencia %2$s</string>
+    <string name="wlg_restricted">Excluido del juego: %1$s</string>
+    <string name="wlg_verified">Revisión visual: igual al original</string>
+    <string name="wlg_no_match">Sin resultados</string>
+    <string name="wlg_credits">Imágenes de los jeroglíficos: Noto Emoji de Google, licencia Apache 2.0.</string>
     <string name="wlh_ac_1">Los signos resaltados, en el orden del mensaje, significan: %1$s.</string>
     <string name="wlh_ac_2">Más de la clave (signos resaltados, en el orden del mensaje): %1$s.</string>
     <string name="wlh_ac_3">Casi toda la clave (resaltada): %1$s. Lo demás es cosa tuya.</string>

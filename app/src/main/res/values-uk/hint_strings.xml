@@ -25,6 +25,16 @@
     <string name="wlg_close">Закрити галерею</string>
     <string name="wlg_summary">Малюнків: %1$s, зв’язків слово→малюнок: %2$s</string>
     <string name="wlg_unmapped">не прив’язаний до жодної мови</string>
+    <string name="wlg_search">Пошук за назвою або id</string>
+    <string name="wlg_all">Усі</string>
+    <string name="wlg_light">Світлий фон</string>
+    <string name="wlg_dark">Темний фон</string>
+    <string name="wlg_uses">Завдань із малюнком: %1$s</string>
+    <string name="wlg_source">Джерело: %1$s, ліцензія %2$s</string>
+    <string name="wlg_restricted">Виключено з гри: %1$s</string>
+    <string name="wlg_verified">Візуальна перевірка: збігається з оригіналом</string>
+    <string name="wlg_no_match">Нічого не знайдено</string>
+    <string name="wlg_credits">Малюнки ребусів: Noto Emoji (Google), ліцензія Apache 2.0.</string>
     <string name="wlh_ac_1">Виділені знаки в порядку їх появи в повідомленні означають: %1$s.</string>
     <string name="wlh_ac_2">Ще частина ключа (виділені знаки за порядком у повідомленні): %1$s.</string>
     <string name="wlh_ac_3">Майже весь ключ (виділено): %1$s. Решта за вами.</string>

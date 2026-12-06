@@ -25,6 +25,16 @@
     <string name="wlg_close">Chiudi galleria</string>
     <string name="wlg_summary">Disegni: %1$s, collegamenti parola→disegno: %2$s</string>
     <string name="wlg_unmapped">non usato da nessuna lingua</string>
+    <string name="wlg_search">Cerca per nome o id</string>
+    <string name="wlg_all">Tutti</string>
+    <string name="wlg_light">Sfondo chiaro</string>
+    <string name="wlg_dark">Sfondo scuro</string>
+    <string name="wlg_uses">Rebus che la usano: %1$s</string>
+    <string name="wlg_source">Fonte: %1$s, licenza %2$s</string>
+    <string name="wlg_restricted">Escluso dal gioco: %1$s</string>
+    <string name="wlg_verified">Controllo visivo: uguale all’originale</string>
+    <string name="wlg_no_match">Nessun risultato</string>
+    <string name="wlg_credits">Immagini dei rebus: Noto Emoji di Google, licenza Apache 2.0.</string>
     <string name="wlh_ac_1">I segni evidenziati, nell\'ordine del messaggio, indicano: %1$s.</string>
     <string name="wlh_ac_2">Altra parte della chiave (segni evidenziati, nell\'ordine del messaggio): %1$s.</string>
     <string name="wlh_ac_3">Quasi tutta la chiave (evidenziata): %1$s. Il resto spetta a te.</string>

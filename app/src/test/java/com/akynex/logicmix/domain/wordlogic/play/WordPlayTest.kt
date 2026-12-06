@@ -7,6 +7,8 @@ import com.akynex.logicmix.domain.wordlogic.mech.*
 import com.akynex.logicmix.domain.wordlogic.pack.InMemoryLastVerifiedStore
 import com.akynex.logicmix.domain.wordlogic.pack.PackRepository
 import com.akynex.logicmix.feature.wordlogic.rebus.RebusArt
+import com.akynex.logicmix.feature.wordlogic.rebus.RebusVectorCatalog
+import com.akynex.logicmix.feature.wordlogic.rebus.RebusVectorParser
 import com.akynex.logicmix.feature.wordlogic.rebus.RebusPlayable
 import com.akynex.logicmix.feature.wordlogic.rebus.RebusRenderModel
 import kotlin.coroutines.Continuation
@@ -52,11 +54,18 @@ class WordPlayTest {
         assertNull(catalog.find("nonsense"))
     }
 
-    @Test fun everyRebusPictureHasADrawing() {
+    @Test fun everyPlayableRebusUsesAnExistingVectorPicture() {
         val rebus = all(MechanicType.REBUS)
-        assertEquals("the 17 formerly excluded rebuses and all others are drawable", emptyList<String>(), rebus.filter { !RebusPlayable.allows(it) }.map { it.id })
-        assertTrue(RebusArt.unsupported.isEmpty())
-        rebus.forEach { p -> RebusRenderModel.concepts(p as RebusPuzzle).forEach { c -> assertTrue(p.id, c != null && RebusArt.concepts.containsKey(c)) } }
+        rebus.filter { RebusPlayable.allows(it) }.forEach { p ->
+            RebusRenderModel.concepts(p as RebusPuzzle).forEach { c -> assertTrue(p.id, c != null && RebusVectorCatalog.entries[c]?.restriction == null) }
+        }
+        assertTrue("puzzles without a licensed picture stay out of the pool", rebus.any { !RebusPlayable.allows(it) })
+        assertTrue(RebusArt.unsupported.isNotEmpty())
+        RebusVectorCatalog.entries.values.forEach { e ->
+            val f = java.io.File("src/main/assets/wordlogic/rebus/" + e.file + ".json")
+            assertTrue(e.file, f.isFile)
+            assertTrue(e.file, RebusVectorParser.parse(f.readText()).elements.isNotEmpty())
+        }
         rebus.filter { RebusPlayable.allows(it) }.forEach { p ->
             val cells = RebusRenderModel.rows(p as RebusPuzzle).flatten()
             assertTrue(p.id, cells.isNotEmpty())
@@ -213,7 +222,7 @@ class WordActivationTest {
     }
 
     @Test fun poolHasEveryActivePuzzleWithUniqueIds() {
-        assertEquals(1964, refs.size)
+        assertEquals(1880, refs.size)
         assertEquals(refs.size, refs.map { it.id }.toSet().size)
         assertTrue(refs.all { it.category == com.akynex.logicmix.domain.content.GameCategory.WORD_LOGIC && it.difficulty in 1..5 })
     }

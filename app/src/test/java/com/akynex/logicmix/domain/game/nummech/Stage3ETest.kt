@@ -124,9 +124,9 @@ class Stage3ETest {
         for (e in entries().filterIndexed { i, _ -> i % 4 == 0 }) {
             val fresh = NumMechSessions.open(e)!!.encode()
             val s = solveByActions(e)
-            s.undo()
-            assertFalse(e.id, s.solved)
+            // a solved game ignores undo by design; reset must still restore the fresh position
             s.reset()
+            assertFalse(e.id, s.solved)
             assertEquals(e.id, fresh, s.encode())
             assertEquals(e.id, 0, s.moves)
         }

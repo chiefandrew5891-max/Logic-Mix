@@ -25,6 +25,16 @@
     <string name="wlg_close">Fermer la galerie</string>
     <string name="wlg_summary">Dessins : %1$s, liens mot→dessin : %2$s</string>
     <string name="wlg_unmapped">utilisé par aucune langue</string>
+    <string name="wlg_search">Rechercher par nom ou id</string>
+    <string name="wlg_all">Tous</string>
+    <string name="wlg_light">Fond clair</string>
+    <string name="wlg_dark">Fond sombre</string>
+    <string name="wlg_uses">Rébus qui l’utilisent : %1$s</string>
+    <string name="wlg_source">Source : %1$s, licence %2$s</string>
+    <string name="wlg_restricted">Exclu du jeu : %1$s</string>
+    <string name="wlg_verified">Contrôle visuel : conforme à l’original</string>
+    <string name="wlg_no_match">Aucun résultat</string>
+    <string name="wlg_credits">Images des rébus : Noto Emoji de Google, licence Apache 2.0.</string>
     <string name="wlh_ac_1">Les signes surlignés, dans l\'ordre du message, signifient : %1$s.</string>
     <string name="wlh_ac_2">Davantage de la clé (signes surlignés, dans l\'ordre du message) : %1$s.</string>
     <string name="wlh_ac_3">Presque toute la clé (surlignée) : %1$s. Le reste, c\'est à vous.</string>
