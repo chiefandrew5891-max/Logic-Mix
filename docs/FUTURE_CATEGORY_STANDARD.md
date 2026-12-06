@@ -1,0 +1,16 @@
+# Standard for new categories (Visual Logic, Mechanic Logic, Logic Quest)
+
+Based on Number Logic and Word Logic.
+
+- **Languages:** exactly seven — en, uk, ru, it, es, de, fr. English is the fallback for any other system locale. No Chinese.
+- **Difficulty:** five levels, mapped to the global difficulty scale.
+- **IDs:** stable, never renumbered; parsed by `PuzzleId`. A saved id that no longer exists is skipped without HP/XP loss.
+- **Integration:** Career and Arcade via `PuzzleDirector` / `PuzzleSelectionEngine`; only active content is selectable; existing safe fallback when a language has none. No category opens empty.
+- **State:** multi-step puzzles persist the exact board; Undo/Reset keep the used-hint count; restoring never swaps in a random puzzle; a win is rewarded once.
+- **Hints:** up to three useful hints (concrete → substantial → large, never auto-solving); no charge when nothing useful exists; guarded against rapid taps; no XP for hints; `HintPermit` stays the hook for a future Rewarded Video.
+- **UI:** light and dark theme, selected background, premium style, tap targets, whole-word wrapping, adaptive layout instead of smaller fonts. In Compose, handlers must read current state (`rememberUpdatedState` / keyed `pointerInput`); prefer taps.
+- **Graphics:** licensed professional vector assets for static pictures (record licence per resource); programmatic graphics for interactive objects; no hand-drawn primitives where a proper asset exists; fully offline, no runtime image loading.
+- **Test mode:** isolated debug panel (mechanic, difficulty, id, prev/next, restart, hint reset); no XP/HP/stats/achievement effects; gated by `BuildConfig.<CATEGORY>_DEBUG` (true in debug, false in release); works with a plain Run, no special Gradle flags.
+- **Content:** automatic validation (unique ids, checksums, answers, explanations, hints, solvability, assets present, licences); statuses VERIFIED / REVIEW_REQUIRED / REJECTED; REVIEW_REQUIRED never enters the normal pool; never claim native review that did not happen.
+- **Tests:** JVM tests for domain/catalog; regression tests for every fixed bug; list separately what was run, what was only audited statically, and what needs a device.
+- **Original content must work fully offline.**
