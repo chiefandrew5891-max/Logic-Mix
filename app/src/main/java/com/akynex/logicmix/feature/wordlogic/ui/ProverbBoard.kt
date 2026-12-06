@@ -96,7 +96,6 @@ private fun MatchHalves(p: ProverbPuzzle, t: ProverbTask.MatchHalves, s: Proverb
     val rights = remember(p.id) { ProverbLayout.shuffled(p, pairs.map { it.right }, 2) }
     var pickedLeft by rememberSaveable(p.id) { mutableStateOf<String?>(null) }
     val doneRights = pairs.filter { it.left in s.matched }.map { it.right }.toSet()
-    val lang = p.language
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingM)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS)) {
             lefts.forEach { l ->
@@ -105,13 +104,13 @@ private fun MatchHalves(p: ProverbPuzzle, t: ProverbTask.MatchHalves, s: Proverb
                     l == pickedLeft -> TileState.SELECTED
                     else -> TileState.NORMAL
                 }
-                WordTile(ProverbLayout.show(lang, l), st, Modifier.fillMaxWidth().hintFrame("left:$l" in focus), onClick = if (solved || l in s.matched) null else { { io.tap(); pickedLeft = if (pickedLeft == l) null else l } })
+                WordTile(l, st, Modifier.fillMaxWidth().hintFrame("left:$l" in focus), onClick = if (solved || l in s.matched) null else { { io.tap(); pickedLeft = if (pickedLeft == l) null else l } })
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS)) {
             rights.forEach { r ->
                 val st = if (r in doneRights) TileState.CONFIRMED else TileState.NORMAL
-                WordTile(ProverbLayout.show(lang, r), st, Modifier.fillMaxWidth().hintFrame("right:$r" in focus), onClick = if (solved || r in doneRights) null else {
+                WordTile(r, st, Modifier.fillMaxWidth().hintFrame("right:$r" in focus), onClick = if (solved || r in doneRights) null else {
                     {
                         val l = pickedLeft
                         if (l != null) { io.act(ProverbAction.Match(l, r)); pickedLeft = null }
