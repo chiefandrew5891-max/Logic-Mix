@@ -21,6 +21,10 @@
     <string name="nlt_prev">Anterior</string>
     <string name="nlt_next">Siguiente</string>
     <string name="nlt_restart">Reiniciar (reiniciar pistas)</string>
+    <string name="wlg_open">Galería de jeroglíficos (prueba)</string>
+    <string name="wlg_close">Cerrar galería</string>
+    <string name="wlg_summary">Dibujos: %1$s, vínculos palabra→dibujo: %2$s</string>
+    <string name="wlg_unmapped">no usado por ningún idioma</string>
     <string name="wlh_ac_1">Los signos resaltados, en el orden del mensaje, significan: %1$s.</string>
     <string name="wlh_ac_2">Más de la clave (signos resaltados, en el orden del mensaje): %1$s.</string>
     <string name="wlh_ac_3">Casi toda la clave (resaltada): %1$s. Lo demás es cosa tuya.</string>

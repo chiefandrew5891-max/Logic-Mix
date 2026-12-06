@@ -21,6 +21,10 @@
     <string name="nlt_prev">Назад</string>
     <string name="nlt_next">Далі</string>
     <string name="nlt_restart">Заново (скинути підказки)</string>
+    <string name="wlg_open">Галерея ребусів (тест)</string>
+    <string name="wlg_close">Закрити галерею</string>
+    <string name="wlg_summary">Малюнків: %1$s, зв’язків слово→малюнок: %2$s</string>
+    <string name="wlg_unmapped">не прив’язаний до жодної мови</string>
     <string name="wlh_ac_1">Виділені знаки в порядку їх появи в повідомленні означають: %1$s.</string>
     <string name="wlh_ac_2">Ще частина ключа (виділені знаки за порядком у повідомленні): %1$s.</string>
     <string name="wlh_ac_3">Майже весь ключ (виділено): %1$s. Решта за вами.</string>

@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -154,4 +155,7 @@ private fun DebugPanel(ui: WordMechanicUi, vm: WordMechanicViewModel) {
         ActionButton(stringResource(R.string.wlm_dbg_restore), vm::simulateRestore, filled = false, enabled = ui.game != null)
         ActionButton(stringResource(R.string.wlh_dbg_reset_hints), vm::resetHintsForTest, filled = false, enabled = ui.game != null)
     }
+    var gallery by remember { androidx.compose.runtime.mutableStateOf(false) }
+    ActionButton(stringResource(if (gallery) R.string.wlg_close else R.string.wlg_open), { gallery = !gallery }, filled = false)
+    if (gallery) RebusGallery()
 }

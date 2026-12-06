@@ -33,16 +33,12 @@ object RebusArt {
     fun conceptOf(language: ContentLanguage, pictureId: String): String? =
         wordToConcept["${language.tag}:$pictureId"]
 
-    /** "lang:pic:word" -> why the object cannot be drawn recognisably. */
-    val unsupported: Map<String, String> = mapOf(
-        "en:pic:hair" to "a strand or head of hair has no recognisable standalone pictogram",
-        "en:pic:tail" to "an isolated tail is ambiguous without its animal",
-        "uk:pic:хвіст" to "an isolated tail is ambiguous without its animal",
-        "es:pic:ala" to "a bare wing reads as a leaf or shell at small size",
-        "it:pic:ala" to "a bare wing reads as a leaf or shell at small size",
-        "ru:pic:крыло" to "a bare wing reads as a leaf or shell at small size",
-        "ru:pic:нога" to "a bare leg is ambiguous with other body parts at small size",
-    )
+    /** "lang:pic:word" -> why the object cannot be drawn recognisably. Empty since Stage 4D: every picture id now has a drawing. */
+    val unsupported: Map<String, String> = emptyMap()
+
+    /** Debug gallery data: concept id -> sorted "lang:word" names that map to it. */
+    fun namesByConcept(): Map<String, List<String>> =
+        wordToConcept.entries.groupBy({ it.value }, { it.key.replace(":pic:", ":") }).mapValues { it.value.sorted() }
 
     private val wordToConcept: Map<String, String> = buildMap {
         // concept(id, "lang:word", ...): ids are "pic:<word>" in each language
@@ -172,7 +168,10 @@ object RebusArt {
         concept("nose", "de:nase", "ru:нос", "uk:ніс")
         concept("tooth", "de:zahn", "es:diente", "ru:зуб", "en:tooth", "it:dente")
         concept("heart", "de:herz", "es:corazón", "fr:coeur", "it:cuore", "en:heart")
-        concept("leg", "en:leg")
+        concept("leg", "en:leg", "ru:нога")
+        concept("wing", "es:ala", "it:ala", "ru:крыло")
+        concept("tail", "en:tail", "uk:хвіст")
+        concept("hair", "en:hair")
         concept("arm", "en:arm")
         concept("tree", "de:baum", "uk:дерево")
         concept("fox", "de:fuchs", "it:volpe", "uk:лисиця", "en:fox")
@@ -558,11 +557,11 @@ private fun Drawings.animals() {
         twinFill(DARK, ell(40, 78, 3, 5))
     }
     draw("sheep") {
-        twin(DARK, ell(24, 58, 12, 6))
-        solid(LIGHT, "M30 24 C 36 6 64 6 70 24 C 90 22 98 48 84 58 C 90 74 70 80 62 72 L 38 72 C 30 80 10 74 16 58 C 2 48 10 22 30 24 Z")
-        solid(DARK, "M36 44 C 36 36 64 36 64 44 C 66 60 60 88 50 90 C 40 88 34 60 36 44 Z")
-        fill(LIGHT, circ(43, 54, 2))
-        fill(LIGHT, circ(57, 54, 2))
+        for (x in listOf(32, 44, 62, 74)) solid(DARK, bar(x, 66, x, 92, 5))
+        solid(LIGHT, "M22 54 C 8 52 8 30 24 30 C 26 16 46 12 54 22 C 62 14 80 20 76 36 C 88 42 82 62 70 62 C 66 74 50 76 44 70 C 36 78 20 74 22 54 Z")
+        solid(DARK, ell(86, 46, 9, 13))
+        solid(DARK, "M80 36 C 70 30 66 38 72 44 Z")
+        fill(LIGHT, circ(88, 42, 2))
     }
     draw("goat") {
         twin(MAIN, "M38 22 C 32 4 12 4 8 18 C 18 12 28 18 32 30 Z")
@@ -625,11 +624,12 @@ private fun Drawings.animals() {
         fill(MAIN, bar(56, 80, 56, 90, 3))
     }
     draw("eagle") {
-        solid(ACCENT, "M26 62 L 74 62 L 94 96 L 78 90 L 66 98 L 50 90 L 34 98 L 22 90 L 6 96 Z")
-        solid(LIGHT, "M28 32 C 32 10 70 8 76 30 C 80 46 70 54 66 66 L 34 66 C 40 54 26 48 28 32 Z")
-        solid(MAIN, "M30 36 C 14 30 6 42 10 56 C 14 58 18 54 18 50 C 22 52 28 52 32 48 Z")
-        fill(DARK, circ(40, 36, 3))
-        ink("M34 28 L 50 34")
+        twin(ACCENT, "M46 34 C 30 18 12 20 2 32 L 10 38 L 5 50 L 16 52 L 14 64 L 27 60 C 38 60 44 54 46 48 Z")
+        solid(ACCENT, "M40 64 H60 L 64 96 L 50 90 L 36 96 Z")
+        solid(ACCENT, ell(50, 52, 12, 24))
+        solid(LIGHT, circ(50, 24, 13))
+        solid(MAIN, "M42 22 C 34 22 28 28 30 36 C 34 30 40 32 44 32 Z")
+        fill(DARK, circ(52, 21, 3))
     }
     draw("owl") {
         twin(MAIN, poly(18, 40, 12, 8, 40, 24))
@@ -882,9 +882,31 @@ private fun Drawings.body() {
         fill(LIGHT, ell(26, 32, 4, 8))
     }
     draw("leg") {
-        solid(LIGHT, "M32 2 H62 C 66 30 64 44 62 60 C 62 70 60 76 60 80 H34 C 34 70 32 62 30 52 C 28 36 32 20 32 2 Z")
-        ink("M36 40 C 44 46 52 46 60 40")
-        solid(MAIN, "M32 78 H62 L 64 86 C 84 86 96 90 96 96 H 30 C 28 92 30 84 32 78 Z")
+        solid(ACCENT, "M30 2 H70 L 68 34 H 32 Z")
+        solid(LIGHT, "M34 34 H66 C 66 50 64 60 62 66 H 38 C 36 60 34 50 34 34 Z")
+        solid(MAIN, "M37 64 H63 L 62 80 H 38 Z")
+        solid(MAIN, "M36 78 H62 L 64 86 C 84 86 96 90 96 96 H 30 C 28 90 32 84 36 78 Z")
+    }
+    draw("wing") {
+        solid(LIGHT, "M8 84 C 4 44 28 16 66 10 C 86 8 96 14 92 24 C 82 24 74 30 70 36 C 82 36 90 42 86 50 C 76 50 68 56 64 60 C 74 62 80 68 76 76 C 62 78 40 88 8 84 Z")
+        ink("M26 74 C 40 56 56 40 78 30")
+        ink("M44 76 C 54 62 66 52 80 46")
+        ink("M20 62 C 32 48 46 36 62 26")
+    }
+    draw("tail") {
+        solid(MAIN, "M44 72 C 28 42 48 12 84 8 C 98 24 90 58 62 74 C 56 78 48 78 44 72 Z")
+        solid(LIGHT, "M84 8 C 98 24 96 36 90 46 C 82 36 72 26 62 20 C 68 12 76 8 84 8 Z")
+        solid(MAIN, ell(26, 78, 24, 18))
+        solid(DARK, bar(14, 90, 14, 98, 5))
+        solid(DARK, bar(34, 92, 34, 98, 5))
+    }
+    draw("hair") {
+        solid(LIGHT, ell(50, 60, 24, 30))
+        solid(MAIN, "M24 62 C 8 24 30 4 52 6 C 76 6 94 26 76 62 C 78 44 70 32 50 30 C 32 32 26 44 24 62 Z")
+        solid(MAIN, "M24 62 C 22 76 18 86 10 92 C 24 94 32 84 32 70 Z")
+        solid(MAIN, "M76 62 C 78 76 82 86 90 92 C 76 94 68 84 68 70 Z")
+        twinFill(DARK, circ(40, 58, 3))
+        ink("M42 76 C 48 82 54 82 60 76")
     }
     draw("foot") {
         solid(LIGHT, ell(52, 68, 20, 24))

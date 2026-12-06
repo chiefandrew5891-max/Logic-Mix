@@ -21,6 +21,10 @@
     <string name="nlt_prev">Previous</string>
     <string name="nlt_next">Next</string>
     <string name="nlt_restart">Restart (reset hints)</string>
+    <string name="wlg_open">Rebus gallery (test)</string>
+    <string name="wlg_close">Close gallery</string>
+    <string name="wlg_summary">%1$s drawings, %2$s word-to-picture links</string>
+    <string name="wlg_unmapped">not used by any language</string>
     <string name="wlh_ac_1">The highlighted signs, in message order, stand for: %1$s.</string>
     <string name="wlh_ac_2">More of the key (highlighted signs, in message order): %1$s.</string>
     <string name="wlh_ac_3">Almost the whole key (highlighted): %1$s. The last signs are up to you.</string>

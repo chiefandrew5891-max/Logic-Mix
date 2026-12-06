@@ -21,6 +21,10 @@
     <string name="nlt_prev">Precedente</string>
     <string name="nlt_next">Successivo</string>
     <string name="nlt_restart">Riavvia (azzera suggerimenti)</string>
+    <string name="wlg_open">Galleria rebus (test)</string>
+    <string name="wlg_close">Chiudi galleria</string>
+    <string name="wlg_summary">Disegni: %1$s, collegamenti parola→disegno: %2$s</string>
+    <string name="wlg_unmapped">non usato da nessuna lingua</string>
     <string name="wlh_ac_1">I segni evidenziati, nell\'ordine del messaggio, indicano: %1$s.</string>
     <string name="wlh_ac_2">Altra parte della chiave (segni evidenziati, nell\'ordine del messaggio): %1$s.</string>
     <string name="wlh_ac_3">Quasi tutta la chiave (evidenziata): %1$s. Il resto spetta a te.</string>

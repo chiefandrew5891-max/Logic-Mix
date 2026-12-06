@@ -21,6 +21,10 @@
     <string name="nlt_prev">上一题</string>
     <string name="nlt_next">下一题</string>
     <string name="nlt_restart">重新开始（重置提示）</string>
+    <string name="wlg_open">画谜图库（测试）</string>
+    <string name="wlg_close">关闭图库</string>
+    <string name="wlg_summary">图案：%1$s，词→图关联：%2$s</string>
+    <string name="wlg_unmapped">未被任何语言使用</string>
     <string name="wlh_ac_1">高亮的符号按消息中的顺序依次表示：%1$s。</string>
     <string name="wlh_ac_2">更多密钥（高亮符号，按消息顺序）：%1$s。</string>
     <string name="wlh_ac_3">几乎整个密钥（高亮）：%1$s。剩下的由你完成。</string>

@@ -21,6 +21,10 @@
     <string name="nlt_prev">Précédent</string>
     <string name="nlt_next">Suivant</string>
     <string name="nlt_restart">Recommencer (réinit. indices)</string>
+    <string name="wlg_open">Galerie de rébus (test)</string>
+    <string name="wlg_close">Fermer la galerie</string>
+    <string name="wlg_summary">Dessins : %1$s, liens mot→dessin : %2$s</string>
+    <string name="wlg_unmapped">utilisé par aucune langue</string>
     <string name="wlh_ac_1">Les signes surlignés, dans l\'ordre du message, signifient : %1$s.</string>
     <string name="wlh_ac_2">Davantage de la clé (signes surlignés, dans l\'ordre du message) : %1$s.</string>
     <string name="wlh_ac_3">Presque toute la clé (surlignée) : %1$s. Le reste, c\'est à vous.</string>

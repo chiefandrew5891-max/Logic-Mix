@@ -6,6 +6,7 @@ import com.akynex.logicmix.domain.wordlogic.engine.WordPuzzle
 import com.akynex.logicmix.domain.wordlogic.mech.*
 import com.akynex.logicmix.domain.wordlogic.pack.InMemoryLastVerifiedStore
 import com.akynex.logicmix.domain.wordlogic.pack.PackRepository
+import com.akynex.logicmix.feature.wordlogic.rebus.RebusArt
 import com.akynex.logicmix.feature.wordlogic.rebus.RebusPlayable
 import com.akynex.logicmix.feature.wordlogic.rebus.RebusRenderModel
 import kotlin.coroutines.Continuation
@@ -51,15 +52,11 @@ class WordPlayTest {
         assertNull(catalog.find("nonsense"))
     }
 
-    @Test fun rebusPictureCoverageIsExactlyTheDocumentedExclusions() {
+    @Test fun everyRebusPictureHasADrawing() {
         val rebus = all(MechanicType.REBUS)
-        val excluded = rebus.filter { !RebusPlayable.allows(it) }.map { it.id }.toSet()
-        val expected = setOf(
-            "reb-en-0004", "reb-en-0008", "reb-en-0022", "reb-es-0002", "reb-es-0005", "reb-es-0008",
-            "reb-it-0007", "reb-it-0008", "reb-it-0011", "reb-it-0023", "reb-it-0024", "reb-it-0028", "reb-it-0031", "reb-it-0032",
-            "reb-ru-0012", "reb-ru-0019", "reb-uk-0007",
-        )
-        assertEquals(expected, excluded)
+        assertEquals("the 17 formerly excluded rebuses and all others are drawable", emptyList<String>(), rebus.filter { !RebusPlayable.allows(it) }.map { it.id })
+        assertTrue(RebusArt.unsupported.isEmpty())
+        rebus.forEach { p -> RebusRenderModel.concepts(p as RebusPuzzle).forEach { c -> assertTrue(p.id, c != null && RebusArt.concepts.containsKey(c)) } }
         rebus.filter { RebusPlayable.allows(it) }.forEach { p ->
             val cells = RebusRenderModel.rows(p as RebusPuzzle).flatten()
             assertTrue(p.id, cells.isNotEmpty())
@@ -197,12 +194,11 @@ class WordPlayTest {
 }
 
 class ProverbPlayableCountTest {
-    @Test fun collidingMatchPuzzlesAreFewAndExcluded() {
+    @Test fun noMatchHalvesPuzzleCollides() {
         val assets = listOf("src/main/assets/wordlogic", "app/src/main/assets/wordlogic").map(::File).first { it.isDirectory }
         val cat = WordCatalog(PackRepository(InMemoryLastVerifiedStore()) { k -> File(assets, "packs/$k.json").takeIf { it.isFile }?.readText() })
         val bad = cat.languages(MechanicType.PROVERBS).flatMap { cat.puzzles(MechanicType.PROVERBS, it) }.filter { !ProverbPlayable.allows(it) }
-        println("PROVERB COLLISIONS: " + bad.map { it.id })
-        assertTrue(bad.size < 40)
+        assertEquals("prv-es-0041 was fixed in Stage 4D", emptyList<String>(), bad.map { it.id })
     }
 }
 
@@ -217,7 +213,7 @@ class WordActivationTest {
     }
 
     @Test fun poolHasEveryActivePuzzleWithUniqueIds() {
-        assertEquals(1946, refs.size)
+        assertEquals(1964, refs.size)
         assertEquals(refs.size, refs.map { it.id }.toSet().size)
         assertTrue(refs.all { it.category == com.akynex.logicmix.domain.content.GameCategory.WORD_LOGIC && it.difficulty in 1..5 })
     }
