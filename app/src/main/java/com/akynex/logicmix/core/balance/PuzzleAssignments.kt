@@ -107,6 +107,19 @@ class PuzzleAssignments @Inject constructor(
         result.toAssignment()
     }
 
+    /**
+     * Read-only forecast of the id that follows [currentId] once it is solved. Runs the pure director on a copy of the
+     * state and never saves it, so it cannot change progress, the director slot, XP or HP. Used only for prefetching:
+     * a wrong forecast merely wastes one background preparation.
+     */
+    suspend fun peekNext(category: GameCategory, currentId: String, afterCareer: Boolean, stage: ArcadeStage?): String? = mutex.withLock {
+        if (stage != null) return@withLock null // Arcade stage slots are pinned by stage; nothing to predict safely
+        val ctx = context().let { it.copy(solved = it.solved + currentId) }
+        val after = PuzzleDirector.solved(load(), currentId, ctx.careerLevel)
+        val (_, result) = if (afterCareer) PuzzleDirector.career(after, ctx) else PuzzleDirector.forCategory(after, category, ctx)
+        (result as? SelectionResult.Picked)?.ref?.takeIf { it.category == category }?.id
+    }
+
     /** Незавершённое задание Career в этой категории (ничего не подбирает и не создаёт), иначе null. */
     suspend fun careerSlot(category: GameCategory): Assignment.Puzzle? = mutex.withLock {
         val slot = load().career.slot?.takeIf { it.category == category } ?: return@withLock null

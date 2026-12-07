@@ -54,13 +54,25 @@ class VisualViewModel @Inject constructor(
     /** True after a Career puzzle was solved, so "next" continues the mixed Career (possibly in another category). */
     private var careerPending = false
     private val baseCtx = GameContext(GameCategory.VISUAL_LOGIC, mode = "career")
-    override fun onCleared() { analytics.leave() }
+    // Prepares only the immutable definition of the likely next puzzle; activation still goes through PuzzleAssignments.
+    private val prefetcher = com.akynex.logicmix.core.perf.Prefetcher(com.akynex.logicmix.core.perf.BoundedCache<String, VisualMix.Level>(2)) { id ->
+        VisualMix.indexOfId(id)?.let { VisualMix.levelAt(it) }
+    }
+
+    override fun onCleared() { prefetcher.release(); analytics.leave() }
 
     private val _state = MutableStateFlow(VisualUiState())
     val state: StateFlow<VisualUiState> = _state.asStateFlow()
     private var startedAt = System.currentTimeMillis()
 
     init { viewModelScope.launch { openAssigned() } }
+
+    private fun prefetchNext(currentId: String) {
+        viewModelScope.launch(Dispatchers.Default) {
+            val next = assignments.peekNext(GameCategory.VISUAL_LOGIC, currentId, assignments.careerSlot(GameCategory.VISUAL_LOGIC)?.id == currentId, arcade) ?: return@launch
+            prefetcher.prefetch(viewModelScope, next)
+        }
+    }
 
     private suspend fun openAssigned() {
         val assigned = assignments.open(GameCategory.VISUAL_LOGIC, arcade) as? com.akynex.logicmix.core.balance.Assignment.Puzzle
@@ -73,12 +85,15 @@ class VisualViewModel @Inject constructor(
     }
 
     private suspend fun open(index: Int) {
-        val level = withContext(Dispatchers.Default) { VisualMix.levelAt(index) }
+        val id = VisualMix.levelId(index)
+        val level = (id?.let { prefetcher.get(viewModelScope, it) }) ?: withContext(Dispatchers.Default) { VisualMix.levelAt(index) }
         if (level == null) {
             _state.value = VisualUiState(loading = false, index = VisualMix.total, allDone = true)
             return
         }
         startedAt = System.currentTimeMillis()
+        prefetcher.drop(level.id)
+        prefetchNext(level.id)
         val saved = games.store.state(KEY, level.id) ?: games.store.state(LEGACY_KEY, level.id)
         analytics.openCategory(baseCtx)
         val (family, difficulty) = when (level) {
