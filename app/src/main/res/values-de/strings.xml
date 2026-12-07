@@ -130,6 +130,7 @@
     <string name="sudoku_solved">Sudoku gelöst!</string>
     <string name="sudoku_time">Zeit: %1$s</string>
     <string name="sudoku_hints_used">Hinweise genutzt: %1$d</string>
+    <string name="sudoku_hints_left">Hinweise übrig: %1$d von %2$d</string>
     <string name="sudoku_new">Neues Rätsel</string>
     <string name="match_title">Streichhölzer</string>
     <string name="match_level">Level %1$d / %2$d</string>

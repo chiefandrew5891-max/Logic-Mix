@@ -130,6 +130,7 @@
     <string name="sudoku_solved">Puzzle solved!</string>
     <string name="sudoku_time">Time: %1$s</string>
     <string name="sudoku_hints_used">Hints used: %1$d</string>
+    <string name="sudoku_hints_left">Hints left: %1$d of %2$d</string>
     <string name="sudoku_new">New puzzle</string>
     <string name="match_title">Matchsticks</string>
     <string name="match_level">Level %1$d / %2$d</string>

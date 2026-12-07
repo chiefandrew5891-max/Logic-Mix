@@ -130,6 +130,7 @@
     <string name="sudoku_solved">¡Sudoku resuelto!</string>
     <string name="sudoku_time">Tiempo: %1$s</string>
     <string name="sudoku_hints_used">Pistas usadas: %1$d</string>
+    <string name="sudoku_hints_left">Pistas restantes: %1$d de %2$d</string>
     <string name="sudoku_new">Nuevo puzle</string>
     <string name="match_title">Cerillas</string>
     <string name="match_level">Nivel %1$d / %2$d</string>

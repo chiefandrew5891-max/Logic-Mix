@@ -130,6 +130,7 @@
     <string name="sudoku_solved">Sudoku résolu !</string>
     <string name="sudoku_time">Temps : %1$s</string>
     <string name="sudoku_hints_used">Indices utilisés : %1$d</string>
+    <string name="sudoku_hints_left">Indices restants : %1$d sur %2$d</string>
     <string name="sudoku_new">Nouvelle grille</string>
     <string name="match_title">Allumettes</string>
     <string name="match_level">Niveau %1$d / %2$d</string>

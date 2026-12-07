@@ -63,7 +63,11 @@ class SudokuGame private constructor(
         cell?.takeIf { !isGiven(it) && values[it] != puzzle.solution[it] }
             ?: (0 until 81).firstOrNull { values[it] != puzzle.solution[it] }
 
+    val hintsLeft: Int get() = (MAX_HINTS - hintsUsed).coerceAtLeast(0)
+
+    /** At most [MAX_HINTS] per puzzle; the limit lives here so no UI path can bypass it. A rejected hint changes nothing. */
     fun hint(cell: Int?): SudokuGame? {
+        if (hintsLeft == 0) return null
         val target = hintTarget(cell) ?: return null
         val digit = puzzle.solution[target]
         val n = notes.toMutableList().also { withoutDigit(it, target, digit) }
@@ -86,6 +90,7 @@ class SudokuGame private constructor(
     fun encode(): String = "${values.joinToString("")};${notes.joinToString(",")};$hintsUsed"
 
     companion object {
+        const val MAX_HINTS = 2
         private const val MAX_UNDO = 200
 
         fun restore(puzzle: SudokuPuzzle, encoded: String): SudokuGame? = try {

@@ -131,13 +131,13 @@ private fun SudokuScreen(state: SudokuUiState, onBack: () -> Unit, vm: SudokuVie
                                 GameTool(stringResource(R.string.sudoku_undo), vm::undo, game.canUndo),
                                 GameTool(stringResource(R.string.sudoku_redo), vm::redo, game.canRedo),
                                 GameTool(stringResource(R.string.sudoku_erase), vm::erase),
-                                GameTool(stringResource(R.string.sudoku_hint), vm::hint),
+                                GameTool(stringResource(R.string.sudoku_hint), vm::hint, game.hintsLeft > 0),
                             ),
                         )
                         GameToolRow(listOf(GameTool(stringResource(R.string.sudoku_notes), vm::toggleNotes, selected = state.notesMode)))
                         NumberPad(vm::input)
                         Text(
-                            stringResource(R.string.sudoku_hints_used, game.hintsUsed),
+                            stringResource(R.string.sudoku_hints_left, game.hintsLeft, SudokuGame.MAX_HINTS),
                             style = LogicMixTokens.typography.labelMedium,
                             color = colors.gold,
                             modifier = Modifier.fillMaxWidth(),

@@ -130,6 +130,7 @@
     <string name="sudoku_solved">Sudoku risolto!</string>
     <string name="sudoku_time">Tempo: %1$s</string>
     <string name="sudoku_hints_used">Suggerimenti usati: %1$d</string>
+    <string name="sudoku_hints_left">Suggerimenti rimasti: %1$d su %2$d</string>
     <string name="sudoku_new">Nuovo puzzle</string>
     <string name="match_title">Fiammiferi</string>
     <string name="match_level">Livello %1$d / %2$d</string>

@@ -130,6 +130,7 @@
     <string name="sudoku_solved">Судоку решено!</string>
     <string name="sudoku_time">Время: %1$s</string>
     <string name="sudoku_hints_used">Подсказок: %1$d</string>
+    <string name="sudoku_hints_left">Подсказок осталось: %1$d из %2$d</string>
     <string name="sudoku_new">Новая головоломка</string>
     <string name="match_title">Спички</string>
     <string name="match_level">Уровень %1$d / %2$d</string>

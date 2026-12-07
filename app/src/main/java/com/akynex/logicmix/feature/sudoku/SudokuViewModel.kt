@@ -196,7 +196,9 @@ class SudokuViewModel @Inject constructor(
 
     fun hint() {
         val s = _state.value
-        val target = s.game?.hintTarget(s.selected) ?: return
+        val game = s.game ?: return
+        if (s.solved || game.hintsLeft == 0) return
+        val target = game.hintTarget(s.selected) ?: return
         _state.update { it.copy(selected = target) }
         analytics.hintRequested()
         apply({ it.hint(s.selected) }) { _, _ -> sfx.play(Sfx.HINT); analytics.hintUsed() }
