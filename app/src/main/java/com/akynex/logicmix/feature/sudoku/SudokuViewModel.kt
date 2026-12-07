@@ -214,7 +214,7 @@ class SudokuViewModel @Inject constructor(
     private fun finish(game: SudokuGame) {
         val s = _state.value
         _state.update { it.copy(solved = true) }
-        gate.finish(viewModelScope) {
+        gate.finish(viewModelScope, settle = { careerPending = assignments.solved(game.puzzle.id, arcade) }) {
             if (arcade == null) store.clear()
             profiles.ensureProfile()
             progress.ensureProgress(profileId)
@@ -224,7 +224,6 @@ class SudokuViewModel @Inject constructor(
                 now - s.elapsedSec * 1000, now, game.hintsUsed,
                 GameCategory.SUDOKU, game.puzzle.difficulty.name.lowercase(),
             )
-            careerPending = assignments.solved(game.puzzle.id, arcade)
             _state.update { it.copy(xpAwarded = result.xpAwarded) }
             analytics.completed(result.xpAwarded)
             if (result.xpAwarded > 0) sfx.play(Sfx.XP_GAIN)

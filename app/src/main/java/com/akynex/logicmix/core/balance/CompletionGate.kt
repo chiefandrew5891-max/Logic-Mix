@@ -1,7 +1,10 @@
 package com.akynex.logicmix.core.balance
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 /**
@@ -14,11 +17,20 @@ class CompletionGate {
     private var advancing: Job? = null
 
     /** Runs the recording of a win; later [next] calls wait for it. */
-    fun finish(scope: CoroutineScope, block: suspend () -> Unit) {
+    fun finish(scope: CoroutineScope, settle: suspend () -> Unit = {}, block: suspend () -> Unit) {
         val previous = finishing
         finishing = scope.launch {
             previous?.join()
-            block()
+            // [settle] (director bookkeeping) runs even when recording fails or the screen is closed, so the slot is never left behind.
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // a failed record must not crash the screen nor block "next"
+            } finally {
+                withContext(NonCancellable) { runCatching { settle() } }
+            }
         }
     }
 
@@ -28,7 +40,13 @@ class CompletionGate {
         val pending = finishing
         advancing = scope.launch {
             pending?.join()
-            block()
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // next failed: the tap is released so the player can retry
+            }
         }
         return true
     }

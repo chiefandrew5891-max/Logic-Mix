@@ -145,10 +145,9 @@ class CrosswordViewModel @Inject constructor(
     private val gate = com.akynex.logicmix.core.balance.CompletionGate()
 
     private fun finish(game: CrosswordGame) {
-        gate.finish(viewModelScope) {
+        gate.finish(viewModelScope, settle = { careerPending = assignments.solved(game.puzzle.id, arcade) }) {
             games.store.clearState(key, game.puzzle.id)
             val result = games.complete(game.puzzle.id, startedAt, game.hintsUsed, GameCategory.MINI_CROSSWORD)
-            careerPending = assignments.solved(game.puzzle.id, arcade)
             _state.update { it.copy(xpAwarded = result.xpAwarded) }
             analytics.completed(result.xpAwarded)
             sfx.play(Sfx.CORRECT)

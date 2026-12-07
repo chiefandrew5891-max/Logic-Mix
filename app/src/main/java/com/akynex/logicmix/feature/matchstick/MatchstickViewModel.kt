@@ -232,12 +232,11 @@ class MatchstickViewModel @Inject constructor(
 
     private fun finishFigure(id: String, hintsUsed: Int) {
         val started = _state.value.startedAt
-        gate.finish(viewModelScope) {
+        gate.finish(viewModelScope, settle = { careerPending = assignments.solved(id, arcade) }) {
             val result = progress.recordAttempt(
                 profileId, id, GameMode.CAREER, AttemptOutcome.CORRECT,
                 started, System.currentTimeMillis(), hintsUsed, GameCategory.MATCHSTICK,
             )
-            careerPending = assignments.solved(id, arcade)
             _state.update { it.copy(xpAwarded = result.xpAwarded) }
             analytics.completed(result.xpAwarded)
             sfx.play(Sfx.CORRECT)
@@ -248,12 +247,11 @@ class MatchstickViewModel @Inject constructor(
 
     private fun finish(game: MatchGame) {
         val started = _state.value.startedAt
-        gate.finish(viewModelScope) {
+        gate.finish(viewModelScope, settle = { careerPending = assignments.solved(game.puzzle.id, arcade) }) {
             val result = progress.recordAttempt(
                 profileId, game.puzzle.id, GameMode.CAREER, AttemptOutcome.CORRECT,
                 started, System.currentTimeMillis(), game.hintsUsed, GameCategory.MATCHSTICK,
             )
-            careerPending = assignments.solved(game.puzzle.id, arcade)
             _state.update { it.copy(xpAwarded = result.xpAwarded) }
             analytics.completed(result.xpAwarded)
             sfx.play(Sfx.CORRECT)

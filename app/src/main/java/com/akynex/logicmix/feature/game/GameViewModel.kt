@@ -279,14 +279,13 @@ class GameViewModel @Inject constructor(
         sfx.play(Sfx.CORRECT)
         _state.update { it.copy(feedback = Feedback.CORRECT) }
         if (visualTest) { sfx.play(Sfx.LEVEL_COMPLETE); return } // test runs never pay XP or touch progress
-        gate.finish(viewModelScope) {
+        gate.finish(viewModelScope, settle = { careerPending = assignments.solved(entry.id, arcade) }) {
             val result = progress.recordAttempt(
                 profileId, entry.id, GameMode.CAREER, AttemptOutcome.CORRECT,
                 startedAt, System.currentTimeMillis(), hints,
                 GameCategory.NUMBER_SEQUENCE, entry.difficulty.toString(),
             )
             sessions.clear()
-            careerPending = assignments.solved(entry.id, arcade)
             _state.update { it.copy(xpAwarded = result.xpAwarded) }
             analytics.completed(result.xpAwarded)
             if (result.xpAwarded > 0) sfx.play(Sfx.XP_GAIN)
@@ -334,14 +333,13 @@ class GameViewModel @Inject constructor(
                 sfx.play(Sfx.CORRECT)
                 _state.update { it.copy(feedback = Feedback.CORRECT) }
                 if (visualTest) { sfx.play(Sfx.LEVEL_COMPLETE); return } // test runs never pay XP or touch progress
-                gate.finish(viewModelScope) {
+                gate.finish(viewModelScope, settle = { careerPending = assignments.solved(puzzle.id, arcade) }) {
                     val result = progress.recordAttempt(
                         profileId, puzzle.id, GameMode.CAREER, AttemptOutcome.CORRECT,
                         s.startedAt, System.currentTimeMillis(), s.hintsUsed,
                         GameCategory.NUMBER_SEQUENCE, puzzle.difficulty.toString(),
                     )
                     sessions.clear()
-                    careerPending = assignments.solved(puzzle.id, arcade)
                     _state.update { it.copy(xpAwarded = result.xpAwarded) }
                     analytics.completed(result.xpAwarded)
                     if (result.xpAwarded > 0) sfx.play(Sfx.XP_GAIN)

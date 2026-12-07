@@ -217,7 +217,8 @@ class WordSearchViewModel @Inject constructor(
     // XP comes from the existing first-solve rules; the level id contains the language, so each language rewards once.
     private suspend fun finish(level: WordSearchLevel) {
         val s = _state.value
-        val result = progress.recordAttempt(
+        val result = try {
+        progress.recordAttempt(
             profileId = profileId,
             puzzleId = level.id,
             mode = GameMode.CAREER,
@@ -228,6 +229,13 @@ class WordSearchViewModel @Inject constructor(
             category = GameCategory.WORD_SEARCH,
             difficulty = level.difficulty.toString(),
         )
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            careerPending = assignments.solved(level.id, arcade)
+            _state.update { it.copy(completed = true) }
+            return
+        }
         store.complete(level, result.xpAwarded)
         careerPending = assignments.solved(level.id, arcade)
         analytics.completed(result.xpAwarded)

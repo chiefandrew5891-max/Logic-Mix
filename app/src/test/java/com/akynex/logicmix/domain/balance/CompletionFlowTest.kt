@@ -101,4 +101,43 @@ class CompletionFlowTest {
         delay(100)
         assertEquals(2, runs.get())
     }
+
+    @Test fun failedRecordStillSettlesTheSlotAndNextProceeds() = runBlocking {
+        val gate = CompletionGate()
+        val scope = CoroutineScope(Dispatchers.Default)
+        val settled = java.util.concurrent.atomic.AtomicBoolean()
+        val nextRan = java.util.concurrent.atomic.AtomicBoolean()
+        gate.finish(scope, settle = { settled.set(true) }) { error("db down") }
+        gate.next(scope) { nextRan.set(true) }
+        delay(200)
+        assertTrue(settled.get())
+        assertTrue(nextRan.get())
+    }
+
+    @Test fun cancelledScreenStillSettlesAndFailedNextReleasesTheTap() = runBlocking {
+        val gate = CompletionGate()
+        val job = kotlinx.coroutines.SupervisorJob()
+        val scope = CoroutineScope(Dispatchers.Default + job)
+        val settled = java.util.concurrent.atomic.AtomicBoolean()
+        gate.finish(scope, settle = { settled.set(true) }) { delay(10_000) }
+        delay(50)
+        job.cancel()
+        delay(200)
+        assertTrue("settle runs on cancellation", settled.get())
+
+        val g2 = CompletionGate()
+        val s2 = CoroutineScope(Dispatchers.Default)
+        assertTrue(g2.next(s2) { error("boom") })
+        delay(100)
+        assertTrue("tap released after failure", g2.next(s2) { })
+    }
+
+    @Test fun stateRestoredFromEncodingKeepsTheSameUnsolvedPuzzle() {
+        val app = App(lang)
+        val first = app.open(GameCategory.VISUAL_LOGIC).ref.id
+        val restored = App(lang).also { it.state = DirectorState.decode(app.state.encode()) }
+        assertEquals(first, restored.open(GameCategory.VISUAL_LOGIC).ref.id)
+        restored.win(first, false)
+        assertFalse(first == restored.open(GameCategory.VISUAL_LOGIC).ref.id)
+    }
 }
