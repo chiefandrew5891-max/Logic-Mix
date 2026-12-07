@@ -25,6 +25,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
+import com.akynex.logicmix.domain.matchstick.HitSeg
+import com.akynex.logicmix.domain.matchstick.StickHit
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -75,8 +77,11 @@ internal class ShapeLayout(private val puzzle: ShapePuzzle, val width: Float, sh
         return hypot(p.x - (u.x + t * d.x), p.y - (u.y + t * d.y))
     }
 
-    fun nearest(p: Offset, candidates: List<Int>, radius: Float = unit * 0.5f): Int? =
-        candidates.minByOrNull { dist(p, puzzle.slots[it]) }?.takeIf { dist(p, puzzle.slots[it]) <= radius }
+    fun nearest(p: Offset, candidates: List<Int>, radius: Float = unit * 0.5f): Int? {
+        val sorted = candidates.sorted()
+        val segs = sorted.map { i -> puzzle.slots[i].let { HitSeg(a(it).x, a(it).y, b(it).x, b(it).y) } }
+        return StickHit.pick(p.x, p.y, segs, radius)?.let { sorted[it] }
+    }
 }
 
 private fun nameOf(figure: String): Int = when (figure) {

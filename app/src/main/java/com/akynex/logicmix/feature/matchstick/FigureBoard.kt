@@ -38,7 +38,9 @@ import com.akynex.logicmix.core.designsystem.GameToolRow
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.domain.matchstick.FigureGame
 import com.akynex.logicmix.domain.matchstick.FigureRule
+import com.akynex.logicmix.domain.matchstick.HitSeg
 import com.akynex.logicmix.domain.matchstick.Lattice
+import com.akynex.logicmix.domain.matchstick.StickHit
 import com.akynex.logicmix.domain.matchstick.LatticeKind
 import com.akynex.logicmix.feature.game.ActionButton
 import com.akynex.logicmix.feature.game.Card
@@ -67,9 +69,11 @@ internal class FigLayout(val lat: Lattice, val width: Float) {
     val stickLen get() = unit * 0.84f
     val thick get() = unit * 0.13f
 
-    fun nearest(p: Offset, candidates: List<Int>, radius: Float = unit * 0.42f): Int? =
-        candidates.minByOrNull { hypot(center(it).x - p.x, center(it).y - p.y) }
-            ?.takeIf { hypot(center(it).x - p.x, center(it).y - p.y) <= radius }
+    fun nearest(p: Offset, candidates: List<Int>, radius: Float = unit * 0.42f): Int? {
+        val sorted = candidates.sorted()
+        val segs = sorted.map { HitSeg(a(it).x, a(it).y, b(it).x, b(it).y) }
+        return StickHit.pick(p.x, p.y, segs, radius)?.let { sorted[it] }
+    }
 }
 
 private fun DrawScope.drawFigStick(center: Offset, angle: Float, len: Float, t: Float, scale: Float = 1f) {

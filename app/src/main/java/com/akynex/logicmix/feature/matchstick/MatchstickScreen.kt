@@ -57,7 +57,9 @@ import com.akynex.logicmix.core.designsystem.LogicMixIcon
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.domain.matchstick.MatchGame
 import com.akynex.logicmix.domain.matchstick.MatchLevels
+import com.akynex.logicmix.domain.matchstick.HitSeg
 import com.akynex.logicmix.domain.matchstick.MatchSlots
+import com.akynex.logicmix.domain.matchstick.StickHit
 import com.akynex.logicmix.feature.game.ActionButton
 import com.akynex.logicmix.feature.game.Card
 import kotlin.math.hypot
@@ -119,10 +121,16 @@ internal class Layout(val width: Float) {
         return listOf(Stick(Offset(c, top + h / 2 - w * 0.18f), true), Stick(Offset(c, top + h / 2 + w * 0.18f), true))
     }
 
-    private fun dist(i: Int, p: Offset) = slot(i).center.let { hypot(it.x - p.x, it.y - p.y) }
+    private fun body(i: Int): HitSeg {
+        val s = slot(i)
+        val half = length / 2
+        return if (s.horizontal) HitSeg(s.center.x - half, s.center.y, s.center.x + half, s.center.y)
+        else HitSeg(s.center.x, s.center.y - half, s.center.x, s.center.y + half)
+    }
 
+    /** Picks by distance to the stick body so the crossing "+" sticks (same centre) are selectable independently. */
     fun nearest(p: Offset, candidates: List<Int>): Int? =
-        candidates.minByOrNull { dist(it, p) }?.takeIf { dist(it, p) <= w * 0.7f }
+        StickHit.pick(p.x, p.y, candidates.sorted().map { body(it) }, w * 0.7f)?.let { candidates.sorted()[it] }
 }
 
 private fun DrawScope.drawStick(l: Layout, s: Stick, center: Offset = s.center, scale: Float = 1f) {
