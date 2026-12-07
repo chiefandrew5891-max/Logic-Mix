@@ -76,3 +76,6 @@ Tangram: контуры деталей (`PieceDef.base`), контур силу�
 ## Изменённые файлы
 Новые: `domain/visual/x/{Geom2,Assembly,Tangram,ShapeKey,PerfectFit,Dissection}.kt`, `test/.../GeometryMechanicsTest.kt`, `test/resources/visual_expansion_5b2.txt`, `docs/VISUAL_LOGIC_STAGE_5B2_REPORT.md`.
 Изменены: `VisualExpansionCatalog.kt` (регистрация 4 механик), `VxMechanicsTest.kt`.
+
+## Итоговый commit
+Код и тесты: `505bc73` (ветка `feature/stage-b`).
