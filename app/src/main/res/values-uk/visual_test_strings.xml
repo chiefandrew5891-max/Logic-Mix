@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vtm_classic">Класичний вибір</string>
+    <string name="vtm_geo_matrix">Матриця</string>
+    <string name="vtm_geo_rotation">Поворот</string>
+    <string name="vtm_geo_mirror">Дзеркало</string>
+    <string name="vtm_geo_silhouette">Силует</string>
+    <string name="vtm_geo_abstract">Абстракція</string>
+    <string name="vtm_geo_keyhole">Замкова щілина</string>
+    <string name="vtm_geo_fragment">Фрагмент</string>
+    <string name="vtm_geo_spatial">Просторові кроки</string>
+    <string name="vtm_geo_paper_fold">Згинання паперу</string>
+    <string name="vtm_geo_cube_net">Розгортка куба (вибір)</string>
+    <string name="vtm_geo_compose">Композиція</string>
+    <string name="vtm_geo_odd_one">Зайва фігура</string>
+    <string name="vtm_geo_sequence">Послідовність</string>
+    <string name="vtm_all_diff">Будь-яка складність</string>
+    <string name="vtm_back">До списку механік</string>
+    <string name="vtm_choose_mech">Виберіть механіку</string>
+    <string name="vtm_pick_task">Виберіть завдання</string>
+</resources>

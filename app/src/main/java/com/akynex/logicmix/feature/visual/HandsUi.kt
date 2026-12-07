@@ -44,7 +44,7 @@ internal fun paletteOf(f: InteractiveFamily): FamilyPalette = when (f) {
     InteractiveFamily.CUBE_NET -> FamilyPalette(c(0xFF6C7BFF), listOf(c(0xFF6C7BFF), c(0xFF9B7BFF), c(0xFF4C9BFF), c(0xFF3EE6D6), c(0xFFFFB300), c(0xFFFF6B7D)), c(0xFF6C7BFF))
 }
 
-private fun InteractiveFamily.title() = when (this) {
+internal fun InteractiveFamily.title() = when (this) {
     InteractiveFamily.POLYOMINO -> R.string.vi_fam_polyomino
     InteractiveFamily.SILHOUETTE -> R.string.vi_fam_silhouette
     InteractiveFamily.DISSECTION -> R.string.vi_fam_dissection

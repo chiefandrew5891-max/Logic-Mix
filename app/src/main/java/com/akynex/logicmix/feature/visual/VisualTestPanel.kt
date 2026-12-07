@@ -1,9 +1,7 @@
 package com.akynex.logicmix.feature.visual
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,48 +12,79 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.akynex.logicmix.R
+import com.akynex.logicmix.core.designsystem.InfoNote
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.domain.visual.VisualDebugCatalog
-import com.akynex.logicmix.feature.game.CompactButton
+import com.akynex.logicmix.domain.visual.VisualTestMech
+import com.akynex.logicmix.feature.game.ActionButton
+import com.akynex.logicmix.feature.wordlogic.ui.TileFlow
+import com.akynex.logicmix.feature.wordlogic.ui.TileState
+import com.akynex.logicmix.feature.wordlogic.ui.WordTile
 
-/** Debug-only browser for the old Visual Logic tasks: previous / next / restart / open by id. */
-@Composable
-internal fun VisualTestPanel(index: Int, onOpen: (Int) -> Unit, onRestart: () -> Unit) {
-    val entries = VisualDebugCatalog.entries
-    val current = entries.getOrNull(index)
-    var typed by rememberSaveable { mutableStateOf("") }
-    var notFound by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.nlt_banner), color = LogicMixTokens.colors.gold, style = LogicMixTokens.typography.labelMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-        Text(
-            stringResource(R.string.nlt_task_of, index + 1, entries.size, current?.id ?: "-"),
-            color = LogicMixTokens.colors.gold, style = LogicMixTokens.typography.bodyMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
-        )
-        Row6 {
-            CompactButton(stringResource(R.string.nlt_prev), { onOpen(index - 1) }, Modifier.widthIn(min = 88.dp), enabled = index > 0)
-            CompactButton(stringResource(R.string.nlt_restart), onRestart, Modifier.widthIn(min = 88.dp))
-            CompactButton(stringResource(R.string.nlt_next), { onOpen(index + 1) }, Modifier.widthIn(min = 88.dp), enabled = index < entries.size - 1)
-        }
-        OutlinedTextField(
-            value = typed, onValueChange = { typed = it; notFound = false }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.nlt_id_label)) },
-            isError = notFound, supportingText = if (notFound) ({ Text(stringResource(R.string.nlt_not_found)) }) else null,
-        )
-        CompactButton(stringResource(R.string.nlt_go), {
-            val hit = VisualDebugCatalog.byId(typed)
-            if (hit == null) notFound = true else onOpen(hit.index)
-        }, Modifier.fillMaxWidth(), enabled = typed.isNotBlank())
-    }
+private fun geoTitle(f: com.akynex.logicmix.domain.visual.geo.GeoFamily): Int = when (f) {
+    com.akynex.logicmix.domain.visual.geo.GeoFamily.MATRIX -> R.string.vtm_geo_matrix
+    com.akynex.logicmix.domain.visual.geo.GeoFamily.ROTATION -> R.string.vtm_geo_rotation
+    com.akynex.logicmix.domain.visual.geo.GeoFamily.MIRROR -> R.string.vtm_geo_mirror
+    com.akynex.logicmix.domain.visual.geo.GeoFamily.SILHOUETTE -> R.string.vtm_geo_silhouette
+    com.akynex.logicmix.domain.visual.geo.GeoFamily.ABSTRACT -> R.string.vtm_geo_abstract
+    com.akynex.logicmix.domain.visual.geo.GeoFamily.KEYHOLE -> R.string.vtm_geo_keyhole
+    com.akynex.logicmix.domain.visual.geo.GeoFamily.FRAGMENT -> R.string.vtm_geo_fragment
+    com.akynex.logicmix.domain.visual.geo.GeoFamily.SPATIAL -> R.string.vtm_geo_spatial
+    com.akynex.logicmix.domain.visual.geo.GeoFamily.PAPER_FOLD -> R.string.vtm_geo_paper_fold
+    com.akynex.logicmix.domain.visual.geo.GeoFamily.CUBE_NET -> R.string.vtm_geo_cube_net
+    com.akynex.logicmix.domain.visual.geo.GeoFamily.COMPOSE -> R.string.vtm_geo_compose
+    com.akynex.logicmix.domain.visual.geo.GeoFamily.ODD_ONE -> R.string.vtm_geo_odd_one
+    com.akynex.logicmix.domain.visual.geo.GeoFamily.SEQUENCE -> R.string.vtm_geo_sequence
 }
 
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+internal fun VisualTestMech.titleRes(): Int = when (this) {
+    VisualTestMech.Classic -> R.string.vtm_classic
+    is VisualTestMech.Geo -> geoTitle(family)
+    is VisualTestMech.Hands -> family.title()
+}
+
+/** Debug-only test panel; same structure as the Word Logic one: mechanic tiles, difficulty tiles, id, prev / next / restart. */
 @Composable
-private fun Row6(content: @Composable androidx.compose.foundation.layout.FlowRowScope.() -> Unit) =
-    androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp, androidx.compose.ui.Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        content = content,
+internal fun VisualTestPanel(ui: VisualTestUi, vm: VisualViewModel) {
+    InfoNote(stringResource(R.string.nlt_banner))
+    Text(stringResource(R.string.vtm_choose_mech), style = LogicMixTokens.typography.labelMedium, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    TileFlow {
+        VisualDebugCatalog.mechanics.forEach { m ->
+            WordTile(stringResource(m.titleRes()), if (m == ui.mech) TileState.SELECTED else TileState.NORMAL, onClick = { vm.testSelect(m, ui.difficulty) })
+        }
+    }
+    val mech = ui.mech
+    if (mech != null) {
+        TileFlow {
+            (0..5).forEach { d ->
+                val label = if (d == 0) stringResource(R.string.vtm_all_diff) else d.toString()
+                WordTile(label, if (d == ui.difficulty) TileState.SELECTED else TileState.NORMAL, onClick = { vm.testSelect(mech, d) })
+            }
+        }
+        if (ui.tasks.isEmpty()) {
+            Text(stringResource(R.string.nlt_empty), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        } else {
+            Text(stringResource(R.string.vtm_pick_task), style = LogicMixTokens.typography.labelMedium, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            TileFlow {
+                ui.tasks.forEachIndexed { i, _ ->
+                    WordTile("${i + 1}", if (i == ui.pos) TileState.SELECTED else TileState.NORMAL, onClick = { vm.testPick(i) })
+                }
+            }
+            ui.current?.let { Text(it.id, style = LogicMixTokens.typography.labelMedium, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+        }
+        TileFlow {
+            ActionButton(stringResource(R.string.nlt_prev), { vm.testStep(-1) }, filled = false, enabled = ui.pos > 0)
+            ActionButton(stringResource(R.string.nlt_next), { vm.testStep(1) }, filled = false, enabled = ui.pos in 0 until ui.tasks.size - 1)
+            ActionButton(stringResource(R.string.nlt_restart), vm::testRestart, filled = false, enabled = ui.current != null)
+        }
+        ActionButton(stringResource(R.string.vtm_back), vm::testBack, filled = false)
+    }
+    var typed by rememberSaveable { mutableStateOf("") }
+    OutlinedTextField(
+        value = typed, onValueChange = { typed = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.nlt_id_label)) },
+        isError = ui.notFound, supportingText = if (ui.notFound) ({ Text(stringResource(R.string.nlt_not_found)) }) else null,
     )
+    ActionButton(stringResource(R.string.nlt_go), { vm.testOpenId(typed) }, filled = false, enabled = typed.isNotBlank())
+}

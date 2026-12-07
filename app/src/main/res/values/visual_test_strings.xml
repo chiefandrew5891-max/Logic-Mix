@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vtm_classic">Classic choice</string>
+    <string name="vtm_geo_matrix">Matrix</string>
+    <string name="vtm_geo_rotation">Rotation</string>
+    <string name="vtm_geo_mirror">Mirror</string>
+    <string name="vtm_geo_silhouette">Silhouette</string>
+    <string name="vtm_geo_abstract">Abstract</string>
+    <string name="vtm_geo_keyhole">Keyhole</string>
+    <string name="vtm_geo_fragment">Fragment</string>
+    <string name="vtm_geo_spatial">Spatial steps</string>
+    <string name="vtm_geo_paper_fold">Paper folding</string>
+    <string name="vtm_geo_cube_net">Cube net (choice)</string>
+    <string name="vtm_geo_compose">Compose</string>
+    <string name="vtm_geo_odd_one">Odd one out</string>
+    <string name="vtm_geo_sequence">Sequence</string>
+    <string name="vtm_all_diff">All difficulties</string>
+    <string name="vtm_back">Back to mechanics</string>
+    <string name="vtm_choose_mech">Choose a mechanic</string>
+    <string name="vtm_pick_task">Pick a task</string>
+</resources>

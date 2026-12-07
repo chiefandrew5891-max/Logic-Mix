@@ -70,9 +70,9 @@ Shared: `domain/hint/HintPolicy.kt` (`DEFAULT_MAX=3`, `SUDOKU_MAX=2`). `HintCapT
 - Pack records per language: de 309, en 354, es 346, fr 343, it 328, ru 309, uk 274, universal AC 100. Active per language = own pack + universal, minus unplayable Rebus/Proverb filters (historically 2281).
 - 60 inactive `vx-` Visual tasks stay out of the pool.
 
-## Visual debug mode (debug builds only)
+## Visual debug mode (debug builds only; corrected to the Word Logic pattern)
 
-Route `visual_test/{test}` is registered only `if (BuildConfig.DEBUG)`; the VM flag requires `BuildConfig.DEBUG` and the `test` argument. Prev / next / restart / open by id over the 438 tasks (`VisualDebugCatalog`). No XP, HP, achievements, progress, director, analytics, prefetch or saves. The entry button appears only in debug.
+Route `visual_test/{test}` is registered only `if (BuildConfig.DEBUG)`; the VM flag requires `BuildConfig.DEBUG` and the `test` argument. Screen = Word Logic pattern: 23 mechanic tiles (classic choice, 13 generated families, 9 interactive families), difficulty tiles, numbered task tiles, task ID, Previous / Next / Restart **inside the selected mechanic**, back to the mechanic list, open by ID. All 438 tasks are reachable (`VisualDebugCatalog`, 4 tests: each task in exactly one mechanic). No XP, HP, achievements, progress, director, analytics, prefetch or saves; only one puzzle model is built at a time. Android UI not compiled.
 
 ## Terminology
 

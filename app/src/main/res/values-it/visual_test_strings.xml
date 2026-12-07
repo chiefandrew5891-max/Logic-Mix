@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vtm_classic">Scelta classica</string>
+    <string name="vtm_geo_matrix">Matrice</string>
+    <string name="vtm_geo_rotation">Rotazione</string>
+    <string name="vtm_geo_mirror">Specchio</string>
+    <string name="vtm_geo_silhouette">Sagoma</string>
+    <string name="vtm_geo_abstract">Astratto</string>
+    <string name="vtm_geo_keyhole">Serratura</string>
+    <string name="vtm_geo_fragment">Frammento</string>
+    <string name="vtm_geo_spatial">Passi spaziali</string>
+    <string name="vtm_geo_paper_fold">Piegatura della carta</string>
+    <string name="vtm_geo_cube_net">Sviluppo del cubo (scelta)</string>
+    <string name="vtm_geo_compose">Comporre</string>
+    <string name="vtm_geo_odd_one">Intruso</string>
+    <string name="vtm_geo_sequence">Sequenza</string>
+    <string name="vtm_all_diff">Qualsiasi difficoltà</string>
+    <string name="vtm_back">Torna alle meccaniche</string>
+    <string name="vtm_choose_mech">Scegli una meccanica</string>
+    <string name="vtm_pick_task">Scegli un rompicapo</string>
+</resources>

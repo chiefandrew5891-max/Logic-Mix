@@ -67,13 +67,18 @@ fun VisualRoute(onBack: () -> Unit, onOpenTest: (() -> Unit)? = null, viewModel:
     val state by viewModel.state.collectAsState()
     val game = state.game
     val geoState = state.geo
+    val testUi by viewModel.test.collectAsState()
     CategoryScaffold {
         GameHeader(
             title = stringResource(R.string.category_visual_logic),
             onBack = onBack,
-            subtitle = if (game != null || state.geo != null || state.family != null) stringResource(R.string.cat_level, state.index + 1, state.total) else null,
+            subtitle = when {
+                viewModel.isTest -> if (testUi.current != null) stringResource(R.string.cat_level, testUi.pos + 1, testUi.tasks.size) else null
+                game != null || state.geo != null || state.family != null -> stringResource(R.string.cat_level, state.index + 1, state.total)
+                else -> null
+            },
         )
-        if (viewModel.isTest) VisualTestPanel(state.index, viewModel::openTest, viewModel::restart)
+        if (viewModel.isTest) VisualTestPanel(testUi, viewModel)
         else if (onOpenTest != null) ActionButton(stringResource(R.string.nlt_open), onOpenTest, filled = false)
         if (state.allDone) {
             Card {

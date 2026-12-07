@@ -13,20 +13,27 @@ class VisualDebugCatalogTest {
         assertEquals(438, e.size)
         assertEquals(438, e.map { it.id }.toSet().size)
         assertTrue(e.none { it.id.startsWith("vx-") })
-        assertEquals((0 until 438).toList(), e.map { it.index })
     }
 
-    @Test fun filtersAndLookupWorkWithoutGeneratingPuzzles() {
-        val inter = VisualDebugCatalog.filter("interactive", 0)
-        assertEquals(VisualMix.interactiveCount, inter.size)
-        assertEquals(VisualDebugCatalog.entries.size, VisualDebugCatalog.filter(VisualDebugCatalog.KIND_ALL, 0).size)
-        val d3 = VisualDebugCatalog.filter("all", 3)
-        assertTrue(d3.isNotEmpty() && d3.all { it.difficulty == 3 })
+    @Test fun everyTaskBelongsToExactlyOneMechanicAndAllMechanicsHaveTasks() {
+        val all = VisualDebugCatalog.mechanics.flatMap { VisualDebugCatalog.tasks(it) }
+        assertEquals(438, all.size)
+        assertEquals(438, all.map { it.id }.toSet().size)
+        assertTrue(VisualDebugCatalog.mechanics.all { VisualDebugCatalog.tasks(it).isNotEmpty() })
+        assertEquals(23, VisualDebugCatalog.mechanics.size)
+    }
+
+    @Test fun tasksOfAMechanicKeepCatalogOrderAndDifficultyFilterIsExact() {
+        for (m in VisualDebugCatalog.mechanics) {
+            val t = VisualDebugCatalog.tasks(m)
+            assertEquals(t.map { it.index }.sorted(), t.map { it.index })
+            for (d in 1..5) assertTrue(VisualDebugCatalog.tasks(m, d).all { it.difficulty == d && it.mech == m })
+        }
+    }
+
+    @Test fun lookupByIdAndOpeningMatchesId() {
         assertNotNull(VisualDebugCatalog.byId(" VI-001 "))
         assertNull(VisualDebugCatalog.byId("nope"))
-    }
-
-    @Test fun everyEntryOpensTheTaskWithItsId() {
         for (e in VisualDebugCatalog.entries) assertEquals(e.id, VisualMix.levelAt(e.index)!!.id)
     }
 }

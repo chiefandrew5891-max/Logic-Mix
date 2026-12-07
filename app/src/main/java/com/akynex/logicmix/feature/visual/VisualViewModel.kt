@@ -6,7 +6,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import com.akynex.logicmix.core.audio.Sfx
 import com.akynex.logicmix.core.audio.SoundEffectsController
 import com.akynex.logicmix.core.data.CategoryGames
+import com.akynex.logicmix.domain.visual.VisualDebugCatalog
 import com.akynex.logicmix.domain.visual.VisualGame
+import com.akynex.logicmix.domain.visual.VisualTestMech
 import com.akynex.logicmix.domain.visual.geo.GeoGame
 import com.akynex.logicmix.domain.visual.geo.VisualLevel
 import com.akynex.logicmix.domain.visual.place.Cell
@@ -26,6 +28,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+data class VisualTestUi(
+    val mech: VisualTestMech? = null,
+    val difficulty: Int = 0,
+    val tasks: List<VisualDebugCatalog.Entry> = emptyList(),
+    val pos: Int = -1,
+    val notFound: Boolean = false,
+) {
+    val current: VisualDebugCatalog.Entry? get() = tasks.getOrNull(pos)
+}
 
 data class VisualUiState(
     val loading: Boolean = true,
@@ -68,15 +80,55 @@ class VisualViewModel @Inject constructor(
     val state: StateFlow<VisualUiState> = _state.asStateFlow()
     private var startedAt = System.currentTimeMillis()
 
-    init { viewModelScope.launch { if (testMode) openTest(0) else openAssigned() } }
+    init { if (!testMode) viewModelScope.launch { openAssigned() } else _state.value = VisualUiState(loading = false) }
 
-    /** Opens an old task by sequence index (debug test mode only). */
-    fun openTest(index: Int) {
+    // ---- Debug test mode (same principle as the Word Logic test screen): pick a mechanic, optionally a difficulty or task. ----
+    private val _test = MutableStateFlow(VisualTestUi())
+    val test: StateFlow<VisualTestUi> = _test.asStateFlow()
+    val isTest: Boolean get() = testMode
+
+    fun testSelect(mech: VisualTestMech, difficulty: Int) {
         if (!testMode) return
-        viewModelScope.launch { open(index.coerceIn(0, VisualMix.total - 1)) }
+        val list = VisualDebugCatalog.tasks(mech, difficulty)
+        _test.value = VisualTestUi(mech, difficulty, list, if (list.isEmpty()) -1 else 0)
+        showTest()
     }
 
-    val isTest: Boolean get() = testMode
+    fun testPick(pos: Int) = testMove(pos)
+    fun testStep(delta: Int) = testMove(_test.value.pos + delta)
+    fun testRestart() = showTest()
+
+    /** Back to the list of mechanics; nothing stays open. */
+    fun testBack() {
+        if (!testMode) return
+        _test.value = VisualTestUi()
+        _state.value = VisualUiState(loading = false)
+    }
+
+    fun testOpenId(text: String) {
+        if (!testMode) return
+        val hit = VisualDebugCatalog.byId(text)
+        if (hit == null) { _test.update { it.copy(notFound = true) }; return }
+        val list = VisualDebugCatalog.tasks(hit.mech)
+        _test.value = VisualTestUi(hit.mech, 0, list, list.indexOfFirst { it.id == hit.id })
+        showTest()
+    }
+
+    private fun testMove(pos: Int) {
+        val t = _test.value
+        if (!testMode || pos !in t.tasks.indices) return
+        _test.value = t.copy(pos = pos, notFound = false)
+        showTest()
+    }
+
+    private fun showTest() {
+        val entry = _test.value.current
+        if (entry == null) { _state.value = VisualUiState(loading = false); return }
+        testJob?.cancel()
+        testJob = viewModelScope.launch { open(entry.index) }
+    }
+
+    private var testJob: kotlinx.coroutines.Job? = null
 
     private fun prefetchNext(currentId: String) {
         viewModelScope.launch(Dispatchers.Default) {
@@ -298,14 +350,14 @@ class VisualViewModel @Inject constructor(
     }
 
     fun next() {
-        if (testMode) { openTest(_state.value.index + 1); return }
+        if (testMode) { testStep(1); return }
         gate.next(viewModelScope) {
             if (arcade != null || assignments.next(GameCategory.VISUAL_LOGIC, careerPending) != null) openAssigned()
         }
     }
 
     fun playAgain() {
-        if (testMode) { openTest(0); return }
+        if (testMode) { testRestart(); return }
         viewModelScope.launch { openAssigned() }
     }
 
