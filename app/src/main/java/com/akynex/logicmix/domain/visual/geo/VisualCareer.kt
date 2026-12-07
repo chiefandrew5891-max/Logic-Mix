@@ -40,6 +40,17 @@ object VisualCareer {
 
     fun idAt(generatedIndex: Int) = "vg-%03d".format(generatedIndex + 1)
 
+    /** Id of level [index] without generating it (the generated puzzle always carries [idAt]). */
+    fun idOfIndex(index: Int): String? {
+        val classic = VisualPacks.all
+        return when {
+            index < 0 -> null
+            index < classic.size -> classic[index].id
+            index - classic.size < generatedCount -> idAt(index - classic.size)
+            else -> null
+        }
+    }
+
     fun levelAt(index: Int): VisualLevel? {
         val classic = VisualPacks.all
         if (index < 0) return null

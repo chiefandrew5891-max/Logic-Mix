@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -112,7 +111,7 @@ fun LogicMixPlayerHeader(
         val w = this.maxWidth
         val h = this.maxHeight
         if (logoId != 0) {
-            Image(painterResource(logoId), logoLabel, Modifier.fillMaxWidth(), contentScale = ContentScale.Fit)
+            SizedImage(logoId, logoLabel, Modifier.fillMaxWidth(), ContentScale.Fit)
         }
         if (logoId != 0) {
             LogicMixNeonOverlay(logoId, kickTick, Modifier.matchParentSize())

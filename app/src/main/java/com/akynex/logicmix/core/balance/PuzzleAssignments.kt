@@ -15,6 +15,8 @@ import com.akynex.logicmix.domain.content.CategoryAvailability
 import com.akynex.logicmix.domain.content.GameCategory
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -69,13 +71,18 @@ class PuzzleAssignments @Inject constructor(
         val available = CategoryAvailability.arcadeAvailable(language)
         // Отдельной настройки весов в приложении нет: единственные сигналы предпочтений — отмеченные категории.
         val liked = prefs.trainerCategories + listOfNotNull(prefs.preferredCategory)
+        val contentLanguage = com.akynex.logicmix.domain.content.ContentLanguage.forInterface(language)
+        // First use builds the index (and reads the packs of the active language only); never on the main thread.
+        val catalog = withContext(Dispatchers.Default) {
+            com.akynex.logicmix.domain.balance.PuzzleCatalogIndex.forLanguage(contentLanguage.tag) + wordContent.selectionRefs(contentLanguage)
+        }
         return SelectionContext(
             careerLevel = progress.getProgress(id).level,
-            language = com.akynex.logicmix.domain.content.ContentLanguage.forInterface(language).tag,
+            language = contentLanguage.tag,
             available = available,
             solved = progress.solvedPuzzleIds(id).toSet(),
             weights = liked.filter { it in available }.associateWith { BalanceConfig.PREFERRED_WEIGHT },
-            catalog = com.akynex.logicmix.domain.balance.PuzzleCatalogIndex.all + wordContent.selectionRefs(),
+            catalog = catalog,
         )
     }
 

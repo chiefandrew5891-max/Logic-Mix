@@ -25,6 +25,12 @@ class WordCatalog(private val repository: PackRepository) {
         }
     }
 
+    /** Drops cached packs of every other language (the universal set stays), e.g. after the language changed. */
+    @Synchronized
+    fun retainOnly(language: ContentLanguage) {
+        cache.keys.removeAll { !it.endsWith("-uni") && !it.endsWith("-${language.tag}") }
+    }
+
     fun isAvailable(type: MechanicType, language: ContentLanguage?) = puzzles(type, language).isNotEmpty()
 
     /** Languages (null = universal) that really have puzzles for [type], in a stable order. */

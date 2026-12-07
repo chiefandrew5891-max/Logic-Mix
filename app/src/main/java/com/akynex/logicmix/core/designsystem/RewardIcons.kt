@@ -3,7 +3,6 @@ package com.akynex.logicmix.core.designsystem
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -49,7 +48,7 @@ private fun DrawScope.starPath(center: Offset, outer: Float, inner: Float): Path
 fun GoldStar(modifier: Modifier = Modifier, size: Dp = 24.dp) {
     val art = rememberDrawableId("icon_bonus_star")
     if (art != 0) {
-        Image(painterResource(art), null, modifier.size(size), contentScale = ContentScale.Fit)
+        SizedImage(art, null, modifier.size(size), ContentScale.Fit)
         return
     }
     Canvas(modifier.size(size)) {
@@ -67,7 +66,7 @@ fun GoldStar(modifier: Modifier = Modifier, size: Dp = 24.dp) {
 fun GoldTrophy(modifier: Modifier = Modifier, size: Dp = 24.dp) {
     val art = rememberDrawableId("icon_rewards_trophy")
     if (art != 0) {
-        Image(painterResource(art), null, modifier.size(size), contentScale = ContentScale.Fit)
+        SizedImage(art, null, modifier.size(size), ContentScale.Fit)
         return
     }
     Canvas(modifier.size(size)) {

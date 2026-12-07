@@ -23,8 +23,8 @@ sealed interface NumberLogicItem {
 object NumberLogicCatalog {
     val items: List<NumberLogicItem> by lazy {
         val classic = (0 until NumberLogicCareer.total).map { i ->
-            val p = NumberLogicCareer.levelAt(i)!!
-            NumberLogicItem.Classic(p.id, p.difficulty, i)
+            val (id, difficulty) = NumberLogicCareer.metaAt(i)!!
+            NumberLogicItem.Classic(id, difficulty, i)
         }.sortedBy { it.difficulty } // стабильно: внутри уровня сохраняется прежний порядок
         val mech = NumMechCatalog.entries.map { NumberLogicItem.Mech(it) }
         val tagged = classic.mapIndexed { j, c -> Triple((j + 0.5) / classic.size, 0, c as NumberLogicItem) } +

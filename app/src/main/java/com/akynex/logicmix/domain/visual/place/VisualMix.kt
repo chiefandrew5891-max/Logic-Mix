@@ -69,7 +69,7 @@ object VisualMix {
 
     fun levelId(index: Int): String? {
         val s = slots.getOrNull(index) ?: return null
-        return if (s >= 0) idOf(s) else VisualCareer.levelAt(-s - 1)?.id
+        return if (s >= 0) idOf(s) else VisualCareer.idOfIndex(-s - 1)
     }
 
     fun interactiveAt(ordinal: Int): Interactive {

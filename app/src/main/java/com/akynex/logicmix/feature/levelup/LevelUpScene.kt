@@ -55,7 +55,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.Font
@@ -136,7 +135,7 @@ fun LevelUpScene(event: LevelUpEvent, variant: VictoryVariant, onShown: suspend 
                         .onGloballyPositioned { imageRect = it.boundsInRoot() }
                         .graphicsLayer { val k = 0.15f + 0.85f * pop.value; scaleX = k; scaleY = k; alpha = pop.value.coerceIn(0f, 1f) },
                 ) {
-                    Image(painterResource(variant.drawable()), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+                    com.akynex.logicmix.core.designsystem.SizedImage(variant.drawable(), null, Modifier.fillMaxSize(), ContentScale.Fit)
                     val r = variant.ribbon
                     FitText(
                         stringResource(R.string.player_level_up_title),

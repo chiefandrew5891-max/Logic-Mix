@@ -59,7 +59,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -89,7 +88,7 @@ fun rememberDrawableId(name: String): Int {
 fun AssetImage(name: String, modifier: Modifier = Modifier, contentDescription: String? = null) {
     val id = rememberDrawableId(name)
     if (id != 0) {
-        Image(painterResource(id), contentDescription, modifier, contentScale = ContentScale.Fit)
+        SizedImage(id, contentDescription, modifier, ContentScale.Fit)
     } else {
         AssetPlaceholder(modifier)
     }

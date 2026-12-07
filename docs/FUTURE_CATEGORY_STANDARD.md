@@ -14,3 +14,4 @@ Based on Number Logic and Word Logic.
 - **Content:** automatic validation (unique ids, checksums, answers, explanations, hints, solvability, assets present, licences); statuses VERIFIED / REVIEW_REQUIRED / REJECTED; REVIEW_REQUIRED never enters the normal pool; never claim native review that did not happen.
 - **Tests:** JVM tests for domain/catalog; regression tests for every fixed bug; list separately what was run, what was only audited statically, and what needs a device.
 - **Original content must work fully offline.**
+- **Performance:** follow [PERFORMANCE_STANDARD.md](PERFORMANCE_STANDARD.md) (lazy catalogs, per-language loading, sized images, bounded caches, lifecycle-aware animations).

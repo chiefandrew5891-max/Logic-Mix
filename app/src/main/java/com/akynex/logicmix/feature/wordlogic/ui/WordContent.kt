@@ -22,18 +22,20 @@ class WordContent @Inject constructor(@ApplicationContext private val context: C
     val dictionaries = LadderDictionaries { read("wordlogic/dict/${it.tag}.dict") }
     val mechanics = WordMechanics(dictionaries)
 
-    /** Playable new-mechanic puzzles as refs for the global selection engine; built once, off the main thread. */
+    /** Playable new-mechanic puzzles of the universal set and ONE language, as refs for the selection engine; kept for the last language only. */
     private val refsLock = kotlinx.coroutines.sync.Mutex()
     private var refs: List<com.akynex.logicmix.domain.balance.PuzzleRef>? = null
+    private var refsLanguage: com.akynex.logicmix.domain.content.ContentLanguage? = null
 
-    suspend fun selectionRefs(): List<com.akynex.logicmix.domain.balance.PuzzleRef> = refsLock.withLock {
-        refs ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+    suspend fun selectionRefs(language: com.akynex.logicmix.domain.content.ContentLanguage): List<com.akynex.logicmix.domain.balance.PuzzleRef> = refsLock.withLock {
+        refs?.takeIf { refsLanguage == language } ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            catalog.retainOnly(language)
             com.akynex.logicmix.domain.balance.PuzzleCatalogIndex.wordLogicNew(
                 com.akynex.logicmix.domain.wordlogic.engine.MechanicType.entries.flatMap { type ->
-                    catalog.languages(type).flatMap { lang -> catalog.playable(type, lang, PlayableAll) }
+                    listOf(null, language).flatMap { lang -> catalog.playable(type, lang, PlayableAll) }
                 },
             )
-        }.also { refs = it }
+        }.also { refs = it; refsLanguage = language }
     }
 
     private fun read(path: String): String? = try {

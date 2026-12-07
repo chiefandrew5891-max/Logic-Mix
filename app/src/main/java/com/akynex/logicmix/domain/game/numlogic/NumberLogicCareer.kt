@@ -42,6 +42,13 @@ object NumberLogicCareer {
         else -> (i - classic.size).let { g -> NumGenerators.generate(familyAt(g), difficultyAt(g), seedAt(g), idAt(g)) }
     }
 
+    /** Id and difficulty of level [i] without generating it (a generated level always carries the requested id and difficulty). */
+    fun metaAt(i: Int): Pair<String, Int>? = when {
+        i < 0 || i >= total -> null
+        i < classic.size -> classic[i].let { it.id to it.difficulty }
+        else -> (i - classic.size).let { g -> idAt(g) to difficultyAt(g) }
+    }
+
     fun byId(id: String) = indexOf(id).takeIf { it >= 0 }?.let(::levelAt)
 
     fun firstUnsolved(solved: Set<String>): NumberSequencePuzzle? {

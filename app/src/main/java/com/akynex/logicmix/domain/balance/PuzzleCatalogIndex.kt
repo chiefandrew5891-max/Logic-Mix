@@ -136,4 +136,18 @@ object PuzzleCatalogIndex {
         puzzles.map { ref(it.id, GameCategory.WORD_LOGIC, wordMechanic(it.type), it.difficulty, it.language?.let { l -> setOf(l.tag) }) }
 
     val all: List<PuzzleRef> by lazy { numberLogic + matchsticks + visual + crosswords + wordSearch + sudoku + wordLogicClassic }
+
+    @Volatile private var forLang: Pair<String, List<PuzzleRef>>? = null
+
+    /**
+     * Universal refs plus the refs of one language; only the last language is kept. The selection engine ignores refs of
+     * other languages anyway, so the result of a selection is the same, but the working list is about 7x smaller for the
+     * language-specific part and nothing of other languages is held by the caller.
+     */
+    fun forLanguage(tag: String): List<PuzzleRef> {
+        forLang?.takeIf { it.first == tag }?.let { return it.second }
+        val list = all.filter { it.languages == null || tag in it.languages }
+        forLang = tag to list
+        return list
+    }
 }
