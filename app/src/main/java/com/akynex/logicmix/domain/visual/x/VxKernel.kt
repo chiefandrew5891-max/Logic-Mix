@@ -35,6 +35,9 @@ interface VxPuzzle {
     val mechanic: VxMechanic
     val difficulty: Int
     val genVersion: Int
+
+    /** Canonical text of everything that defines the puzzle; hashed into the golden catalog snapshot. */
+    val signature: String
 }
 
 /**
@@ -117,12 +120,15 @@ class VxSession<P : VxPuzzle, S, A>(
     fun requestHint(permit: HintPermit = HintPermit.Local): VxHintAttempt {
         if (solved) return VxHintAttempt(this, null, false, HintDenial.SOLVED)
         if (issued.size >= MAX_HINTS) return VxHintAttempt(this, issued.lastOrNull(), false, HintDenial.LIMIT)
-        val level = issued.size + 1
-        val h = rules.hint(puzzle, state, level) ?: return VxHintAttempt(this, null, false, HintDenial.NOTHING_USEFUL)
-        issued.firstOrNull { it.key == h.key && it.items == h.items && it.params == h.params }
+        // Levels whose hint would add nothing are skipped, so a useless level never blocks the later ones.
+        var level = (issued.lastOrNull()?.level ?: 0) + 1
+        var h: VxHint? = null
+        while (level <= MAX_HINTS && h == null) { h = rules.hint(puzzle, state, level)?.takeIf { it.level == level }; level++ }
+        val hint = h ?: return VxHintAttempt(this, null, false, HintDenial.NOTHING_USEFUL)
+        issued.firstOrNull { it.key == hint.key && it.items == hint.items && it.params == hint.params }
             ?.let { return VxHintAttempt(this, it, false, HintDenial.NOTHING_USEFUL) }
-        if (!permit.allow(HintRequest(puzzle.id, level))) return VxHintAttempt(this, null, false, HintDenial.NOT_PERMITTED)
-        return VxHintAttempt(VxSession(puzzle, rules, state, history, issued + h, moves, revision + 1), h, true, null)
+        if (!permit.allow(HintRequest(puzzle.id, hint.level))) return VxHintAttempt(this, null, false, HintDenial.NOT_PERMITTED)
+        return VxHintAttempt(VxSession(puzzle, rules, state, history, issued + hint, moves, revision + 1), hint, true, null)
     }
 
     /** vx1|id|genVersion|moves|hints(;)|state|history(~) */
@@ -144,7 +150,7 @@ class VxSession<P : VxPuzzle, S, A>(
                 val moves = f[3].toInt()
                 if (moves < 0) return@runCatching null
                 val hints = if (f[4].isEmpty()) emptyList() else f[4].split(';').map { VxHint.decode(it) ?: return@runCatching null }
-                if (hints.size > MAX_HINTS || hints.withIndex().any { (i, h) -> h.level != i + 1 }) return@runCatching null
+                if (hints.size > MAX_HINTS || hints.any { it.level !in 1..MAX_HINTS } || hints.zipWithNext().any { (a, b) -> b.level <= a.level }) return@runCatching null
                 val state = rules.decode(puzzle, f[5]) ?: return@runCatching null
                 val hist = if (f[6].isEmpty()) emptyList() else f[6].split('~').map { rules.decode(puzzle, it) ?: return@runCatching null }
                 VxSession(puzzle, rules, state, hist, hints, moves)
@@ -168,6 +174,9 @@ abstract class VxMechanicDef<P : VxPuzzle, S, A>(val mechanic: VxMechanic, val r
 
     /** Mechanic specific structural checks (unique answers, distinct options...). */
     open fun problems(p: P): List<String> = emptyList()
+
+    @Suppress("UNCHECKED_CAST")
+    fun checkAny(p: VxPuzzle): List<String> = check(p as P)
 
     fun newSession(p: P) = VxSession(p, rules, rules.initial(p))
 
