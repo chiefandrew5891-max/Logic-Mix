@@ -15,3 +15,19 @@ Based on Number Logic and Word Logic.
 - **Tests:** JVM tests for domain/catalog; regression tests for every fixed bug; list separately what was run, what was only audited statically, and what needs a device.
 - **Original content must work fully offline.**
 - **Performance:** follow [PERFORMANCE_STANDARD.md](PERFORMANCE_STANDARD.md) (lazy catalogs, per-language loading, sized images, bounded caches, lifecycle-aware animations).
+
+## Performance Compliance (обязательный раздел для каждой новой механики)
+
+Перед приёмкой механики в отчёте должно быть подтверждено (см. `PERFORMANCE_STANDARD.md`, п. 1–19):
+
+- [ ] id и сложность задания доступны без запуска генератора; тест «индекс == сгенерированное».
+- [ ] Генератор детерминирован, с ограничением попыток; валидация — в тестах.
+- [ ] Определение задания готовится через `Prefetcher`/`BoundedCache`; прогноз — только `PuzzleAssignments.peekNext`.
+- [ ] Завершение задания идёт через `CompletionGate` (`finish(scope, settle) { … }`), слот директора закрывается в `settle`.
+- [ ] Подсказки ограничены через `HintPolicy` на уровне модели (кнопка не обходит лимит).
+- [ ] Статическая геометрия кэшируется (`drawWithCache`/`remember`); нет бесконечных анимаций без учёта жизненного цикла.
+- [ ] Крупные растры — через `SizedImage`.
+- [ ] Запись в DataStore — только по логическим событиям.
+- [ ] Для debug-режима используется общий принцип: без XP/HP/прогресса/сохранений.
+- [ ] Тест масштабируемости каталога (по образцу `CatalogScalabilityTest`).
+- [ ] Термин в интерфейсе: «Задание/Puzzle…», «Уровень» — только для уровня игрока.
