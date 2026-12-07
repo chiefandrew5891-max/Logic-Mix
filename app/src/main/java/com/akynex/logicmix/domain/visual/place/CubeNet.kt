@@ -1,5 +1,7 @@
 package com.akynex.logicmix.domain.visual.place
 
+import com.akynex.logicmix.domain.hint.HintPolicy
+
 import kotlin.random.Random
 
 /**
@@ -21,7 +23,7 @@ data class NetGame(val puzzle: NetPuzzle, val chosen: Cell? = null, val attempts
     /** Every cell that completes the net. */
     fun validCells(): List<Cell> = CubeNets.completions(puzzle.given, puzzle.w, puzzle.h)
 
-    fun hint(): NetGame? = if (solved) null else copy(chosen = null, hintsUsed = hintsUsed + 1)
+    fun hint(): NetGame? = if (solved || hintsUsed >= HintPolicy.DEFAULT_MAX) null else copy(chosen = null, hintsUsed = hintsUsed + 1)
 
     fun encode() = "h$hintsUsed|a$attempts"
 

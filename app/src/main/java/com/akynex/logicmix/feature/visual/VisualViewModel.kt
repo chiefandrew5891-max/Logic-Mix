@@ -172,6 +172,7 @@ class VisualViewModel @Inject constructor(
         s.slide?.let { g -> g.hint()?.let { n -> hinted(); _state.update { it.copy(slide = n) }; if (n.solved) finish(n.puzzle.id, n.hintsUsed) else save(n.puzzle.id, n.encode()) } }
         s.net?.let { g ->
             // Reveals a correct square by playing it.
+            if (g.hintsUsed >= com.akynex.logicmix.domain.hint.HintPolicy.DEFAULT_MAX) return
             val answer = g.validCells().firstOrNull() ?: return
             g.tap(answer)?.let { n -> val h = n.copy(hintsUsed = g.hintsUsed + 1); hinted(); _state.update { it.copy(net = h) }; finish(h.puzzle.id, h.hintsUsed) }
         }

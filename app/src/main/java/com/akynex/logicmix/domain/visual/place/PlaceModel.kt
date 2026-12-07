@@ -1,5 +1,7 @@
 package com.akynex.logicmix.domain.visual.place
 
+import com.akynex.logicmix.domain.hint.HintPolicy
+
 /** Interactive Visual Logic families. Each one is a hands-on puzzle, not a multiple-choice question. */
 enum class PlaceFamily { POLYOMINO, SILHOUETTE, DISSECTION, MOSAIC, HEX, PARADOX }
 
@@ -100,7 +102,7 @@ data class PlaceGame(
 
     /** Puts one piece on its reference position, taking out whatever was in the way. */
     fun hint(): PlaceGame? {
-        if (solved) return null
+        if (solved || hintsUsed >= HintPolicy.DEFAULT_MAX) return null
         val target = puzzle.pieces.firstOrNull { placed[it.id] != puzzle.solution[it.id] } ?: return null
         val sol = puzzle.solution[target.id] ?: return null
         val cells = puzzle.cellsOf(target.id, sol).toSet()

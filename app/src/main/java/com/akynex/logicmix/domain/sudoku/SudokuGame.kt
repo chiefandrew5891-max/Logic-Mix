@@ -90,7 +90,7 @@ class SudokuGame private constructor(
     fun encode(): String = "${values.joinToString("")};${notes.joinToString(",")};$hintsUsed"
 
     companion object {
-        const val MAX_HINTS = 2
+        const val MAX_HINTS = com.akynex.logicmix.domain.hint.HintPolicy.SUDOKU_MAX
         private const val MAX_UNDO = 200
 
         fun restore(puzzle: SudokuPuzzle, encoded: String): SudokuGame? = try {

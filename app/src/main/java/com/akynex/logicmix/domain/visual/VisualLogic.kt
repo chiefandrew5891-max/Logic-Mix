@@ -1,5 +1,7 @@
 package com.akynex.logicmix.domain.visual
 
+import com.akynex.logicmix.domain.hint.HintPolicy
+
 enum class ShapeKind { CIRCLE, SQUARE, TRIANGLE, DIAMOND, ARROW, LINE }
 
 /**
@@ -62,7 +64,7 @@ data class VisualGame(
 
     /** First hint names the kind of pattern to look for; later hints remove one wrong option each. */
     fun hint(): VisualGame {
-        if (solved) return this
+        if (solved || hintsUsed >= HintPolicy.DEFAULT_MAX) return this
         if (!hintShown) return copy(hintShown = true, hintsUsed = hintsUsed + 1)
         val next = puzzle.options.firstOrNull { it.id != puzzle.correctId && it.id !in blocked } ?: return this
         return copy(eliminated = eliminated + next.id, hintsUsed = hintsUsed + 1)

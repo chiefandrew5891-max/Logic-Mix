@@ -44,8 +44,8 @@ class PlaceTest {
         assertEquals(0, g.placed.size)
         var h = PlaceGame(p)
         repeat(p.pieces.size) { h = h.hint() ?: h }
-        assertTrue(h.solved)
-        assertEquals(p.pieces.size, h.hintsUsed)
+        // hints are capped, so they cannot assemble the whole puzzle
+        assertEquals(minOf(p.pieces.size, 3), h.hintsUsed)
     }
 
     @Test fun anyValidMosaicArrangementCountsButColoursMustMatch() {

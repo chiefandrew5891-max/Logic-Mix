@@ -1,5 +1,7 @@
 package com.akynex.logicmix.domain.visual.place
 
+import com.akynex.logicmix.domain.hint.HintPolicy
+
 import java.util.ArrayDeque
 import kotlin.random.Random
 
@@ -43,7 +45,7 @@ data class SlideGame(
 
     /** Plays the first step of a shortest solution from the current position. */
     fun hint(): SlideGame? {
-        if (solved) return null
+        if (solved || hintsUsed >= HintPolicy.DEFAULT_MAX) return null
         val (id, dx, dy) = SlideSolver.firstStep(puzzle, pos) ?: return null
         return move(id, dx, dy)?.copy(hintsUsed = hintsUsed + 1)
     }

@@ -1,5 +1,7 @@
 package com.akynex.logicmix.domain.crossword
 
+import com.akynex.logicmix.domain.hint.HintPolicy
+
 import com.akynex.logicmix.domain.content.ContentLanguage
 
 enum class Direction { ACROSS, DOWN;
@@ -187,7 +189,7 @@ data class CrosswordGame(
 
     /** Reveals one correct letter: in the active word if it has a gap or error, otherwise in any unfinished word. */
     fun hintLetter(): CrosswordGame {
-        if (solved) return this
+        if (solved || hintsUsed >= HintPolicy.DEFAULT_MAX) return this
         val order = listOfNotNull(activeEntry) + puzzle.entries
         for (e in order) {
             val cell = puzzle.cells(e).firstOrNull { letters[it] != puzzle.solution[it] } ?: continue
@@ -199,6 +201,7 @@ data class CrosswordGame(
 
     /** Selects the first word that is not yet completed correctly. */
     fun hintWord(): CrosswordGame {
+        if (solved || hintsUsed >= HintPolicy.DEFAULT_MAX) return this
         val entry = puzzle.entries.firstOrNull { !isEntryCorrect(it) } ?: return this
         return selectEntry(entry).copy(hintsUsed = hintsUsed + 1)
     }

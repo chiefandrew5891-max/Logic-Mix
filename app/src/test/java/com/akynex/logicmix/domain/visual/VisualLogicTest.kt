@@ -47,7 +47,7 @@ class VisualLogicTest {
         val p = all.first()
         var g = VisualGame(p)
         repeat(6) { g = g.hint() }
-        assertEquals(3, g.eliminated.size)
+        assertEquals(2, g.eliminated.size) // first hint names the pattern, the other two eliminate options; capped at 3
         assertFalse(p.correctId in g.eliminated)
         val r = g.restart()
         assertTrue(r.eliminated.isEmpty() && !r.hintShown)
