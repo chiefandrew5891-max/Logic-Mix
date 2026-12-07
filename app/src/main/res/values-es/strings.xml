@@ -71,7 +71,7 @@
     <string name="game_all_done_body">Has resuelto todas las secuencias numéricas de este paquete. Habrá nuevas tareas en futuras actualizaciones.</string>
     <string name="category_word_search">Sopa de letras</string>
     <string name="ws_title">Sopa de letras</string>
-    <string name="ws_level_info">Nivel %1$d de %2$d · Dificultad %3$d</string>
+    <string name="ws_level_info">Desafío %1$d de %2$d · Dificultad %3$d</string>
     <string name="ws_words_progress">Palabras: %1$d / %2$d</string>
     <string name="ws_extra_count">Palabras extra: %1$d</string>
     <string name="ws_instruction">Desliza el dedo por letras vecinas. No se permiten diagonales.</string>
@@ -82,8 +82,8 @@
     <string name="ws_fb_unknown">No está en el diccionario</string>
     <string name="ws_fb_short">Demasiado corta</string>
     <string name="ws_hint_button">Pista (%1$d/%2$d)</string>
-    <string name="ws_level_complete">¡Nivel completado!</string>
-    <string name="ws_next_level">Siguiente nivel</string>
+    <string name="ws_level_complete">¡Desafío completado!</string>
+    <string name="ws_next_level">Siguiente desafío</string>
     <string name="ws_all_done">Todos los niveles completados</string>
     <string name="ws_all_done_body">Has completado todos los niveles de este idioma. Habrá nuevos niveles en futuras actualizaciones.</string>
     <string name="ws_grid_desc">Cuadrícula de letras %1$d por %1$d</string>
@@ -133,7 +133,7 @@
     <string name="sudoku_hints_left">Pistas restantes: %1$d de %2$d</string>
     <string name="sudoku_new">Nuevo puzle</string>
     <string name="match_title">Cerillas</string>
-    <string name="match_level">Nivel %1$d / %2$d</string>
+    <string name="match_level">Desafío %1$d / %2$d</string>
     <string name="match_instruction">Corrige la igualdad: mueve exactamente %1$d cerill(a/as). Arrastra una cerilla a un hueco vacío.</string>
     <string name="match_moves">Movimientos: %1$d / %2$d</string>
     <string name="match_undo">Deshacer</string>
@@ -169,7 +169,7 @@
     <string name="music_next">Pista siguiente</string>
     <string name="cat_hint">Pista</string>
     <string name="cat_hint_line">Pista: %1$s</string>
-    <string name="cat_level">Nivel %1$d de %2$d</string>
+    <string name="cat_level">Desafío %1$d de %2$d</string>
     <string name="cat_play_again">Jugar de nuevo desde el nivel 1</string>
     <string name="cat_fallback_notice">Los acertijos en tu idioma aún no están listos, por eso se muestran en inglés.</string>
     <string name="wl_unavailable">Los acertijos de Lógica de palabras en tu idioma aún no están disponibles.</string>
@@ -353,7 +353,7 @@
     <string name="privacy_policy_view_online">Ver en línea</string>
     <string name="privacy_policy_online_unavailable">La versión en línea aún no está disponible. Esta copia sin conexión es el texto actual.</string>
     <string name="privacy_policy_draft">Borrador: aún no revisado por el editor.</string>
-    <string name="victory_level_complete">¡Nivel superado!</string>
+    <string name="victory_level_complete">¡Desafío completado!</string>
     <plurals name="arcade_goal_lines">
         <item quantity="one">Forma %1$d línea — %2$d/%1$d</item>
         <item quantity="many">Forma %1$d líneas — %2$d/%1$d</item>

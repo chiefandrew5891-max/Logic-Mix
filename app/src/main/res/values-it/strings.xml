@@ -71,7 +71,7 @@
     <string name="game_all_done_body">Hai risolto tutte le sequenze numeriche di questo pacchetto. Nuovi compiti arriveranno con gli aggiornamenti.</string>
     <string name="category_word_search">Caccia alle parole</string>
     <string name="ws_title">Caccia alle parole</string>
-    <string name="ws_level_info">Livello %1$d di %2$d · Difficoltà %3$d</string>
+    <string name="ws_level_info">Rompicapo %1$d di %2$d · Difficoltà %3$d</string>
     <string name="ws_words_progress">Parole: %1$d / %2$d</string>
     <string name="ws_extra_count">Parole extra: %1$d</string>
     <string name="ws_instruction">Trascina il dito sulle lettere adiacenti. Le diagonali non sono ammesse.</string>
@@ -82,8 +82,8 @@
     <string name="ws_fb_unknown">Non è nel dizionario</string>
     <string name="ws_fb_short">Troppo corta</string>
     <string name="ws_hint_button">Suggerimento (%1$d/%2$d)</string>
-    <string name="ws_level_complete">Livello completato!</string>
-    <string name="ws_next_level">Livello successivo</string>
+    <string name="ws_level_complete">Rompicapo completato!</string>
+    <string name="ws_next_level">Prossimo rompicapo</string>
     <string name="ws_all_done">Tutti i livelli completati</string>
     <string name="ws_all_done_body">Hai completato tutti i livelli per questa lingua. Nuovi livelli arriveranno con gli aggiornamenti.</string>
     <string name="ws_grid_desc">Griglia di lettere %1$d per %1$d</string>
@@ -133,7 +133,7 @@
     <string name="sudoku_hints_left">Suggerimenti rimasti: %1$d su %2$d</string>
     <string name="sudoku_new">Nuovo puzzle</string>
     <string name="match_title">Fiammiferi</string>
-    <string name="match_level">Livello %1$d / %2$d</string>
+    <string name="match_level">Rompicapo %1$d / %2$d</string>
     <string name="match_instruction">Correggi l\'uguaglianza: sposta esattamente %1$d fiammifer(o/i). Trascina un fiammifero in uno spazio vuoto.</string>
     <string name="match_moves">Mosse: %1$d / %2$d</string>
     <string name="match_undo">Annulla</string>
@@ -169,7 +169,7 @@
     <string name="music_next">Brano successivo</string>
     <string name="cat_hint">Aiuto</string>
     <string name="cat_hint_line">Aiuto: %1$s</string>
-    <string name="cat_level">Livello %1$d di %2$d</string>
+    <string name="cat_level">Rompicapo %1$d di %2$d</string>
     <string name="cat_play_again">Rigioca dal livello 1</string>
     <string name="cat_fallback_notice">I giochi nella tua lingua non sono ancora pronti, quindi vengono mostrati quelli in inglese.</string>
     <string name="wl_unavailable">Gli enigmi di logica delle parole nella tua lingua non sono ancora disponibili.</string>
@@ -353,7 +353,7 @@
     <string name="privacy_policy_view_online">Apri online</string>
     <string name="privacy_policy_online_unavailable">La versione online non è ancora disponibile. Questa copia offline è il testo attuale.</string>
     <string name="privacy_policy_draft">Bozza: non ancora verificata dall\'editore.</string>
-    <string name="victory_level_complete">Livello completato!</string>
+    <string name="victory_level_complete">Rompicapo completato!</string>
     <plurals name="arcade_goal_lines">
         <item quantity="one">Forma %1$d linea — %2$d/%1$d</item>
         <item quantity="many">Forma %1$d linee — %2$d/%1$d</item>

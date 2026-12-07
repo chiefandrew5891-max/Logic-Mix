@@ -317,9 +317,11 @@ private fun VolumeRow(label: String, volume: Float, enabled: Boolean, onChange: 
             disabledActiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.38f),
             disabledInactiveTrackColor = LogicMixTokens.colors.xpTrack.copy(alpha = 0.5f),
         )
+        var dragging by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Float?>(null) }
+        androidx.compose.runtime.LaunchedEffect(volume) { if (dragging?.let { kotlin.math.abs(it - volume) < 0.005f } == true) dragging = null }
         Slider(
-            value = volume,
-            onValueChange = onChange,
+            value = dragging ?: volume,
+            onValueChange = { dragging = it; onChange(it) },
             enabled = enabled,
             colors = sliderColors,
             modifier = Modifier.semantics { contentDescription = label },

@@ -71,7 +71,7 @@
     <string name="game_all_done_body">Vous avez résolu toutes les suites numériques de ce pack. De nouvelles tâches arriveront avec les mises à jour.</string>
     <string name="category_word_search">Mots mêlés</string>
     <string name="ws_title">Mots mêlés</string>
-    <string name="ws_level_info">Niveau %1$d sur %2$d · Difficulté %3$d</string>
+    <string name="ws_level_info">Énigme %1$d sur %2$d · Difficulté %3$d</string>
     <string name="ws_words_progress">Mots : %1$d / %2$d</string>
     <string name="ws_extra_count">Mots bonus : %1$d</string>
     <string name="ws_instruction">Faites glisser le doigt sur des lettres voisines. Les diagonales sont interdites.</string>
@@ -82,8 +82,8 @@
     <string name="ws_fb_unknown">Absent du dictionnaire</string>
     <string name="ws_fb_short">Trop court</string>
     <string name="ws_hint_button">Indice (%1$d/%2$d)</string>
-    <string name="ws_level_complete">Niveau terminé !</string>
-    <string name="ws_next_level">Niveau suivant</string>
+    <string name="ws_level_complete">Énigme résolue !</string>
+    <string name="ws_next_level">Énigme suivante</string>
     <string name="ws_all_done">Tous les niveaux terminés</string>
     <string name="ws_all_done_body">Vous avez terminé tous les niveaux de cette langue. De nouveaux niveaux arriveront avec les mises à jour.</string>
     <string name="ws_grid_desc">Grille de lettres %1$d sur %1$d</string>
@@ -133,7 +133,7 @@
     <string name="sudoku_hints_left">Indices restants : %1$d sur %2$d</string>
     <string name="sudoku_new">Nouvelle grille</string>
     <string name="match_title">Allumettes</string>
-    <string name="match_level">Niveau %1$d / %2$d</string>
+    <string name="match_level">Énigme %1$d / %2$d</string>
     <string name="match_instruction">Corrigez l\'égalité : déplacez exactement %1$d allumette(s). Faites glisser une allumette vers un emplacement vide.</string>
     <string name="match_moves">Coups : %1$d / %2$d</string>
     <string name="match_undo">Annuler</string>
@@ -169,7 +169,7 @@
     <string name="music_next">Piste suivante</string>
     <string name="cat_hint">Indice</string>
     <string name="cat_hint_line">Indice : %1$s</string>
-    <string name="cat_level">Niveau %1$d sur %2$d</string>
+    <string name="cat_level">Énigme %1$d sur %2$d</string>
     <string name="cat_play_again">Rejouer depuis le niveau 1</string>
     <string name="cat_fallback_notice">Les énigmes dans votre langue ne sont pas encore prêtes, des énigmes en anglais sont affichées.</string>
     <string name="wl_unavailable">Les énigmes de logique des mots dans votre langue ne sont pas encore disponibles.</string>
@@ -353,7 +353,7 @@
     <string name="privacy_policy_view_online">Voir en ligne</string>
     <string name="privacy_policy_online_unavailable">La version en ligne n\'est pas encore disponible. Cette copie hors ligne est le texte actuel.</string>
     <string name="privacy_policy_draft">Brouillon : pas encore relu par l\'éditeur.</string>
-    <string name="victory_level_complete">Niveau terminé !</string>
+    <string name="victory_level_complete">Énigme résolue !</string>
     <plurals name="arcade_goal_lines">
         <item quantity="one">Formez %1$d ligne — %2$d/%1$d</item>
         <item quantity="many">Formez %1$d lignes — %2$d/%1$d</item>

@@ -63,7 +63,7 @@ private fun VisualRule.hint(): Int = when (this) {
 }
 
 @Composable
-fun VisualRoute(onBack: () -> Unit, viewModel: VisualViewModel = hiltViewModel()) {
+fun VisualRoute(onBack: () -> Unit, onOpenTest: (() -> Unit)? = null, viewModel: VisualViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     val game = state.game
     val geoState = state.geo
@@ -73,6 +73,8 @@ fun VisualRoute(onBack: () -> Unit, viewModel: VisualViewModel = hiltViewModel()
             onBack = onBack,
             subtitle = if (game != null || state.geo != null || state.family != null) stringResource(R.string.cat_level, state.index + 1, state.total) else null,
         )
+        if (viewModel.isTest) VisualTestPanel(state.index, viewModel::openTest, viewModel::restart)
+        else if (onOpenTest != null) ActionButton(stringResource(R.string.nlt_open), onOpenTest, filled = false)
         if (state.allDone) {
             Card {
                 Text(stringResource(R.string.game_all_done), style = LogicMixTokens.typography.headlineMedium, color = LogicMixTokens.colors.success, textAlign = TextAlign.Center)

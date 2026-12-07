@@ -71,7 +71,7 @@
     <string name="game_all_done_body">Du hast alle Zahlenfolgen in diesem Paket gelöst. Neue Aufgaben kommen mit Updates.</string>
     <string name="category_word_search">Wortsuche</string>
     <string name="ws_title">Wortsuche</string>
-    <string name="ws_level_info">Level %1$d von %2$d · Schwierigkeit %3$d</string>
+    <string name="ws_level_info">Rätsel %1$d von %2$d · Schwierigkeit %3$d</string>
     <string name="ws_words_progress">Wörter: %1$d / %2$d</string>
     <string name="ws_extra_count">Zusatzwörter: %1$d</string>
     <string name="ws_instruction">Ziehe den Finger über benachbarte Buchstaben. Diagonalen sind nicht erlaubt.</string>
@@ -82,8 +82,8 @@
     <string name="ws_fb_unknown">Nicht im Wörterbuch</string>
     <string name="ws_fb_short">Zu kurz</string>
     <string name="ws_hint_button">Tipp (%1$d/%2$d)</string>
-    <string name="ws_level_complete">Level geschafft!</string>
-    <string name="ws_next_level">Nächstes Level</string>
+    <string name="ws_level_complete">Rätsel gelöst!</string>
+    <string name="ws_next_level">Nächstes Rätsel</string>
     <string name="ws_all_done">Alle Level abgeschlossen</string>
     <string name="ws_all_done_body">Du hast alle Level für diese Sprache abgeschlossen. Neue Level folgen in Updates.</string>
     <string name="ws_grid_desc">Buchstabenraster %1$d mal %1$d</string>
@@ -133,7 +133,7 @@
     <string name="sudoku_hints_left">Hinweise übrig: %1$d von %2$d</string>
     <string name="sudoku_new">Neues Rätsel</string>
     <string name="match_title">Streichhölzer</string>
-    <string name="match_level">Level %1$d / %2$d</string>
+    <string name="match_level">Rätsel %1$d / %2$d</string>
     <string name="match_instruction">Korrigiere die Gleichung: Lege genau %1$d Streichholz/Streichhölzer um. Ziehe ein Streichholz an eine freie Stelle.</string>
     <string name="match_moves">Züge: %1$d / %2$d</string>
     <string name="match_undo">Rückgängig</string>
@@ -169,7 +169,7 @@
     <string name="music_next">Nächster Titel</string>
     <string name="cat_hint">Tipp</string>
     <string name="cat_hint_line">Tipp: %1$s</string>
-    <string name="cat_level">Level %1$d von %2$d</string>
+    <string name="cat_level">Rätsel %1$d von %2$d</string>
     <string name="cat_play_again">Ab Level 1 neu spielen</string>
     <string name="cat_fallback_notice">Rätsel in deiner Sprache sind noch nicht fertig, deshalb werden englische gezeigt.</string>
     <string name="wl_unavailable">Wortlogik-Rätsel in deiner Sprache sind noch nicht verfügbar.</string>
@@ -353,7 +353,7 @@
     <string name="privacy_policy_view_online">Online ansehen</string>
     <string name="privacy_policy_online_unavailable">Die Online-Version ist noch nicht verfügbar. Diese Offline-Kopie ist der aktuelle Text.</string>
     <string name="privacy_policy_draft">Entwurf: noch nicht vom Herausgeber geprüft.</string>
-    <string name="victory_level_complete">Level geschafft!</string>
+    <string name="victory_level_complete">Rätsel gelöst!</string>
     <plurals name="arcade_goal_lines">
         <item quantity="one">Bilde %1$d Linie — %2$d/%1$d</item>
         <item quantity="other">Bilde %1$d Linien — %2$d/%1$d</item>

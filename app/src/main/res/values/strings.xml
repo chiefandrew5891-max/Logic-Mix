@@ -71,7 +71,7 @@
     <string name="game_all_done_body">You have solved every number sequence in this pack. New tasks will come in updates.</string>
     <string name="category_word_search">Word search</string>
     <string name="ws_title">Word search</string>
-    <string name="ws_level_info">Level %1$d of %2$d · Difficulty %3$d</string>
+    <string name="ws_level_info">Puzzle %1$d of %2$d · Difficulty %3$d</string>
     <string name="ws_words_progress">Words: %1$d / %2$d</string>
     <string name="ws_extra_count">Extra words: %1$d</string>
     <string name="ws_instruction">Drag a finger across neighbouring letters. Diagonals are not allowed.</string>
@@ -82,8 +82,8 @@
     <string name="ws_fb_unknown">Not in the dictionary</string>
     <string name="ws_fb_short">Too short</string>
     <string name="ws_hint_button">Hint (%1$d/%2$d)</string>
-    <string name="ws_level_complete">Level complete!</string>
-    <string name="ws_next_level">Next level</string>
+    <string name="ws_level_complete">Puzzle complete!</string>
+    <string name="ws_next_level">Next puzzle</string>
     <string name="ws_all_done">All levels completed</string>
     <string name="ws_all_done_body">You have finished every word search level for this language. New levels will come in updates.</string>
     <string name="ws_grid_desc">Letter grid %1$d by %1$d</string>
@@ -133,7 +133,7 @@
     <string name="sudoku_hints_left">Hints left: %1$d of %2$d</string>
     <string name="sudoku_new">New puzzle</string>
     <string name="match_title">Matchsticks</string>
-    <string name="match_level">Level %1$d / %2$d</string>
+    <string name="match_level">Puzzle %1$d / %2$d</string>
     <string name="match_instruction">Fix the equation: move exactly %1$d match(es). Drag a match to an empty spot.</string>
     <string name="match_moves">Moves: %1$d / %2$d</string>
     <string name="match_undo">Undo</string>
@@ -169,7 +169,7 @@
     <string name="music_next">Next track</string>
     <string name="cat_hint">Hint</string>
     <string name="cat_hint_line">Hint: %1$s</string>
-    <string name="cat_level">Level %1$d of %2$d</string>
+    <string name="cat_level">Puzzle %1$d of %2$d</string>
     <string name="cat_play_again">Play again from level 1</string>
     <string name="cat_fallback_notice">Puzzles in your language are not ready yet, so English puzzles are shown.</string>
     <string name="wl_unavailable">Word Logic puzzles in your language are not available yet.</string>
@@ -353,7 +353,7 @@
     <string name="privacy_policy_view_online">View online</string>
     <string name="privacy_policy_online_unavailable">The online version is not available yet. This offline copy is the current text.</string>
     <string name="privacy_policy_draft">Draft: not yet reviewed by the publisher.</string>
-    <string name="victory_level_complete">Level complete!</string>
+    <string name="victory_level_complete">Puzzle complete!</string>
     <plurals name="arcade_goal_lines">
         <item quantity="one">Collect %1$d line — %2$d/%1$d</item>
         <item quantity="other">Collect %1$d lines — %2$d/%1$d</item>

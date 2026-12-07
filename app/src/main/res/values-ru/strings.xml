@@ -71,7 +71,7 @@
     <string name="game_all_done_body">Вы решили все числовые последовательности из этого набора. Новые задачи появятся в обновлениях.</string>
     <string name="category_word_search">Филворды</string>
     <string name="ws_title">Филворды</string>
-    <string name="ws_level_info">Уровень %1$d из %2$d · Сложность %3$d</string>
+    <string name="ws_level_info">Задание %1$d из %2$d · Сложность %3$d</string>
     <string name="ws_words_progress">Слова: %1$d / %2$d</string>
     <string name="ws_extra_count">Дополнительные слова: %1$d</string>
     <string name="ws_instruction">Проведите пальцем по соседним буквам. По диагонали нельзя.</string>
@@ -82,8 +82,8 @@
     <string name="ws_fb_unknown">Нет в словаре</string>
     <string name="ws_fb_short">Слишком короткое</string>
     <string name="ws_hint_button">Подсказка (%1$d/%2$d)</string>
-    <string name="ws_level_complete">Уровень пройден!</string>
-    <string name="ws_next_level">Следующий уровень</string>
+    <string name="ws_level_complete">Задание пройдено!</string>
+    <string name="ws_next_level">Следующее задание</string>
     <string name="ws_all_done">Все уровни пройдены</string>
     <string name="ws_all_done_body">Вы прошли все уровни филвордов для этого языка. Новые уровни появятся в обновлениях.</string>
     <string name="ws_grid_desc">Сетка букв %1$d на %1$d</string>
@@ -133,7 +133,7 @@
     <string name="sudoku_hints_left">Подсказок осталось: %1$d из %2$d</string>
     <string name="sudoku_new">Новая головоломка</string>
     <string name="match_title">Спички</string>
-    <string name="match_level">Уровень %1$d / %2$d</string>
+    <string name="match_level">Задание %1$d / %2$d</string>
     <string name="match_instruction">Исправьте равенство: переложите ровно %1$d спичк(у/и). Перетащите спичку на свободное место.</string>
     <string name="match_moves">Ходы: %1$d / %2$d</string>
     <string name="match_undo">Отмена</string>
@@ -169,7 +169,7 @@
     <string name="music_next">Следующий трек</string>
     <string name="cat_hint">Подсказка</string>
     <string name="cat_hint_line">Подсказка: %1$s</string>
-    <string name="cat_level">Уровень %1$d из %2$d</string>
+    <string name="cat_level">Задание %1$d из %2$d</string>
     <string name="cat_play_again">Играть снова с уровня 1</string>
     <string name="cat_fallback_notice">Задания на вашем языке пока не готовы, поэтому показаны задания на английском.</string>
     <string name="wl_unavailable">Задания словесной логики на вашем языке пока недоступны.</string>
@@ -353,7 +353,7 @@
     <string name="privacy_policy_view_online">Открыть онлайн</string>
     <string name="privacy_policy_online_unavailable">Онлайн-версия пока недоступна. Эта офлайн-копия — актуальный текст.</string>
     <string name="privacy_policy_draft">Черновик: ещё не проверен издателем.</string>
-    <string name="victory_level_complete">Уровень пройден!</string>
+    <string name="victory_level_complete">Задание пройдено!</string>
     <plurals name="arcade_goal_lines">
         <item quantity="one">Соберите %1$d линию — %2$d/%1$d</item>
         <item quantity="few">Соберите %1$d линии — %2$d/%1$d</item>

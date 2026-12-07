@@ -2,6 +2,7 @@ package com.akynex.logicmix.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.sample
 import dagger.hilt.android.lifecycle.HiltViewModel
 import com.akynex.logicmix.core.audio.Sfx
 import com.akynex.logicmix.core.audio.SoundEffectsController
@@ -45,8 +46,15 @@ class SettingsViewModel @Inject constructor(
         repository.setEffectsEnabled(v)
         if (v) sfx.play(Sfx.TOGGLE)
     }
-    fun setMusicVolume(v: Float) = launch { repository.setMusicVolume(v) }
-    fun setEffectsVolume(v: Float) = launch { repository.setEffectsVolume(v) }
+    // A slider drag emits many values; DataStore is written at most every 100 ms (the latest value always wins).
+    private val musicVolumeDrag = kotlinx.coroutines.flow.MutableSharedFlow<Float>(extraBufferCapacity = 1, onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST)
+    private val effectsVolumeDrag = kotlinx.coroutines.flow.MutableSharedFlow<Float>(extraBufferCapacity = 1, onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST)
+    init {
+        viewModelScope.launch { @OptIn(kotlinx.coroutines.FlowPreview::class) musicVolumeDrag.sample(100).collect { repository.setMusicVolume(it) } }
+        viewModelScope.launch { @OptIn(kotlinx.coroutines.FlowPreview::class) effectsVolumeDrag.sample(100).collect { repository.setEffectsVolume(it) } }
+    }
+    fun setMusicVolume(v: Float) { musicVolumeDrag.tryEmit(v) }
+    fun setEffectsVolume(v: Float) { effectsVolumeDrag.tryEmit(v) }
     fun setVibrationEnabled(v: Boolean) = launch {
         if (!v) sfx.play(Sfx.TOGGLE)
         repository.setVibrationEnabled(v)

@@ -22,4 +22,9 @@ class LogicMixApplication : Application() {
         if (getString(R.string.game_services_project_id).isNotBlank()) com.google.android.gms.games.PlayGamesSdk.initialize(this)
         ContentSyncWorker.schedule(this)
     }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_RUNNING_LOW) com.akynex.logicmix.core.designsystem.SizedBitmaps.trim()
+    }
 }

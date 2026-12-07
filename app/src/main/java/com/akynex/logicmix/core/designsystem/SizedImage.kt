@@ -43,6 +43,9 @@ internal object SizedBitmaps {
 
     @Synchronized fun peek(id: Int): Entry? = cache.get(id)
 
+    /** Releases decoded artwork under memory pressure; images are re-decoded on demand. */
+    @Synchronized fun trim() = cache.evictAll()
+
     /** Header-only read: cheap, and gives the layout the same intrinsic size the full image would have. */
     private val boundsCache = java.util.concurrent.ConcurrentHashMap<Int, IntSize>()
 

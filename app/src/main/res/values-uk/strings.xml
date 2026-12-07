@@ -71,7 +71,7 @@
     <string name="game_all_done_body">Ви розв’язали всі числові послідовності з цього набору. Нові завдання з’являться в оновленнях.</string>
     <string name="category_word_search">Філворди</string>
     <string name="ws_title">Філворди</string>
-    <string name="ws_level_info">Рівень %1$d з %2$d · Складність %3$d</string>
+    <string name="ws_level_info">Завдання %1$d з %2$d · Складність %3$d</string>
     <string name="ws_words_progress">Слова: %1$d / %2$d</string>
     <string name="ws_extra_count">Додаткові слова: %1$d</string>
     <string name="ws_instruction">Проведіть пальцем по сусідніх літерах. По діагоналі не можна.</string>
@@ -82,8 +82,8 @@
     <string name="ws_fb_unknown">Немає в словнику</string>
     <string name="ws_fb_short">Занадто коротке</string>
     <string name="ws_hint_button">Підказка (%1$d/%2$d)</string>
-    <string name="ws_level_complete">Рівень пройдено!</string>
-    <string name="ws_next_level">Наступний рівень</string>
+    <string name="ws_level_complete">Завдання пройдено!</string>
+    <string name="ws_next_level">Наступне завдання</string>
     <string name="ws_all_done">Усі рівні пройдено</string>
     <string name="ws_all_done_body">Ви пройшли всі рівні філвордів для цієї мови. Нові рівні з’являться в оновленнях.</string>
     <string name="ws_grid_desc">Сітка літер %1$d на %1$d</string>
@@ -133,7 +133,7 @@
     <string name="sudoku_hints_left">Підказок залишилось: %1$d з %2$d</string>
     <string name="sudoku_new">Нова головоломка</string>
     <string name="match_title">Сірники</string>
-    <string name="match_level">Рівень %1$d / %2$d</string>
+    <string name="match_level">Завдання %1$d / %2$d</string>
     <string name="match_instruction">Виправте рівність: перекладіть рівно %1$d сірник(и). Перетягніть сірник на вільне місце.</string>
     <string name="match_moves">Ходи: %1$d / %2$d</string>
     <string name="match_undo">Скасувати</string>
@@ -169,7 +169,7 @@
     <string name="music_next">Наступний трек</string>
     <string name="cat_hint">Підказка</string>
     <string name="cat_hint_line">Підказка: %1$s</string>
-    <string name="cat_level">Рівень %1$d з %2$d</string>
+    <string name="cat_level">Завдання %1$d з %2$d</string>
     <string name="cat_play_again">Грати знову з рівня 1</string>
     <string name="cat_fallback_notice">Завдання вашою мовою ще не готові, тому показано англійські.</string>
     <string name="wl_unavailable">Завдання словесної логіки вашою мовою поки недоступні.</string>
@@ -353,7 +353,7 @@
     <string name="privacy_policy_view_online">Відкрити онлайн</string>
     <string name="privacy_policy_online_unavailable">Онлайн-версія поки недоступна. Ця офлайн-копія — актуальний текст.</string>
     <string name="privacy_policy_draft">Чернетка: ще не перевірена видавцем.</string>
-    <string name="victory_level_complete">Рівень пройдено!</string>
+    <string name="victory_level_complete">Завдання пройдено!</string>
     <plurals name="arcade_goal_lines">
         <item quantity="one">Зберіть %1$d лінію — %2$d/%1$d</item>
         <item quantity="few">Зберіть %1$d лінії — %2$d/%1$d</item>

@@ -47,7 +47,10 @@ class VisualViewModel @Inject constructor(
     private val sfx: SoundEffectsController,
     monetization: com.akynex.logicmix.core.monetization.Monetization,
     private val assignments: com.akynex.logicmix.core.balance.PuzzleAssignments,
+    handle: androidx.lifecycle.SavedStateHandle,
 ) : ViewModel() {
+    /** Debug builds only: browse the old tasks by index/id. Never touches XP, HP, progress, the director or saves. */
+    private val testMode = com.akynex.logicmix.BuildConfig.DEBUG && handle.get<String>("test") != null
     private val analytics = monetization.newGameAnalytics()
     /** Non-null while hosted by Arcade: the puzzle itself is chosen by PuzzleSelectionEngine for this stage (difficulty included). */
     private val arcade = monetization.arcade.activeFor(com.akynex.logicmix.domain.content.GameCategory.VISUAL_LOGIC)
@@ -65,7 +68,15 @@ class VisualViewModel @Inject constructor(
     val state: StateFlow<VisualUiState> = _state.asStateFlow()
     private var startedAt = System.currentTimeMillis()
 
-    init { viewModelScope.launch { openAssigned() } }
+    init { viewModelScope.launch { if (testMode) openTest(0) else openAssigned() } }
+
+    /** Opens an old task by sequence index (debug test mode only). */
+    fun openTest(index: Int) {
+        if (!testMode) return
+        viewModelScope.launch { open(index.coerceIn(0, VisualMix.total - 1)) }
+    }
+
+    val isTest: Boolean get() = testMode
 
     private fun prefetchNext(currentId: String) {
         viewModelScope.launch(Dispatchers.Default) {
@@ -93,9 +104,9 @@ class VisualViewModel @Inject constructor(
         }
         startedAt = System.currentTimeMillis()
         prefetcher.drop(level.id)
-        prefetchNext(level.id)
-        val saved = games.store.state(KEY, level.id) ?: games.store.state(LEGACY_KEY, level.id)
-        analytics.openCategory(baseCtx)
+        if (!testMode) prefetchNext(level.id)
+        val saved = if (testMode) null else games.store.state(KEY, level.id) ?: games.store.state(LEGACY_KEY, level.id)
+        if (!testMode) analytics.openCategory(baseCtx)
         val (family, difficulty) = when (level) {
             is VisualMix.Level.Choice -> when (val c = level.level) {
                 is VisualLevel.Classic -> "classic" to null
@@ -103,7 +114,7 @@ class VisualViewModel @Inject constructor(
             }
             is VisualMix.Level.Hands -> level.puzzle.family.name.lowercase() to level.puzzle.difficulty.toString()
         }
-        analytics.puzzleStarted(level.id, baseCtx.copy(family = family, difficulty = difficulty, levelIndex = index + 1), resumed = saved != null)
+        if (!testMode) analytics.puzzleStarted(level.id, baseCtx.copy(family = family, difficulty = difficulty, levelIndex = index + 1), resumed = saved != null)
         _state.value = when (level) {
             is VisualMix.Level.Choice -> when (val c = level.level) {
                 is VisualLevel.Classic -> VisualUiState(loading = false, index = index, game = VisualGame.restore(c.puzzle, saved))
@@ -117,7 +128,7 @@ class VisualViewModel @Inject constructor(
         }
     }
 
-    private fun save(id: String, raw: String) { viewModelScope.launch { games.store.saveState(KEY, id, raw) } }
+    private fun save(id: String, raw: String) { if (!testMode) viewModelScope.launch { games.store.saveState(KEY, id, raw) } }
 
     /** Returns true when the piece stayed on the board; false sends it back to the tray. */
     fun placePiece(pieceId: Int, p: Placement): Boolean {
@@ -196,11 +207,11 @@ class VisualViewModel @Inject constructor(
     private fun hinted() { sfx.play(Sfx.HINT); analytics.hintRequested(); analytics.hintUsed() }
 
     private fun persist(game: VisualGame) {
-        viewModelScope.launch { games.store.saveState(KEY, game.puzzle.id, game.encode()) }
+        if (!testMode) viewModelScope.launch { games.store.saveState(KEY, game.puzzle.id, game.encode()) }
     }
 
     private fun persist(game: GeoGame) {
-        viewModelScope.launch { games.store.saveState(KEY, game.puzzle.id, game.encode()) }
+        if (!testMode) viewModelScope.launch { games.store.saveState(KEY, game.puzzle.id, game.encode()) }
     }
 
     fun choose(optionId: String) {
@@ -275,6 +286,7 @@ class VisualViewModel @Inject constructor(
     private val gate = com.akynex.logicmix.core.balance.CompletionGate()
 
     private fun finish(puzzleId: String, hintsUsed: Int) {
+        if (testMode) { sfx.play(Sfx.CORRECT); return }
         gate.finish(viewModelScope, settle = { careerPending = assignments.solved(puzzleId, arcade) }) {
             games.store.clearState(KEY, puzzleId)
             val result = games.complete(puzzleId, startedAt, hintsUsed, GameCategory.VISUAL_LOGIC)
@@ -286,12 +298,14 @@ class VisualViewModel @Inject constructor(
     }
 
     fun next() {
+        if (testMode) { openTest(_state.value.index + 1); return }
         gate.next(viewModelScope) {
             if (arcade != null || assignments.next(GameCategory.VISUAL_LOGIC, careerPending) != null) openAssigned()
         }
     }
 
     fun playAgain() {
+        if (testMode) { openTest(0); return }
         viewModelScope.launch { openAssigned() }
     }
 

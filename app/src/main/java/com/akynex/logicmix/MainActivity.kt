@@ -293,6 +293,10 @@ private fun LogicMixNavigation(navController: NavHostController, gameStyle: Game
             CrosswordRoute(onBack = goBack)
         }
         composable(Routes.VISUAL_LOGIC) {
+            VisualRoute(onBack = goBack, onOpenTest = if (com.akynex.logicmix.BuildConfig.DEBUG) ({ navController.navigate("visual_test/1") }) else null)
+        }
+        // Debug-only test mode of the old Visual Logic tasks.
+        if (com.akynex.logicmix.BuildConfig.DEBUG) composable("visual_test/{test}", arguments = listOf(navArgument("test") { type = NavType.StringType })) {
             VisualRoute(onBack = goBack)
         }
         composable(Routes.MATCHSTICKS) {
