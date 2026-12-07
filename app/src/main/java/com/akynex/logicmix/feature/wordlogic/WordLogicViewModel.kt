@@ -94,7 +94,7 @@ class WordLogicViewModel @Inject constructor(
     /** A puzzle of the new mechanics was solved and its XP is recorded: tell the director, exactly once per puzzle. */
     fun mechanicSolved(id: String) {
         if (_state.value.mechanicId != id) return
-        viewModelScope.launch { careerPending = assignments.solved(id, arcade) }
+        gate.finish(viewModelScope) { careerPending = assignments.solved(id, arcade) }
     }
 
     /** Reads the id-based progress and merges XP-recorded solves into it; safe to run on every start (idempotent, only adds). */
@@ -152,8 +152,10 @@ class WordLogicViewModel @Inject constructor(
         persist(next)
     }
 
+    private val gate = com.akynex.logicmix.core.balance.CompletionGate()
+
     private fun finish(game: WordLogicGame) {
-        viewModelScope.launch {
+        gate.finish(viewModelScope) {
             games.store.clearState(KEY, game.puzzle.id)
             progress = progress.with(game.puzzle.id)
             games.store.setText(PROGRESS_KEY, progress.encode())
@@ -167,7 +169,7 @@ class WordLogicViewModel @Inject constructor(
     }
 
     fun next() {
-        viewModelScope.launch {
+        gate.next(viewModelScope) {
             if (arcade != null || assignments.next(GameCategory.WORD_LOGIC, careerPending) != null) openAssigned()
         }
     }

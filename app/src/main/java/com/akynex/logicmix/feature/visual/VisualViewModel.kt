@@ -256,8 +256,10 @@ class VisualViewModel @Inject constructor(
 
     private fun finish(game: VisualGame) = finish(game.puzzle.id, game.hintsUsed)
 
+    private val gate = com.akynex.logicmix.core.balance.CompletionGate()
+
     private fun finish(puzzleId: String, hintsUsed: Int) {
-        viewModelScope.launch {
+        gate.finish(viewModelScope) {
             games.store.clearState(KEY, puzzleId)
             val result = games.complete(puzzleId, startedAt, hintsUsed, GameCategory.VISUAL_LOGIC)
             careerPending = assignments.solved(puzzleId, arcade)
@@ -269,7 +271,7 @@ class VisualViewModel @Inject constructor(
     }
 
     fun next() {
-        viewModelScope.launch {
+        gate.next(viewModelScope) {
             if (arcade != null || assignments.next(GameCategory.VISUAL_LOGIC, careerPending) != null) openAssigned()
         }
     }

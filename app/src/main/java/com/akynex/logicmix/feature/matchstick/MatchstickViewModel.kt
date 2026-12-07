@@ -91,8 +91,10 @@ class MatchstickViewModel @Inject constructor(
         analytics.puzzleStarted(id, baseCtx.copy(family = family))
     }
 
+    private val gate = com.akynex.logicmix.core.balance.CompletionGate()
+
     fun next() {
-        viewModelScope.launch {
+        gate.next(viewModelScope) {
             if (arcade != null || assignments.next(GameCategory.MATCHSTICK, careerPending) != null) loadNext()
         }
     }
@@ -230,7 +232,7 @@ class MatchstickViewModel @Inject constructor(
 
     private fun finishFigure(id: String, hintsUsed: Int) {
         val started = _state.value.startedAt
-        viewModelScope.launch {
+        gate.finish(viewModelScope) {
             val result = progress.recordAttempt(
                 profileId, id, GameMode.CAREER, AttemptOutcome.CORRECT,
                 started, System.currentTimeMillis(), hintsUsed, GameCategory.MATCHSTICK,
@@ -246,7 +248,7 @@ class MatchstickViewModel @Inject constructor(
 
     private fun finish(game: MatchGame) {
         val started = _state.value.startedAt
-        viewModelScope.launch {
+        gate.finish(viewModelScope) {
             val result = progress.recordAttempt(
                 profileId, game.puzzle.id, GameMode.CAREER, AttemptOutcome.CORRECT,
                 started, System.currentTimeMillis(), game.hintsUsed, GameCategory.MATCHSTICK,

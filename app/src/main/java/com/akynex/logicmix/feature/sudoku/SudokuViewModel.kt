@@ -147,17 +147,19 @@ class SudokuViewModel @Inject constructor(
     }
 
     /** Back to the difficulty picker (after finishing, or to abandon nothing: an unfinished game stays saved). */
+    private val gate = com.akynex.logicmix.core.balance.CompletionGate()
+
     fun newGame() {
         if (!_state.value.solved) analytics.abandoned()
-        if (careerPending && arcade == null) {
-            careerPending = false
-            viewModelScope.launch {
-                val next = assignments.next(com.akynex.logicmix.domain.content.GameCategory.SUDOKU, true) ?: return@launch
+        gate.next(viewModelScope) {
+            if (careerPending && arcade == null) {
+                careerPending = false
+                val next = assignments.next(com.akynex.logicmix.domain.content.GameCategory.SUDOKU, true) ?: return@next
                 if (next !is com.akynex.logicmix.core.balance.Assignment.Puzzle || !startAssigned(next.id)) _state.value = SudokuUiState(SudokuPhase.PICK)
+            } else {
+                _state.value = SudokuUiState(SudokuPhase.PICK)
             }
-            return
         }
-        _state.value = SudokuUiState(SudokuPhase.PICK)
     }
 
     fun select(cell: Int) = _state.update { if (it.solved) it else it.copy(selected = cell) }
@@ -210,7 +212,7 @@ class SudokuViewModel @Inject constructor(
     private fun finish(game: SudokuGame) {
         val s = _state.value
         _state.update { it.copy(solved = true) }
-        viewModelScope.launch {
+        gate.finish(viewModelScope) {
             if (arcade == null) store.clear()
             profiles.ensureProfile()
             progress.ensureProgress(profileId)

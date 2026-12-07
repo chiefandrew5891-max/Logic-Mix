@@ -279,7 +279,7 @@ class GameViewModel @Inject constructor(
         sfx.play(Sfx.CORRECT)
         _state.update { it.copy(feedback = Feedback.CORRECT) }
         if (visualTest) { sfx.play(Sfx.LEVEL_COMPLETE); return } // test runs never pay XP or touch progress
-        viewModelScope.launch {
+        gate.finish(viewModelScope) {
             val result = progress.recordAttempt(
                 profileId, entry.id, GameMode.CAREER, AttemptOutcome.CORRECT,
                 startedAt, System.currentTimeMillis(), hints,
@@ -334,7 +334,7 @@ class GameViewModel @Inject constructor(
                 sfx.play(Sfx.CORRECT)
                 _state.update { it.copy(feedback = Feedback.CORRECT) }
                 if (visualTest) { sfx.play(Sfx.LEVEL_COMPLETE); return } // test runs never pay XP or touch progress
-                viewModelScope.launch {
+                gate.finish(viewModelScope) {
                     val result = progress.recordAttempt(
                         profileId, puzzle.id, GameMode.CAREER, AttemptOutcome.CORRECT,
                         s.startedAt, System.currentTimeMillis(), s.hintsUsed,
@@ -351,11 +351,14 @@ class GameViewModel @Inject constructor(
         }
     }
 
+    private val gate = com.akynex.logicmix.core.balance.CompletionGate()
+
     fun next() {
         if (visualTest) { testStep(1); return }
         if (!_state.value.solved) return
-        if (arcade != null) { load(); return }
-        viewModelScope.launch { if (assignments.next(GameCategory.NUMBER_SEQUENCE, careerPending) != null) load() }
+        gate.next(viewModelScope) {
+            if (arcade != null || assignments.next(GameCategory.NUMBER_SEQUENCE, careerPending) != null) load()
+        }
     }
 
     /** Clears this attempt's input and feedback. The hint counter is kept so a restart cannot win back the no-hint bonus. */

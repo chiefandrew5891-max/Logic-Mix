@@ -67,7 +67,9 @@ object PuzzleDirector {
 
     /** Задание решено в Career (или нет): слот очищается, история запоминает решение. */
     fun solved(state: DirectorState, id: String, newLevel: Int): DirectorState {
-        val c = CareerPlanner.solved(state.career, id, newLevel)
+        var c = CareerPlanner.solved(state.career, id, newLevel)
+        // A direct-entry (standalone) solve must also advance the history, otherwise the seeded pick never changes and repeats.
+        if (state.career.slot?.id != id) c = c.copy(history = c.history.solved(id))
         return state.copy(
             career = c.copy(history = c.history.compact()),
             standalone = state.standalone.filterValues { it != id },
