@@ -14,6 +14,8 @@ import org.junit.Test
 @Suppress("UNCHECKED_CAST")
 class VxMechanicsTest {
     private val mechanics = VisualExpansionCatalog.implemented.toList()
+    private val oldMechanics = listOf(VxMechanic.SHADOW, VxMechanic.PERSPECTIVE, VxMechanic.THREE_VIEWS, VxMechanic.CUBE_FOLDING)
+    private val newMechanics = listOf(VxMechanic.TANGRAM, VxMechanic.SHAPE_KEY, VxMechanic.PERFECT_FIT, VxMechanic.DISSECTION)
     private fun def(m: VxMechanic) = VisualExpansionCatalog.defOf(m) as VxMechanicDef<VxPuzzle, Any?, Any?>
     private fun sha(s: String) = MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }.take(16)
 
@@ -27,7 +29,7 @@ class VxMechanicsTest {
     private fun solutionOf(p: VxPuzzle) = def(p.mechanic).rules.solution(p)
 
     @Test fun catalogHasFifteenPerMechanicThreePerDifficultyWithStableIds() {
-        assertEquals(4, mechanics.size)
+        assertEquals(oldMechanics + newMechanics, mechanics)
         for (m in mechanics) {
             val ps = VisualExpansionCatalog.puzzles(m)
             assertEquals(15, ps.size)
@@ -37,15 +39,19 @@ class VxMechanicsTest {
             assertTrue(ps.all { it.genVersion == VisualExpansionCatalog.GEN_VERSION && it.mechanic == m })
             assertTrue(ps.all { def(m).checkAny(it).isEmpty() })
         }
-        assertEquals(60, VisualExpansionCatalog.all.size)
+        assertEquals(120, VisualExpansionCatalog.all.size)
         assertNull(VisualExpansionCatalog.byId("vx-shd-016"))
         assertNull(VisualExpansionCatalog.byId("vl-001"))
     }
 
-    @Test fun goldenSnapshotKeepsIdAndContent() {
-        val golden = javaClass.classLoader!!.getResourceAsStream("visual_expansion_5b1.txt")!!.bufferedReader().readLines().filter { it.isNotBlank() }
-        assertEquals(VisualExpansionCatalog.all.map { "${it.id} ${sha(it.signature)}" }, golden)
+    private fun golden(file: String, ms: List<VxMechanic>) {
+        val golden = javaClass.classLoader!!.getResourceAsStream(file)!!.bufferedReader().readLines().filter { it.isNotBlank() }
+        assertEquals(ms.flatMap { VisualExpansionCatalog.puzzles(it) }.map { "${it.id} ${sha(it.signature)}" }, golden)
     }
+
+    @Test fun goldenSnapshotKeepsIdAndContent() = golden("visual_expansion_5b1.txt", oldMechanics)
+
+    @Test fun goldenSnapshotOfStage5b2KeepsIdAndContent() = golden("visual_expansion_5b2.txt", newMechanics)
 
     @Test fun generatorsAreDeterministic() {
         for (m in mechanics) for (n in listOf(1, 4, 7, 10, 13)) {

@@ -31,6 +31,10 @@ object VisualExpansionCatalog {
         VxMechanic.PERSPECTIVE to PerspectiveMechanic,
         VxMechanic.THREE_VIEWS to ThreeViewsMechanic,
         VxMechanic.CUBE_FOLDING to CubeFoldMechanic,
+        VxMechanic.TANGRAM to TangramMechanic,
+        VxMechanic.SHAPE_KEY to ShapeKeyMechanic,
+        VxMechanic.PERFECT_FIT to PerfectFitMechanic,
+        VxMechanic.DISSECTION to DissectionMechanic,
     )
 
     fun difficultyOf(n: Int) = (n - 1) / 3 + 1
