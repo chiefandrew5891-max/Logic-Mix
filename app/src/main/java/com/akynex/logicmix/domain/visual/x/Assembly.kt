@@ -57,7 +57,7 @@ class Assembly(val region: Region, val pieces: List<PieceDef>) {
      * Completes [start] (piece index -> placement) to a placement of every piece, searching at most [limit] nodes.
      * Every convex corner of the region must be a vertex of the piece covering it, which keeps the search small.
      */
-    fun solve(start: Map<Int, Pl>, limit: Int = 4000): SolveOut {
+    fun solve(start: Map<Int, Pl>, limit: Int = 4000, budget: SearchBudget? = null): SolveOut {
         val placed = LinkedHashMap<Int, Pl>(start)
         val polys = LinkedHashMap<Int, Poly>()
         for ((i, pl) in placed) polys[i] = polyOf(i, pl)
@@ -67,7 +67,7 @@ class Assembly(val region: Region, val pieces: List<PieceDef>) {
 
         fun rec(): Boolean {
             if (placed.size == pieces.size) return true
-            if (++nodes > limit) { gaveUp = true; return false }
+            if (++nodes > limit || budget?.tick() == false) { gaveUp = true; return false }
             val uncovered = corners.firstOrNull { c -> polys.values.none { Geo.contains(it, c) } }
             val triedTwins = HashSet<String>()
             for (i in pieces.indices) {
@@ -76,6 +76,8 @@ class Assembly(val region: Region, val pieces: List<PieceDef>) {
                     val anchors = if (uncovered != null) o.poly.pts.map { uncovered - it }
                     else polys.values.flatMap { q -> q.pts }.toSortedSet().flatMap { a -> o.poly.pts.map { a - it } }.distinct()
                     for (t in anchors) {
+                        // The node limit alone does not bound the time of one node, so the budget is also checked per candidate.
+                        if (budget?.tick() == false) { gaveUp = true; return false }
                         val poly = Geo.translate(o.poly, t)
                         if (check(polys, i, poly) != Fit.OK) continue
                         placed[i] = Pl(o.rot, o.flip, t); polys[i] = poly
@@ -128,6 +130,9 @@ object Arrange {
 /** State dependent hints for assembly puzzles (Tangram, Dissection phase 2). Numeric only; nothing is ever placed for the player. */
 object AssemblyHints {
     const val SEARCH_LIMIT = 3000
+
+    /** Default fallback budget of a hint: bounded in nodes and in wall-clock time. */
+    fun defaultBudget() = SearchBudget(SEARCH_LIMIT * 4, 250)
     private const val GRID = 4
 
     /**
@@ -154,13 +159,14 @@ object AssemblyHints {
      * of a 4x4 grid over the region); 3: how to orient it ([prefix].hint.turn, items = piece, params = 45-degree steps, mirrored 0/1).
      * When the current layout cannot be completed, level 1 names a piece whose removal helps ([prefix].hint.rethink). Run off the main thread.
      */
-    fun hint(asm: Assembly, placed: Map<Int, Pl>, level: Int, prefix: String, reference: List<Pl>? = null): VxHint? {
+    fun hint(asm: Assembly, placed: Map<Int, Pl>, level: Int, prefix: String, reference: List<Pl>? = null, budget: SearchBudget? = null): VxHint? {
+        val b = budget ?: defaultBudget()
         val guided = reference?.let { guide(asm, placed, it) }
-        val found = if (guided != null) SolveOut(guided, false) else asm.solve(placed, SEARCH_LIMIT)
+        val found = if (guided != null) SolveOut(guided, false) else asm.solve(placed, SEARCH_LIMIT, b)
         val sol = found.solution
         if (sol == null) {
-            if (level != 1 || found.gaveUp) return null
-            val i = placed.keys.sorted().firstOrNull { k -> asm.solve(placed - k, SEARCH_LIMIT).solution != null } ?: return null
+            if (level != 1 || found.gaveUp || b.stopped) return null
+            val i = placed.keys.sorted().firstOrNull { k -> asm.solve(placed - k, SEARCH_LIMIT, b).solution != null } ?: return null
             return VxHint(1, "$prefix.hint.rethink", listOf(i))
         }
         val next = sol.keys.filter { it !in placed }.sortedWith(compareByDescending<Int> { asm.pieces[it].base.area }.thenBy { it }).firstOrNull() ?: return null

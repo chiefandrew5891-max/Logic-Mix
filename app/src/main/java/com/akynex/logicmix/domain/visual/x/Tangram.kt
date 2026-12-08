@@ -73,7 +73,10 @@ object TangramRules : VxRules<TangramPuzzle, TanState, TanAct> {
     override fun isSolved(p: TangramPuzzle, s: TanState): Boolean =
         s.placed.size == TanPieces.defs.size && s.placed.keys.fold(Q2.ZERO) { t, i -> t + TanPieces.defs[i].base.area } == p.region.area
 
-    override fun hint(p: TangramPuzzle, s: TanState, level: Int) = AssemblyHints.hint(p.assembly, s.placed, level, "tan", p.reference)
+    override fun hint(p: TangramPuzzle, s: TanState, level: Int) = hint(p, s, level, null)
+
+    override fun hint(p: TangramPuzzle, s: TanState, level: Int, budget: SearchBudget?) =
+        AssemblyHints.hint(p.assembly, s.placed, level, "tan", p.reference, budget)
 
     override fun encode(p: TangramPuzzle, s: TanState) = s.placed.toSortedMap().entries.joinToString(";") { "${it.key}:${it.value.encode()}" }
 

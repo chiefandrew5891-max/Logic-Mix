@@ -70,6 +70,9 @@ interface VxRules<P : VxPuzzle, S, A> {
     /** Hint [level] (1..3) for the current state, or null when it would add nothing. */
     fun hint(p: P, s: S, level: Int): VxHint?
 
+    /** Same with a cooperative budget (time limit and cancellation) for hints that may search; null when the budget runs out. */
+    fun hint(p: P, s: S, level: Int, budget: SearchBudget?): VxHint? = hint(p, s, level)
+
     /** Text without '|' and '~'. */
     fun encode(p: P, s: S): String
 
@@ -117,13 +120,14 @@ class VxSession<P : VxPuzzle, S, A>(
     }
 
     /** Availability -> usefulness -> permit -> publish. The allowance is spent only when a new, different hint is published. */
-    fun requestHint(permit: HintPermit = HintPermit.Local): VxHintAttempt {
+    /** Pass a [budget] when running off the main thread: a cancelled or exhausted search charges nothing. */
+    fun requestHint(permit: HintPermit = HintPermit.Local, budget: SearchBudget? = null): VxHintAttempt {
         if (solved) return VxHintAttempt(this, null, false, HintDenial.SOLVED)
         if (issued.size >= MAX_HINTS) return VxHintAttempt(this, issued.lastOrNull(), false, HintDenial.LIMIT)
         // Levels whose hint would add nothing are skipped, so a useless level never blocks the later ones.
         var level = (issued.lastOrNull()?.level ?: 0) + 1
         var h: VxHint? = null
-        while (level <= MAX_HINTS && h == null) { h = rules.hint(puzzle, state, level)?.takeIf { it.level == level }; level++ }
+        while (level <= MAX_HINTS && h == null && budget?.stopped != true) { h = rules.hint(puzzle, state, level, budget)?.takeIf { it.level == level }; level++ }
         val hint = h ?: return VxHintAttempt(this, null, false, HintDenial.NOTHING_USEFUL)
         issued.firstOrNull { it.key == hint.key && it.items == hint.items && it.params == hint.params }
             ?.let { return VxHintAttempt(this, it, false, HintDenial.NOTHING_USEFUL) }

@@ -35,6 +35,9 @@ object VisualExpansionCatalog {
         VxMechanic.SHAPE_KEY to ShapeKeyMechanic,
         VxMechanic.PERFECT_FIT to PerfectFitMechanic,
         VxMechanic.DISSECTION to DissectionMechanic,
+        VxMechanic.RINGS to RingsMechanic,
+        VxMechanic.UNTANGLE to UntangleMechanic,
+        VxMechanic.MOSAIC to MosaicMechanic,
     )
 
     fun difficultyOf(n: Int) = (n - 1) / 3 + 1

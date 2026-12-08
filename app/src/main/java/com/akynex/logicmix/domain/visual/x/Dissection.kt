@@ -83,10 +83,12 @@ object DissectionRules : VxRules<DissectionPuzzle, DsState, DsAct> {
     /** Whether the pieces of [state] can be assembled into the target (bounded exact search). */
     fun assemblable(p: DissectionPuzzle, pieces: List<Poly>): Boolean = assemblyOf(p, pieces).solve(emptyMap(), 6000).solution != null
 
-    override fun hint(p: DissectionPuzzle, s: DsState, level: Int): VxHint? {
+    override fun hint(p: DissectionPuzzle, s: DsState, level: Int): VxHint? = hint(p, s, level, null)
+
+    override fun hint(p: DissectionPuzzle, s: DsState, level: Int, budget: SearchBudget?): VxHint? {
         if (s.assembling) {
             val onRef = s.cuts == p.refCuts
-            return AssemblyHints.hint(assemblyOf(p, s.pieces), s.placed, level, "diss", if (onRef) p.refPlacement else null)
+            return AssemblyHints.hint(assemblyOf(p, s.pieces), s.placed, level, "diss", if (onRef) p.refPlacement else null, budget)
         }
         // Cutting phase: first follow the reference cuts if the player is on that path, otherwise look for a cut that works.
         val onPath = s.cuts == p.refCuts.take(s.cuts.size)
