@@ -94,27 +94,32 @@ internal fun SlideBoard(game: SlideGame, palette: FamilyPalette, onMove: (Int, I
             val corner = CornerRadius(18f)
             drawRoundRect(Brush.verticalGradient(listOf(palette.surfaceTop(surface), palette.surfaceBottom(surface))), Offset(left, 0f), Size(boardW, totalH), corner)
             drawRoundRect(colors.cardBorder, Offset(left, 0f), Size(boardW, totalH), corner, style = Stroke(1.5f))
-            for (y in 0 until p.h) for (x in 0 until p.w) {
-                drawRoundRect(onSurface.copy(alpha = 0.07f), Offset(left + pad + x * s + 2f, pad + y * s + 2f), Size(s - 4f, s - 4f), CornerRadius(s * 0.12f))
-            }
+            val fieldTl = Offset(left + pad, pad)
             if (p.kind == SlideKind.RUSH_HOUR) {
-                val y = pad + p.goal.y * s + s / 2
-                val x = left + pad + p.w * s + 4f
-                drawPath(Path().apply { moveTo(x, y - s * 0.3f); lineTo(x + pad * 0.9f, y); lineTo(x, y + s * 0.3f); close() }, colors.gold)
+                drawParkingLot(fieldTl, Size(s * p.w, s * p.h), p.w, p.h, p.goal.y, s)
+                for ((i, b) in p.blocks.withIndex()) {
+                    val o = game.pos[i]
+                    val body = if (i == 0) Color(0xFFE0343F) else palette.piece(i)
+                    drawCar(Offset(left + pad + o.x * s + 4f, pad + o.y * s + 4f), Size(b.w * s - 8f, b.h * s - 8f), body, i == 0, maxOf(b.w, b.h))
+                }
             } else {
+                for (y in 0 until p.h) for (x in 0 until p.w) {
+                    drawRoundRect(onSurface.copy(alpha = 0.07f), Offset(left + pad + x * s + 2f, pad + y * s + 2f), Size(s - 4f, s - 4f), CornerRadius(s * 0.12f))
+                }
                 val tl = Offset(left + pad + p.goal.x * s, pad + p.goal.y * s)
-                drawRoundRect(colors.gold, tl + Offset(3f, 3f), Size(s * p.blocks[0].w - 6f, s * p.blocks[0].h - 6f), CornerRadius(s * 0.16f), style = Stroke(3f))
-            }
-            for ((i, b) in p.blocks.withIndex()) {
-                val o = game.pos[i]
-                val base = if (i == 0) palette.accent else palette.piece(i)
-                val tl = Offset(left + pad + o.x * s + 3f, pad + o.y * s + 3f)
-                val size = Size(b.w * s - 6f, b.h * s - 6f)
-                val r = CornerRadius(s * 0.2f)
-                drawRoundRect(Color.Black.copy(alpha = 0.25f), tl + Offset(0f, s * 0.05f), size, r)
-                drawRoundRect(Brush.verticalGradient(listOf(lerp(base, Color.White, 0.35f), base, lerp(base, Color.Black, 0.3f)), tl.y, tl.y + size.height), tl, size, r)
-                drawLine(Color.White.copy(alpha = 0.5f), Offset(tl.x + size.width * 0.12f, tl.y + size.height * 0.07f), Offset(tl.x + size.width * 0.88f, tl.y + size.height * 0.07f), strokeWidth = 3f)
-                if (i == 0) drawCircle(Color.White.copy(alpha = 0.85f), min(size.width, size.height) * 0.14f, tl + Offset(size.width / 2, size.height / 2))
+                drawRoundRect(colors.gold, tl + Offset(3f, 3f), Size(s * p.blocks[0].w - 6f, s * p.blocks[0].h - 6f), CornerRadius(s * 0.16f), style = Stroke(3f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(14f, 10f))))
+                for ((i, b) in p.blocks.withIndex()) {
+                    val o = game.pos[i]
+                    val base = if (i == 0) palette.accent else palette.piece(i)
+                    val btl = Offset(left + pad + o.x * s + 3f, pad + o.y * s + 3f)
+                    val size = Size(b.w * s - 6f, b.h * s - 6f)
+                    val r = CornerRadius(s * 0.2f)
+                    drawRoundRect(Color.Black.copy(alpha = 0.25f), btl + Offset(0f, s * 0.05f), size, r)
+                    drawRoundRect(Brush.verticalGradient(listOf(lerp(base, Color.White, 0.35f), base, lerp(base, Color.Black, 0.3f)), btl.y, btl.y + size.height), btl, size, r)
+                    drawRoundRect(Color.White.copy(alpha = 0.22f), btl + Offset(size.width * 0.08f, size.height * 0.06f), Size(size.width * 0.84f, size.height * 0.3f), CornerRadius(s * 0.14f))
+                    drawRoundRect(lerp(base, Color.Black, 0.4f), btl, size, r, style = Stroke(2f))
+                    if (i == 0) drawCircle(Color.White.copy(alpha = 0.85f), min(size.width, size.height) * 0.14f, btl + Offset(size.width / 2, size.height / 2))
+                }
             }
             if (game.solved) drawRoundRect(colors.success, Offset(left, 0f), Size(boardW, totalH), corner, style = Stroke(4f))
         }
@@ -163,7 +168,8 @@ internal fun NetBoard(game: NetGame, palette: FamilyPalette, onTap: (Cell) -> Un
                         val base = if (chosen) colors.success else palette.piece(n++)
                         drawRoundRect(Color.Black.copy(alpha = 0.22f), tl + Offset(0f, s * 0.05f), sz, r)
                         drawRoundRect(Brush.verticalGradient(listOf(lerp(base, Color.White, 0.35f), base, lerp(base, Color.Black, 0.3f)), tl.y, tl.y + sz.height), tl, sz, r)
-                        drawLine(Color.White.copy(alpha = 0.5f), Offset(tl.x + sz.width * 0.15f, tl.y + sz.height * 0.07f), Offset(tl.x + sz.width * 0.85f, tl.y + sz.height * 0.07f), strokeWidth = 3f)
+                        drawRoundRect(Color.White.copy(alpha = 0.9f), tl + Offset(sz.width * 0.06f, sz.height * 0.06f), Size(sz.width * 0.88f, sz.height * 0.88f), CornerRadius(s * 0.1f), style = Stroke(2f))
+                        drawFaceSymbol(faceSymbolOf(n), Offset(tl.x + sz.width / 2, tl.y + sz.height / 2), sz.minDimension * 0.28f, Color.White.copy(alpha = 0.92f))
                     }
                     wrong == c -> drawRoundRect(Color(0xFFFF6B7D).copy(alpha = 0.55f), tl, sz, r)
                     else -> drawRoundRect(onSurface.copy(alpha = 0.18f), tl, sz, r, style = Stroke(1.5f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f, 8f))))

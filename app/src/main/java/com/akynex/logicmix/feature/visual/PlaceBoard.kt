@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.domain.visual.place.Cell
 import com.akynex.logicmix.domain.visual.place.Lattice
+import com.akynex.logicmix.domain.visual.place.PlaceFamily
 import com.akynex.logicmix.domain.visual.place.PlaceGame
 import com.akynex.logicmix.domain.visual.place.Placement
 import com.akynex.logicmix.domain.visual.place.shapeOf
@@ -45,7 +46,7 @@ import kotlin.math.roundToInt
 private const val SQ3 = 1.7320508f
 
 /** Pixel geometry of a lattice. [s] is the cell side (squares) or the circumradius (pointy-top hexagons). */
-internal class Grid(val lattice: Lattice, val s: Float) {
+internal class Grid(val lattice: Lattice, val s: Float, val family: PlaceFamily = PlaceFamily.POLYOMINO) {
     val halfW: Float get() = if (lattice == Lattice.SQUARE) s / 2 else SQ3 * s / 2
     val halfH: Float get() = if (lattice == Lattice.SQUARE) s / 2 else s
 
@@ -92,6 +93,27 @@ internal fun DrawScope.drawTile(grid: Grid, center: Offset, color: Color, alpha:
         val side = grid.s - gap * 2
         val tl = Offset(center.x - side / 2, center.y - side / 2)
         val corner = CornerRadius(side * 0.2f)
+        if (grid.family == PlaceFamily.PARADOX) {
+            // flat paper cut-out: solid fill and a crisp ink outline, no 3D
+            drawRoundRect(color, tl, Size(side, side), CornerRadius(side * 0.04f), alpha = alpha)
+            drawRoundRect(Color(0xFF2B3140).copy(alpha = 0.85f * alpha), tl, Size(side, side), CornerRadius(side * 0.04f), style = Stroke(side * 0.045f))
+            return
+        }
+        if (grid.family == PlaceFamily.MOSAIC) {
+            // stained-glass pane: lead came, diagonal facets and a central jewel
+            val lead = Color(0xFF2A2230).copy(alpha = alpha)
+            drawRoundRect(Brush.linearGradient(listOf(light, color, dark), tl, tl + Offset(side, side)), tl, Size(side, side), CornerRadius(side * 0.08f), alpha = alpha)
+            drawLine(Color.White.copy(alpha = 0.28f * alpha), tl, tl + Offset(side, side), strokeWidth = side * 0.03f)
+            drawLine(Color.White.copy(alpha = 0.2f * alpha), tl + Offset(side, 0f), tl + Offset(0f, side), strokeWidth = side * 0.03f)
+            drawCircle(Color.White.copy(alpha = 0.45f * alpha), side * 0.14f, center)
+            drawRoundRect(lead, tl, Size(side, side), CornerRadius(side * 0.08f), style = Stroke(side * 0.07f))
+            return
+        }
+        if (grid.family == PlaceFamily.SILHOUETTE) {
+            drawRoundRect(color, tl - Offset(gap, gap), Size(side + gap * 2, side + gap * 2), CornerRadius(side * 0.1f), alpha = alpha)
+            drawRoundRect(Color.White.copy(alpha = 0.22f * alpha), tl, Size(side, side * 0.45f), CornerRadius(side * 0.1f))
+            return
+        }
         drawRoundRect(Color.Black.copy(alpha = 0.22f * alpha * lift), tl + Offset(0f, side * 0.07f * lift), Size(side, side), corner)
         drawRoundRect(Brush.verticalGradient(listOf(light, color, dark), tl.y, tl.y + side), tl, Size(side, side), corner, alpha = alpha)
         drawLine(Color.White.copy(alpha = 0.55f * alpha), Offset(tl.x + side * 0.2f, tl.y + side * 0.07f), Offset(tl.x + side * 0.8f, tl.y + side * 0.07f), strokeWidth = side * 0.05f)
@@ -109,12 +131,16 @@ internal fun DrawScope.drawSocket(grid: Grid, center: Offset, fill: Color, edge:
     if (grid.lattice == Lattice.SQUARE) {
         val side = grid.s - gap * 2
         val tl = Offset(center.x - side / 2, center.y - side / 2)
+        if (grid.family == PlaceFamily.PARADOX) {
+            drawRoundRect(edge.copy(alpha = 0.5f), tl, Size(side, side), CornerRadius(2f), style = Stroke(1.2f))
+            return
+        }
         drawRoundRect(fill, tl, Size(side, side), CornerRadius(side * 0.2f))
         drawRoundRect(edge, tl, Size(side, side), CornerRadius(side * 0.2f), style = Stroke(1.2f))
     } else {
         val path = hexPath(center, grid.s - gap * 1.6f)
-        drawPath(path, fill)
-        drawPath(path, edge, style = Stroke(1.2f))
+        drawPath(path, if (fill == Color.Transparent) fill else lerp(fill, Color(0xFFFFB300), 0.18f))
+        drawPath(path, if (edge == Color.Transparent) edge else lerp(edge, Color(0xFFFFB300), 0.5f), style = Stroke(1.6f))
     }
 }
 
@@ -156,7 +182,7 @@ internal fun PlaceBoard(
         val unit = Grid(lattice, 1f)
         val boardShape = shapePx(unit, puzzle.board.toList())
         val s = min((wPx - pad * 2) / boardShape.size.width, (wPx * 0.95f) / boardShape.size.height)
-        val grid = Grid(lattice, s)
+        val grid = Grid(lattice, s, puzzle.family)
         val bs = shapePx(grid, puzzle.board.toList())
         val bMin = Offset(
             puzzle.board.minOf { grid.px(it).x } - grid.halfW,
@@ -165,7 +191,7 @@ internal fun PlaceBoard(
         val shift = Offset(pad, pad) - bMin
         val boardBottom = bs.size.height + pad * 2
 
-        val tg = Grid(lattice, s * 0.62f)
+        val tg = Grid(lattice, s * 0.62f, puzzle.family)
         val gapPx = pad
         fun orientation(id: Int): Pair<Int, Boolean> = orient[id] ?: game.placed[id]?.let { it.rot to it.flip } ?: (0 to false)
         fun shapeCells(id: Int): List<Cell> { val (r, f) = orientation(id); return shapeOf(lattice, puzzle.piece(id).cells, r, f) }
@@ -247,8 +273,11 @@ internal fun PlaceBoard(
             val boardCorner = CornerRadius(18f)
             drawRoundRect(Brush.verticalGradient(listOf(palette.surfaceTop(surface), palette.surfaceBottom(surface))), size = Size(size.width, boardBottom), cornerRadius = boardCorner)
             drawRoundRect(colors.cardBorder, size = Size(size.width, boardBottom), cornerRadius = boardCorner, style = Stroke(1.5f))
+            if (puzzle.family == PlaceFamily.PARADOX) {
+                drawNotebookSheet(Offset.Zero, Size(size.width, boardBottom), grid.s, shift - Offset(grid.halfW, grid.halfH))
+            }
             val socketFill = onSurface.copy(alpha = if (colors.isDark) 0.07f else 0.09f)
-            val socketEdge = onSurface.copy(alpha = 0.2f)
+            val socketEdge = if (puzzle.family == PlaceFamily.PARADOX) Color(0xFF55607A) else onSurface.copy(alpha = 0.2f)
             for (c in puzzle.board) {
                 val tint = puzzle.targetColors?.get(c)?.let { palette.piece(it).copy(alpha = 0.28f) }
                 drawSocket(grid, grid.px(c) + shift, tint ?: socketFill, socketEdge)
