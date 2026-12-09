@@ -1,5 +1,7 @@
 package com.akynex.logicmix.feature.visual
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -50,6 +52,8 @@ internal fun SlideBoard(game: SlideGame, palette: FamilyPalette, onMove: (Int, I
     val surface = MaterialTheme.colorScheme.surface
     val current by rememberUpdatedState(game)
     val move by rememberUpdatedState(onMove)
+    var blocked by remember(p.id) { mutableStateOf<Int?>(null) }
+    LaunchedEffect(blocked) { if (blocked != null) { kotlinx.coroutines.delay(380); blocked = null } }
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val wPx = with(density) { maxWidth.toPx() }
         val pad = with(density) { 14.dp.toPx() }
@@ -101,6 +105,7 @@ internal fun SlideBoard(game: SlideGame, palette: FamilyPalette, onMove: (Int, I
                     val o = game.pos[i]
                     val body = if (i == 0) Color(0xFFE0343F) else palette.piece(i)
                     drawCar(Offset(left + pad + o.x * s + 4f, pad + o.y * s + 4f), Size(b.w * s - 8f, b.h * s - 8f), body, i == 0, maxOf(b.w, b.h))
+                    if (blocked == i) drawRoundRect(Color(0xFFFF4D6A).copy(alpha = 0.55f), Offset(left + pad + o.x * s + 3f, pad + o.y * s + 3f), Size(b.w * s - 6f, b.h * s - 6f), CornerRadius(s * 0.3f), style = Stroke(5f))
                 }
             } else {
                 for (y in 0 until p.h) for (x in 0 until p.w) {
@@ -119,6 +124,7 @@ internal fun SlideBoard(game: SlideGame, palette: FamilyPalette, onMove: (Int, I
                     drawRoundRect(Color.White.copy(alpha = 0.22f), btl + Offset(size.width * 0.08f, size.height * 0.06f), Size(size.width * 0.84f, size.height * 0.3f), CornerRadius(s * 0.14f))
                     drawRoundRect(lerp(base, Color.Black, 0.4f), btl, size, r, style = Stroke(2f))
                     if (i == 0) drawCircle(Color.White.copy(alpha = 0.85f), min(size.width, size.height) * 0.14f, btl + Offset(size.width / 2, size.height / 2))
+                    if (blocked == i) { drawRoundRect(Color(0xFFFF4D6A).copy(alpha = 0.35f), btl, size, r); drawRoundRect(Color(0xFFFF4D6A), btl, size, r, style = Stroke(4f)) }
                 }
             }
             if (game.solved) drawRoundRect(colors.success, Offset(left, 0f), Size(boardW, totalH), corner, style = Stroke(4f))
@@ -137,14 +143,17 @@ internal fun NetBoard(game: NetGame, palette: FamilyPalette, onTap: (Cell) -> Un
     LaunchedEffect(wrong) { if (wrong != null) { kotlinx.coroutines.delay(450); wrong = null } }
     val tap by rememberUpdatedState(onTap)
     val solved = game.solved
+    val fold = remember(p.id) { Animatable(1f) }
+    LaunchedEffect(solved) { if (solved) { fold.snapTo(0f); fold.animateTo(1f, tween(1100)) } }
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val wPx = with(density) { maxWidth.toPx() }
         val s = min(wPx / p.w, with(density) { 64.dp.toPx() })
         val boardW = s * p.w
         val left = (wPx - boardW) / 2f
         val totalH = s * p.h
+        val cubeAreaH = s * 2.3f
         Canvas(
-            Modifier.fillMaxWidth().height(with(density) { totalH.toDp() }).pointerInput(p.id, wPx) {
+            Modifier.fillMaxWidth().height(with(density) { (totalH + cubeAreaH).toDp() }).pointerInput(p.id, wPx) {
                 detectTapGestures { pos ->
                     val c = Cell(floor((pos.x - left) / s).toInt(), floor(pos.y / s).toInt())
                     if (c.x in 0 until p.w && c.y in 0 until p.h && c !in p.given) {
@@ -154,28 +163,43 @@ internal fun NetBoard(game: NetGame, palette: FamilyPalette, onTap: (Cell) -> Un
                 }
             },
         ) {
-            drawRoundRect(Brush.verticalGradient(listOf(palette.surfaceTop(surface), palette.surfaceBottom(surface))), Offset(left, 0f), Size(boardW, totalH), CornerRadius(18f))
-            drawRoundRect(colors.cardBorder, Offset(left, 0f), Size(boardW, totalH), CornerRadius(18f), style = Stroke(1.5f))
+            drawRoundRect(Brush.verticalGradient(listOf(palette.surfaceTop(surface), palette.surfaceBottom(surface))), Offset(left, 0f), Size(boardW, totalH + cubeAreaH), CornerRadius(18f))
+            drawRoundRect(colors.cardBorder, Offset(left, 0f), Size(boardW, totalH + cubeAreaH), CornerRadius(18f), style = Stroke(1.5f))
+            val faceCells = ArrayList<Cell>()
+            for (y in 0 until p.h) for (x in 0 until p.w) { val c = Cell(x, y); if (c in p.given || game.chosen == c) faceCells += c }
+            val face = faceCells.toHashSet()
             var n = 0
             for (y in 0 until p.h) for (x in 0 until p.w) {
                 val c = Cell(x, y)
-                val tl = Offset(left + x * s + 3f, y * s + 3f)
-                val sz = Size(s - 6f, s - 6f)
-                val r = CornerRadius(s * 0.14f)
-                val chosen = game.chosen == c
-                when {
-                    c in p.given || chosen -> {
-                        val base = if (chosen) colors.success else palette.piece(n++)
-                        drawRoundRect(Color.Black.copy(alpha = 0.22f), tl + Offset(0f, s * 0.05f), sz, r)
-                        drawRoundRect(Brush.verticalGradient(listOf(lerp(base, Color.White, 0.35f), base, lerp(base, Color.Black, 0.3f)), tl.y, tl.y + sz.height), tl, sz, r)
-                        drawRoundRect(Color.White.copy(alpha = 0.9f), tl + Offset(sz.width * 0.06f, sz.height * 0.06f), Size(sz.width * 0.88f, sz.height * 0.88f), CornerRadius(s * 0.1f), style = Stroke(2f))
-                        drawFaceSymbol(faceSymbolOf(n), Offset(tl.x + sz.width / 2, tl.y + sz.height / 2), sz.minDimension * 0.28f, Color.White.copy(alpha = 0.92f))
-                    }
-                    wrong == c -> drawRoundRect(Color(0xFFFF6B7D).copy(alpha = 0.55f), tl, sz, r)
-                    else -> drawRoundRect(onSurface.copy(alpha = 0.18f), tl, sz, r, style = Stroke(1.5f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f, 8f))))
+                val tl = Offset(left + x * s, y * s)
+                if (c in face) {
+                    val chosen = game.chosen == c
+                    val base = if (chosen) colors.success else palette.piece(n)
+                    drawRect(Brush.linearGradient(listOf(Color(0xFFFFFFFF), lerp(Color(0xFFF3EEDD), base, 0.22f)), tl, tl + Offset(s, s)), tl - Offset(0.5f, 0.5f), Size(s + 1f, s + 1f))
+                    drawFaceSymbol(faceSymbolOf(n), tl + Offset(s / 2, s / 2), s * 0.26f, base)
+                    n++
+                } else {
+                    val sz = Size(s - 6f, s - 6f)
+                    val r = CornerRadius(s * 0.14f)
+                    val t = tl + Offset(3f, 3f)
+                    if (wrong == c) drawRoundRect(Color(0xFFFF6B7D).copy(alpha = 0.55f), t, sz, r)
+                    else drawRoundRect(onSurface.copy(alpha = 0.18f), t, sz, r, style = Stroke(1.5f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f, 8f))))
                 }
             }
-            if (solved) drawRoundRect(colors.success, Offset(left, 0f), Size(boardW, totalH), CornerRadius(18f), style = Stroke(4f))
+            // hinge lines between joined faces and one contour around the whole net
+            val dash = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(s * 0.12f, s * 0.08f))
+            for (c in faceCells) {
+                val tl = Offset(left + c.x * s, c.y * s)
+                if (Cell(c.x + 1, c.y) in face) drawLine(Color(0xFF8A7B55), tl + Offset(s, 0f), tl + Offset(s, s), 2f, pathEffect = dash)
+                if (Cell(c.x, c.y + 1) in face) drawLine(Color(0xFF8A7B55), tl + Offset(0f, s), tl + Offset(s, s), 2f, pathEffect = dash)
+                if (Cell(c.x, c.y - 1) !in face) drawLine(Color(0xFF3A3322), tl, tl + Offset(s, 0f), 4f, androidx.compose.ui.graphics.StrokeCap.Round)
+                if (Cell(c.x, c.y + 1) !in face) drawLine(Color(0xFF3A3322), tl + Offset(0f, s), tl + Offset(s, s), 4f, androidx.compose.ui.graphics.StrokeCap.Round)
+                if (Cell(c.x - 1, c.y) !in face) drawLine(Color(0xFF3A3322), tl, tl + Offset(0f, s), 4f, androidx.compose.ui.graphics.StrokeCap.Round)
+                if (Cell(c.x + 1, c.y) !in face) drawLine(Color(0xFF3A3322), tl + Offset(s, 0f), tl + Offset(s, s), 4f, androidx.compose.ui.graphics.StrokeCap.Round)
+            }
+            val cubeE = min(s * 0.9f, cubeAreaH / 2.4f)
+            drawIsoCube(Offset(left + boardW / 2, totalH + cubeAreaH * 0.08f), cubeE, fold.value, palette)
+            if (solved) drawRoundRect(colors.success, Offset(left, 0f), Size(boardW, totalH + cubeAreaH), CornerRadius(18f), style = Stroke(4f))
         }
     }
 }

@@ -74,7 +74,7 @@ internal fun shapePx(grid: Grid, shape: List<Cell>): PieceShape {
     return PieceShape(raw.map { Offset(it.x - minX, it.y - minY) }, Size(maxX - minX, maxY - minY))
 }
 
-private fun hexPath(c: Offset, r: Float): Path = Path().apply {
+internal fun hexPath(c: Offset, r: Float): Path = Path().apply {
     for (i in 0 until 6) {
         val a = Math.toRadians(60.0 * i - 30.0)
         val x = c.x + r * kotlin.math.cos(a).toFloat()
@@ -85,7 +85,7 @@ private fun hexPath(c: Offset, r: Float): Path = Path().apply {
 }
 
 /** One raised tile: soft drop shadow, vertical gradient, bright top edge and a dark bottom edge. */
-internal fun DrawScope.drawTile(grid: Grid, center: Offset, color: Color, alpha: Float = 1f, lift: Float = 1f) {
+internal fun DrawScope.drawTile(grid: Grid, center: Offset, color: Color, alpha: Float = 1f, lift: Float = 1f, symbol: Int = -1) {
     val gap = grid.s * 0.04f + 0.5f
     val light = lerp(color, Color.White, 0.38f)
     val dark = lerp(color, Color.Black, 0.28f)
@@ -105,7 +105,7 @@ internal fun DrawScope.drawTile(grid: Grid, center: Offset, color: Color, alpha:
             drawRoundRect(Brush.linearGradient(listOf(light, color, dark), tl, tl + Offset(side, side)), tl, Size(side, side), CornerRadius(side * 0.08f), alpha = alpha)
             drawLine(Color.White.copy(alpha = 0.28f * alpha), tl, tl + Offset(side, side), strokeWidth = side * 0.03f)
             drawLine(Color.White.copy(alpha = 0.2f * alpha), tl + Offset(side, 0f), tl + Offset(0f, side), strokeWidth = side * 0.03f)
-            drawCircle(Color.White.copy(alpha = 0.45f * alpha), side * 0.14f, center)
+            if (symbol >= 0) drawFaceSymbol(faceSymbolOf(symbol), center, side * 0.26f, Color.White.copy(alpha = 0.92f * alpha)) else drawCircle(Color.White.copy(alpha = 0.45f * alpha), side * 0.14f, center)
             drawRoundRect(lead, tl, Size(side, side), CornerRadius(side * 0.08f), style = Stroke(side * 0.07f))
             return
         }
@@ -126,7 +126,7 @@ internal fun DrawScope.drawTile(grid: Grid, center: Offset, color: Color, alpha:
     }
 }
 
-internal fun DrawScope.drawSocket(grid: Grid, center: Offset, fill: Color, edge: Color) {
+internal fun DrawScope.drawSocket(grid: Grid, center: Offset, fill: Color, edge: Color, symbol: Int = -1) {
     val gap = grid.s * 0.06f + 0.5f
     if (grid.lattice == Lattice.SQUARE) {
         val side = grid.s - gap * 2
@@ -137,6 +137,7 @@ internal fun DrawScope.drawSocket(grid: Grid, center: Offset, fill: Color, edge:
         }
         drawRoundRect(fill, tl, Size(side, side), CornerRadius(side * 0.2f))
         drawRoundRect(edge, tl, Size(side, side), CornerRadius(side * 0.2f), style = Stroke(1.2f))
+        if (symbol >= 0) drawFaceSymbol(faceSymbolOf(symbol), center, side * 0.24f, edge.copy(alpha = 0.55f))
     } else {
         val path = hexPath(center, grid.s - gap * 1.6f)
         drawPath(path, if (fill == Color.Transparent) fill else lerp(fill, Color(0xFFFFB300), 0.18f))
@@ -191,6 +192,8 @@ internal fun PlaceBoard(
         val shift = Offset(pad, pad) - bMin
         val boardBottom = bs.size.height + pad * 2
 
+        val boardCenters = remember(puzzle.id, s) { puzzle.board.map { grid.px(it) + shift } }
+        val boardOutline = remember(puzzle.id, s) { outlinePath(grid, boardCenters) }
         val tg = Grid(lattice, s * 0.62f, puzzle.family)
         val gapPx = pad
         fun orientation(id: Int): Pair<Int, Boolean> = orient[id] ?: game.placed[id]?.let { it.rot to it.flip } ?: (0 to false)
@@ -278,15 +281,25 @@ internal fun PlaceBoard(
             }
             val socketFill = onSurface.copy(alpha = if (colors.isDark) 0.07f else 0.09f)
             val socketEdge = if (puzzle.family == PlaceFamily.PARADOX) Color(0xFF55607A) else onSurface.copy(alpha = 0.2f)
-            for (c in puzzle.board) {
-                val tint = puzzle.targetColors?.get(c)?.let { palette.piece(it).copy(alpha = 0.28f) }
-                drawSocket(grid, grid.px(c) + shift, tint ?: socketFill, socketEdge)
+            val fused = puzzle.family == PlaceFamily.SILHOUETTE || puzzle.family == PlaceFamily.DISSECTION
+            if (fused) {
+                drawRegion(grid, boardCenters, boardOutline, if (puzzle.family == PlaceFamily.SILHOUETTE) onSurface.copy(alpha = if (colors.isDark) 0.16f else 0.18f) else socketFill, if (puzzle.family == PlaceFamily.SILHOUETTE) onSurface.copy(alpha = 0.55f) else colors.gold.copy(alpha = 0.8f), dashed = puzzle.family == PlaceFamily.DISSECTION)
+            } else for (c in puzzle.board) {
+                val tc = puzzle.targetColors?.get(c)
+                val tint = tc?.let { palette.piece(it).copy(alpha = 0.28f) }
+                drawSocket(grid, grid.px(c) + shift, tint ?: socketFill, socketEdge, symbol = if (tc != null) tc else -1)
             }
             // Placed pieces.
             for ((id, p) in game.placed) {
-                val color = palette.piece(puzzle.piece(id).color)
-                for (c in placedCells(id, p)) drawTile(grid, grid.px(c) + shift, color, lift = if (id == selected) 1.6f else 1f)
-                if (id == selected && !game.solved) for (c in placedCells(id, p)) drawSocket(grid, grid.px(c) + shift, Color.Transparent, colors.gold)
+                val pc = puzzle.piece(id)
+                val color = palette.piece(pc.color)
+                val sel = id == selected && !game.solved
+                if (puzzle.family == PlaceFamily.MOSAIC) {
+                    for (c in placedCells(id, p)) drawTile(grid, grid.px(c) + shift, color, lift = if (id == selected) 1.6f else 1f, symbol = pc.color)
+                    if (sel) for (c in placedCells(id, p)) drawSocket(grid, grid.px(c) + shift, Color.Transparent, colors.gold)
+                } else {
+                    drawPiece(grid, placedCells(id, p).map { grid.px(it) + shift }, color, lift = if (id == selected) 1.6f else 1f, highlight = if (sel) colors.gold else null)
+                }
             }
             if (solvedGlow > 0f) drawRoundRect(colors.success.copy(alpha = 0.9f * solvedGlow), size = Size(size.width, boardBottom), cornerRadius = boardCorner, style = Stroke(4f))
             // Tray.
@@ -296,19 +309,21 @@ internal fun PlaceBoard(
             for (item in tray) {
                 val color = palette.piece(puzzle.piece(item.id).color)
                 if (item.id == selected) drawRoundRect(colors.gold, item.topLeft - Offset(6f, 6f), Size(item.shape.size.width + 12f, item.shape.size.height + 12f), CornerRadius(12f), style = Stroke(2.5f))
-                for (c in item.shape.centers) drawTile(tg, item.topLeft + c, color)
+                if (puzzle.family == PlaceFamily.MOSAIC) for (c in item.shape.centers) drawTile(tg, item.topLeft + c, color, symbol = puzzle.piece(item.id).color)
+                else drawPiece(tg, item.shape.centers.map { item.topLeft + it }, color)
             }
             // Snap preview and the piece under the finger.
             ghost?.let { (id, snapped) ->
                 val (p, ok) = snapped
                 val tint = if (ok) colors.success else Color(0xFFFF6B7D)
-                for (c in placedCells(id, p)) drawTile(grid, grid.px(c) + shift, tint, alpha = 0.45f, lift = 0f)
+                drawPiece(grid, placedCells(id, p).map { grid.px(it) + shift }, tint, alpha = 0.5f, lift = 0f)
             }
             dragId?.let { id ->
                 val sh = shapePx(grid, shapeCells(id))
                 val topLeft = dragPos - Offset(sh.size.width / 2, sh.size.height * 0.5f + with(density) { 36.dp.toPx() })
                 val color = palette.piece(puzzle.piece(id).color)
-                for (c in sh.centers) drawTile(grid, topLeft + c, color, lift = 2.4f)
+                if (puzzle.family == PlaceFamily.MOSAIC) for (c in sh.centers) drawTile(grid, topLeft + c, color, lift = 2.4f, symbol = puzzle.piece(id).color)
+                else drawPiece(grid, sh.centers.map { topLeft + it }, color, lift = 2.4f)
             }
         }
     }

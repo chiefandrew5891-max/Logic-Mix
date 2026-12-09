@@ -238,7 +238,7 @@ private fun GeoContent(game: GeoGame, xp: Int, onChoose: (String) -> Unit, onHin
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingXs)) {
                         row.forEach { i ->
                             val shown = if (i == puzzle.gapIndex) puzzle.stimulus[i].takeIf { game.solved } else puzzle.stimulus[i]
-                            GeoPanel(shown, Modifier.weight(1f))
+                            GeoPanel(shown, puzzle.family, Modifier.weight(1f))
                         }
                     }
                 }
@@ -256,7 +256,7 @@ private fun GeoContent(game: GeoGame, xp: Int, onChoose: (String) -> Unit, onHin
                     else -> ChoiceState.IDLE
                 }
                 ChoiceCard(choice, { onChoose(id) }, Modifier.weight(1f)) {
-                    FigureCanvas(option, Modifier.widthIn(max = 120.dp).fillMaxWidth().aspectRatio(1f))
+                    FigureArt(option, puzzle.family.artStyle(), Modifier.widthIn(max = 120.dp).fillMaxWidth().aspectRatio(1f))
                 }
             }
         }
@@ -273,41 +273,14 @@ private fun GeoContent(game: GeoGame, xp: Int, onChoose: (String) -> Unit, onHin
 }
 
 @Composable
-private fun GeoPanel(figure: Figure?, modifier: Modifier) {
+private fun GeoPanel(figure: Figure?, family: GeoFamily, modifier: Modifier) {
     Box(
         modifier.aspectRatio(1f).clip(LogicMixTokens.radii.small)
             .border(BorderStroke(1.dp, LogicMixTokens.colors.cardBorder), LogicMixTokens.radii.small)
             .background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.Center,
     ) {
-        if (figure != null) FigureCanvas(figure, Modifier.fillMaxWidth().aspectRatio(1f).padding(4.dp))
+        if (figure != null) FigureArt(figure, family.artStyle(), Modifier.fillMaxWidth().aspectRatio(1f).padding(4.dp))
         else Text("?", style = LogicMixTokens.typography.headlineMedium, color = LogicMixTokens.colors.gold)
-    }
-}
-
-/** Draws a [Figure] centred in a square, one rounded square per filled cell. Marker values use fixed colours. */
-@Composable
-private fun FigureCanvas(figure: Figure, modifier: Modifier = Modifier) {
-    val outline = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
-    val dark = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
-    Canvas(modifier) {
-        val cell = size.minDimension / maxOf(figure.w, figure.h)
-        val left = (size.width - cell * figure.w) / 2
-        val top = (size.height - cell * figure.h) / 2
-        val gap = cell * 0.06f
-        for (y in 0 until figure.h) for (x in 0 until figure.w) {
-            val v = figure[x, y]
-            if (v == 0) continue
-            val color = when (v) {
-                Figure.DARK -> dark
-                Figure.HIDDEN -> Color.Gray.copy(alpha = 0.35f)
-                else -> Palette[(v - 1).coerceIn(0, Palette.lastIndex)]
-            }
-            val tl = Offset(left + x * cell + gap, top + y * cell + gap)
-            val sz = Size(cell - 2 * gap, cell - 2 * gap)
-            drawRoundRect(if (v == Figure.HOLE) Palette[0] else color, tl, sz, CornerRadius(cell * 0.12f))
-            drawRoundRect(outline, tl, sz, CornerRadius(cell * 0.12f), style = Stroke(width = cell * 0.04f))
-            if (v == Figure.HOLE) drawCircle(dark, sz.minDimension * 0.3f, Offset(tl.x + sz.width / 2, tl.y + sz.height / 2))
-        }
     }
 }

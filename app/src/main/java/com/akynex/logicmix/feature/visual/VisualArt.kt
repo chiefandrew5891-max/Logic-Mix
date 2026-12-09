@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 import kotlin.math.PI
 import kotlin.math.cos
@@ -134,4 +135,35 @@ internal fun DrawScope.drawNotebookSheet(topLeft: Offset, size: Size, cell: Floa
     while (y <= topLeft.y + size.height) { drawLine(grid, Offset(topLeft.x, y), Offset(topLeft.x + size.width, y), 1f); y += cell }
     drawLine(Color(0xFFE57373).copy(alpha = 0.6f), Offset(topLeft.x + cell * 0.45f, topLeft.y), Offset(topLeft.x + cell * 0.45f, topLeft.y + size.height), 2f)
     drawRoundRect(Color(0xFF9AA3B2), topLeft, size, r, style = Stroke(2f))
+}
+
+private val CubeShade = listOf(1f, 0.82f, 0.64f)
+
+/**
+ * Small pseudo-isometric cube. [fold] 0..1 morphs three flat faces (laid in a row) into the assembled corner view,
+ * so a solved net can "fold up". Faces carry the same cosmetic symbols as the net; no rule data is used.
+ */
+internal fun DrawScope.drawIsoCube(top: Offset, e: Float, fold: Float, palette: FamilyPalette) {
+    val ax = e * 0.866f; val ay = e * 0.5f
+    val iso = listOf(
+        listOf(Offset(0f, 0f), Offset(ax, ay), Offset(0f, e), Offset(-ax, ay)),
+        listOf(Offset(-ax, ay), Offset(0f, e), Offset(0f, 2 * e), Offset(-ax, e + ay)),
+        listOf(Offset(0f, e), Offset(ax, ay), Offset(ax, e + ay), Offset(0f, 2 * e)),
+    )
+    val fx = -1.5f * e * 0.9f
+    val flat = List(3) { i ->
+        val x0 = fx + i * e * 0.9f * 1.05f + e * 0.45f; val y0 = e * 0.45f
+        listOf(Offset(x0, y0), Offset(x0 + e * 0.9f, y0), Offset(x0 + e * 0.9f, y0 + e * 0.9f), Offset(x0, y0 + e * 0.9f))
+    }
+    val t = fold.coerceIn(0f, 1f)
+    for (i in 0 until 3) {
+        val q = List(4) { k -> androidx.compose.ui.geometry.lerp(flat[i][k], iso[i][k], t) + top }
+        val base = lerp(Color(0xFFFFFFFF), Color.Black, 1f - CubeShade[i]).let { lerp(it, palette.piece(i), 0.2f) }
+        val path = polygonPath(q)
+        drawPath(path, base)
+        drawPath(path, Color(0xFF3A3322), style = Stroke(e * 0.04f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        val u = q[1] - q[0]; val v = q[3] - q[0]
+        val m = androidx.compose.ui.graphics.Matrix(floatArrayOf(u.x, u.y, 0f, 0f, v.x, v.y, 0f, 0f, 0f, 0f, 1f, 0f, q[0].x, q[0].y, 0f, 1f))
+        withTransform({ transform(m) }) { drawFaceSymbol(faceSymbolOf(i), Offset(0.5f, 0.5f), 0.26f, palette.piece(i)) }
+    }
 }

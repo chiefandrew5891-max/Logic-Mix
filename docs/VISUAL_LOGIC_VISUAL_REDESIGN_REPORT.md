@@ -1,49 +1,48 @@
-# Visual Logic — Visual Redesign & Graphics Diversity: отчёт (частичный этап)
+# Visual Logic — отчёт о графическом редизайне
 
-Ветка: `feature/stage-b`. Commit: см. `git log` (хэш указан в итоговом сообщении). В `main` ничего не переносилось.
+Ветка: `feature/stage-b`. Домен, ID, seed, голдены, Career/Arcade, подсказки не менялись.
 
-## Честный статус
+## Инвентаризация
+13 GeoFamily (`FigureArt`, `ArtStyle`) + 9 InteractiveFamily (`PlaceBoard`/`PieceArt`/`SlideNetBoards`) + классический `vl` (`TileCanvas`, без изменений) = 23 играбельных семейства + legacy.
 
-Android/Gradle-сборка и устройство в среде недоступны. Новый код отрисовки проверен **компиляцией kotlinc против Compose Desktop 1.7.3** только для `VisualArt.kt` (чистые `DrawScope`-функции). Правки `PlaceBoard.kt` и `SlideNetBoards.kt` **не компилировались** и визуально **не проверялись** — обязательна сборка в Android Studio и осмотр на Samsung S25 / Redmi 13. Изменений domain-слоя, правил, seed, ID, голденов нет.
+| Механика | ID | Старый визуал | Новый визуал | Реализация | Ограничения |
+|---|---|---|---|---|---|
+| Rotation | ROTATION | цветные квадраты | асимметричные «штампы» с объёмом | FigureArt STAMP | — |
+| Mirror | MIRROR | цветные квадраты | кристаллические грани, цельный контур | FigureArt CRYSTAL | — |
+| Matrix | MATRIX | квадраты | кольца/бусины по значению | FigureArt RINGS | — |
+| Sequence | SEQUENCE | квадраты | ромбы/треугольники/круги (GEMS) | FigureArt GEMS | — |
+| Abstract | ABSTRACT | квадраты | плитки с фигурой на значение, не только цвет | FigureArt TILES | — |
+| Silhouette | SILHOUETTE | квадраты | цельный тёмный/тоновый силуэт с контуром | FigureArt SILHOUETTE | — |
+| Key & Lock | KEYHOLE | квадраты | золотая пластина с винтами и вырезом-скважиной; латунные ключи | FigureArt KEY | ключ — клеточный силуэт (модель) |
+| Fragment | FRAGMENT | квадраты | керамика, пунктир «пропавших» клеток | FigureArt FRAGMENT | — |
+| Spatial | SPATIAL | квадраты | псевдо-3D призмы | FigureArt EXTRUDE | — |
+| Paper Fold | PAPER_FOLD | квадраты | лист в клетку с пробитыми отверстиями | FigureArt PAPER | — |
+| Cube Net (geo) | CUBE_NET | квадраты | слитые грани, пунктир сгибов | FigureArt NET | — |
+| Compose | COMPOSE | квадраты | стеклянные фрагменты | FigureArt GLASS | — |
+| Odd One Out | ODD_ONE | квадраты | органические «капли» | FigureArt BLOB | — |
+| Polyomino | POLYOMINO | отдельные кубики | цельная плита с общим контуром | PieceArt | — |
+| Silhouette (place) | SILHOUETTE | кубики | сплошной регион + плоские детали с контуром | PieceArt/drawRegion | — |
+| Dissection | DISSECTION | плитки | вырезные детали, золотой пунктир региона | PieceArt | модель клеточная; настоящие полигоны только в `vx`; нет SearchBudget |
+| Mosaic | MOSAIC | цветные кубики | стеклянные плитки + символ на каждый цвет (цвет не единственный признак) | PlaceBoard | только однородные сетки |
+| Hex | HEX | шестиугольники | кристаллические соты, янтарные гнёзда | PieceArt | — |
+| Area Paradox | PARADOX | плитки | тетрадный лист, плоские детали с контуром | PlaceBoard + drawNotebookSheet | Before/After НЕ сделан: модель — обычная укладка, не парадокс (отдельная задача) |
+| Rush Hour | RUSH_HOUR | блоки | парковка сверху, автомобили/грузовики, стрелка выезда, красная вспышка+haptic при блоке | SlideNetBoards | — |
+| Klotski | KLOTSKI | блоки | прямоугольные блоки, зона выхода, вспышка+haptic при блоке | SlideNetBoards | — |
+| Cube Net | CUBE_NET (interactive) | квадраты | слитые грани, сгибы, символы (косметика), изометрический куб с анимацией складывания при решении | NetBoard + drawIsoCube | символы косметические (домен граней без символов) |
+| Visual Patterns (vl) | — | фигуры | не изменён | TileCanvas | **не сделано** — в списке остатка |
 
-## Что сделано (новый файл `feature/visual/VisualArt.kt`)
+## Проверки
+- Фактически выполнено: JVM-регрессия домена (540 OK на `d6baf1a`; домен после не менялся); компиляция UI-файлов (`PlaceBoard`, `PieceArt`, `VisualArt`, `FigureArt`, `SlideNetBoards`) против Compose Desktop 1.7.3 без ошибок; офскрин-рендер PNG через `ImageComposeScene` — проверены глазами geo-стили, Mosaic, Dissection, Rush Hour, Net.
+- Статически: `VisualScreen.kt` правился вручную, вне харнесса.
+- Требует Android Studio: сборка Gradle, `VisualScreen.kt`, тесты, локализация.
+- Требует устройства: плавность на S25/Redmi 13, haptic, анимации.
 
-- `drawParkingLot` — асфальт, разметка, жёлтая граница, выезд и зелёная стрелка.
-- `drawCar` — вид сверху: кузов, колёса, лобовое/заднее стекло, фары, габариты; длина 2 = легковой, 3 = грузовик; главная машина красная с золотым контуром.
-- `drawFaceSymbol` / `faceSymbolOf` — 6 символов (звезда, круг, треугольник, ромб, луна, лист) на гранях развёртки; чисто косметическое назначение по индексу, правила не затронуты.
-- `drawNotebookSheet` — тетрадный лист (всегда светлый, в т.ч. в тёмной теме).
+## Остаток (контрольный список)
+1. Visual Patterns (`vl` TileCanvas): разнообразие фигур (кольца, звёзды, шестиугольники) без смены логики.
+2. Area Paradox Before/After (нужен `solveParadox` вне draw).
+3. Unit-тест `boundaryEdges`; кэш `outlinePath` в `drawPiece`.
+4. Подрезка огромной KEY-пластины в стимуле при малом размере.
+5. Mosaic: более орнаментальный витраж.
 
-## Таблица механик
-
-| Механика | ID / семейство | Было | Стало | Файлы | Референс | Состояние | Ограничения / проверка на телефоне |
-|---|---|---|---|---|---|---|---|
-| Rush Hour | InteractiveFamily.RUSH_HOUR | градиентные блоки | парковка + автомобили сверху | VisualArt, SlideNetBoards | близко к коллажам 1–3 | переработано, не собрано | да |
-| Sliding Blocks (Klotski) | KLOTSKI | градиентные блоки | блики, контур, пунктирная цель | SlideNetBoards | коллаж 2 (частично) | доработано, не собрано | нет обратной связи «ход невозможен» (не сделано); да |
-| Cube Net | CUBE_NET | фиолетовые плитки | грани с символами и рамкой | VisualArt, SlideNetBoards | частично (нет изо-куба, линий сгиба, анимации) | частично | да |
-| Area Paradox | PARADOX | плитки на тёмной карточке | тетрадный лист, плоские детали с контуром | VisualArt, PlaceBoard | коллаж 1 (частично) | частично | **Ограничение domain:** это укладка двух клеточных деталей с одной свободной клеткой, не геометрический парадокс; без изменения правил не решается. Нет before/after |
-| Mosaic | MOSAIC | цветные плитки | витражные панели со свинцовым контуром, бликами | PlaceBoard | частично (нет лепестков/дуг/символов) | частично | domain даёт только квадратные сетки; смешанные многоугольники — отдельная задача |
-| Silhouette Assembly | SILHOUETTE | плитки | сплошная заливка без швов | PlaceBoard | частично (нет единого контура) | частично | да |
-| Hex Packing | HEX | плитки-шестиугольники | янтарные «соты» в гнёздах | PlaceBoard | — | частично | да |
-| Polyomino | POLYOMINO | плитки | без изменений | — | — | не менялось | нет объединённых контуров |
-| Dissection (interactive) | DISSECTION | плитки | без изменений | — | коллажи 1–3 не достигнуты | **не сделано** | domain клеточный; настоящая геометрия — в `x/` (UI нет); риск бюджета `assemblable` сохраняется |
-| Key & Lock (`vg` KEYHOLE) | GeoFamily.KEYHOLE | пиксельные фигуры | без изменений | — | не достигнуто | **не сделано** | |
-| Visual Patterns / Matrix / Sequence / Abstract | vl/vg | фиолетовые плитки | без изменений | — | не достигнуто | **не сделано** | |
-| Rotation, Mirror, Silhouette(vg), Fragment, Spatial, Paper Fold, Compose, Odd One Out | GeoFamily.* | пиксельные фигуры | без изменений | — | — | **не сделано** | |
-| Domain-only `vx` (Shadow, Perspective, Three Views, Cube Folding, Tangram, Shape Key, Perfect Fit, Dissection, Rings, Untangle, Mosaic) | vx-* | нет UI | концепты ниже; не активированы | — | — | ожидают UI-интеграции | |
-
-## Концепты для `vx` (без активации)
-
-Shape Key — металлическая пластина, ключи с разными бородками и сечения; Cube Folding — развёртка + изо-куб; Tangram — 7 классических полигонов + силуэт; Dissection — полигоны с пунктирными разрезами; Rings — концентрические бронзовые кольца с сегментами; Untangle — узлы-самоцветы и линии; Shadow/Perspective/Three Views — объекты с проекциями; Mosaic — витраж/орнамент; Perfect Fit — детали с контурами-гнёздами.
-
-## Итоги
-
-- Найдено семейств: 34 (13 geo + 9 interactive + 12 vx/vl-групп по аудиту); полностью переработано: 0; частично: 7 (Rush Hour, Klotski, Cube Net, Paradox, Mosaic, Silhouette, Hex); не менялось: остальные.
-- Ожидают UI-интеграции: 11 `vx`-механик.
-- С архитектурными ограничениями: Area Paradox, Mosaic, Dissection, грани Cube Net без символов в domain.
-- JVM-тесты (domain, десктопный JVM): 540 тестов OK (десктопный JVM; 1 «ошибка» — служебный класс MazeHitTest, попавший под glob, не тест).
-- Android build: не выполнялся. Проверки производительности: не выполнялись (только соблюдение принципов: без аллокаций тяжёлых объектов, без решателей в draw; кэширование через `drawWithCache` **не** внедрено).
-- Реальное устройство: не тестировалось.
-
-## Остаётся сделать
-
-Key&Lock, Visual Patterns, Dissection/Tangram polygons, изо-куб и анимация сгиба, before/after для парадокса, полимино-контуры, обратная связь Klotski, `drawWithCache`, локализованные подписи при необходимости.
+## 11 vx-механик (ждут Stage 5C, не активированы)
+Shadow, Perspective, Three Views, Cube Folding, Tangram, Shape Key, Perfect Fit, Dissection (полигоны), Rings, Untangle, Mosaic (расширенная). Tangram как играбельная механика отсутствует — только в `vx`.
