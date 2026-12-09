@@ -17,7 +17,7 @@
 | Fragment | FRAGMENT | квадраты | керамика, пунктир «пропавших» клеток | FigureArt FRAGMENT | — |
 | Spatial | SPATIAL | квадраты | псевдо-3D призмы | FigureArt EXTRUDE | — |
 | Paper Fold | PAPER_FOLD | квадраты | лист в клетку с пробитыми отверстиями | FigureArt PAPER | — |
-| Cube Net (geo) | CUBE_NET | квадраты | слитые грани, пунктир сгибов | FigureArt NET | — |
+| Cube Net | CUBE_NET (interactive) | квадраты | слитые грани, сгибы, символы (косметика); при решении — настоящее шарнирное складывание (`NetFold.kt`) в изометрию, внутри поля; до решения куб не показывается | NetBoard + drawFoldedNet | 10 нетов складываются в единичный куб (юнит-тесты); символы косметические |
 | Compose | COMPOSE | квадраты | стеклянные фрагменты | FigureArt GLASS | — |
 | Odd One Out | ODD_ONE | квадраты | органические «капли» | FigureArt BLOB | — |
 | Polyomino | POLYOMINO | отдельные кубики | цельная плита с общим контуром | PieceArt | — |
@@ -28,21 +28,20 @@
 | Area Paradox | PARADOX | плитки | тетрадный лист, плоские детали с контуром | PlaceBoard + drawNotebookSheet | Before/After НЕ сделан: модель — обычная укладка, не парадокс (отдельная задача) |
 | Rush Hour | RUSH_HOUR | блоки | парковка сверху, автомобили/грузовики, стрелка выезда, красная вспышка+haptic при блоке | SlideNetBoards | — |
 | Klotski | KLOTSKI | блоки | прямоугольные блоки, зона выхода, вспышка+haptic при блоке | SlideNetBoards | — |
-| Cube Net | CUBE_NET (interactive) | квадраты | слитые грани, сгибы, символы (косметика), изометрический куб с анимацией складывания при решении | NetBoard + drawIsoCube | символы косметические (домен граней без символов) |
-| Visual Patterns (vl) | — | фигуры | не изменён | TileCanvas | **не сделано** — в списке остатка |
+| Cube Net | CUBE_NET (interactive) | квадраты | слитые грани, сгибы, символы (косметика); при решении — настоящее шарнирное складывание (`NetFold.kt`) в изометрию, внутри поля; до решения куб не показывается | NetBoard + drawFoldedNet | 10 нетов складываются в единичный куб (юнит-тесты); символы косметические |
+| Visual Patterns (vl) | — | фигуры | 3 скина (самоцветы / орнамент / контур-кольца), по id задания; шесть форм с сохранением симметрии вида | TileArt.kt + TileCanvas | различимость форм сохранена; визуально проверено в headless-рендере |
 
 ## Проверки
-- Фактически выполнено: JVM-регрессия домена (540 OK на `d6baf1a`; домен после не менялся); компиляция UI-файлов (`PlaceBoard`, `PieceArt`, `VisualArt`, `FigureArt`, `SlideNetBoards`) против Compose Desktop 1.7.3 без ошибок; офскрин-рендер PNG через `ImageComposeScene` — проверены глазами geo-стили, Mosaic, Dissection, Rush Hour, Net.
+- Фактически выполнено: JVM-регрессия домена (540 OK на текущем коде + 9 новых тестов `VisualGeometryTest`: boundaryEdges, фолдинг всех 10 нетов); компиляция UI-файлов (`PlaceBoard`, `PieceArt`, `VisualArt`, `FigureArt`, `SlideNetBoards`) против Compose Desktop 1.7.3 без ошибок; офскрин-рендер PNG через `ImageComposeScene` — проверены глазами geo-стили, Mosaic, Dissection, Rush Hour, Net.
 - Статически: `VisualScreen.kt` правился вручную, вне харнесса.
 - Требует Android Studio: сборка Gradle, `VisualScreen.kt`, тесты, локализация.
 - Требует устройства: плавность на S25/Redmi 13, haptic, анимации.
-
-## Остаток (контрольный список)
-1. Visual Patterns (`vl` TileCanvas): разнообразие фигур (кольца, звёзды, шестиугольники) без смены логики.
-2. Area Paradox Before/After (нужен `solveParadox` вне draw).
-3. Unit-тест `boundaryEdges`; кэш `outlinePath` в `drawPiece`.
-4. Подрезка огромной KEY-пластины в стимуле при малом размере.
-5. Mosaic: более орнаментальный витраж.
+## Остаток и ограничения
+1. Area Paradox: Before/After не сделан (модель — обычная укладка; нужна переработка ядра, отдельная задача).
+2. Ключи KEYHOLE — силуэты клеток; настоящие бородки/кольцо требуют изменения домена.
+3. Dissection: клеточная модель, нет SearchBudget (отдельная задача).
+4. Mosaic: Path на плитку при перетаскивании — не измерено на Redmi 13.
+5. Не проверено: Gradle-сборка и компиляция `VisualScreen.kt` (правилась вручную), локализация 7 языков, устройство.
 
 ## 11 vx-механик (ждут Stage 5C, не активированы)
 Shadow, Perspective, Three Views, Cube Folding, Tangram, Shape Key, Perfect Fit, Dissection (полигоны), Rings, Untangle, Mosaic (расширенная). Tangram как играбельная механика отсутствует — только в `vx`.

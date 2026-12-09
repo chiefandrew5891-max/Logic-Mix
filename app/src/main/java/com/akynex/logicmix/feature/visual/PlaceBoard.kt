@@ -22,6 +22,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
@@ -100,13 +101,22 @@ internal fun DrawScope.drawTile(grid: Grid, center: Offset, color: Color, alpha:
             return
         }
         if (grid.family == PlaceFamily.MOSAIC) {
-            // stained-glass pane: lead came, diagonal facets and a central jewel
+            // stained-glass pane: dark corner petals, a lit inner diamond held by lead came, and a jewel symbol
             val lead = Color(0xFF2A2230).copy(alpha = alpha)
-            drawRoundRect(Brush.linearGradient(listOf(light, color, dark), tl, tl + Offset(side, side)), tl, Size(side, side), CornerRadius(side * 0.08f), alpha = alpha)
-            drawLine(Color.White.copy(alpha = 0.28f * alpha), tl, tl + Offset(side, side), strokeWidth = side * 0.03f)
-            drawLine(Color.White.copy(alpha = 0.2f * alpha), tl + Offset(side, 0f), tl + Offset(0f, side), strokeWidth = side * 0.03f)
-            if (symbol >= 0) drawFaceSymbol(faceSymbolOf(symbol), center, side * 0.26f, Color.White.copy(alpha = 0.92f * alpha)) else drawCircle(Color.White.copy(alpha = 0.45f * alpha), side * 0.14f, center)
-            drawRoundRect(lead, tl, Size(side, side), CornerRadius(side * 0.08f), style = Stroke(side * 0.07f))
+            val rr = CornerRadius(side * 0.08f)
+            drawRoundRect(Brush.linearGradient(listOf(lerp(color, Color.Black, 0.18f), dark), tl, tl + Offset(side, side)), tl, Size(side, side), rr, alpha = alpha)
+            val diamond = Path().apply {
+                moveTo(center.x, tl.y + side * 0.06f); lineTo(tl.x + side * 0.94f, center.y)
+                lineTo(center.x, tl.y + side * 0.94f); lineTo(tl.x + side * 0.06f, center.y); close()
+            }
+            drawPath(diamond, Brush.radialGradient(listOf(lerp(light, Color.White, 0.35f), light, color), center, side * 0.5f), alpha = alpha)
+            drawPath(diamond, lead, style = Stroke(side * 0.035f, join = StrokeJoin.Round))
+            for (k in 0..3) {
+                val corner = Offset(if (k == 0 || k == 3) tl.x else tl.x + side, if (k < 2) tl.y else tl.y + side)
+                drawCircle(Color.White.copy(alpha = 0.5f * alpha), side * 0.05f, Offset(corner.x + (center.x - corner.x) * 0.3f, corner.y + (center.y - corner.y) * 0.3f))
+            }
+            if (symbol >= 0) drawFaceSymbol(faceSymbolOf(symbol), center, side * 0.2f, lerp(color, Color(0xFF14101A), 0.55f).copy(alpha = alpha)) else drawCircle(Color.White.copy(alpha = 0.45f * alpha), side * 0.12f, center)
+            drawRoundRect(lead, tl, Size(side, side), rr, style = Stroke(side * 0.07f))
             return
         }
         if (grid.family == PlaceFamily.SILHOUETTE) {
@@ -140,7 +150,7 @@ internal fun DrawScope.drawSocket(grid: Grid, center: Offset, fill: Color, edge:
         if (symbol >= 0) drawFaceSymbol(faceSymbolOf(symbol), center, side * 0.24f, edge.copy(alpha = 0.55f))
     } else {
         val path = hexPath(center, grid.s - gap * 1.6f)
-        drawPath(path, if (fill == Color.Transparent) fill else lerp(fill, Color(0xFFFFB300), 0.18f))
+        drawPath(path, if (fill == Color.Transparent) fill else Color(0xFFFFC94D).copy(alpha = 0.24f))
         drawPath(path, if (edge == Color.Transparent) edge else lerp(edge, Color(0xFFFFB300), 0.5f), style = Stroke(1.6f))
     }
 }
@@ -276,6 +286,12 @@ internal fun PlaceBoard(
             val boardCorner = CornerRadius(18f)
             drawRoundRect(Brush.verticalGradient(listOf(palette.surfaceTop(surface), palette.surfaceBottom(surface))), size = Size(size.width, boardBottom), cornerRadius = boardCorner)
             drawRoundRect(colors.cardBorder, size = Size(size.width, boardBottom), cornerRadius = boardCorner, style = Stroke(1.5f))
+            if (puzzle.family == PlaceFamily.MOSAIC) {
+                // leaded window frame with rivets
+                val lead = Color(0xFF2A2230)
+                drawRoundRect(lead, Offset(5f, 5f), Size(size.width - 10f, boardBottom - 10f), CornerRadius(14f), style = Stroke(7f))
+                for (rx in listOf(14f, size.width - 14f)) for (ry in listOf(14f, boardBottom - 14f)) drawCircle(Color(0xFFC9B27A), 3.5f, Offset(rx, ry))
+            }
             if (puzzle.family == PlaceFamily.PARADOX) {
                 drawNotebookSheet(Offset.Zero, Size(size.width, boardBottom), grid.s, shift - Offset(grid.halfW, grid.halfH))
             }

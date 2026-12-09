@@ -17,17 +17,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -41,7 +35,6 @@ import com.akynex.logicmix.core.designsystem.GameTool
 import com.akynex.logicmix.core.designsystem.GameToolRow
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.core.designsystem.XpLine
-import com.akynex.logicmix.domain.visual.ShapeKind
 import com.akynex.logicmix.domain.visual.geo.Figure
 import com.akynex.logicmix.domain.visual.geo.GeoFamily
 import com.akynex.logicmix.domain.visual.geo.GeoGame
@@ -91,6 +84,7 @@ fun VisualRoute(onBack: () -> Unit, onOpenTest: (() -> Unit)? = null, viewModel:
         state.geo?.let { GeoContent(it, state.xpAwarded, viewModel::choose, viewModel::hint, viewModel::next) }
         if (game != null) {
             val puzzle = game.puzzle
+            val skin = remember(puzzle.id) { tileSkin(puzzle.id) }
             Text(stringResource(R.string.vl_prompt), style = LogicMixTokens.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Card {
                 Column(Modifier.widthIn(max = 64.dp * puzzle.columns).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingXs)) {
@@ -104,7 +98,7 @@ fun VisualRoute(onBack: () -> Unit, onOpenTest: (() -> Unit)? = null, viewModel:
                                         .background(MaterialTheme.colorScheme.surface),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    if (shown != null) TileCanvas(shown, Modifier.fillMaxWidth().aspectRatio(1f).padding(2.dp))
+                                    if (shown != null) TileCanvas(shown, skin, Modifier.fillMaxWidth().aspectRatio(1f).padding(2.dp))
                                     else Text("?", style = LogicMixTokens.typography.headlineMedium, color = LogicMixTokens.colors.gold)
                                 }
                             }
@@ -122,7 +116,7 @@ fun VisualRoute(onBack: () -> Unit, onOpenTest: (() -> Unit)? = null, viewModel:
                             else -> ChoiceState.IDLE
                         }
                         ChoiceCard(choice, { viewModel.choose(option.id) }, Modifier.weight(1f)) {
-                            TileCanvas(option.tile, Modifier.widthIn(max = 96.dp).fillMaxWidth().aspectRatio(1f))
+                            TileCanvas(option.tile, skin, Modifier.widthIn(max = 96.dp).fillMaxWidth().aspectRatio(1f))
                         }
                     }
                 }
@@ -144,67 +138,9 @@ fun VisualRoute(onBack: () -> Unit, onOpenTest: (() -> Unit)? = null, viewModel:
 }
 
 @Composable
-private fun TileCanvas(tile: Tile, modifier: Modifier = Modifier) {
+private fun TileCanvas(tile: Tile, skin: Int, modifier: Modifier = Modifier) {
     val outline = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
-    Canvas(modifier) { drawTile(tile, Palette[tile.color.coerceIn(0, Palette.lastIndex)], outline) }
-}
-
-private fun itemCenters(tile: Tile): Pair<List<Offset>, Float> = when {
-    tile.slot in 0..3 -> listOf(listOf(.28f, .28f), listOf(.72f, .28f), listOf(.72f, .72f), listOf(.28f, .72f))[tile.slot].let { listOf(Offset(it[0], it[1])) to .3f }
-    tile.count == 2 -> listOf(Offset(.3f, .5f), Offset(.7f, .5f)) to .34f
-    tile.count == 3 -> listOf(Offset(.5f, .3f), Offset(.3f, .7f), Offset(.7f, .7f)) to .3f
-    tile.count >= 4 -> listOf(Offset(.3f, .3f), Offset(.7f, .3f), Offset(.3f, .7f), Offset(.7f, .7f)) to .3f
-    else -> listOf(Offset(.5f, .5f)) to .52f
-}
-
-private fun DrawScope.drawTile(tile: Tile, fill: Color, outline: Color) {
-    val (centers, relSize) = itemCenters(tile)
-    val side = size.minDimension
-    val s = side * relSize
-    val stroke = Stroke(width = side * 0.035f)
-    centers.forEach { rel ->
-        val c = Offset(rel.x * side, rel.y * side)
-        rotate(tile.rotation.toFloat(), c) {
-            when (tile.kind) {
-                ShapeKind.CIRCLE -> { drawCircle(fill, s / 2, c); drawCircle(outline, s / 2, c, style = stroke) }
-                ShapeKind.SQUARE -> {
-                    val tl = Offset(c.x - s / 2, c.y - s / 2)
-                    drawRoundRect(fill, tl, Size(s, s), CornerRadius(s * 0.1f))
-                    drawRoundRect(outline, tl, Size(s, s), CornerRadius(s * 0.1f), style = stroke)
-                }
-                ShapeKind.TRIANGLE -> fillPath(trianglePath(c, s), fill, outline, stroke)
-                ShapeKind.DIAMOND -> fillPath(diamondPath(c, s), fill, outline, stroke)
-                ShapeKind.ARROW -> fillPath(arrowPath(c, s), fill, outline, stroke)
-                ShapeKind.LINE -> drawLine(fill, Offset(c.x, c.y - s / 2), Offset(c.x, c.y + s / 2), strokeWidth = s * 0.18f)
-            }
-        }
-    }
-}
-
-private fun DrawScope.fillPath(path: Path, fill: Color, outline: Color, stroke: Stroke) {
-    drawPath(path, fill)
-    drawPath(path, outline, style = stroke)
-}
-
-private fun trianglePath(c: Offset, s: Float) = Path().apply {
-    moveTo(c.x, c.y - s / 2); lineTo(c.x + s / 2, c.y + s / 2); lineTo(c.x - s / 2, c.y + s / 2); close()
-}
-
-private fun diamondPath(c: Offset, s: Float) = Path().apply {
-    moveTo(c.x, c.y - s / 2); lineTo(c.x + s / 2, c.y); lineTo(c.x, c.y + s / 2); lineTo(c.x - s / 2, c.y); close()
-}
-
-// Points up at rotation 0, so the 90-degree steps are easy to read.
-private fun arrowPath(c: Offset, s: Float) = Path().apply {
-    val w = s * 0.22f
-    moveTo(c.x, c.y - s / 2)
-    lineTo(c.x + s / 2, c.y)
-    lineTo(c.x + w, c.y)
-    lineTo(c.x + w, c.y + s / 2)
-    lineTo(c.x - w, c.y + s / 2)
-    lineTo(c.x - w, c.y)
-    lineTo(c.x - s / 2, c.y)
-    close()
+    Canvas(modifier) { drawTileArt(tile, Palette[tile.color.coerceIn(0, Palette.lastIndex)], outline, skin) }
 }
 
 private fun GeoFamily.prompt(): Int = when (this) {

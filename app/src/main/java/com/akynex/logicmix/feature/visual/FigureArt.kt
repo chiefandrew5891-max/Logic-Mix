@@ -21,7 +21,6 @@ import com.akynex.logicmix.domain.visual.geo.Figure
 import com.akynex.logicmix.domain.visual.geo.GeoFamily
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.max
 import kotlin.math.sin
 
 /**
@@ -87,7 +86,9 @@ internal fun FigureArt(figure: Figure, style: ArtStyle, modifier: Modifier = Mod
     Box(
         modifier.drawWithCache {
             val extra = if (style == ArtStyle.EXTRUDE) 0.3f else 0f
-            val cell = size.minDimension / (max(figure.w, figure.h) + extra)
+            // Margin in cells so outlines, shadows and the lock plate (which bleeds past the grid) never touch the edge.
+            val m = if (style == ArtStyle.KEY && figure.cells.any { it == Figure.DARK }) 0.55f else 0.16f
+            val cell = minOf(size.width / (figure.w + extra + 2 * m), size.height / (figure.h + extra + 2 * m))
             val frame = Frame(cell, (size.width - cell * (figure.w + extra)) / 2, (size.height - cell * (figure.h + extra)) / 2)
             val edges = boundaryEdges(figure, seams = false)
             val seams = boundaryEdges(figure, seams = true)
@@ -158,8 +159,8 @@ private fun DrawScope.drawFigure(f: Figure, style: ArtStyle, fr: Frame, outer: P
         }
         ArtStyle.SILHOUETTE -> {
             fillCells(f, fr, { Color.Black.copy(alpha = 0.28f) }, 0.5f, c * 0.08f, c * 0.1f)
-            fillCells(f, fr, { v -> if (v == Figure.DARK) Color(0xFF2E3548) else if (v == 1) Color(0xFF7D8AA3) else Color(0xFF5E6C86) })
-            drawPath(outer, Ink, style = round)
+            fillCells(f, fr, { v -> if (v == Figure.DARK) (if (dark) Color(0xFF4A5472) else Color(0xFF2E3548)) else if (v == 1) Color(0xFF7D8AA3) else Color(0xFF5E6C86) })
+            drawPath(outer, if (dark) Color(0xFFC3CCE4) else Ink, style = round)
         }
         ArtStyle.KEY -> {
             if (f.cells.any { it == Figure.DARK }) {
