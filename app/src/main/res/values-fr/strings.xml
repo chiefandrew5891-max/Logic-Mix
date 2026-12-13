@@ -726,4 +726,20 @@
     <string name="comp_h_none">Plus d’indices pour ce casse-tête.</string>
     <string name="comp_steps">Étapes</string>
     <string name="comp_step">Étape %1$d</string>
+    <!-- Keyhole v2 (Visual Logic, debug test mode) -->
+    <string name="vtm_key_v2">Serrure (v2)</string>
+    <string name="key_q">Quelle clé va dans la serrure ?</string>
+    <string name="key_lock">Serrure, vue de face</string>
+    <string name="key_view_front">Les clés sont vues par la pointe, comme la serrure</string>
+    <string name="key_view_back">Les clés sont vues par la poignée : chaque image est inversée</string>
+    <string name="key_how">Tournez la clé mentalement comme vous voulez, mais ne la retournez pas : seul le côté d’où l’on regarde peut l’inverser. Le contour doit correspondre exactement à la serrure.</string>
+    <string name="key_h1_front">Indice 1 : les clés et la serrure sont vues du même côté, une simple rotation suffit, sans miroir.</string>
+    <string name="key_h1_back">Indice 1 : les clés sont vues par la poignée, chaque image est donc le reflet de la clé au moment d’entrer dans la serrure. Inversez-la d’abord mentalement, puis tournez-la.</string>
+    <string name="key_h2">Indice 2 : regardez le point marqué de la serrure et cherchez la même particularité sur les clés.</string>
+    <string name="key_h3">Indice 3 : le contour en pointillés est la serrure telle que les clés la voient (après le changement de côté et la moitié de la rotation).</string>
+    <string name="key_h_none">Plus d’indices pour ce casse-tête.</string>
+    <string name="key_s_sel">La clé choisie</string>
+    <string name="key_s_flip">On regarde du côté de la pointe : l’image est retournée</string>
+    <string name="key_s_turn">La clé est tournée vers la position de la serrure</string>
+    <string name="key_s_fit">Le contour correspond exactement à la serrure</string>
 </resources>

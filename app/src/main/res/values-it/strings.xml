@@ -726,4 +726,20 @@
     <string name="comp_h_none">Non ci sono altri indizi per questo puzzle.</string>
     <string name="comp_steps">Passaggi</string>
     <string name="comp_step">Passaggio %1$d</string>
+    <!-- Keyhole v2 (Visual Logic, debug test mode) -->
+    <string name="vtm_key_v2">Serratura (v2)</string>
+    <string name="key_q">Quale chiave entra nella serratura?</string>
+    <string name="key_lock">Serratura, vista di fronte</string>
+    <string name="key_view_front">Le chiavi sono viste dalla punta, come la serratura</string>
+    <string name="key_view_back">Le chiavi sono viste dall’impugnatura: ogni immagine è speculare</string>
+    <string name="key_how">Ruota la chiave con la mente come vuoi, ma non girarla: solo il lato da cui guardiamo può specchiarla. Il contorno deve coincidere esattamente con la serratura.</string>
+    <string name="key_h1_front">Indizio 1: chiavi e serratura sono viste dallo stesso lato, quindi basta una rotazione, senza specchio.</string>
+    <string name="key_h1_back">Indizio 1: le chiavi sono viste dall’impugnatura, quindi ogni immagine è il riflesso della chiave mentre entra nella serratura. Prima specchiala con la mente, poi ruotala.</string>
+    <string name="key_h2">Indizio 2: guarda il punto segnato della serratura e cerca la stessa caratteristica sulle chiavi.</string>
+    <string name="key_h3">Indizio 3: il contorno tratteggiato è la serratura come la vedono le chiavi (dopo il cambio di lato e metà rotazione).</string>
+    <string name="key_h_none">Non ci sono altri indizi per questo puzzle.</string>
+    <string name="key_s_sel">La chiave scelta</string>
+    <string name="key_s_flip">Guardiamo dal lato della punta: l’immagine si ribalta</string>
+    <string name="key_s_turn">La chiave viene ruotata nella posizione della serratura</string>
+    <string name="key_s_fit">Il contorno coincide esattamente con la serratura</string>
 </resources>

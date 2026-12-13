@@ -722,4 +722,20 @@
     <string name="comp_h_none">No more hints for this puzzle.</string>
     <string name="comp_steps">Steps</string>
     <string name="comp_step">Step %1$d</string>
+    <!-- Keyhole v2 (Visual Logic, debug test mode) -->
+    <string name="vtm_key_v2">Keyhole (v2)</string>
+    <string name="key_q">Which key fits the lock?</string>
+    <string name="key_lock">Lock, seen from the front</string>
+    <string name="key_view_front">The keys are seen from the tip, like the lock</string>
+    <string name="key_view_back">The keys are seen from the handle: every picture is mirrored</string>
+    <string name="key_how">Turn the key in your mind as you like, but never flip it over: only the side we look from can mirror it. The outline must match the lock exactly.</string>
+    <string name="key_h1_front">Hint 1: keys and lock are seen from the same side, so only a turn is needed, no mirroring.</string>
+    <string name="key_h1_back">Hint 1: the keys are seen from the handle, so each picture is the mirror image of the key as it enters the lock. Mirror it in your mind first, then turn it.</string>
+    <string name="key_h2">Hint 2: look at the marked spot of the lock and find the same feature on the keys.</string>
+    <string name="key_h3">Hint 3: the dashed outline is the lock as the keys see it (after the change of side and half of the turn).</string>
+    <string name="key_h_none">No more hints for this puzzle.</string>
+    <string name="key_s_sel">The chosen key</string>
+    <string name="key_s_flip">We look from the tip side: the picture is flipped</string>
+    <string name="key_s_turn">The key is turned to the position of the lock</string>
+    <string name="key_s_fit">The outline matches the lock exactly</string>
 </resources>

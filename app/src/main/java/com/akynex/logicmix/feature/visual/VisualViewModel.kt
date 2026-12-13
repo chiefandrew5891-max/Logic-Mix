@@ -16,6 +16,8 @@ import com.akynex.logicmix.domain.visual.dissect.DissectGame
 import com.akynex.logicmix.domain.visual.dissect.DissectRules
 import com.akynex.logicmix.domain.visual.comp.CompCatalog
 import com.akynex.logicmix.domain.visual.comp.CompGame
+import com.akynex.logicmix.domain.visual.key.KeyCatalog
+import com.akynex.logicmix.domain.visual.key.KeyGame
 import com.akynex.logicmix.domain.visual.odd.OddCatalog
 import com.akynex.logicmix.domain.visual.odd.OddGame
 import com.akynex.logicmix.domain.visual.seq.SeqCatalog
@@ -80,6 +82,8 @@ data class VisualUiState(
     val odd: OddGame? = null,
     /** Composition v2 (boolean operations on shapes, pick the result); debug test panel only until the owner approves it. */
     val comp: CompGame? = null,
+    /** Keyhole v2 (match the lock outline with a key profile seen from a given side and turned); debug test panel only until the owner approves it. */
+    val key: KeyGame? = null,
     val family: com.akynex.logicmix.domain.visual.place.InteractiveFamily? = null,
     val allDone: Boolean = false,
     val xpAwarded: Int = 0,
@@ -165,6 +169,7 @@ class VisualViewModel @Inject constructor(
         if (entry.mech == VisualTestMech.SequenceV2) { openSequence(entry.index); return }
         if (entry.mech == VisualTestMech.OddV2) { openOdd(entry.index); return }
         if (entry.mech == VisualTestMech.CompositionV2) { openComp(entry.index); return }
+        if (entry.mech == VisualTestMech.KeyholeV2) { openKey(entry.index); return }
         testJob = viewModelScope.launch { open(entry.index) }
     }
 
@@ -386,6 +391,38 @@ class VisualViewModel @Inject constructor(
         _state.update { it.copy(comp = g.restart()) }
     }
 
+    // ---- Keyhole v2 (test mode only: no saves, XP, HP or director involvement) ----
+    /** The generator and the validator run off the main thread under a budget; [KeyCatalog] keeps a small cache. */
+    private fun openKey(catalogIndex: Int) {
+        stopHint()
+        _state.value = VisualUiState(loading = true)
+        testJob = viewModelScope.launch {
+            val spec = KeyCatalog.specs.getOrNull(catalogIndex)
+            val task = withContext(Dispatchers.Default) { spec?.let { runCatching { KeyCatalog.task(it, SearchBudget(60_000, 20_000)) }.getOrNull() } }
+            _state.value = if (task == null) VisualUiState(loading = false) else VisualUiState(loading = false, index = catalogIndex, total = KeyCatalog.specs.size, key = KeyGame.start(task))
+        }
+    }
+
+    fun keyChoose(option: Int) {
+        val g = _state.value.key ?: return
+        val next = g.choose(option)
+        if (next == null) { sfx.play(Sfx.WRONG); return }
+        _state.update { it.copy(key = next) }
+        sfx.play(if (next.solved) Sfx.CORRECT else Sfx.WRONG)
+    }
+
+    private fun keyHint() {
+        val g = _state.value.key ?: return
+        val next = g.hint()
+        if (next.hintsUsed > g.hintsUsed) sfx.play(Sfx.HINT)
+        _state.update { it.copy(key = next) }
+    }
+
+    private fun keyRestart() {
+        val g = _state.value.key ?: return
+        _state.update { it.copy(key = g.restart()) }
+    }
+
     // ---- Mosaic (test mode only: no saves, XP, HP or director involvement) ----
     /** Returns true when the piece fitted a hole; false sends it back to the tray. */
     fun mosaicPlace(pieceId: Int, at: MPt): Boolean {
@@ -598,6 +635,7 @@ class VisualViewModel @Inject constructor(
         if (_state.value.seq != null) return seqHint()
         if (_state.value.odd != null) return oddHint()
         if (_state.value.comp != null) return compHint()
+        if (_state.value.key != null) return keyHint()
         if (_state.value.family != null) return handsHint()
         _state.value.geo?.let { return hintGeo(it) }
         val game = _state.value.game ?: return
@@ -617,6 +655,7 @@ class VisualViewModel @Inject constructor(
         _state.value.seq?.let { return seqRestart() }
         _state.value.odd?.let { return oddRestart() }
         _state.value.comp?.let { return compRestart() }
+        _state.value.key?.let { return keyRestart() }
         _state.value.place?.let { return resetPlace() }
         _state.value.slide?.let { return slideReset() }
         _state.value.geo?.let { return restartGeo(it) }

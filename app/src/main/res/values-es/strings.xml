@@ -723,4 +723,20 @@
     <string name="comp_h_none">No hay más pistas para este puzle.</string>
     <string name="comp_steps">Pasos</string>
     <string name="comp_step">Paso %1$d</string>
+    <!-- Keyhole v2 (Visual Logic, debug test mode) -->
+    <string name="vtm_key_v2">Cerradura (v2)</string>
+    <string name="key_q">¿Qué llave encaja en la cerradura?</string>
+    <string name="key_lock">Cerradura, vista de frente</string>
+    <string name="key_view_front">Las llaves se ven desde la punta, como la cerradura</string>
+    <string name="key_view_back">Las llaves se ven desde el mango: cada imagen está reflejada</string>
+    <string name="key_how">Gira la llave mentalmente como quieras, pero no le des la vuelta: solo el lado desde el que miramos puede reflejarla. El contorno debe coincidir exactamente con la cerradura.</string>
+    <string name="key_h1_front">Pista 1: las llaves y la cerradura se ven desde el mismo lado, así que solo hace falta un giro, sin reflejo.</string>
+    <string name="key_h1_back">Pista 1: las llaves se ven desde el mango, así que cada imagen es el reflejo de la llave al entrar en la cerradura. Primero refléjala mentalmente y luego gírala.</string>
+    <string name="key_h2">Pista 2: mira el punto marcado de la cerradura y busca la misma característica en las llaves.</string>
+    <string name="key_h3">Pista 3: el contorno discontinuo es la cerradura como la ven las llaves (tras el cambio de lado y la mitad del giro).</string>
+    <string name="key_h_none">No hay más pistas para este puzle.</string>
+    <string name="key_s_sel">La llave elegida</string>
+    <string name="key_s_flip">Miramos desde la punta: la imagen se voltea</string>
+    <string name="key_s_turn">La llave gira hasta la posición de la cerradura</string>
+    <string name="key_s_fit">El contorno coincide exactamente con la cerradura</string>
 </resources>

@@ -722,4 +722,20 @@
     <string name="comp_h_none">Keine weiteren Hinweise für dieses Rätsel.</string>
     <string name="comp_steps">Schritte</string>
     <string name="comp_step">Schritt %1$d</string>
+    <!-- Keyhole v2 (Visual Logic, debug test mode) -->
+    <string name="vtm_key_v2">Schlüsselloch (v2)</string>
+    <string name="key_q">Welcher Schlüssel passt ins Schloss?</string>
+    <string name="key_lock">Schloss, von vorn gesehen</string>
+    <string name="key_view_front">Die Schlüssel sind von der Spitze aus gesehen, wie das Schloss</string>
+    <string name="key_view_back">Die Schlüssel sind vom Griff aus gesehen: jedes Bild ist gespiegelt</string>
+    <string name="key_how">Drehe den Schlüssel im Kopf beliebig, aber wende ihn nicht: nur die Blickseite kann ihn spiegeln. Der Umriss muss genau zum Schloss passen.</string>
+    <string name="key_h1_front">Hinweis 1: Schlüssel und Schloss werden von derselben Seite gesehen, also genügt eine Drehung, ohne Spiegelung.</string>
+    <string name="key_h1_back">Hinweis 1: Die Schlüssel sind vom Griff aus gesehen, jedes Bild ist daher das Spiegelbild des Schlüssels beim Einführen. Spiegle zuerst im Kopf, dann drehe.</string>
+    <string name="key_h2">Hinweis 2: Sieh dir die markierte Stelle des Schlosses an und suche dasselbe Merkmal an den Schlüsseln.</string>
+    <string name="key_h3">Hinweis 3: Der gestrichelte Umriss ist das Schloss, wie die Schlüssel es sehen (nach dem Seitenwechsel und der halben Drehung).</string>
+    <string name="key_h_none">Keine weiteren Hinweise für dieses Rätsel.</string>
+    <string name="key_s_sel">Der gewählte Schlüssel</string>
+    <string name="key_s_flip">Wir sehen von der Spitze: das Bild wird gewendet</string>
+    <string name="key_s_turn">Der Schlüssel wird in die Lage des Schlosses gedreht</string>
+    <string name="key_s_fit">Der Umriss passt genau zum Schloss</string>
 </resources>
