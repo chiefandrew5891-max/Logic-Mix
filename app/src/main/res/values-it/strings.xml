@@ -709,4 +709,21 @@
     <string name="odd_x_graph_regions">Tre figure racchiudono %1$d regioni; quella diversa ne racchiude %2$d.</string>
     <string name="odd_x_graph_components">Tre figure sono formate da %1$d parti separate; quella diversa da %2$d.</string>
     <string name="odd_x_graph_crossings">In tre figure le linee si incrociano %1$d volte; in quella diversa %2$d volte.</string>
+    <!-- Composition v2 (Visual Logic, debug test mode) -->
+    <string name="vtm_comp_v2">Composizione (v2)</string>
+    <string name="comp_q">Esegui l’operazione e scegli il risultato</string>
+    <string name="comp_how">Le figure stanno nello stesso riquadro, quindi la loro posizione conta. Calcola l’espressione e tocca il risultato giusto.</string>
+    <string name="comp_legend">Notazione</string>
+    <string name="comp_zoom">Ingrandisci</string>
+    <string name="comp_op_union">A ∪ B  unione: tutto ciò che appartiene ad A o a B.</string>
+    <string name="comp_op_inter">A ∩ B  intersezione: solo ciò che appartiene sia ad A sia a B.</string>
+    <string name="comp_op_diff">A − B  differenza: ciò che resta di A togliendo B. B − A è un risultato diverso.</string>
+    <string name="comp_op_xor">A △ B  unione esclusiva: ciò che appartiene a una sola tra A e B.</string>
+    <string name="comp_notes">Prima le parentesi, poi da sinistra a destra. 90°, 180°, 270° ruotano la figura in senso orario attorno al centro del riquadro; ↔ la riflette da sinistra a destra. La trasformazione si applica alla figura prima dell’operazione.</string>
+    <string name="comp_h1">Indizio 1: %1$s Prima le parentesi, poi da sinistra a destra.</string>
+    <string name="comp_h2">Indizio 2: l’area evidenziata è comune alle prime due figure.</string>
+    <string name="comp_h3">Indizio 3: è il risultato del primo passaggio.</string>
+    <string name="comp_h_none">Non ci sono altri indizi per questo puzzle.</string>
+    <string name="comp_steps">Passaggi</string>
+    <string name="comp_step">Passaggio %1$d</string>
 </resources>

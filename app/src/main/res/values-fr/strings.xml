@@ -709,4 +709,21 @@
     <string name="odd_x_graph_regions">Trois figures délimitent %1$d régions ; l’intruse en délimite %2$d.</string>
     <string name="odd_x_graph_components">Trois figures sont formées de %1$d parties séparées ; l’intruse de %2$d.</string>
     <string name="odd_x_graph_crossings">Dans trois figures les lignes se croisent %1$d fois ; dans l’intruse %2$d fois.</string>
+    <!-- Composition v2 (Visual Logic, debug test mode) -->
+    <string name="vtm_comp_v2">Composition (v2)</string>
+    <string name="comp_q">Effectuez l’opération et choisissez le résultat</string>
+    <string name="comp_how">Les formes sont dans le même cadre, leur position compte donc. Calculez l’expression et touchez le bon résultat.</string>
+    <string name="comp_legend">Notation</string>
+    <string name="comp_zoom">Agrandir</string>
+    <string name="comp_op_union">A ∪ B  union : tout ce qui appartient à A ou à B.</string>
+    <string name="comp_op_inter">A ∩ B  intersection : seulement ce qui appartient à A et à B.</string>
+    <string name="comp_op_diff">A − B  différence : ce qui reste de A après avoir retiré B. B − A est un autre résultat.</string>
+    <string name="comp_op_xor">A △ B  union exclusive : ce qui appartient à une seule des formes A et B.</string>
+    <string name="comp_notes">Les parenthèses d’abord, sinon de gauche à droite. 90°, 180°, 270° tournent la forme dans le sens horaire autour du centre du cadre ; ↔ la reflète de gauche à droite. La transformation s’applique à la forme avant l’opération.</string>
+    <string name="comp_h1">Indice 1 : %1$s Les parenthèses d’abord, puis de gauche à droite.</string>
+    <string name="comp_h2">Indice 2 : la zone en surbrillance est commune aux deux premières formes.</string>
+    <string name="comp_h3">Indice 3 : c’est le résultat de la première étape.</string>
+    <string name="comp_h_none">Plus d’indices pour ce casse-tête.</string>
+    <string name="comp_steps">Étapes</string>
+    <string name="comp_step">Étape %1$d</string>
 </resources>

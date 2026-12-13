@@ -705,4 +705,21 @@
     <string name="odd_x_graph_regions">Drei Figuren umschließen %1$d Gebiete; die abweichende umschließt %2$d.</string>
     <string name="odd_x_graph_components">Drei Figuren bestehen aus %1$d getrennten Teilen; die abweichende aus %2$d.</string>
     <string name="odd_x_graph_crossings">Bei drei Figuren kreuzen sich die Linien %1$d-mal; bei der abweichenden %2$d-mal.</string>
+    <!-- Composition v2 (Visual Logic, debug test mode) -->
+    <string name="vtm_comp_v2">Komposition (v2)</string>
+    <string name="comp_q">Führe die Operation aus und wähle das Ergebnis</string>
+    <string name="comp_how">Die Formen liegen im selben Rahmen, ihre Lage ist also wichtig. Berechne den Ausdruck und tippe auf das passende Ergebnis.</string>
+    <string name="comp_legend">Notation</string>
+    <string name="comp_zoom">Vergrößern</string>
+    <string name="comp_op_union">A ∪ B  Vereinigung: alles, was zu A oder B gehört.</string>
+    <string name="comp_op_inter">A ∩ B  Schnitt: nur das, was zu A und B gehört.</string>
+    <string name="comp_op_diff">A − B  Differenz: was von A übrig bleibt, wenn B herausgeschnitten wird. B − A ist ein anderes Ergebnis.</string>
+    <string name="comp_op_xor">A △ B  exklusive Vereinigung: was genau zu einer der Formen A und B gehört.</string>
+    <string name="comp_notes">Klammern zuerst, sonst von links nach rechts. 90°, 180°, 270° drehen die Form im Uhrzeigersinn um die Rahmenmitte; ↔ spiegelt sie von links nach rechts. Die Drehung gilt für die Form vor der Operation.</string>
+    <string name="comp_h1">Hinweis 1: %1$s Erst die Klammern, dann von links nach rechts.</string>
+    <string name="comp_h2">Hinweis 2: Der markierte Bereich gehört zu den ersten beiden Formen gemeinsam.</string>
+    <string name="comp_h3">Hinweis 3: Das ist das Ergebnis des ersten Schritts.</string>
+    <string name="comp_h_none">Keine weiteren Hinweise für dieses Rätsel.</string>
+    <string name="comp_steps">Schritte</string>
+    <string name="comp_step">Schritt %1$d</string>
 </resources>

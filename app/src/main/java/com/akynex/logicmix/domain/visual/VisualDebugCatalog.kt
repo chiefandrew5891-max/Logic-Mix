@@ -5,6 +5,7 @@ import com.akynex.logicmix.domain.content.GameCategory
 import com.akynex.logicmix.domain.visual.geo.GeoFamily
 import com.akynex.logicmix.domain.visual.geo.VisualCareer
 import com.akynex.logicmix.domain.visual.dissect.DissectCatalog
+import com.akynex.logicmix.domain.visual.comp.CompCatalog
 import com.akynex.logicmix.domain.visual.odd.OddCatalog
 import com.akynex.logicmix.domain.visual.seq.SeqCatalog
 import com.akynex.logicmix.domain.visual.silhouette.SilCatalog
@@ -30,6 +31,8 @@ sealed class VisualTestMech(val key: String) {
     object SequenceV2 : VisualTestMech("sequence.v2")
     /** Odd One Out v2 (`od-` ids): rule-computed answers with a rule-library ambiguity check; debug-only until the owner approves it for Career/Arcade. */
     object OddV2 : VisualTestMech("odd.v2")
+    /** Composition v2 (`cp-` ids): boolean operations on free geometry with computed answers; debug-only until the owner approves it for Career/Arcade. */
+    object CompositionV2 : VisualTestMech("composition.v2")
 }
 
 /**
@@ -51,6 +54,7 @@ object VisualDebugCatalog {
             VisualTestMech.Hands(InteractiveFamily.SILHOUETTE) -> VisualTestMech.SilhouetteV2
             VisualTestMech.Geo(GeoFamily.SEQUENCE) -> VisualTestMech.SequenceV2
             VisualTestMech.Geo(GeoFamily.ODD_ONE) -> VisualTestMech.OddV2
+            VisualTestMech.Geo(GeoFamily.COMPOSE) -> VisualTestMech.CompositionV2
             else -> it
         }
     }
@@ -80,6 +84,11 @@ object VisualDebugCatalog {
         OddCatalog.specs.mapIndexed { i, s -> Entry(i, s.id.uppercase(), VisualTestMech.OddV2, s.difficulty) }
     }
 
+    /** Composition entries; their [Entry.index] is the position in [CompCatalog.specs]. Only ids and difficulty: no task is generated here. */
+    val compositionEntries: List<Entry> by lazy {
+        CompCatalog.specs.mapIndexed { i, s -> Entry(i, s.id.uppercase(), VisualTestMech.CompositionV2, s.difficulty) }
+    }
+
     /** Paradox v2 entries; their [Entry.index] is the position in [ParadoxCatalog.all], not a VisualMix index. */
     val paradoxEntries: List<Entry> by lazy {
         ParadoxCatalog.all.mapIndexed { i, p -> Entry(i, p.id, VisualTestMech.AreaParadox, p.difficulty) }
@@ -103,7 +112,7 @@ object VisualDebugCatalog {
 
     /** Tasks of one mechanic in catalog order; [difficulty] 0 means any. */
     fun tasks(mech: VisualTestMech, difficulty: Int = 0): List<Entry> =
-        (when (mech) { VisualTestMech.AreaParadox -> paradoxEntries; VisualTestMech.MosaicV2 -> mosaicEntries; VisualTestMech.DissectV2 -> dissectEntries; VisualTestMech.SilhouetteV2 -> silhouetteEntries; VisualTestMech.SequenceV2 -> sequenceEntries; VisualTestMech.OddV2 -> oddEntries; else -> byMech[mech].orEmpty() }).filter { difficulty == 0 || it.difficulty == difficulty }
+        (when (mech) { VisualTestMech.AreaParadox -> paradoxEntries; VisualTestMech.MosaicV2 -> mosaicEntries; VisualTestMech.DissectV2 -> dissectEntries; VisualTestMech.SilhouetteV2 -> silhouetteEntries; VisualTestMech.SequenceV2 -> sequenceEntries; VisualTestMech.OddV2 -> oddEntries; VisualTestMech.CompositionV2 -> compositionEntries; else -> byMech[mech].orEmpty() }).filter { difficulty == 0 || it.difficulty == difficulty }
 
-    fun byId(id: String): Entry? = (entries + paradoxEntries + mosaicEntries + dissectEntries + silhouetteEntries + sequenceEntries + oddEntries).firstOrNull { it.id.equals(id.trim(), ignoreCase = true) }
+    fun byId(id: String): Entry? = (entries + paradoxEntries + mosaicEntries + dissectEntries + silhouetteEntries + sequenceEntries + oddEntries + compositionEntries).firstOrNull { it.id.equals(id.trim(), ignoreCase = true) }
 }

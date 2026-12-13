@@ -706,4 +706,21 @@
     <string name="odd_x_graph_regions">Tres figuras encierran %1$d regiones; la distinta encierra %2$d.</string>
     <string name="odd_x_graph_components">Tres figuras constan de %1$d partes separadas; la distinta de %2$d.</string>
     <string name="odd_x_graph_crossings">En tres figuras las líneas se cruzan %1$d veces; en la distinta %2$d veces.</string>
+    <!-- Composition v2 (Visual Logic, debug test mode) -->
+    <string name="vtm_comp_v2">Composición (v2)</string>
+    <string name="comp_q">Realiza la operación y elige el resultado</string>
+    <string name="comp_how">Las figuras están en el mismo marco, así que su posición importa. Calcula la expresión y toca el resultado correcto.</string>
+    <string name="comp_legend">Notación</string>
+    <string name="comp_zoom">Ampliar</string>
+    <string name="comp_op_union">A ∪ B  unión: todo lo que pertenece a A o a B.</string>
+    <string name="comp_op_inter">A ∩ B  intersección: solo lo que pertenece a A y a B.</string>
+    <string name="comp_op_diff">A − B  diferencia: lo que queda de A al recortar B. B − A es otro resultado.</string>
+    <string name="comp_op_xor">A △ B  unión exclusiva: lo que pertenece solo a una de las dos, A o B.</string>
+    <string name="comp_notes">Primero los paréntesis, luego de izquierda a derecha. 90°, 180°, 270° giran la figura en sentido horario alrededor del centro del marco; ↔ la refleja de izquierda a derecha. El giro se aplica a la figura antes de la operación.</string>
+    <string name="comp_h1">Pista 1: %1$s Primero los paréntesis, luego de izquierda a derecha.</string>
+    <string name="comp_h2">Pista 2: el área resaltada es común a las dos primeras figuras.</string>
+    <string name="comp_h3">Pista 3: es el resultado del primer paso.</string>
+    <string name="comp_h_none">No hay más pistas para este puzle.</string>
+    <string name="comp_steps">Pasos</string>
+    <string name="comp_step">Paso %1$d</string>
 </resources>

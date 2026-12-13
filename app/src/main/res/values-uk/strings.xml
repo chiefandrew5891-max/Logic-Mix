@@ -713,4 +713,21 @@
     <string name="odd_x_graph_regions">Три фігури обмежують областей: %1$d; зайва обмежує %2$d.</string>
     <string name="odd_x_graph_components">Три фігури складаються з окремих частин: %1$d; зайва має %2$d.</string>
     <string name="odd_x_graph_crossings">У трьох фігур лінії перетинаються разів: %1$d; у зайвої — %2$d.</string>
+    <!-- Composition v2 (Visual Logic, debug test mode) -->
+    <string name="vtm_comp_v2">Композиція (v2)</string>
+    <string name="comp_q">Виконайте операцію та оберіть результат</string>
+    <string name="comp_how">Фігури розташовані в одному полі, тож їхнє положення важливе. Обчисліть вираз і торкніться потрібного результату.</string>
+    <string name="comp_legend">Позначення</string>
+    <string name="comp_zoom">Збільшити</string>
+    <string name="comp_op_union">A ∪ B  об’єднання: усе, що належить A або B.</string>
+    <string name="comp_op_inter">A ∩ B  перетин: лише те, що належить і A, і B.</string>
+    <string name="comp_op_diff">A − B  різниця: що лишається в A після вирізання B. B − A — інший результат.</string>
+    <string name="comp_op_xor">A △ B  виключне об’єднання: що належить рівно одній із фігур A і B.</string>
+    <string name="comp_notes">Спершу виконуються дужки, далі зліва направо. 90°, 180°, 270° — поворот фігури за годинниковою стрілкою навколо центра поля; ↔ — відображення зліва направо. Перетворення застосовується до фігури перед операцією.</string>
+    <string name="comp_h1">Підказка 1: %1$s Спершу дужки, потім зліва направо.</string>
+    <string name="comp_h2">Підказка 2: підсвічено область, спільну для перших двох фігур.</string>
+    <string name="comp_h3">Підказка 3: це результат першого кроку.</string>
+    <string name="comp_h_none">Для цієї головоломки підказок більше немає.</string>
+    <string name="comp_steps">Кроки</string>
+    <string name="comp_step">Крок %1$d</string>
 </resources>

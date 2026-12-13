@@ -713,4 +713,21 @@
     <string name="odd_x_graph_regions">Три фигуры ограничивают областей: %1$d; лишняя ограничивает %2$d.</string>
     <string name="odd_x_graph_components">Три фигуры состоят из отдельных частей: %1$d; у лишней %2$d.</string>
     <string name="odd_x_graph_crossings">У трёх фигур линии пересекаются раз: %1$d; у лишней — %2$d.</string>
+    <!-- Composition v2 (Visual Logic, debug test mode) -->
+    <string name="vtm_comp_v2">Композиция (v2)</string>
+    <string name="comp_q">Выполните операцию и выберите результат</string>
+    <string name="comp_how">Фигуры расположены в одном поле, поэтому их положение важно. Вычислите выражение и коснитесь нужного результата.</string>
+    <string name="comp_legend">Обозначения</string>
+    <string name="comp_zoom">Увеличить</string>
+    <string name="comp_op_union">A ∪ B  объединение: всё, что принадлежит A или B.</string>
+    <string name="comp_op_inter">A ∩ B  пересечение: только то, что принадлежит и A, и B.</string>
+    <string name="comp_op_diff">A − B  разность: что остаётся в A после вырезания B. B − A — другой результат.</string>
+    <string name="comp_op_xor">A △ B  исключающее объединение: что принадлежит ровно одной из фигур A и B.</string>
+    <string name="comp_notes">Сначала выполняются скобки, затем слева направо. 90°, 180°, 270° — поворот фигуры по часовой стрелке вокруг центра поля; ↔ — отражение слева направо. Преобразование применяется к фигуре перед операцией.</string>
+    <string name="comp_h1">Подсказка 1: %1$s Сначала скобки, потом слева направо.</string>
+    <string name="comp_h2">Подсказка 2: подсвечена область, общая для первых двух фигур.</string>
+    <string name="comp_h3">Подсказка 3: это результат первого шага.</string>
+    <string name="comp_h_none">Больше подсказок для этой головоломки нет.</string>
+    <string name="comp_steps">Шаги</string>
+    <string name="comp_step">Шаг %1$d</string>
 </resources>

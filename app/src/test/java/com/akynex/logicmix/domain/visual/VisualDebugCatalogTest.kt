@@ -90,4 +90,15 @@ class VisualDebugCatalogTest {
         assertEquals(VisualTestMech.OddV2, VisualDebugCatalog.byId("OD-003")!!.mech)
         assertTrue(VisualDebugCatalog.entries.none { it.id.startsWith("od-", ignoreCase = true) })
     }
+
+    @Test fun compositionV2ReplacesTheOldComposeTileAndStaysDebugOnly() {
+        val m = VisualDebugCatalog.testMechanics
+        assertTrue(VisualTestMech.CompositionV2 in m)
+        assertTrue(VisualTestMech.Geo(com.akynex.logicmix.domain.visual.geo.GeoFamily.COMPOSE) !in m)
+        assertEquals(VisualDebugCatalog.mechanics.size, m.size)
+        assertEquals(20, VisualDebugCatalog.tasks(VisualTestMech.CompositionV2).size)
+        for (d in 1..5) assertEquals(4, VisualDebugCatalog.tasks(VisualTestMech.CompositionV2, d).size)
+        assertEquals(VisualTestMech.CompositionV2, VisualDebugCatalog.byId("CP-007")!!.mech)
+        assertTrue(VisualDebugCatalog.entries.none { it.id.startsWith("cp-", ignoreCase = true) })
+    }
 }

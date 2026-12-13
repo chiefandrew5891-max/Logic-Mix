@@ -705,4 +705,21 @@
     <string name="odd_x_graph_regions">Three figures enclose %1$d regions; the odd one encloses %2$d.</string>
     <string name="odd_x_graph_components">Three figures consist of %1$d separate parts; the odd one has %2$d.</string>
     <string name="odd_x_graph_crossings">In three figures the lines cross %1$d times; in the odd one %2$d times.</string>
+    <!-- Composition v2 (Visual Logic, debug test mode) -->
+    <string name="vtm_comp_v2">Composition (v2)</string>
+    <string name="comp_q">Carry out the operation and choose the result</string>
+    <string name="comp_how">The shapes sit in the same frame, so their positions matter. Work out the expression and tap the matching result.</string>
+    <string name="comp_legend">Notation</string>
+    <string name="comp_zoom">Zoom</string>
+    <string name="comp_op_union">A ∪ B  union: everything that belongs to A or to B.</string>
+    <string name="comp_op_inter">A ∩ B  intersection: only what belongs to both A and B.</string>
+    <string name="comp_op_diff">A − B  difference: what is in A after cutting B out of it. B − A is a different result.</string>
+    <string name="comp_op_xor">A △ B  exclusive union: what belongs to exactly one of A and B.</string>
+    <string name="comp_notes">Brackets are done first, otherwise left to right. 90°, 180°, 270° turn the shape clockwise about the centre of the frame; ↔ mirrors it left to right. The turn is applied to the shape before the operation.</string>
+    <string name="comp_h1">Hint 1: %1$s Do the brackets first, then go left to right.</string>
+    <string name="comp_h2">Hint 2: the highlighted area is shared by the first two shapes.</string>
+    <string name="comp_h3">Hint 3: this is the result of the first step.</string>
+    <string name="comp_h_none">No more hints for this puzzle.</string>
+    <string name="comp_steps">Steps</string>
+    <string name="comp_step">Step %1$d</string>
 </resources>
