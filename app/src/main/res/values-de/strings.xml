@@ -548,4 +548,15 @@
     <string name="bg_golden">Golden Wave</string>
     <string name="bg_hexagon">Hexagon</string>
     <string name="bg_crystal">Crystal Geometry</string>
+    <!-- Area Paradox v2 (debug test mode) and the Sapphire Aurora background -->
+    <string name="vtm_paradox_v2">Flächenparadoxon (Geometrie v2)</string>
+    <string name="par_sample">Vorlage A</string>
+    <string name="par_yours">Dein Blatt B</string>
+    <string name="par_how_gap">Lege dieselben Teile ohne Überlappung in die gestrichelte Figur. Sie ist größer als die Vorlage, deshalb bleibt ein Feld frei. Woher kommt es?</string>
+    <string name="par_how_fill">Fülle die gestrichelte Figur vollständig mit denselben Teilen. Das freie Feld der Vorlage muss verschwinden. Wie ist das möglich?</string>
+    <string name="par_copied">Das ist die Vorlage selbst. Baue eine andere Anordnung der Teile.</string>
+    <string name="par_explain_missing">Die Teile ändern sich nie: ihre Gesamtfläche beträgt 32. Die beiden Dreiecke haben die Steigungen 3/8 = 0,375 und 2/5 = 0,4, daher ist die lange “Hypotenuse” keine Gerade, sondern knickt. Die gestrichelte Linie ist die Gerade; die roten Streifen sind der Unterschied (je ein halbes Feld) und ergeben zusammen genau ein Feld.</string>
+    <string name="par_explain_fib">Die Teile ändern sich nie: ihre Gesamtfläche beträgt 64 = 8×8. Entlang der Diagonale haben die Kanten die Steigungen 3/8 = 0,375 und 2/5 = 0,4, die Teile treffen sich also nicht exakt. Dort versteckt sich ein dünnes rotes Parallelogramm mit Fläche 1; das 13×5-Rechteck (65) ist die 64 plus diese Lücke.</string>
+    <string name="par_explain_legend">Gestrichelt: die Gerade. Rot: der Streifen, den das Auge nicht bemerkt. Die Lupe zeigt ihn vergrößert. Tippe auf das Bild, um es zu wiederholen.</string>
+    <string name="bg_sapphire_aurora">Sapphire Aurora</string>
 </resources>

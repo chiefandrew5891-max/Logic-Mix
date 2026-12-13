@@ -552,4 +552,15 @@
     <string name="bg_golden">Golden Wave</string>
     <string name="bg_hexagon">Hexagon</string>
     <string name="bg_crystal">Crystal Geometry</string>
+    <!-- Area Paradox v2 (debug test mode) and the Sapphire Aurora background -->
+    <string name="vtm_paradox_v2">Paradosso dell\'area (geometria v2)</string>
+    <string name="par_sample">Modello A</string>
+    <string name="par_yours">Il tuo foglio B</string>
+    <string name="par_how_gap">Metti gli stessi pezzi nella figura tratteggiata senza sovrapporli. È più grande del modello, quindi resta una casella libera. Da dove viene?</string>
+    <string name="par_how_fill">Riempi completamente la figura tratteggiata con gli stessi pezzi. La casella libera del modello deve sparire. Come è possibile?</string>
+    <string name="par_copied">Questo è il modello stesso. Costruisci una disposizione diversa dei pezzi.</string>
+    <string name="par_explain_missing">I pezzi non cambiano mai: la loro area totale è 32. I due triangoli hanno pendenze 3/8 = 0,375 e 2/5 = 0,4, quindi la lunga «ipotenusa» non è dritta, si spezza. La linea tratteggiata è quella retta; le strisce rosse sono la differenza (mezza casella ciascuna) e insieme fanno esattamente una casella.</string>
+    <string name="par_explain_fib">I pezzi non cambiano mai: la loro area totale è 64 = 8×8. Lungo la diagonale i bordi hanno pendenze 3/8 = 0,375 e 2/5 = 0,4, quindi i pezzi non combaciano esattamente. Lì si nasconde un sottile parallelogramma rosso di area 1; il rettangolo 13×5 (65) è il 64 più questa fessura.</string>
+    <string name="par_explain_legend">Tratteggio: la retta. Rosso: la striscia che l\'occhio non nota. La lente la mostra ingrandita. Tocca l\'immagine per ripetere.</string>
+    <string name="bg_sapphire_aurora">Sapphire Aurora</string>
 </resources>

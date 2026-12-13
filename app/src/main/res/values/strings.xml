@@ -548,4 +548,15 @@
     <string name="bg_golden">Golden Wave</string>
     <string name="bg_hexagon">Hexagon</string>
     <string name="bg_crystal">Crystal Geometry</string>
+    <!-- Area Paradox v2 (debug test mode) and the Sapphire Aurora background -->
+    <string name="vtm_paradox_v2">Area paradox (geometry v2)</string>
+    <string name="par_sample">Sample A</string>
+    <string name="par_yours">Your sheet B</string>
+    <string name="par_how_gap">Place the same pieces into the dashed figure without overlaps. It is larger than the sample, so one cell stays empty. Where does it come from?</string>
+    <string name="par_how_fill">Fill the dashed figure completely with the same pieces. The empty cell of the sample must disappear. How is that possible?</string>
+    <string name="par_copied">This is the sample itself. Build a different arrangement of the pieces.</string>
+    <string name="par_explain_missing">The pieces never change: their total area is 32. The two triangles have slopes 3/8 = 0.375 and 2/5 = 0.4, so the long “hypotenuse” is not a straight line, it bends. The dashed line is the straight one; the red slivers are the difference (half a cell each) and together they make exactly one cell.</string>
+    <string name="par_explain_fib">The pieces never change: their total area is 64 = 8×8. Along the diagonal the edges have slopes 3/8 = 0.375 and 2/5 = 0.4, so the pieces do not meet exactly. A thin red parallelogram of area 1 hides there, and the 13×5 rectangle (65) is the 64 plus this gap.</string>
+    <string name="par_explain_legend">Dashed line: the straight line. Red: the sliver the eye does not notice. The lens shows it enlarged. Tap the picture to replay.</string>
+    <string name="bg_sapphire_aurora">Sapphire Aurora</string>
 </resources>

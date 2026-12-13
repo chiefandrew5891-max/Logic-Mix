@@ -11,6 +11,8 @@ import com.akynex.logicmix.domain.visual.VisualGame
 import com.akynex.logicmix.domain.visual.VisualTestMech
 import com.akynex.logicmix.domain.visual.geo.GeoGame
 import com.akynex.logicmix.domain.visual.geo.VisualLevel
+import com.akynex.logicmix.domain.visual.paradox.ParadoxCatalog
+import com.akynex.logicmix.domain.visual.paradox.ParadoxGame
 import com.akynex.logicmix.domain.visual.place.Cell
 import com.akynex.logicmix.domain.visual.place.Interactive
 import com.akynex.logicmix.domain.visual.place.NetGame
@@ -48,6 +50,8 @@ data class VisualUiState(
     val place: PlaceGame? = null,
     val slide: SlideGame? = null,
     val net: NetGame? = null,
+    /** Area Paradox v2; only ever opened from the debug test panel until the owner approves it for Career/Arcade. */
+    val paradox: ParadoxGame? = null,
     val family: com.akynex.logicmix.domain.visual.place.InteractiveFamily? = null,
     val allDone: Boolean = false,
     val xpAwarded: Int = 0,
@@ -125,10 +129,43 @@ class VisualViewModel @Inject constructor(
         val entry = _test.value.current
         if (entry == null) { _state.value = VisualUiState(loading = false); return }
         testJob?.cancel()
+        if (entry.mech == VisualTestMech.AreaParadox) { openParadox(entry.index); return }
         testJob = viewModelScope.launch { open(entry.index) }
     }
 
     private var testJob: kotlinx.coroutines.Job? = null
+
+    private fun openParadox(catalogIndex: Int) {
+        val puzzle = ParadoxCatalog.all.getOrNull(catalogIndex)
+        _state.value = if (puzzle == null) VisualUiState(loading = false) else VisualUiState(loading = false, index = catalogIndex, total = ParadoxCatalog.all.size, paradox = ParadoxGame(puzzle))
+    }
+
+    // ---- Area Paradox v2 (test mode only: no saves, XP, HP or director involvement) ----
+    /** Returns true when the piece stayed on the sheet; false sends it back to the tray. */
+    fun paradoxPlace(pieceId: Int, p: Placement): Boolean {
+        val g = _state.value.paradox ?: return false
+        val next = g.place(pieceId, p)
+        if (next == null) { sfx.play(Sfx.WRONG); return false }
+        _state.update { it.copy(paradox = next) }
+        sfx.play(if (next.solved) Sfx.CORRECT else Sfx.PUZZLE_PLACE)
+        return true
+    }
+
+    fun paradoxLift(pieceId: Int) = paradoxAction { it.remove(pieceId) }
+    fun paradoxUndo() = paradoxAction { it.undo() }
+    fun paradoxReset() = paradoxAction { it.reset() }
+
+    private fun paradoxAction(f: (ParadoxGame) -> ParadoxGame?) {
+        val next = f(_state.value.paradox ?: return) ?: return
+        sfx.play(Sfx.PUZZLE_MOVE)
+        _state.update { it.copy(paradox = next) }
+    }
+
+    private fun paradoxHint() {
+        val next = _state.value.paradox?.hint() ?: return
+        sfx.play(if (next.solved) Sfx.CORRECT else Sfx.HINT)
+        _state.update { it.copy(paradox = next) }
+    }
 
     private fun prefetchNext(currentId: String) {
         viewModelScope.launch(Dispatchers.Default) {
@@ -281,6 +318,7 @@ class VisualViewModel @Inject constructor(
     }
 
     fun hint() {
+        if (_state.value.paradox != null) return paradoxHint()
         if (_state.value.family != null) return handsHint()
         _state.value.geo?.let { return hintGeo(it) }
         val game = _state.value.game ?: return
@@ -293,6 +331,7 @@ class VisualViewModel @Inject constructor(
     }
 
     fun restart() {
+        _state.value.paradox?.let { return paradoxReset() }
         _state.value.place?.let { return resetPlace() }
         _state.value.slide?.let { return slideReset() }
         _state.value.geo?.let { return restartGeo(it) }

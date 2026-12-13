@@ -549,4 +549,15 @@
     <string name="bg_golden">Golden Wave</string>
     <string name="bg_hexagon">Hexagon</string>
     <string name="bg_crystal">Crystal Geometry</string>
+    <!-- Area Paradox v2 (debug test mode) and the Sapphire Aurora background -->
+    <string name="vtm_paradox_v2">Paradoja del área (geometría v2)</string>
+    <string name="par_sample">Modelo A</string>
+    <string name="par_yours">Tu hoja B</string>
+    <string name="par_how_gap">Coloca las mismas piezas en la figura de línea discontinua sin solaparlas. Es mayor que el modelo, así que queda una casilla libre. ¿De dónde sale?</string>
+    <string name="par_how_fill">Rellena por completo la figura discontinua con las mismas piezas. La casilla libre del modelo debe desaparecer. ¿Cómo es posible?</string>
+    <string name="par_copied">Este es el propio modelo. Construye otra disposición de las piezas.</string>
+    <string name="par_explain_missing">Las piezas no cambian: su área total es 32. Los dos triángulos tienen pendientes 3/8 = 0,375 y 2/5 = 0,4, así que la larga “hipotenusa” no es recta, se quiebra. La línea discontinua es la recta; las franjas rojas son la diferencia (media casilla cada una) y juntas suman exactamente una casilla.</string>
+    <string name="par_explain_fib">Las piezas no cambian: su área total es 64 = 8×8. A lo largo de la diagonal los bordes tienen pendientes 3/8 = 0,375 y 2/5 = 0,4, así que las piezas no encajan exactamente. Ahí se esconde un paralelogramo rojo fino de área 1; el rectángulo 13×5 (65) es el 64 más ese hueco.</string>
+    <string name="par_explain_legend">Línea discontinua: la recta. Rojo: la franja que el ojo no nota. La lupa la muestra ampliada. Toca la imagen para repetir.</string>
+    <string name="bg_sapphire_aurora">Sapphire Aurora</string>
 </resources>

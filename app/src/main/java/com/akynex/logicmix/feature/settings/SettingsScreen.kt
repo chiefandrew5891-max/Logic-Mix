@@ -492,9 +492,10 @@ private val backgroundNames = mapOf(
     com.akynex.logicmix.core.designsystem.AppBackground.GOLDEN_WAVE to R.string.bg_golden,
     com.akynex.logicmix.core.designsystem.AppBackground.HEXAGON to R.string.bg_hexagon,
     com.akynex.logicmix.core.designsystem.AppBackground.CRYSTAL to R.string.bg_crystal,
+    com.akynex.logicmix.core.designsystem.AppBackground.SAPPHIRE_AURORA to R.string.bg_sapphire_aurora,
 )
 
-/** Сетка 2×3 миниатюр; миниатюры рисуются тем же программным механизмом, что и полноэкранный фон. */
+/** Сетка 2×N миниатюр; миниатюры рисуются тем же программным механизмом, что и полноэкранный фон. */
 @Composable
 private fun BackgroundGrid(selected: com.akynex.logicmix.core.designsystem.AppBackground, onSelect: (com.akynex.logicmix.core.designsystem.AppBackground) -> Unit) {
     val all = com.akynex.logicmix.core.designsystem.AppBackground.entries
@@ -502,6 +503,7 @@ private fun BackgroundGrid(selected: com.akynex.logicmix.core.designsystem.AppBa
         all.chunked(2).forEach { rowItems ->
             Row(horizontalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingS)) {
                 rowItems.forEach { bg -> BackgroundTile(bg, bg == selected, { onSelect(bg) }, Modifier.weight(1f)) }
+                if (rowItems.size == 1) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -525,6 +527,12 @@ private fun BackgroundTile(bg: com.akynex.logicmix.core.designsystem.AppBackgrou
                 androidx.compose.foundation.Image(
                     androidx.compose.ui.res.painterResource(if (colors.isDark) R.drawable.premium_background_dark else R.drawable.premium_background_light),
                     null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                )
+            } else if (bg == com.akynex.logicmix.core.designsystem.AppBackground.SAPPHIRE_AURORA) {
+                // the portrait image keeps its waves at the bottom, so the thumbnail is cropped from there
+                androidx.compose.foundation.Image(
+                    androidx.compose.ui.res.painterResource(R.drawable.background_sapphire_aurora),
+                    null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.BottomCenter,
                 )
             } else {
                 com.akynex.logicmix.core.designsystem.ProgrammaticBackground(bg, colors.isDark, Modifier.fillMaxSize())

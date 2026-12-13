@@ -42,6 +42,7 @@ internal fun VisualTestMech.titleRes(): Int = when (this) {
     VisualTestMech.Classic -> R.string.vtm_classic
     is VisualTestMech.Geo -> geoTitle(family)
     is VisualTestMech.Hands -> family.title()
+    VisualTestMech.AreaParadox -> R.string.vtm_paradox_v2
 }
 
 /** Debug-only test panel; same structure as the Word Logic one: mechanic tiles, difficulty tiles, id, prev / next / restart. */
@@ -50,7 +51,7 @@ internal fun VisualTestPanel(ui: VisualTestUi, vm: VisualViewModel) {
     InfoNote(stringResource(R.string.nlt_banner))
     Text(stringResource(R.string.vtm_choose_mech), style = LogicMixTokens.typography.labelMedium, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     TileFlow {
-        VisualDebugCatalog.mechanics.forEach { m ->
+        VisualDebugCatalog.testMechanics.forEach { m ->
             WordTile(stringResource(m.titleRes()), if (m == ui.mech) TileState.SELECTED else TileState.NORMAL, onClick = { vm.testSelect(m, ui.difficulty) })
         }
     }

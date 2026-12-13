@@ -81,6 +81,7 @@ fun VisualRoute(onBack: () -> Unit, onOpenTest: (() -> Unit)? = null, viewModel:
             ActionButton(stringResource(R.string.cat_play_again), viewModel::playAgain, filled = true)
         }
         if (state.family != null) HandsContent(state, viewModel)
+        state.paradox?.let { ParadoxContent(it, viewModel) }
         state.geo?.let { GeoContent(it, state.xpAwarded, viewModel::choose, viewModel::hint, viewModel::next) }
         if (game != null) {
             val puzzle = game.puzzle

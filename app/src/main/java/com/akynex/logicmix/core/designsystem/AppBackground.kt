@@ -19,7 +19,9 @@ import kotlin.random.Random
 /** Фон приложения: независим от светлой/тёмной темы. CLASSIC — существующее растровое оформление без изменений. */
 enum class AppBackground(val storedValue: String) {
     CLASSIC("classic"), EMERALD_WAVE("emerald_wave"), VIOLET_WAVE("violet_wave"),
-    GOLDEN_WAVE("golden_wave"), HEXAGON("hexagon"), CRYSTAL("crystal");
+    GOLDEN_WAVE("golden_wave"), HEXAGON("hexagon"), CRYSTAL("crystal"),
+    /** Растровый фон (res/drawable-nodpi/background_sapphire_aurora.webp), одинаковый в обеих темах. */
+    SAPPHIRE_AURORA("sapphire_aurora");
 
     companion object {
         fun fromStored(v: String?): AppBackground = entries.firstOrNull { it.storedValue == v } ?: CLASSIC
@@ -46,7 +48,7 @@ private fun palette(bg: AppBackground, dark: Boolean): BgPalette = when (bg) {
     AppBackground.CRYSTAL ->
         if (dark) BgPalette(Color(0xFF0A0F26), Color(0xFF1B1245), Color(0xFF6366F1), Color(0xFFEC4899), Color(0xFFC4B5FD))
         else BgPalette(Color(0xFFEEF0FF), Color(0xFFF3E8FF), Color(0xFF818CF8), Color(0xFFF472B6), Color(0xFFFFFFFF))
-    AppBackground.CLASSIC -> BgPalette(Color.Black, Color.Black, Color.Black, Color.Black, Color.Black)
+    AppBackground.CLASSIC, AppBackground.SAPPHIRE_AURORA -> BgPalette(Color.Black, Color.Black, Color.Black, Color.Black, Color.Black)
 }
 
 /**
@@ -63,7 +65,7 @@ fun DrawScope.drawAppBackground(bg: AppBackground, dark: Boolean) {
         AppBackground.EMERALD_WAVE, AppBackground.VIOLET_WAVE, AppBackground.GOLDEN_WAVE -> waves(p, k, bg.ordinal)
         AppBackground.HEXAGON -> hexagons(p, k)
         AppBackground.CRYSTAL -> crystals(p, k)
-        AppBackground.CLASSIC -> Unit
+        AppBackground.CLASSIC, AppBackground.SAPPHIRE_AURORA -> Unit
     }
     // Мягкое свечение сверху и затемнение/осветление краёв для читаемости контента.
     drawRect(Brush.radialGradient(listOf(p.glow.copy(alpha = 0.22f * k), Color.Transparent), Offset(w * 0.8f, h * 0.08f), w * 0.8f))

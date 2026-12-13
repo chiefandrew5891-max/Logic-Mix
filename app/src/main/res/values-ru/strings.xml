@@ -556,4 +556,15 @@
     <string name="bg_golden">Golden Wave</string>
     <string name="bg_hexagon">Hexagon</string>
     <string name="bg_crystal">Crystal Geometry</string>
+    <!-- Area Paradox v2 (debug test mode) and the Sapphire Aurora background -->
+    <string name="vtm_paradox_v2">Парадокс площади (геометрия v2)</string>
+    <string name="par_sample">Образец A</string>
+    <string name="par_yours">Ваш лист B</string>
+    <string name="par_how_gap">Уложите те же детали в фигуру, обведённую пунктиром, без наложений. Она больше образца, поэтому одна клетка останется свободной. Откуда она взялась?</string>
+    <string name="par_how_fill">Заполните пунктирную фигуру теми же деталями полностью. Свободная клетка образца должна исчезнуть. Как это возможно?</string>
+    <string name="par_copied">Это сам образец. Постройте другую композицию из деталей.</string>
+    <string name="par_explain_missing">Детали не меняются: их общая площадь равна 32. У двух треугольников разный наклон: 3/8 = 0,375 и 2/5 = 0,4, поэтому длинная «гипотенуза» не прямая, а ломаная. Пунктир — настоящая прямая; красные тонкие области — разница (по половине клетки), вместе они дают ровно одну клетку.</string>
+    <string name="par_explain_fib">Детали не меняются: их общая площадь равна 64 = 8×8. Вдоль диагонали рёбра имеют наклоны 3/8 = 0,375 и 2/5 = 0,4, поэтому детали стыкуются неточно. Там прячется тонкий красный параллелограмм площадью 1, а прямоугольник 13×5 (65) — это 64 плюс эта щель.</string>
+    <string name="par_explain_legend">Пунктир — прямая линия. Красное — полоска, которую глаз не замечает. Лупа показывает её крупно. Нажмите на рисунок, чтобы повторить.</string>
+    <string name="bg_sapphire_aurora">Sapphire Aurora</string>
 </resources>

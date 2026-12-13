@@ -556,4 +556,15 @@
     <string name="bg_golden">Golden Wave</string>
     <string name="bg_hexagon">Hexagon</string>
     <string name="bg_crystal">Crystal Geometry</string>
+    <!-- Area Paradox v2 (debug test mode) and the Sapphire Aurora background -->
+    <string name="vtm_paradox_v2">Парадокс площі (геометрія v2)</string>
+    <string name="par_sample">Зразок A</string>
+    <string name="par_yours">Ваш аркуш B</string>
+    <string name="par_how_gap">Укладіть ті самі деталі у фігуру, обведену пунктиром, без накладань. Вона більша за зразок, тому одна клітинка залишиться вільною. Звідки вона взялася?</string>
+    <string name="par_how_fill">Заповніть пунктирну фігуру тими самими деталями повністю. Вільна клітинка зразка має зникнути. Як це можливо?</string>
+    <string name="par_copied">Це сам зразок. Побудуйте інше розташування деталей.</string>
+    <string name="par_explain_missing">Деталі не змінюються: їхня загальна площа дорівнює 32. Два трикутники мають різний нахил: 3/8 = 0,375 і 2/5 = 0,4, тому довга «гіпотенуза» не пряма, а ламана. Пунктир — справжня пряма; червоні тонкі області — різниця (по півклітинки), разом вони дають рівно одну клітинку.</string>
+    <string name="par_explain_fib">Деталі не змінюються: їхня загальна площа дорівнює 64 = 8×8. Уздовж діагоналі ребра мають нахили 3/8 = 0,375 і 2/5 = 0,4, тому деталі стикуються неточно. Там ховається тонкий червоний паралелограм площею 1, а прямокутник 13×5 (65) — це 64 плюс ця шпарина.</string>
+    <string name="par_explain_legend">Пунктир — пряма лінія. Червоне — смужка, яку око не помічає. Лупа показує її збільшено. Натисніть на малюнок, щоб повторити.</string>
+    <string name="bg_sapphire_aurora">Sapphire Aurora</string>
 </resources>

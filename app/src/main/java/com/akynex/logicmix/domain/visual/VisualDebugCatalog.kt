@@ -4,6 +4,7 @@ import com.akynex.logicmix.domain.balance.PuzzleCatalogIndex
 import com.akynex.logicmix.domain.content.GameCategory
 import com.akynex.logicmix.domain.visual.geo.GeoFamily
 import com.akynex.logicmix.domain.visual.geo.VisualCareer
+import com.akynex.logicmix.domain.visual.paradox.ParadoxCatalog
 import com.akynex.logicmix.domain.visual.place.InteractiveFamily
 import com.akynex.logicmix.domain.visual.place.VisualMix
 
@@ -12,6 +13,8 @@ sealed class VisualTestMech(val key: String) {
     object Classic : VisualTestMech("classic")
     data class Geo(val family: GeoFamily) : VisualTestMech("geo.${family.key}")
     data class Hands(val family: InteractiveFamily) : VisualTestMech("hands.${family.name.lowercase()}")
+    /** Geometric Area Paradox v2 (`vp-` ids): debug-only until the owner approves it for Career/Arcade. */
+    object AreaParadox : VisualTestMech("paradox.v2")
 }
 
 /**
@@ -23,6 +26,14 @@ object VisualDebugCatalog {
 
     val mechanics: List<VisualTestMech> =
         listOf(VisualTestMech.Classic) + GeoFamily.entries.map { VisualTestMech.Geo(it) } + InteractiveFamily.entries.map { VisualTestMech.Hands(it) }
+
+    /** Mechanics shown in the debug panel: the 23 active ones plus the not yet activated Area Paradox v2. */
+    val testMechanics: List<VisualTestMech> = mechanics + VisualTestMech.AreaParadox
+
+    /** Paradox v2 entries; their [Entry.index] is the position in [ParadoxCatalog.all], not a VisualMix index. */
+    val paradoxEntries: List<Entry> by lazy {
+        ParadoxCatalog.all.mapIndexed { i, p -> Entry(i, p.id, VisualTestMech.AreaParadox, p.difficulty) }
+    }
 
     val entries: List<Entry> by lazy {
         val meta = PuzzleCatalogIndex.all.filter { it.category == GameCategory.VISUAL_LOGIC }.associateBy { it.id }
@@ -42,7 +53,7 @@ object VisualDebugCatalog {
 
     /** Tasks of one mechanic in catalog order; [difficulty] 0 means any. */
     fun tasks(mech: VisualTestMech, difficulty: Int = 0): List<Entry> =
-        byMech[mech].orEmpty().filter { difficulty == 0 || it.difficulty == difficulty }
+        (if (mech == VisualTestMech.AreaParadox) paradoxEntries else byMech[mech].orEmpty()).filter { difficulty == 0 || it.difficulty == difficulty }
 
-    fun byId(id: String): Entry? = entries.firstOrNull { it.id.equals(id.trim(), ignoreCase = true) }
+    fun byId(id: String): Entry? = (entries + paradoxEntries).firstOrNull { it.id.equals(id.trim(), ignoreCase = true) }
 }
