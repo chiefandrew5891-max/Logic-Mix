@@ -557,7 +557,7 @@
     <string name="bg_hexagon">Hexagon</string>
     <string name="bg_crystal">Crystal Geometry</string>
     <!-- Area Paradox v2 (debug test mode) and the Sapphire Aurora background -->
-    <string name="vtm_paradox_v2">Парадокс площади (геометрия v2)</string>
+    <string name="vtm_paradox_v2">Парадокс площади</string>
     <string name="par_sample">Образец A</string>
     <string name="par_yours">Ваш лист B</string>
     <string name="par_how_gap">Уложите те же детали в фигуру, обведённую пунктиром, без наложений. Она больше образца, поэтому одна клетка останется свободной. Откуда она взялась?</string>

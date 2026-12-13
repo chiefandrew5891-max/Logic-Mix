@@ -27,8 +27,10 @@ object VisualDebugCatalog {
     val mechanics: List<VisualTestMech> =
         listOf(VisualTestMech.Classic) + GeoFamily.entries.map { VisualTestMech.Geo(it) } + InteractiveFamily.entries.map { VisualTestMech.Hands(it) }
 
-    /** Mechanics shown in the debug panel: the 23 active ones plus the not yet activated Area Paradox v2. */
-    val testMechanics: List<VisualTestMech> = mechanics + VisualTestMech.AreaParadox
+    /** Debug panel tiles: the old cell-based Area Paradox tile is replaced by the geometric Area Paradox v2 (same position). */
+    val testMechanics: List<VisualTestMech> = mechanics.map {
+        if (it == VisualTestMech.Hands(InteractiveFamily.PARADOX)) VisualTestMech.AreaParadox else it
+    }
 
     /** Paradox v2 entries; their [Entry.index] is the position in [ParadoxCatalog.all], not a VisualMix index. */
     val paradoxEntries: List<Entry> by lazy {
