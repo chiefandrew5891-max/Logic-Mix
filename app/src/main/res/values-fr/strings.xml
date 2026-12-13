@@ -599,4 +599,17 @@
     <string name="dsc_h_none">Aucun indice utile pour le moment.</string>
     <string name="dsc_sheet">Feuille</string>
     <string name="dsc_result">Figure</string>
+    <string name="vtm_silhouette_v2">Silhouette en pièces</string>
+    <string name="sil_how">Faites glisser les pièces sur la silhouette. Touchez une pièce pour la sélectionner ; touchez-la encore ou utilisez les boutons de rotation pour la tourner.</string>
+    <string name="sil_placed">Placées : %1$d sur %2$d</string>
+    <string name="sil_turn_left">Tourner à gauche</string>
+    <string name="sil_turn_right">Tourner à droite</string>
+    <string name="sil_flip">Retourner</string>
+    <string name="sil_to_tray">Dans le bac</string>
+    <string name="sil_done">La silhouette est complète !</string>
+    <string name="sil_h_piece">Essayez cette pièce.</string>
+    <string name="sil_h_area">Cette pièce va dans la zone en surbrillance.</string>
+    <string name="sil_h_turn">Tournez-la de %1$d° pour qu\'elle s\'ajuste.</string>
+    <string name="sil_h_flip">Retournez-la et tournez-la de %1$d° pour qu\'elle s\'ajuste.</string>
+    <string name="sil_h_none">Pas d\'indice utile pour le moment.</string>
 </resources>

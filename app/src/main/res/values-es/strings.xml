@@ -596,4 +596,17 @@
     <string name="dsc_h_none">Ahora no hay una pista útil.</string>
     <string name="dsc_sheet">Hoja</string>
     <string name="dsc_result">Figura</string>
+    <string name="vtm_silhouette_v2">Silueta con piezas</string>
+    <string name="sil_how">Arrastra las piezas sobre la silueta. Toca una pieza para seleccionarla; tócala de nuevo o usa los botones de giro para rotarla.</string>
+    <string name="sil_placed">Colocadas %1$d de %2$d</string>
+    <string name="sil_turn_left">Girar a la izquierda</string>
+    <string name="sil_turn_right">Girar a la derecha</string>
+    <string name="sil_flip">Voltear</string>
+    <string name="sil_to_tray">A la bandeja</string>
+    <string name="sil_done">¡La silueta está completa!</string>
+    <string name="sil_h_piece">Prueba con esta pieza.</string>
+    <string name="sil_h_area">Esta pieza va en la zona resaltada.</string>
+    <string name="sil_h_turn">Gírala %1$d° para que encaje.</string>
+    <string name="sil_h_flip">Voltéala y gírala %1$d° para que encaje.</string>
+    <string name="sil_h_none">Ahora mismo no hay una pista útil.</string>
 </resources>

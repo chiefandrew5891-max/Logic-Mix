@@ -599,4 +599,17 @@
     <string name="dsc_h_none">Nessun suggerimento utile al momento.</string>
     <string name="dsc_sheet">Foglio</string>
     <string name="dsc_result">Figura</string>
+    <string name="vtm_silhouette_v2">Sagoma da assemblare</string>
+    <string name="sil_how">Trascina i pezzi sulla sagoma. Tocca un pezzo per selezionarlo; toccalo di nuovo o usa i pulsanti di rotazione per ruotarlo.</string>
+    <string name="sil_placed">Posizionati %1$d su %2$d</string>
+    <string name="sil_turn_left">Ruota a sinistra</string>
+    <string name="sil_turn_right">Ruota a destra</string>
+    <string name="sil_flip">Specchia</string>
+    <string name="sil_to_tray">Nel vassoio</string>
+    <string name="sil_done">La sagoma è completa!</string>
+    <string name="sil_h_piece">Prova con questo pezzo.</string>
+    <string name="sil_h_area">Questo pezzo va nell\'area evidenziata.</string>
+    <string name="sil_h_turn">Ruotalo di %1$d° per farlo combaciare.</string>
+    <string name="sil_h_flip">Specchialo e ruotalo di %1$d° per farlo combaciare.</string>
+    <string name="sil_h_none">Al momento non c\'è un aiuto utile.</string>
 </resources>

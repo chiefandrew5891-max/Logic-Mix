@@ -595,4 +595,17 @@
     <string name="dsc_h_none">No useful hint right now.</string>
     <string name="dsc_sheet">Sheet</string>
     <string name="dsc_result">Figure</string>
+    <string name="vtm_silhouette_v2">Silhouette Assembly</string>
+    <string name="sil_how">Drag the pieces onto the silhouette. Tap a piece to select it; tap it again or use the turn buttons to rotate it.</string>
+    <string name="sil_placed">Placed %1$d of %2$d</string>
+    <string name="sil_turn_left">Turn left</string>
+    <string name="sil_turn_right">Turn right</string>
+    <string name="sil_flip">Flip</string>
+    <string name="sil_to_tray">To the tray</string>
+    <string name="sil_done">The silhouette is complete!</string>
+    <string name="sil_h_piece">Try this piece next.</string>
+    <string name="sil_h_area">This piece belongs in the highlighted area.</string>
+    <string name="sil_h_turn">Turn it to %1$d° to fit.</string>
+    <string name="sil_h_flip">Flip it and turn it to %1$d° to fit.</string>
+    <string name="sil_h_none">No useful hint right now.</string>
 </resources>

@@ -595,4 +595,17 @@
     <string name="dsc_h_none">Gerade gibt es keinen nützlichen Hinweis.</string>
     <string name="dsc_sheet">Blatt</string>
     <string name="dsc_result">Figur</string>
+    <string name="vtm_silhouette_v2">Silhouette aus Teilen</string>
+    <string name="sil_how">Ziehe die Teile auf die Silhouette. Tippe ein Teil an, um es auszuwählen; erneutes Tippen oder die Drehtasten drehen es.</string>
+    <string name="sil_placed">Gelegt: %1$d von %2$d</string>
+    <string name="sil_turn_left">Nach links drehen</string>
+    <string name="sil_turn_right">Nach rechts drehen</string>
+    <string name="sil_flip">Spiegeln</string>
+    <string name="sil_to_tray">Zurück in die Ablage</string>
+    <string name="sil_done">Die Silhouette ist vollständig!</string>
+    <string name="sil_h_piece">Probiere dieses Teil.</string>
+    <string name="sil_h_area">Dieses Teil gehört in den markierten Bereich.</string>
+    <string name="sil_h_turn">Drehe es um %1$d°, damit es passt.</string>
+    <string name="sil_h_flip">Spiegle es und drehe es um %1$d°, damit es passt.</string>
+    <string name="sil_h_none">Im Moment gibt es keinen nützlichen Tipp.</string>
 </resources>

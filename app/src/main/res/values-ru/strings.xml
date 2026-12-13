@@ -603,4 +603,17 @@
     <string name="dsc_h_none">Сейчас полезной подсказки нет.</string>
     <string name="dsc_sheet">Лист</string>
     <string name="dsc_result">Фигура</string>
+    <string name="vtm_silhouette_v2">Силуэт из деталей</string>
+    <string name="sil_how">Перетащите детали на силуэт. Коснитесь детали, чтобы выбрать её; повторное касание или кнопки поворота вращают деталь.</string>
+    <string name="sil_placed">Размещено %1$d из %2$d</string>
+    <string name="sil_turn_left">Влево</string>
+    <string name="sil_turn_right">Вправо</string>
+    <string name="sil_flip">Отразить</string>
+    <string name="sil_to_tray">В лоток</string>
+    <string name="sil_done">Силуэт собран!</string>
+    <string name="sil_h_piece">Попробуйте эту деталь.</string>
+    <string name="sil_h_area">Эта деталь подходит в подсвеченную область.</string>
+    <string name="sil_h_turn">Поверните её на %1$d°, чтобы она подошла.</string>
+    <string name="sil_h_flip">Отразите деталь и поверните на %1$d°, чтобы она подошла.</string>
+    <string name="sil_h_none">Сейчас полезной подсказки нет.</string>
 </resources>
