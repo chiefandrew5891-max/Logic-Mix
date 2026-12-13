@@ -559,4 +559,9 @@
     <string name="par_explain_fib">The pieces never change: their total area is 64 = 8×8. Along the diagonal the edges have slopes 3/8 = 0.375 and 2/5 = 0.4, so the pieces do not meet exactly. A thin red parallelogram of area 1 hides there, and the 13×5 rectangle (65) is the 64 plus this gap.</string>
     <string name="par_explain_legend">Dashed line: the straight line. Red: the sliver the eye does not notice. The lens shows it enlarged. Tap the picture to replay.</string>
     <string name="bg_sapphire_aurora">Sapphire Aurora</string>
+    <string name="vtm_mosaic_v2">Mosaic</string>
+    <string name="mos_how">Place the loose glass pieces into the holes of the picture. Drag a piece to a gap that has exactly its shape.</string>
+    <string name="mos_how_rotate">Drag the loose glass pieces into the holes. Select a piece and turn it until its shape matches the gap.</string>
+    <string name="mos_rotate_back">Rotate back</string>
+    <string name="mos_done">Beautiful! The stained-glass panel is complete.</string>
 </resources>

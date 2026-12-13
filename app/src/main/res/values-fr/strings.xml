@@ -563,4 +563,9 @@
     <string name="par_explain_fib">Les pièces ne changent jamais : leur aire totale est 64 = 8×8. Le long de la diagonale, les bords ont des pentes 3/8 = 0,375 et 2/5 = 0,4, les pièces ne se rejoignent donc pas exactement. Un fin parallélogramme rouge d\'aire 1 s\'y cache ; le rectangle 13×5 (65) est le 64 plus cette fente.</string>
     <string name="par_explain_legend">Pointillés : la droite. Rouge : la bande que l\'œil ne remarque pas. La loupe l\'agrandit. Touchez l\'image pour rejouer.</string>
     <string name="bg_sapphire_aurora">Sapphire Aurora</string>
+    <string name="vtm_mosaic_v2">Mosaïque</string>
+    <string name="mos_how">Faites glisser les morceaux de verre libres dans les trous de l\'image. Celui qui a exactement la forme du trou convient.</string>
+    <string name="mos_how_rotate">Faites glisser les morceaux de verre dans les trous. Sélectionnez une pièce et tournez-la jusqu\'à ce que sa forme corresponde au trou.</string>
+    <string name="mos_rotate_back">Tourner en arrière</string>
+    <string name="mos_done">Magnifique ! Le vitrail est terminé.</string>
 </resources>

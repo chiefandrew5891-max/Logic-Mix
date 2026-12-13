@@ -11,6 +11,9 @@ import com.akynex.logicmix.domain.visual.VisualGame
 import com.akynex.logicmix.domain.visual.VisualTestMech
 import com.akynex.logicmix.domain.visual.geo.GeoGame
 import com.akynex.logicmix.domain.visual.geo.VisualLevel
+import com.akynex.logicmix.domain.visual.mosaic.MPt
+import com.akynex.logicmix.domain.visual.mosaic.MosaicCatalog
+import com.akynex.logicmix.domain.visual.mosaic.MosaicGame
 import com.akynex.logicmix.domain.visual.paradox.ParadoxCatalog
 import com.akynex.logicmix.domain.visual.paradox.ParadoxGame
 import com.akynex.logicmix.domain.visual.place.Cell
@@ -52,6 +55,8 @@ data class VisualUiState(
     val net: NetGame? = null,
     /** Area Paradox v2; only ever opened from the debug test panel until the owner approves it for Career/Arcade. */
     val paradox: ParadoxGame? = null,
+    /** Stained-glass Mosaic; only ever opened from the debug test panel until the owner approves it for Career/Arcade. */
+    val mosaic: MosaicGame? = null,
     val family: com.akynex.logicmix.domain.visual.place.InteractiveFamily? = null,
     val allDone: Boolean = false,
     val xpAwarded: Int = 0,
@@ -130,6 +135,7 @@ class VisualViewModel @Inject constructor(
         if (entry == null) { _state.value = VisualUiState(loading = false); return }
         testJob?.cancel()
         if (entry.mech == VisualTestMech.AreaParadox) { openParadox(entry.index); return }
+        if (entry.mech == VisualTestMech.MosaicV2) { openMosaic(entry.index); return }
         testJob = viewModelScope.launch { open(entry.index) }
     }
 
@@ -138,6 +144,42 @@ class VisualViewModel @Inject constructor(
     private fun openParadox(catalogIndex: Int) {
         val puzzle = ParadoxCatalog.all.getOrNull(catalogIndex)
         _state.value = if (puzzle == null) VisualUiState(loading = false) else VisualUiState(loading = false, index = catalogIndex, total = ParadoxCatalog.all.size, paradox = ParadoxGame(puzzle))
+    }
+
+    /** Generation (a few hundred ms at most, bounded by attempt count) runs off the main thread and is cached by [MosaicCatalog]. */
+    private fun openMosaic(catalogIndex: Int) {
+        _state.value = VisualUiState(loading = true)
+        testJob = viewModelScope.launch {
+            val puzzle = withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { MosaicCatalog.puzzle(catalogIndex) }.getOrNull() }
+            _state.value = if (puzzle == null) VisualUiState(loading = false) else VisualUiState(loading = false, index = catalogIndex, total = MosaicCatalog.specs.size, mosaic = MosaicGame(puzzle))
+        }
+    }
+
+    // ---- Mosaic (test mode only: no saves, XP, HP or director involvement) ----
+    /** Returns true when the piece fitted a hole; false sends it back to the tray. */
+    fun mosaicPlace(pieceId: Int, at: MPt): Boolean {
+        val g = _state.value.mosaic ?: return false
+        val next = g.place(pieceId, at)
+        if (next == null) { sfx.play(Sfx.WRONG); return false }
+        _state.update { it.copy(mosaic = next) }
+        sfx.play(if (next.solved) Sfx.CORRECT else Sfx.PUZZLE_PLACE)
+        return true
+    }
+
+    fun mosaicRotate(pieceId: Int, dir: Int) = mosaicAction { it.rotate(pieceId, dir) }
+    fun mosaicUndo() = mosaicAction { it.undo() }
+    fun mosaicReset() = mosaicAction { it.reset() }
+
+    private fun mosaicAction(f: (MosaicGame) -> MosaicGame?) {
+        val next = f(_state.value.mosaic ?: return) ?: return
+        sfx.play(Sfx.PUZZLE_MOVE)
+        _state.update { it.copy(mosaic = next) }
+    }
+
+    private fun mosaicHint() {
+        val next = _state.value.mosaic?.hint() ?: return
+        sfx.play(Sfx.HINT)
+        _state.update { it.copy(mosaic = next) }
     }
 
     // ---- Area Paradox v2 (test mode only: no saves, XP, HP or director involvement) ----
@@ -319,6 +361,7 @@ class VisualViewModel @Inject constructor(
 
     fun hint() {
         if (_state.value.paradox != null) return paradoxHint()
+        if (_state.value.mosaic != null) return mosaicHint()
         if (_state.value.family != null) return handsHint()
         _state.value.geo?.let { return hintGeo(it) }
         val game = _state.value.game ?: return
@@ -332,6 +375,7 @@ class VisualViewModel @Inject constructor(
 
     fun restart() {
         _state.value.paradox?.let { return paradoxReset() }
+        _state.value.mosaic?.let { return mosaicReset() }
         _state.value.place?.let { return resetPlace() }
         _state.value.slide?.let { return slideReset() }
         _state.value.geo?.let { return restartGeo(it) }

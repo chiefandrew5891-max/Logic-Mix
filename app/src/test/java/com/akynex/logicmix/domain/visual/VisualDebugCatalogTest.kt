@@ -36,4 +36,15 @@ class VisualDebugCatalogTest {
         assertNull(VisualDebugCatalog.byId("nope"))
         for (e in VisualDebugCatalog.entries) assertEquals(e.id, VisualMix.levelAt(e.index)!!.id)
     }
+
+    @Test fun mosaicV2ReplacesTheOldMosaicTileAndStaysDebugOnly() {
+        val m = VisualDebugCatalog.testMechanics
+        assertTrue(VisualTestMech.MosaicV2 in m)
+        assertTrue(VisualTestMech.Hands(com.akynex.logicmix.domain.visual.place.InteractiveFamily.MOSAIC) !in m)
+        assertEquals(VisualDebugCatalog.mechanics.size, m.size)
+        assertEquals(15, VisualDebugCatalog.tasks(VisualTestMech.MosaicV2).size)
+        for (d in 1..5) assertEquals(3, VisualDebugCatalog.tasks(VisualTestMech.MosaicV2, d).size)
+        assertEquals(VisualTestMech.MosaicV2, VisualDebugCatalog.byId("MP-003")!!.mech)
+        assertTrue(VisualDebugCatalog.entries.none { it.id.startsWith("mp-") })
+    }
 }

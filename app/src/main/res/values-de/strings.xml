@@ -559,4 +559,9 @@
     <string name="par_explain_fib">Die Teile ändern sich nie: ihre Gesamtfläche beträgt 64 = 8×8. Entlang der Diagonale haben die Kanten die Steigungen 3/8 = 0,375 und 2/5 = 0,4, die Teile treffen sich also nicht exakt. Dort versteckt sich ein dünnes rotes Parallelogramm mit Fläche 1; das 13×5-Rechteck (65) ist die 64 plus diese Lücke.</string>
     <string name="par_explain_legend">Gestrichelt: die Gerade. Rot: der Streifen, den das Auge nicht bemerkt. Die Lupe zeigt ihn vergrößert. Tippe auf das Bild, um es zu wiederholen.</string>
     <string name="bg_sapphire_aurora">Sapphire Aurora</string>
+    <string name="vtm_mosaic_v2">Mosaik</string>
+    <string name="mos_how">Ziehe die losen Glasstücke in die Lücken des Bildes. Passend ist das Stück, das genau die Form der Lücke hat.</string>
+    <string name="mos_how_rotate">Ziehe die losen Glasstücke in die Lücken. Wähle ein Stück und drehe es, bis seine Form zur Lücke passt.</string>
+    <string name="mos_rotate_back">Zurück drehen</string>
+    <string name="mos_done">Wunderschön! Das Glasfenster ist vollständig.</string>
 </resources>

@@ -560,4 +560,9 @@
     <string name="par_explain_fib">Las piezas no cambian: su área total es 64 = 8×8. A lo largo de la diagonal los bordes tienen pendientes 3/8 = 0,375 y 2/5 = 0,4, así que las piezas no encajan exactamente. Ahí se esconde un paralelogramo rojo fino de área 1; el rectángulo 13×5 (65) es el 64 más ese hueco.</string>
     <string name="par_explain_legend">Línea discontinua: la recta. Rojo: la franja que el ojo no nota. La lupa la muestra ampliada. Toca la imagen para repetir.</string>
     <string name="bg_sapphire_aurora">Sapphire Aurora</string>
+    <string name="vtm_mosaic_v2">Mosaico</string>
+    <string name="mos_how">Arrastra las piezas de vidrio sueltas a los huecos de la imagen. Sirve la que tiene exactamente la forma del hueco.</string>
+    <string name="mos_how_rotate">Arrastra las piezas de vidrio a los huecos. Selecciona una pieza y gírala hasta que su forma coincida con el hueco.</string>
+    <string name="mos_rotate_back">Girar atrás</string>
+    <string name="mos_done">¡Precioso! La vidriera está completa.</string>
 </resources>

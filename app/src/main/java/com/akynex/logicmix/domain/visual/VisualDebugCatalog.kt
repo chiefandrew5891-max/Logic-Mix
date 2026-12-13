@@ -4,6 +4,7 @@ import com.akynex.logicmix.domain.balance.PuzzleCatalogIndex
 import com.akynex.logicmix.domain.content.GameCategory
 import com.akynex.logicmix.domain.visual.geo.GeoFamily
 import com.akynex.logicmix.domain.visual.geo.VisualCareer
+import com.akynex.logicmix.domain.visual.mosaic.MosaicCatalog
 import com.akynex.logicmix.domain.visual.paradox.ParadoxCatalog
 import com.akynex.logicmix.domain.visual.place.InteractiveFamily
 import com.akynex.logicmix.domain.visual.place.VisualMix
@@ -15,6 +16,8 @@ sealed class VisualTestMech(val key: String) {
     data class Hands(val family: InteractiveFamily) : VisualTestMech("hands.${family.name.lowercase()}")
     /** Geometric Area Paradox v2 (`vp-` ids): debug-only until the owner approves it for Career/Arcade. */
     object AreaParadox : VisualTestMech("paradox.v2")
+    /** Stained-glass Mosaic (`mp-` ids): debug-only until the owner approves it for Career/Arcade. */
+    object MosaicV2 : VisualTestMech("mosaic.v2")
 }
 
 /**
@@ -27,9 +30,18 @@ object VisualDebugCatalog {
     val mechanics: List<VisualTestMech> =
         listOf(VisualTestMech.Classic) + GeoFamily.entries.map { VisualTestMech.Geo(it) } + InteractiveFamily.entries.map { VisualTestMech.Hands(it) }
 
-    /** Debug panel tiles: the old cell-based Area Paradox tile is replaced by the geometric Area Paradox v2 (same position). */
+    /** Debug panel tiles: the old cell-based Area Paradox and Mosaic tiles are replaced by their geometric v2 versions (same positions). */
     val testMechanics: List<VisualTestMech> = mechanics.map {
-        if (it == VisualTestMech.Hands(InteractiveFamily.PARADOX)) VisualTestMech.AreaParadox else it
+        when (it) {
+            VisualTestMech.Hands(InteractiveFamily.PARADOX) -> VisualTestMech.AreaParadox
+            VisualTestMech.Hands(InteractiveFamily.MOSAIC) -> VisualTestMech.MosaicV2
+            else -> it
+        }
+    }
+
+    /** Mosaic entries; their [Entry.index] is the position in [MosaicCatalog.specs]. Only ids and difficulty: nothing is generated here. */
+    val mosaicEntries: List<Entry> by lazy {
+        MosaicCatalog.specs.mapIndexed { i, s -> Entry(i, s.id, VisualTestMech.MosaicV2, s.difficulty) }
     }
 
     /** Paradox v2 entries; their [Entry.index] is the position in [ParadoxCatalog.all], not a VisualMix index. */
@@ -55,7 +67,7 @@ object VisualDebugCatalog {
 
     /** Tasks of one mechanic in catalog order; [difficulty] 0 means any. */
     fun tasks(mech: VisualTestMech, difficulty: Int = 0): List<Entry> =
-        (if (mech == VisualTestMech.AreaParadox) paradoxEntries else byMech[mech].orEmpty()).filter { difficulty == 0 || it.difficulty == difficulty }
+        (when (mech) { VisualTestMech.AreaParadox -> paradoxEntries; VisualTestMech.MosaicV2 -> mosaicEntries; else -> byMech[mech].orEmpty() }).filter { difficulty == 0 || it.difficulty == difficulty }
 
-    fun byId(id: String): Entry? = (entries + paradoxEntries).firstOrNull { it.id.equals(id.trim(), ignoreCase = true) }
+    fun byId(id: String): Entry? = (entries + paradoxEntries + mosaicEntries).firstOrNull { it.id.equals(id.trim(), ignoreCase = true) }
 }
