@@ -44,6 +44,7 @@ internal fun VisualTestMech.titleRes(): Int = when (this) {
     is VisualTestMech.Hands -> family.title()
     VisualTestMech.AreaParadox -> R.string.vtm_paradox_v2
     VisualTestMech.MosaicV2 -> R.string.vtm_mosaic_v2
+    VisualTestMech.DissectV2 -> R.string.vtm_dissect_v2
 }
 
 /** Debug-only test panel; same structure as the Word Logic one: mechanic tiles, difficulty tiles, id, prev / next / restart. */

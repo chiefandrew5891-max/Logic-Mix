@@ -81,7 +81,7 @@ object DissectionRules : VxRules<DissectionPuzzle, DsState, DsAct> {
         s.assembling && s.placed.size == s.pieces.size && s.pieces.fold(Q2.ZERO) { t, q -> t + q.area } == p.target.area
 
     /** Whether the pieces of [state] can be assembled into the target (bounded exact search). */
-    fun assemblable(p: DissectionPuzzle, pieces: List<Poly>): Boolean = assemblyOf(p, pieces).solve(emptyMap(), 6000).solution != null
+    fun assemblable(p: DissectionPuzzle, pieces: List<Poly>, budget: SearchBudget? = null): Boolean = assemblyOf(p, pieces).solve(emptyMap(), 6000, budget).solution != null
 
     override fun hint(p: DissectionPuzzle, s: DsState, level: Int): VxHint? = hint(p, s, level, null)
 
@@ -94,10 +94,10 @@ object DissectionRules : VxRules<DissectionPuzzle, DsState, DsAct> {
         val onPath = s.cuts == p.refCuts.take(s.cuts.size)
         val next: DCut?; val remaining: Int
         if (onPath && s.cuts.size < p.refCuts.size) { next = p.refCuts[s.cuts.size]; remaining = p.refCuts.size - s.cuts.size }
-        else if (s.cuts.isNotEmpty() && assemblable(p, s.pieces)) return if (level == 1) VxHint(1, "diss.hint.finish") else null
+        else if (s.cuts.isNotEmpty() && assemblable(p, s.pieces, budget)) return if (level == 1) VxHint(1, "diss.hint.finish") else null
         else if (onPath) return if (level == 1) VxHint(1, "diss.hint.finish") else null
         else if (s.cuts.size < p.maxCuts) {
-            next = s.pieces.indices.flatMap { i -> p.lines.indices.map { DCut(i, it) } }.firstOrNull { c -> cut(p, s.pieces, c.piece, c.line)?.let { assemblable(p, it) } == true }
+            next = s.pieces.indices.flatMap { i -> p.lines.indices.map { DCut(i, it) } }.firstOrNull { c -> cut(p, s.pieces, c.piece, c.line)?.let { assemblable(p, it, budget) } == true }
             remaining = 1
             if (next == null) return null
         } else return null

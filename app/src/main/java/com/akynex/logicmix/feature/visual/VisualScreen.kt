@@ -83,6 +83,7 @@ fun VisualRoute(onBack: () -> Unit, onOpenTest: (() -> Unit)? = null, viewModel:
         if (state.family != null) HandsContent(state, viewModel)
         state.paradox?.let { ParadoxContent(it, viewModel) }
         state.mosaic?.let { MosaicContent(it, viewModel) }
+        state.dissect?.let { DissectContent(it, viewModel) }
         state.geo?.let { GeoContent(it, state.xpAwarded, viewModel::choose, viewModel::hint, viewModel::next) }
         if (game != null) {
             val puzzle = game.puzzle

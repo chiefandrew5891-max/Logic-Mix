@@ -47,4 +47,15 @@ class VisualDebugCatalogTest {
         assertEquals(VisualTestMech.MosaicV2, VisualDebugCatalog.byId("MP-003")!!.mech)
         assertTrue(VisualDebugCatalog.entries.none { it.id.startsWith("mp-") })
     }
+
+    @Test fun dissectV2ReplacesTheOldDissectionTileAndStaysDebugOnly() {
+        val m = VisualDebugCatalog.testMechanics
+        assertTrue(VisualTestMech.DissectV2 in m)
+        assertTrue(VisualTestMech.Hands(com.akynex.logicmix.domain.visual.place.InteractiveFamily.DISSECTION) !in m)
+        assertEquals(VisualDebugCatalog.mechanics.size, m.size)
+        assertEquals(15, VisualDebugCatalog.tasks(VisualTestMech.DissectV2).size)
+        for (d in 1..5) assertEquals(3, VisualDebugCatalog.tasks(VisualTestMech.DissectV2, d).size)
+        assertEquals(VisualTestMech.DissectV2, VisualDebugCatalog.byId("VD-004")!!.mech)
+        assertTrue(VisualDebugCatalog.entries.none { it.id.startsWith("vd-") })
+    }
 }
