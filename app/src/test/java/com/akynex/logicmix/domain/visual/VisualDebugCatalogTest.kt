@@ -68,4 +68,15 @@ class VisualDebugCatalogTest {
         for (d in 1..5) assertEquals(4, VisualDebugCatalog.tasks(VisualTestMech.SilhouetteV2, d).size)
         assertEquals(VisualTestMech.SilhouetteV2, VisualDebugCatalog.byId("SIL-003")!!.mech)
     }
+
+    @Test fun sequenceV2ReplacesTheOldSequenceTileAndStaysDebugOnly() {
+        val m = VisualDebugCatalog.testMechanics
+        assertTrue(VisualTestMech.SequenceV2 in m)
+        assertTrue(VisualTestMech.Geo(com.akynex.logicmix.domain.visual.geo.GeoFamily.SEQUENCE) !in m)
+        assertEquals(VisualDebugCatalog.mechanics.size, m.size)
+        assertEquals(25, VisualDebugCatalog.tasks(VisualTestMech.SequenceV2).size)
+        for (d in 1..5) assertEquals(5, VisualDebugCatalog.tasks(VisualTestMech.SequenceV2, d).size)
+        assertEquals(VisualTestMech.SequenceV2, VisualDebugCatalog.byId("SQ-003")!!.mech)
+        assertTrue(VisualDebugCatalog.entries.none { it.id.startsWith("sq-") })
+    }
 }

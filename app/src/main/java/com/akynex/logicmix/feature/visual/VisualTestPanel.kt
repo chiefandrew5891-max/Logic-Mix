@@ -46,6 +46,7 @@ internal fun VisualTestMech.titleRes(): Int = when (this) {
     VisualTestMech.MosaicV2 -> R.string.vtm_mosaic_v2
     VisualTestMech.DissectV2 -> R.string.vtm_dissect_v2
     VisualTestMech.SilhouetteV2 -> R.string.vtm_silhouette_v2
+    VisualTestMech.SequenceV2 -> R.string.vtm_sequence_v2
 }
 
 /** Debug-only test panel; same structure as the Word Logic one: mechanic tiles, difficulty tiles, id, prev / next / restart. */

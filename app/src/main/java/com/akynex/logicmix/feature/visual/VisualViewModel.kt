@@ -14,6 +14,8 @@ import com.akynex.logicmix.domain.visual.geo.VisualLevel
 import com.akynex.logicmix.domain.visual.dissect.DissectCatalog
 import com.akynex.logicmix.domain.visual.dissect.DissectGame
 import com.akynex.logicmix.domain.visual.dissect.DissectRules
+import com.akynex.logicmix.domain.visual.seq.SeqCatalog
+import com.akynex.logicmix.domain.visual.seq.SeqGame
 import com.akynex.logicmix.domain.visual.silhouette.SilCatalog
 import com.akynex.logicmix.domain.visual.silhouette.SilGame
 import com.akynex.logicmix.domain.visual.x.Pt
@@ -68,6 +70,8 @@ data class VisualUiState(
     val dissect: DissectGame? = null,
     /** Silhouette Assembly v2 (move and turn true-shape pieces onto a silhouette); debug test panel only until the owner approves it. */
     val silhouette: SilGame? = null,
+    /** Sequence v2 (four pictures, pick the fifth); debug test panel only until the owner approves it. */
+    val seq: SeqGame? = null,
     val family: com.akynex.logicmix.domain.visual.place.InteractiveFamily? = null,
     val allDone: Boolean = false,
     val xpAwarded: Int = 0,
@@ -150,6 +154,7 @@ class VisualViewModel @Inject constructor(
         if (entry.mech == VisualTestMech.MosaicV2) { openMosaic(entry.index); return }
         if (entry.mech == VisualTestMech.DissectV2) { openDissect(entry.index); return }
         if (entry.mech == VisualTestMech.SilhouetteV2) { openSilhouette(entry.index); return }
+        if (entry.mech == VisualTestMech.SequenceV2) { openSequence(entry.index); return }
         testJob = viewModelScope.launch { open(entry.index) }
     }
 
@@ -273,6 +278,38 @@ class VisualViewModel @Inject constructor(
                 _state.update { it.copy(silhouette = next) }
             }
         }
+    }
+
+    // ---- Sequence v2 (test mode only: no saves, XP, HP or director involvement) ----
+    /** Task generation is deterministic but not free, so it runs off the main thread under a budget; [SeqCatalog] keeps a small cache. */
+    private fun openSequence(catalogIndex: Int) {
+        stopHint()
+        _state.value = VisualUiState(loading = true)
+        testJob = viewModelScope.launch {
+            val spec = SeqCatalog.specs.getOrNull(catalogIndex)
+            val task = withContext(Dispatchers.Default) { spec?.let { runCatching { SeqCatalog.task(it, SearchBudget(2_000_000, 8_000)) }.getOrNull() } }
+            _state.value = if (task == null) VisualUiState(loading = false) else VisualUiState(loading = false, index = catalogIndex, total = SeqCatalog.specs.size, seq = SeqGame.start(task))
+        }
+    }
+
+    fun seqChoose(option: Int) {
+        val g = _state.value.seq ?: return
+        val next = g.choose(option)
+        if (next == null) { sfx.play(Sfx.WRONG); return }
+        _state.update { it.copy(seq = next) }
+        sfx.play(if (next.solved) Sfx.CORRECT else Sfx.WRONG)
+    }
+
+    private fun seqHint() {
+        val g = _state.value.seq ?: return
+        val next = g.hint()
+        if (next.hintsUsed > g.hintsUsed) sfx.play(Sfx.HINT)
+        _state.update { it.copy(seq = next) }
+    }
+
+    private fun seqRestart() {
+        val g = _state.value.seq ?: return
+        _state.update { it.copy(seq = g.restart()) }
     }
 
     // ---- Mosaic (test mode only: no saves, XP, HP or director involvement) ----
@@ -484,6 +521,7 @@ class VisualViewModel @Inject constructor(
         if (_state.value.mosaic != null) return mosaicHint()
         if (_state.value.dissect != null) return dissectHint()
         if (_state.value.silhouette != null) return silHint()
+        if (_state.value.seq != null) return seqHint()
         if (_state.value.family != null) return handsHint()
         _state.value.geo?.let { return hintGeo(it) }
         val game = _state.value.game ?: return
@@ -500,6 +538,7 @@ class VisualViewModel @Inject constructor(
         _state.value.mosaic?.let { return mosaicReset() }
         _state.value.dissect?.let { return dissectReset() }
         _state.value.silhouette?.let { return silReset() }
+        _state.value.seq?.let { return seqRestart() }
         _state.value.place?.let { return resetPlace() }
         _state.value.slide?.let { return slideReset() }
         _state.value.geo?.let { return restartGeo(it) }

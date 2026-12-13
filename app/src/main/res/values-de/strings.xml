@@ -608,4 +608,54 @@
     <string name="sil_h_turn">Drehe es um %1$d°, damit es passt.</string>
     <string name="sil_h_flip">Spiegle es und drehe es um %1$d°, damit es passt.</string>
     <string name="sil_h_none">Im Moment gibt es keinen nützlichen Tipp.</string>
+    <!-- Sequence v2 (Visual Logic, debug test mode) -->
+    <string name="vtm_sequence_v2">Folge</string>
+    <string name="seq_q">Welches Bild kommt als Nächstes?</string>
+    <string name="seq_how">Vier Bilder folgen einem Muster. Wähle das fünfte. Halte ein Bild gedrückt, um es zu vergrößern.</string>
+    <string name="seq_role_0">die äußere Schicht</string>
+    <string name="seq_role_1">die mittlere Schicht</string>
+    <string name="seq_role_2">die Mitte</string>
+    <string name="seq_h1">Sieh dir %1$s genau an.</string>
+    <string name="seq_h2">%1$s verändert sich so: %2$s.</string>
+    <string name="seq_cat_spatial">Lage und Drehung</string>
+    <string name="seq_cat_color">Farben</string>
+    <string name="seq_cat_shape">Größe, Form oder Füllung</string>
+    <string name="seq_cat_presence">welche Figuren gezeigt werden</string>
+    <string name="seq_h_none">Für dieses Rätsel gibt es keine weiteren Tipps.</string>
+    <string name="seq_pattern">Muster</string>
+    <string name="seq_zoom_close">Schließen</string>
+    <string name="seq_zoom_hint">Tippe irgendwo, um zu schließen</string>
+    <string name="seq_r_rot_cw">dreht sich in jedem Schritt um %1$d° im Uhrzeigersinn</string>
+    <string name="seq_r_rot_ccw">dreht sich in jedem Schritt um %1$d° gegen den Uhrzeigersinn</string>
+    <string name="seq_r_prog">dreht sich um einen Winkel, der bei %1$d° beginnt und sich in jedem Schritt um %2$d° ändert (positiv = im Uhrzeigersinn)</string>
+    <string name="seq_r_altrot">dreht sich abwechselnd um %1$d° und %2$d° (positiv = im Uhrzeigersinn)</string>
+    <string name="seq_r_mirror">wird in jedem Schritt gespiegelt</string>
+    <string name="seq_r_cshift_cw">die Farben wandern im Uhrzeigersinn um den Ring (%1$d pro Schritt)</string>
+    <string name="seq_r_cshift_ccw">die Farben wandern gegen den Uhrzeigersinn um den Ring (%1$d pro Schritt)</string>
+    <string name="seq_r_ccycle">jede Farbe springt in jedem Schritt um %1$d im Farbzyklus vor</string>
+    <string name="seq_r_cswap">zwei Farben tauschen in jedem Schritt die Plätze</string>
+    <string name="seq_r_scale">die Größe ändert sich Schritt für Schritt und pendelt zwischen klein und groß</string>
+    <string name="seq_r_morph">wechselt in jedem Schritt zu einer anderen Formvariante</string>
+    <string name="seq_r_grow">Figuren kommen hinzu (%1$d pro Schritt)</string>
+    <string name="seq_r_shrink">Figuren verschwinden (%1$d pro Schritt)</string>
+    <string name="seq_r_mshift_cw">die sichtbaren Figuren wandern im Uhrzeigersinn um den Ring (%1$d pro Schritt)</string>
+    <string name="seq_r_mshift_ccw">die sichtbaren Figuren wandern gegen den Uhrzeigersinn um den Ring (%1$d pro Schritt)</string>
+    <string name="seq_r_mxor">eine feste Gruppe von Figuren wird in jedem Schritt ein- oder ausgeschaltet</string>
+    <string name="seq_r_logic_0">zeigt nur die Figuren, die in dieser Schicht und in %1$s vorhanden sind</string>
+    <string name="seq_r_logic_1">zeigt die Figuren, die in dieser Schicht oder in %1$s vorhanden sind</string>
+    <string name="seq_r_logic_2">zeigt die Figuren, die nur in einem von beiden vorhanden sind: dieser Schicht oder %1$s</string>
+    <string name="seq_r_invert">gefüllte Figuren werden zu Umrissen und umgekehrt</string>
+    <string name="seq_r_spin_cw">jede Figur dreht sich im Uhrzeigersinn um ihren eigenen Mittelpunkt (%1$d° pro Schritt)</string>
+    <string name="seq_r_spin_ccw">jede Figur dreht sich gegen den Uhrzeigersinn um ihren eigenen Mittelpunkt (%1$d° pro Schritt)</string>
+    <string name="seq_w_every">nur in jedem %1$d. Schritt: %2$s</string>
+    <string name="seq_w_cond">nur wenn %1$s: %2$s</string>
+    <string name="seq_w_alt">die Schritte wechseln sich ab: %1$s, dann %2$s</string>
+    <string name="seq_p_0">%1$s ist nur als Umriss gezeichnet</string>
+    <string name="seq_p_1">%1$s ist um ein Vielfaches von 90° gedreht</string>
+    <string name="seq_p_2">die erste Figur von %1$s hat eine Farbe aus der ersten Hälfte des Farbzyklus</string>
+    <string name="seq_p_3">die erste Figur von %1$s wird gezeigt</string>
+    <string name="seq_p_4">in %1$s wird eine gerade Anzahl von Figuren gezeigt</string>
+    <string name="seq_p_5">%1$s ist groß</string>
+    <string name="seq_line">%1$s: %2$s</string>
+    <string name="seq_unknown">eine verborgene Änderung</string>
 </resources>

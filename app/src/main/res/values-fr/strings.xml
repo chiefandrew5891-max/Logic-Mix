@@ -612,4 +612,54 @@
     <string name="sil_h_turn">Tournez-la de %1$d° pour qu\'elle s\'ajuste.</string>
     <string name="sil_h_flip">Retournez-la et tournez-la de %1$d° pour qu\'elle s\'ajuste.</string>
     <string name="sil_h_none">Pas d\'indice utile pour le moment.</string>
+    <!-- Sequence v2 (Visual Logic, debug test mode) -->
+    <string name="vtm_sequence_v2">Suite</string>
+    <string name="seq_q">Quelle image vient ensuite ?</string>
+    <string name="seq_how">Quatre images suivent une règle. Choisissez la cinquième. Appuyez longuement sur une image pour l’agrandir.</string>
+    <string name="seq_role_0">la couche extérieure</string>
+    <string name="seq_role_1">la couche intermédiaire</string>
+    <string name="seq_role_2">le centre</string>
+    <string name="seq_h1">Observez attentivement %1$s.</string>
+    <string name="seq_h2">%1$s change ainsi : %2$s.</string>
+    <string name="seq_cat_spatial">position et rotation</string>
+    <string name="seq_cat_color">couleurs</string>
+    <string name="seq_cat_shape">taille, forme ou remplissage</string>
+    <string name="seq_cat_presence">quelles figures sont affichées</string>
+    <string name="seq_h_none">Il n’y a plus d’indice pour ce casse-tête.</string>
+    <string name="seq_pattern">Règle</string>
+    <string name="seq_zoom_close">Fermer</string>
+    <string name="seq_zoom_hint">Touchez n’importe où pour fermer</string>
+    <string name="seq_r_rot_cw">tourne de %1$d° dans le sens horaire à chaque étape</string>
+    <string name="seq_r_rot_ccw">tourne de %1$d° dans le sens antihoraire à chaque étape</string>
+    <string name="seq_r_prog">tourne d’un angle qui commence à %1$d° et change de %2$d° à chaque étape (positif = sens horaire)</string>
+    <string name="seq_r_altrot">tourne en alternant %1$d° et %2$d° (positif = sens horaire)</string>
+    <string name="seq_r_mirror">est inversé en miroir à chaque étape</string>
+    <string name="seq_r_cshift_cw">les couleurs avancent dans le sens horaire autour de l’anneau (de %1$d à chaque étape)</string>
+    <string name="seq_r_cshift_ccw">les couleurs avancent dans le sens antihoraire autour de l’anneau (de %1$d à chaque étape)</string>
+    <string name="seq_r_ccycle">chaque couleur avance de %1$d dans le cycle des couleurs à chaque étape</string>
+    <string name="seq_r_cswap">deux couleurs échangent leur place à chaque étape</string>
+    <string name="seq_r_scale">la taille change pas à pas, en rebondissant entre la plus petite et la plus grande</string>
+    <string name="seq_r_morph">passe à une autre variante de forme à chaque étape</string>
+    <string name="seq_r_grow">des figures s’ajoutent (%1$d par étape)</string>
+    <string name="seq_r_shrink">des figures disparaissent (%1$d par étape)</string>
+    <string name="seq_r_mshift_cw">les figures visibles avancent dans le sens horaire autour de l’anneau (de %1$d à chaque étape)</string>
+    <string name="seq_r_mshift_ccw">les figures visibles avancent dans le sens antihoraire autour de l’anneau (de %1$d à chaque étape)</string>
+    <string name="seq_r_mxor">un ensemble fixe de figures s’allume ou s’éteint à chaque étape</string>
+    <string name="seq_r_logic_0">montre seulement les figures présentes à la fois dans cette couche et dans %1$s</string>
+    <string name="seq_r_logic_1">montre les figures présentes dans cette couche ou dans %1$s</string>
+    <string name="seq_r_logic_2">montre les figures présentes dans un seul des deux : cette couche ou %1$s</string>
+    <string name="seq_r_invert">les figures pleines deviennent des contours et inversement</string>
+    <string name="seq_r_spin_cw">chaque figure tourne dans le sens horaire autour de son propre centre (%1$d° par étape)</string>
+    <string name="seq_r_spin_ccw">chaque figure tourne dans le sens antihoraire autour de son propre centre (%1$d° par étape)</string>
+    <string name="seq_w_every">seulement toutes les %1$d étapes : %2$s</string>
+    <string name="seq_w_cond">seulement quand %1$s : %2$s</string>
+    <string name="seq_w_alt">les étapes alternent : %1$s, puis %2$s</string>
+    <string name="seq_p_0">%1$s est dessiné en contour</string>
+    <string name="seq_p_1">%1$s est tourné d’un multiple de 90°</string>
+    <string name="seq_p_2">la première figure de %1$s a une couleur de la première moitié du cycle des couleurs</string>
+    <string name="seq_p_3">la première figure de %1$s est affichée</string>
+    <string name="seq_p_4">un nombre pair de figures est affiché dans %1$s</string>
+    <string name="seq_p_5">%1$s est grand</string>
+    <string name="seq_line">%1$s : %2$s</string>
+    <string name="seq_unknown">un changement caché</string>
 </resources>

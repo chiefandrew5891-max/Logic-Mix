@@ -608,4 +608,54 @@
     <string name="sil_h_turn">Turn it to %1$d° to fit.</string>
     <string name="sil_h_flip">Flip it and turn it to %1$d° to fit.</string>
     <string name="sil_h_none">No useful hint right now.</string>
+    <!-- Sequence v2 (Visual Logic, debug test mode) -->
+    <string name="vtm_sequence_v2">Sequence</string>
+    <string name="seq_q">Which picture comes next?</string>
+    <string name="seq_how">Four pictures follow one pattern. Pick the fifth. Long-press a picture to enlarge it.</string>
+    <string name="seq_role_0">outer layer</string>
+    <string name="seq_role_1">middle layer</string>
+    <string name="seq_role_2">centre</string>
+    <string name="seq_h1">Look closely at the %1$s.</string>
+    <string name="seq_h2">The %1$s changes in terms of: %2$s.</string>
+    <string name="seq_cat_spatial">position and turning</string>
+    <string name="seq_cat_color">colours</string>
+    <string name="seq_cat_shape">size, shape or fill</string>
+    <string name="seq_cat_presence">which figures are shown</string>
+    <string name="seq_h_none">No more hints for this puzzle.</string>
+    <string name="seq_pattern">Pattern</string>
+    <string name="seq_zoom_close">Close</string>
+    <string name="seq_zoom_hint">Tap anywhere to close</string>
+    <string name="seq_r_rot_cw">turns %1$d° clockwise each step</string>
+    <string name="seq_r_rot_ccw">turns %1$d° counter-clockwise each step</string>
+    <string name="seq_r_prog">turns by an angle that starts at %1$d° and changes by %2$d° every step (positive = clockwise)</string>
+    <string name="seq_r_altrot">turns alternately by %1$d° and %2$d° (positive = clockwise)</string>
+    <string name="seq_r_mirror">is mirrored each step</string>
+    <string name="seq_r_cshift_cw">colours move clockwise around the ring (%1$d each step)</string>
+    <string name="seq_r_cshift_ccw">colours move counter-clockwise around the ring (%1$d each step)</string>
+    <string name="seq_r_ccycle">every colour jumps %1$d forward in the colour cycle each step</string>
+    <string name="seq_r_cswap">two colours trade places each step</string>
+    <string name="seq_r_scale">size changes step by step, bouncing between smallest and largest</string>
+    <string name="seq_r_morph">changes to another shape variant each step</string>
+    <string name="seq_r_grow">figures are added (%1$d per step)</string>
+    <string name="seq_r_shrink">figures disappear (%1$d per step)</string>
+    <string name="seq_r_mshift_cw">the visible figures move clockwise around the ring (%1$d each step)</string>
+    <string name="seq_r_mshift_ccw">the visible figures move counter-clockwise around the ring (%1$d each step)</string>
+    <string name="seq_r_mxor">a fixed set of figures switches on or off each step</string>
+    <string name="seq_r_logic_0">shows only the figures present in both this layer and the %1$s</string>
+    <string name="seq_r_logic_1">shows the figures present in this layer or in the %1$s</string>
+    <string name="seq_r_logic_2">shows the figures present in exactly one of this layer and the %1$s</string>
+    <string name="seq_r_invert">filled figures become outlines and the other way round</string>
+    <string name="seq_r_spin_cw">each figure turns clockwise around its own centre (%1$d° per step)</string>
+    <string name="seq_r_spin_ccw">each figure turns counter-clockwise around its own centre (%1$d° per step)</string>
+    <string name="seq_w_every">only every %1$d-th step: %2$s</string>
+    <string name="seq_w_cond">only when %1$s: %2$s</string>
+    <string name="seq_w_alt">the steps alternate: %1$s — then %2$s</string>
+    <string name="seq_p_0">the %1$s is drawn as outlines</string>
+    <string name="seq_p_1">the %1$s is turned by a multiple of 90°</string>
+    <string name="seq_p_2">the first figure of the %1$s has a colour from the first half of the colour cycle</string>
+    <string name="seq_p_3">the first figure of the %1$s is shown</string>
+    <string name="seq_p_4">an even number of figures is shown in the %1$s</string>
+    <string name="seq_p_5">the %1$s is large</string>
+    <string name="seq_line">%1$s: %2$s</string>
+    <string name="seq_unknown">a hidden change</string>
 </resources>

@@ -609,4 +609,54 @@
     <string name="sil_h_turn">Gírala %1$d° para que encaje.</string>
     <string name="sil_h_flip">Voltéala y gírala %1$d° para que encaje.</string>
     <string name="sil_h_none">Ahora mismo no hay una pista útil.</string>
+    <!-- Sequence v2 (Visual Logic, debug test mode) -->
+    <string name="vtm_sequence_v2">Secuencia</string>
+    <string name="seq_q">¿Qué imagen viene después?</string>
+    <string name="seq_how">Cuatro imágenes siguen un patrón. Elige la quinta. Mantén pulsada una imagen para ampliarla.</string>
+    <string name="seq_role_0">la capa exterior</string>
+    <string name="seq_role_1">la capa intermedia</string>
+    <string name="seq_role_2">el centro</string>
+    <string name="seq_h1">Observa con atención %1$s.</string>
+    <string name="seq_h2">%1$s cambia así: %2$s.</string>
+    <string name="seq_cat_spatial">posición y giro</string>
+    <string name="seq_cat_color">colores</string>
+    <string name="seq_cat_shape">tamaño, forma o relleno</string>
+    <string name="seq_cat_presence">qué figuras se muestran</string>
+    <string name="seq_h_none">No hay más pistas para este puzle.</string>
+    <string name="seq_pattern">Patrón</string>
+    <string name="seq_zoom_close">Cerrar</string>
+    <string name="seq_zoom_hint">Toca en cualquier lugar para cerrar</string>
+    <string name="seq_r_rot_cw">gira %1$d° en sentido horario en cada paso</string>
+    <string name="seq_r_rot_ccw">gira %1$d° en sentido antihorario en cada paso</string>
+    <string name="seq_r_prog">gira un ángulo que empieza en %1$d° y cambia %2$d° en cada paso (positivo = sentido horario)</string>
+    <string name="seq_r_altrot">gira alternando %1$d° y %2$d° (positivo = sentido horario)</string>
+    <string name="seq_r_mirror">se refleja en espejo en cada paso</string>
+    <string name="seq_r_cshift_cw">los colores avanzan en sentido horario por el anillo (%1$d en cada paso)</string>
+    <string name="seq_r_cshift_ccw">los colores avanzan en sentido antihorario por el anillo (%1$d en cada paso)</string>
+    <string name="seq_r_ccycle">cada color salta %1$d hacia delante en el ciclo de colores en cada paso</string>
+    <string name="seq_r_cswap">dos colores intercambian su lugar en cada paso</string>
+    <string name="seq_r_scale">el tamaño cambia paso a paso, rebotando entre el menor y el mayor</string>
+    <string name="seq_r_morph">cambia a otra variante de forma en cada paso</string>
+    <string name="seq_r_grow">se añaden figuras (%1$d por paso)</string>
+    <string name="seq_r_shrink">desaparecen figuras (%1$d por paso)</string>
+    <string name="seq_r_mshift_cw">las figuras visibles avanzan en sentido horario por el anillo (%1$d en cada paso)</string>
+    <string name="seq_r_mshift_ccw">las figuras visibles avanzan en sentido antihorario por el anillo (%1$d en cada paso)</string>
+    <string name="seq_r_mxor">un conjunto fijo de figuras se enciende o se apaga en cada paso</string>
+    <string name="seq_r_logic_0">muestra solo las figuras presentes tanto en esta capa como en %1$s</string>
+    <string name="seq_r_logic_1">muestra las figuras presentes en esta capa o en %1$s</string>
+    <string name="seq_r_logic_2">muestra las figuras presentes en solo una de estas: esta capa o %1$s</string>
+    <string name="seq_r_invert">las figuras rellenas pasan a ser contornos y viceversa</string>
+    <string name="seq_r_spin_cw">cada figura gira en sentido horario sobre su propio centro (%1$d° por paso)</string>
+    <string name="seq_r_spin_ccw">cada figura gira en sentido antihorario sobre su propio centro (%1$d° por paso)</string>
+    <string name="seq_w_every">solo cada %1$d.º paso: %2$s</string>
+    <string name="seq_w_cond">solo cuando %1$s: %2$s</string>
+    <string name="seq_w_alt">los pasos se alternan: %1$s y luego %2$s</string>
+    <string name="seq_p_0">%1$s se dibuja solo con contorno</string>
+    <string name="seq_p_1">%1$s está girado un múltiplo de 90°</string>
+    <string name="seq_p_2">la primera figura de %1$s tiene un color de la primera mitad del ciclo de colores</string>
+    <string name="seq_p_3">la primera figura de %1$s se muestra</string>
+    <string name="seq_p_4">en %1$s se muestra un número par de figuras</string>
+    <string name="seq_p_5">%1$s es grande</string>
+    <string name="seq_line">%1$s: %2$s</string>
+    <string name="seq_unknown">un cambio oculto</string>
 </resources>

@@ -85,6 +85,7 @@ fun VisualRoute(onBack: () -> Unit, onOpenTest: (() -> Unit)? = null, viewModel:
         state.mosaic?.let { MosaicContent(it, viewModel) }
         state.dissect?.let { DissectContent(it, viewModel) }
         state.silhouette?.let { SilhouetteContent(it, viewModel) }
+        state.seq?.let { SequenceContent(it, viewModel.isTest, viewModel) }
         state.geo?.let { GeoContent(it, state.xpAwarded, viewModel::choose, viewModel::hint, viewModel::next) }
         if (game != null) {
             val puzzle = game.puzzle
