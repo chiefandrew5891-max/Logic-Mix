@@ -90,13 +90,36 @@ object SilCatalog {
     private val HEXAGON = listOf(MPt(10.0, 25.0), MPt(40.0, 5.0), MPt(85.0, 15.0), MPt(95.0, 55.0), MPt(60.0, 90.0), MPt(15.0, 70.0))
     private val OCTAGON = listOf(MPt(25.0, 5.0), MPt(70.0, 8.0), MPt(95.0, 30.0), MPt(90.0, 70.0), MPt(65.0, 95.0), MPt(30.0, 92.0), MPt(8.0, 65.0), MPt(12.0, 28.0))
 
-    val specs: List<SilSpec> = listOf(
+    /** Technical tasks that exercise the core (used by tests only); they are not offered in the debug panel. */
+    val techSpecs: List<SilSpec> = listOf(
         SilSpec("sil-001", 1, "tech-dome", 90, false, 3) { DOME },
         SilSpec("sil-002", 2, "tech-bridge", 90, false, 2) { BRIDGE },
         SilSpec("sil-003", 3, "tech-pill", 45, false, 1) { PILL },
         SilSpec("sil-004", 4, "tech-hexagon", 30, true, 1) { cutSvg(HEXAGON, 9, 4404, 0.12) },
         SilSpec("sil-005", 5, "tech-octagon", 15, true, 0) { cutSvg(OCTAGON, 12, 5505, 0.1) },
     )
+
+    private fun resource(name: String): String =
+        (SilCatalog::class.java.getResourceAsStream("/silhouette/$name.svg") ?: throw SilImportException("missing template $name"))
+            .bufferedReader(Charsets.UTF_8).use { it.readText() }
+
+    /**
+     * The 20 authored templates (4 per level), loaded lazily from `resources/silhouette/<name>.svg` only when a task is opened.
+     * Rotation step, mirroring and guide level are per-level: harder levels turn in finer steps and show fewer inner guides.
+     */
+    val specs: List<SilSpec> = run {
+        val names = listOf(
+            1 to listOf("D1_1_house", "D1_2_mushroom", "D1_3_fish", "D1_4_sailboat"),
+            2 to listOf("D2_1_cat", "D2_2_butterfly", "D2_3_tulip", "D2_4_duck"),
+            3 to listOf("D3_1_fox", "D3_2_owl", "D3_3_dolphin", "D3_4_car"),
+            4 to listOf("D4_1_eagle", "D4_2_horse", "D4_3_dragon", "D4_4_motorcycle"),
+            5 to listOf("D5_1_peacock", "D5_2_deer", "D5_3_castle", "D5_4_ship"),
+        )
+        val rot = intArrayOf(90, 90, 45, 30, 15)
+        val guide = intArrayOf(3, 2, 1, 1, 0)
+        var n = 0
+        names.flatMap { (d, list) -> list.map { name -> SilSpec("sil-%03d".format(++n), d, name.substringAfter('_').substringAfter('_'), rot[d - 1], false, guide[d - 1]) { resource(name) } } }
+    }
 
     /** Imports and validates one spec; the problems list is empty for a usable task. */
     fun build(spec: SilSpec): Pair<SilPuzzle?, List<String>> = try {
@@ -114,7 +137,14 @@ object SilCatalog {
     /** Builds (or returns the cached) task; the cache is bounded to a few entries. Call off the main thread. */
     @Synchronized
     fun puzzle(index: Int): SilPuzzle? {
-        val spec = specs.getOrNull(index) ?: return null
+        return load(specs.getOrNull(index))
+    }
+
+    @Synchronized
+    fun techPuzzle(index: Int): SilPuzzle? = load(techSpecs.getOrNull(index))
+
+    private fun load(spec: SilSpec?): SilPuzzle? {
+        spec ?: return null
         cache[spec.id]?.let { return it }
         return build(spec).first?.also { cache[spec.id] = it }
     }

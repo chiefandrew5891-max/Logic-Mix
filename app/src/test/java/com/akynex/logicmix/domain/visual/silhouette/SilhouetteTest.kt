@@ -16,7 +16,7 @@ import kotlin.math.abs
 import kotlin.math.PI
 
 class SilhouetteTest {
-    private fun puz(i: Int) = SilCatalog.puzzle(i)!!
+    private fun puz(i: Int) = SilCatalog.techPuzzle(i)!!
     private fun importFails(svg: String) = try { SilSvg.parse(svg); false } catch (_: SilImportException) { true }
     private fun svg(body: String, vb: String = "0 0 100 100") = "<svg viewBox=\"$vb\">$body</svg>"
     private fun build(svgText: String, rot: Int = 90, mirror: Boolean = false) =
@@ -102,10 +102,10 @@ class SilhouetteTest {
     // ---------------------------------------------------------------- the temporary catalog
 
     @Test fun technicalCatalogIsValidAndMatchesTheDifficultyScheme() {
-        assertEquals(listOf(1, 2, 3, 4, 5), SilCatalog.specs.map { it.difficulty })
-        assertEquals(5, SilCatalog.specs.map { it.id }.toSet().size)
+        assertEquals(listOf(1, 2, 3, 4, 5), SilCatalog.techSpecs.map { it.difficulty })
+        assertEquals(5, SilCatalog.techSpecs.map { it.id }.toSet().size)
         val ranges = mapOf(1 to 3..4, 2 to 5..6, 3 to 6..8, 4 to 8..10, 5 to 10..14)
-        for ((i, s) in SilCatalog.specs.withIndex()) {
+        for ((i, s) in SilCatalog.techSpecs.withIndex()) {
             val (p, problems) = SilCatalog.build(s)
             assertTrue("${s.id}: $problems", problems.isEmpty())
             assertTrue("${s.id} pieces ${p!!.pieces.size}", p.pieces.size in ranges.getValue(s.difficulty))
@@ -412,7 +412,19 @@ class SilhouetteTest {
     }
 
     @Test fun catalogCacheIsBounded() {
-        repeat(3) { for (i in 0 until 5) SilCatalog.puzzle(i) }
-        assertNull(SilCatalog.puzzle(99))
+        repeat(3) { for (i in 0 until 5) SilCatalog.techPuzzle(i) }
+        assertNull(SilCatalog.techPuzzle(99))
+    }
+
+    @Test fun authoredCatalogHasTwentyValidTemplatesFourPerLevel() {
+        assertEquals(20, SilCatalog.specs.size)
+        assertEquals(20, SilCatalog.specs.map { it.id }.toSet().size)
+        for (d in 1..5) assertEquals(4, SilCatalog.specs.count { it.difficulty == d })
+        val range = mapOf(1 to 3..4, 2 to 5..6, 3 to 6..8, 4 to 8..10, 5 to 10..14)
+        for (s in SilCatalog.specs) {
+            val (p, problems) = SilCatalog.build(s)
+            assertTrue("${s.id} ${s.templateId}: $problems", problems.isEmpty())
+            assertTrue("${s.templateId} has ${p!!.pieces.size} pieces", p.pieces.size in range.getValue(s.difficulty))
+        }
     }
 }

@@ -64,8 +64,8 @@ class VisualDebugCatalogTest {
         assertTrue(VisualTestMech.SilhouetteV2 in m)
         assertTrue(VisualTestMech.Hands(com.akynex.logicmix.domain.visual.place.InteractiveFamily.SILHOUETTE) !in m)
         assertEquals(VisualDebugCatalog.mechanics.size, m.size)
-        assertEquals(5, VisualDebugCatalog.tasks(VisualTestMech.SilhouetteV2).size)
-        for (d in 1..5) assertEquals(1, VisualDebugCatalog.tasks(VisualTestMech.SilhouetteV2, d).size)
+        assertEquals(20, VisualDebugCatalog.tasks(VisualTestMech.SilhouetteV2).size)
+        for (d in 1..5) assertEquals(4, VisualDebugCatalog.tasks(VisualTestMech.SilhouetteV2, d).size)
         assertEquals(VisualTestMech.SilhouetteV2, VisualDebugCatalog.byId("SIL-003")!!.mech)
     }
 }
