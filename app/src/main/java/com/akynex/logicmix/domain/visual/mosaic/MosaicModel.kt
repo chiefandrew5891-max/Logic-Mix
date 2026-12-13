@@ -57,7 +57,7 @@ class MosaicComposition(val width: Double, val height: Double, val edges: List<M
     }
 }
 
-enum class MosaicSource { PROCEDURAL, VECTOR, IMAGE }
+enum class MosaicSource { PROCEDURAL, VECTOR, IMAGE, ART }
 
 /**
  * A playable task: [composition] with some pieces [missing]. Missing pieces start in the tray, rotated by a multiple of [rotStep]

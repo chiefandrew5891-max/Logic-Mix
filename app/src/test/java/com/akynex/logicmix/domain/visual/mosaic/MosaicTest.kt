@@ -22,9 +22,26 @@ class MosaicTest {
         assertEquals(15, MosaicCatalog.specs.size)
         assertEquals(15, MosaicCatalog.specs.map { it.id }.toSet().size)
         for (d in 1..5) assertEquals(3, MosaicCatalog.specs.count { it.difficulty == d })
-        assertEquals(5, MosaicCatalog.specs.count { it.source == MosaicSource.PROCEDURAL })
-        assertEquals(5, MosaicCatalog.specs.count { it.source == MosaicSource.VECTOR })
-        assertEquals(5, MosaicCatalog.specs.count { it.source == MosaicSource.IMAGE })
+        assertTrue(MosaicCatalog.specs.all { it.source == MosaicSource.ART && it.kind == MosaicKind.ART })
+    }
+
+    @Test fun artisticCompositionsKeepTheirSectorsAndOnlyFewPiecesAreMissing() {
+        // sectors of the owner's pack (37,48,34,46,54,38,42,63,40,77,48,41,94,51,40) plus pieces created by cutting ring-shaped sectors in two
+        val expected = listOf(37, 48, 34, 46, 55, 38, 42, 63, 41, 82, 49, 43, 94, 52, 40)
+        assertEquals(expected, all.map { it.composition.pieces.size })
+        for (p in all) {
+            val share = p.missing.sumOf { p.piece(it).area } / (p.composition.width * p.composition.height)
+            assertTrue("${p.id} share $share", share < 0.6)
+            assertTrue(p.id, p.missing.size in 3..14 && p.missing.size <= p.composition.pieces.size * 0.4)
+            assertEquals(p.id, if (p.difficulty == 1) 0 else if (p.difficulty <= 3) 90 else if (p.difficulty == 4) 45 else 30, p.rotStep)
+        }
+        assertTrue(all.filter { it.difficulty == 1 }.all { it.missing.size in 3..5 })
+    }
+
+    @Test fun malformedArtDataIsRejected() {
+        assertNull(runCatching { MosaicArtData.parse("MZ2 1 1") }.getOrNull())
+        assertNull(runCatching { MosaicArtData.parse("MZ1 10 10\ne 0 0 1 2") }.getOrNull())
+        assertNull(runCatching { MosaicArtData.load("nope") }.getOrNull())
     }
 
     @Test fun generationIsDeterministic() {

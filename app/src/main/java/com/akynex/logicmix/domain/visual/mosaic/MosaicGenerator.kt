@@ -6,7 +6,7 @@ import kotlin.random.Random
 /** Compact vector template: a coarse label map plus one colour per label. It is the format produced by tools/mosaic/prepare_template.py. */
 class TemplateData(val rows: List<String>, val palette: Map<Char, Int>)
 
-enum class MosaicKind { GLASS, WAVES, MANDALA, SPIRAL, ORNAMENT, TEMPLATE }
+enum class MosaicKind { GLASS, WAVES, MANDALA, SPIRAL, ORNAMENT, TEMPLATE, ART }
 
 /** Everything that defines a task; the same spec always yields the same puzzle. */
 class MosaicSpec(
@@ -45,6 +45,9 @@ object MosaicGenerator {
     private const val MAX_AREA_SHARE = 0.14
     private fun maxMissingShare(d: Int) = 0.30 + 0.06 * d
     const val DISTINCT_MIN = 3.0
+    // artistic pictures contain many small similar leaves/petals: smaller pieces may go missing, and shapes only need to be clearly farther apart than the match tolerance (0.9)
+    private const val ART_MIN_SHARE = 0.003
+    private const val ART_DISTINCT = 2.0
 
     private class Params(val k: IntRange, val rotStep: Int, val adjacent: Double, val perPiece: Int)
 
@@ -67,7 +70,27 @@ object MosaicGenerator {
         throw IllegalStateException("no valid mosaic for ${spec.id}", last)
     }
 
+    /** Artistic catalog: the picture is fixed, difficulty only decides how many pieces are missing and whether they must be turned. */
+    private fun artParams(d: Int) = when (d) {
+        1 -> Params(3..5, 0, 0.0, 0)
+        2 -> Params(5..7, 90, 0.2, 0)
+        3 -> Params(7..9, 90, 0.4, 0)
+        4 -> Params(9..11, 45, 0.6, 0)
+        else -> Params(11..14, 30, 0.8, 0)
+    }
+
+    private fun art(spec: MosaicSpec, seed: Int): MosaicPuzzle {
+        val p = artParams(spec.difficulty)
+        val rnd = Random(seed)
+        val comp = MosaicArtData.load(spec.template ?: error("art key"))
+        val missing = pickMissing(comp, p.k.first + rnd.nextInt(p.k.last - p.k.first + 1), p.rotStep, p.adjacent, rnd, spec.difficulty, ART_MIN_SHARE, ART_DISTINCT)
+        check(missing != null) { "cannot pick missing pieces" }
+        val rot = if (p.rotStep == 0) emptyMap() else missing.associateWith { (1 + rnd.nextInt(360 / p.rotStep - 1)) * p.rotStep }
+        return MosaicPuzzle(spec.id, spec.id, spec.source, spec.difficulty, comp, missing, p.rotStep, rot, spec.template, seed)
+    }
+
     private fun attempt(spec: MosaicSpec, seed: Int): MosaicPuzzle {
+        if (spec.kind == MosaicKind.ART) return art(spec, seed)
         val p = params(spec.difficulty)
         val rnd = Random(seed)
         var parent: IntArray? = null
@@ -77,6 +100,7 @@ object MosaicGenerator {
             MosaicKind.WAVES -> MosaicRegions.waves(seed)
             MosaicKind.MANDALA -> MosaicRegions.mandala(seed, 8 + 2 * rnd.nextInt(3), 3 + rnd.nextInt(2))
             MosaicKind.SPIRAL -> MosaicRegions.spiral(seed, 6 + spec.difficulty + rnd.nextInt(3), 4 + rnd.nextInt(2), 1 + rnd.nextInt(2))
+            MosaicKind.ART -> error("handled earlier")
             MosaicKind.TEMPLATE -> {
                 val t = MosaicTemplates.get(spec.template ?: error("template key"))
                 val chars = t.rows.joinToString("").toSet().toList()
@@ -125,9 +149,9 @@ object MosaicGenerator {
 
     private fun thinness(p: MosaicPiece): Double { val per = MGeo.perimeter(p.polygon); return 4 * PI * p.area / (per * per) }
 
-    internal fun pickMissing(c: MosaicComposition, k: Int, rotStep: Int, adjacency: Double, rnd: Random, difficulty: Int): List<Int>? {
+    internal fun pickMissing(c: MosaicComposition, k: Int, rotStep: Int, adjacency: Double, rnd: Random, difficulty: Int, minShare: Double = MIN_AREA_SHARE, distinct: Double = DISTINCT_MIN): List<Int>? {
         val total = c.width * c.height
-        val cand = c.pieces.filter { it.area in MIN_AREA_SHARE * total..MAX_AREA_SHARE * total && thinness(it) >= 0.15 }.map { it.id }.toMutableList()
+        val cand = c.pieces.filter { it.area in minShare * total..MAX_AREA_SHARE * total && thinness(it) >= 0.15 }.map { it.id }.toMutableList()
         cand.shuffle(rnd)
         val chosen = ArrayList<Int>()
         var area = 0.0
@@ -137,7 +161,7 @@ object MosaicGenerator {
             cand.remove(pick)
             val pc = c.pieces[pick]
             if (area + pc.area > maxMissingShare(difficulty) * total) continue
-            if (chosen.all { MosaicRules.distinctness(c.pieces[it], pc, rotStep) > DISTINCT_MIN }) { chosen += pick; area += pc.area }
+            if (chosen.all { MosaicRules.distinctness(c.pieces[it], pc, rotStep) > distinct }) { chosen += pick; area += pc.area }
         }
         return if (chosen.size == k) chosen.sorted() else null
     }
