@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -33,7 +32,6 @@ import com.akynex.logicmix.core.designsystem.GameToolRow
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.domain.hint.HintPolicy
 import com.akynex.logicmix.domain.visual.comp.CExpr
-import com.akynex.logicmix.domain.visual.comp.CompDebug
 import com.akynex.logicmix.domain.visual.comp.CompExpr
 import com.akynex.logicmix.domain.visual.comp.CompGame
 import com.akynex.logicmix.domain.visual.comp.CompOp
@@ -145,10 +143,6 @@ internal fun CompositionContent(game: CompGame, debug: Boolean, vm: VisualViewMo
             GameTool(stringResource(R.string.comp_zoom), { zoom = !zoom }, selected = zoom),
             GameTool(stringResource(R.string.vi_reset), vm::restart),
         ))
-    }
-
-    if (debug) Card {
-        Text(CompDebug.report(task), fontFamily = FontFamily.Monospace, fontSize = 9.sp, lineHeight = 11.sp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.fillMaxWidth())
     }
 }
 
