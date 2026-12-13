@@ -14,6 +14,8 @@ import com.akynex.logicmix.domain.visual.geo.VisualLevel
 import com.akynex.logicmix.domain.visual.dissect.DissectCatalog
 import com.akynex.logicmix.domain.visual.dissect.DissectGame
 import com.akynex.logicmix.domain.visual.dissect.DissectRules
+import com.akynex.logicmix.domain.visual.odd.OddCatalog
+import com.akynex.logicmix.domain.visual.odd.OddGame
 import com.akynex.logicmix.domain.visual.seq.SeqCatalog
 import com.akynex.logicmix.domain.visual.seq.SeqGame
 import com.akynex.logicmix.domain.visual.silhouette.SilCatalog
@@ -72,6 +74,8 @@ data class VisualUiState(
     val silhouette: SilGame? = null,
     /** Sequence v2 (four pictures, pick the fifth); debug test panel only until the owner approves it. */
     val seq: SeqGame? = null,
+    /** Odd One Out v2 (four figures, pick the odd one); debug test panel only until the owner approves it. */
+    val odd: OddGame? = null,
     val family: com.akynex.logicmix.domain.visual.place.InteractiveFamily? = null,
     val allDone: Boolean = false,
     val xpAwarded: Int = 0,
@@ -155,6 +159,7 @@ class VisualViewModel @Inject constructor(
         if (entry.mech == VisualTestMech.DissectV2) { openDissect(entry.index); return }
         if (entry.mech == VisualTestMech.SilhouetteV2) { openSilhouette(entry.index); return }
         if (entry.mech == VisualTestMech.SequenceV2) { openSequence(entry.index); return }
+        if (entry.mech == VisualTestMech.OddV2) { openOdd(entry.index); return }
         testJob = viewModelScope.launch { open(entry.index) }
     }
 
@@ -310,6 +315,38 @@ class VisualViewModel @Inject constructor(
     private fun seqRestart() {
         val g = _state.value.seq ?: return
         _state.update { it.copy(seq = g.restart()) }
+    }
+
+    // ---- Odd One Out v2 (test mode only: no saves, XP, HP or director involvement) ----
+    /** The generator and the alternative-rule check run off the main thread under a budget; [OddCatalog] keeps a small cache. */
+    private fun openOdd(catalogIndex: Int) {
+        stopHint()
+        _state.value = VisualUiState(loading = true)
+        testJob = viewModelScope.launch {
+            val spec = OddCatalog.specs.getOrNull(catalogIndex)
+            val task = withContext(Dispatchers.Default) { spec?.let { runCatching { OddCatalog.task(it, SearchBudget(2_000_000, 8_000)) }.getOrNull() } }
+            _state.value = if (task == null) VisualUiState(loading = false) else VisualUiState(loading = false, index = catalogIndex, total = OddCatalog.specs.size, odd = OddGame.start(task))
+        }
+    }
+
+    fun oddChoose(option: Int) {
+        val g = _state.value.odd ?: return
+        val next = g.choose(option)
+        if (next == null) { sfx.play(Sfx.WRONG); return }
+        _state.update { it.copy(odd = next) }
+        sfx.play(if (next.solved) Sfx.CORRECT else Sfx.WRONG)
+    }
+
+    private fun oddHint() {
+        val g = _state.value.odd ?: return
+        val next = g.hint()
+        if (next.hintsUsed > g.hintsUsed) sfx.play(Sfx.HINT)
+        _state.update { it.copy(odd = next) }
+    }
+
+    private fun oddRestart() {
+        val g = _state.value.odd ?: return
+        _state.update { it.copy(odd = g.restart()) }
     }
 
     // ---- Mosaic (test mode only: no saves, XP, HP or director involvement) ----
@@ -522,6 +559,7 @@ class VisualViewModel @Inject constructor(
         if (_state.value.dissect != null) return dissectHint()
         if (_state.value.silhouette != null) return silHint()
         if (_state.value.seq != null) return seqHint()
+        if (_state.value.odd != null) return oddHint()
         if (_state.value.family != null) return handsHint()
         _state.value.geo?.let { return hintGeo(it) }
         val game = _state.value.game ?: return
@@ -539,6 +577,7 @@ class VisualViewModel @Inject constructor(
         _state.value.dissect?.let { return dissectReset() }
         _state.value.silhouette?.let { return silReset() }
         _state.value.seq?.let { return seqRestart() }
+        _state.value.odd?.let { return oddRestart() }
         _state.value.place?.let { return resetPlace() }
         _state.value.slide?.let { return slideReset() }
         _state.value.geo?.let { return restartGeo(it) }

@@ -79,4 +79,15 @@ class VisualDebugCatalogTest {
         assertEquals(VisualTestMech.SequenceV2, VisualDebugCatalog.byId("SQ-003")!!.mech)
         assertTrue(VisualDebugCatalog.entries.none { it.id.startsWith("sq-") })
     }
+
+    @Test fun oddV2ReplacesTheOldOddTileAndStaysDebugOnly() {
+        val m = VisualDebugCatalog.testMechanics
+        assertTrue(VisualTestMech.OddV2 in m)
+        assertTrue(VisualTestMech.Geo(com.akynex.logicmix.domain.visual.geo.GeoFamily.ODD_ONE) !in m)
+        assertEquals(VisualDebugCatalog.mechanics.size, m.size)
+        assertEquals(25, VisualDebugCatalog.tasks(VisualTestMech.OddV2).size)
+        for (d in 1..5) assertEquals(5, VisualDebugCatalog.tasks(VisualTestMech.OddV2, d).size)
+        assertEquals(VisualTestMech.OddV2, VisualDebugCatalog.byId("OD-003")!!.mech)
+        assertTrue(VisualDebugCatalog.entries.none { it.id.startsWith("od-", ignoreCase = true) })
+    }
 }
