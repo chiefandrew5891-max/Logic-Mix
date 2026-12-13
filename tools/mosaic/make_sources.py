@@ -1,6 +1,5 @@
 """Draws the original (own, license-free) source art used for the mosaic templates. Run: python3 make_sources.py OUT_DIR
-Group B (vector motifs) is drawn with flat fills; group C is drawn with gradients and soft noise like a real illustration,
-so that prepare_template.py has to do real colour segmentation."""
+All motifs are bold flat-colour pictures, so the lead lines of the finished mosaic follow the real outlines of the picture."""
 import math, random, sys, os
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -59,83 +58,140 @@ def harbor():
     ell(d, 40, 32, 8, 3.2, PINK, -20); ell(d, 8, 33, 7, 3.2, GREEN, 30); ell(d, 6, 31, 3.4, 1.8, PINK, -50)
     return im
 
+
 def moontree():
     im, d = canvas(NAVY)
     wave(d, 8, 3, 1.3, 0.2, BLUE, 20); wave(d, 14, 3, 1.1, 1.5, VIOLET, 24)
-    ell(d, 38, 8, 5, 5, CREAM); ell(d, 40, 7, 4, 4, BLUE)
-    ell(d, 38, 8, 4.2, 4.2, GOLD); ell(d, 39.6, 7, 3.7, 3.7, BLUE)
+    ell(d, 38, 8, 5, 5, GOLD); ell(d, 40, 7, 4, 4, BLUE)
     wave(d, 26, 2.5, 1.0, 0.0, DGREEN); wave(d, 30, 2, 1.6, 1.0, GREEN)
     poly(d, [(14, 33), (15.5, 20), (17, 20), (18.5, 33)], BROWN)
     for (x, y, r, c) in [(16, 14, 7, DGREEN), (11, 18, 5, GREEN), (21, 18, 5, GREEN), (16, 10, 4.5, MINT)]: ell(d, x, y, r, r*0.8, c)
-    ell(d, 33, 28, 4, 5, TEAL, 0); ell(d, 6, 8, 4, 2, TEAL)
+    ell(d, 33, 28, 4, 5, TEAL, 0)
     return im
 
-def arch():
-    im, d = canvas(BLUE)
-    wave(d, 30, 1.5, 2.0, 0, TEAL)
-    for r, c in [(17, GOLD), (14.5, RUBY), (12, SKY), (9, NAVY)]:
-        ell(d, 24, 15, r, r, c, a0=180, a1=360); poly(d, [(24 - r, 15), (24 + r, 15), (24 + r, 33), (24 - r, 33)], c)
-    poly(d, [(4, 33), (44, 33), (44, 36), (4, 36)], AMBER)
-    for x in (3, 43): poly(d, [(x, 10), (x + 2, 10), (x + 2, 33), (x, 33)], CREAM); ell(d, x + 1, 9, 2.2, 1.5, GOLD)
-    ell(d, 24, 21, 4, 4, MINT, a0=180, a1=360); poly(d, [(20, 21), (28, 21), (28, 33), (20, 33)], MINT)
-    return im
-
-def grad(im, top, bot, y0=0, y1=GH*S):
-    px = im.load()
-    for y in range(y0, y1):
-        t = (y - y0)/max(1, y1 - y0)
-        for x in range(im.width): px[x, y] = tuple(int(top[i] + (bot[i] - top[i])*t) for i in range(3))
-
-def finish(im, seed):
-    random.seed(seed); im = im.filter(ImageFilter.GaussianBlur(2.2)); px = im.load()
-    for y in range(im.height):
-        for x in range(im.width):
-            n = random.randint(-9, 9); r, g, b = px[x, y]; px[x, y] = (max(0, min(255, r + n)), max(0, min(255, g + n)), max(0, min(255, b + n)))
+def lighthouse():
+    im, d = canvas(SKY)
+    ell(d, 38, 8, 5, 5, GOLD)
+    wave(d, 22, 2, 1.3, 0.4, BLUE); wave(d, 27, 1.8, 1.8, 1.4, TEAL); wave(d, 31, 1.5, 2.2, 0.2, BLUE)
+    poly(d, [(8, 30), (14, 24), (36, 24), (42, 30), (42, 34), (8, 34)], BROWN)
+    poly(d, [(19, 25), (21, 8), (29, 8), (31, 25)], CREAM)
+    poly(d, [(20, 19), (20.4, 15), (29.6, 15), (30, 19)], RUBY); poly(d, [(19.5, 24), (19.8, 21), (30.2, 21), (30.5, 24)], RUBY)
+    poly(d, [(20, 8), (25, 2), (30, 8)], RUBY); poly(d, [(21, 8), (21, 5.5), (29, 5.5), (29, 8)], AMBER)
+    poly(d, [(25, 5.5), (25, 8)], GOLD); ell(d, 25, 6.8, 2.2, 1.4, GOLD)
+    poly(d, [(0, 10), (8, 11), (14, 6.8), (0, 6.8)], PINK); poly(d, [(36, 15), (47, 15), (47, 12), (40, 11)], PINK)
     return im
 
 def sunset():
-    im, d = canvas(CORAL); grad(im, VIOLET, AMBER, 0, 20*S); d = ImageDraw.Draw(im)
-    ell(d, 24, 18, 9, 9, GOLD); ell(d, 24, 18, 6.5, 6.5, rgb('#FFF0A0'))
-    for i, c in enumerate([BLUE, TEAL, BLUE, NAVY]): wave(d, 19 + i*4.2, 1.6, 2 + i*0.7, i, c)
-    ell(d, 10, 6, 7, 2, PINK); ell(d, 38, 9, 6, 1.8, PINK)
-    return finish(im, 1)
+    im, d = canvas(VIOLET)
+    poly(d, [(0, 8), (48, 8), (48, 18), (0, 18)], CORAL); poly(d, [(0, 14), (48, 14), (48, 19), (0, 19)], AMBER)
+    ell(d, 24, 19, 10, 10, GOLD); ell(d, 24, 19, 7, 7, CREAM)
+    ell(d, 8, 6, 6, 1.8, PINK); ell(d, 40, 11, 6, 1.6, PINK)
+    poly(d, [(0, 19), (48, 19), (48, 36), (0, 36)], BLUE)
+    wave(d, 22, 1.5, 3, 0.5, TEAL); wave(d, 27, 1.8, 3.5, 1.5, BLUE); wave(d, 31, 1.5, 4, 0.2, NAVY)
+    return im
 
 def koi():
-    im, d = canvas(TEAL); grad(im, rgb('#0F8FA0'), rgb('#1B5FA8')); d = ImageDraw.Draw(im)
-    for x, y, r in [(6, 6, 4), (40, 30, 5), (42, 7, 3.5), (8, 31, 4.5)]: ell(d, x, y, r, r*0.85, GREEN); ell(d, x - 1, y - 1, r*0.4, r*0.3, MINT)
-    for cx, cy, rot, c in [(20, 15, 25, CORAL), (30, 24, 200, AMBER)]:
-        ell(d, cx, cy, 10, 3.8, c, rot); ell(d, cx + 1.2*math.cos(math.radians(rot)), cy + 1.2*math.sin(math.radians(rot)), 4.5, 2.2, CREAM, rot)
-        ell(d, cx - 11*math.cos(math.radians(rot)), cy - 11*math.sin(math.radians(rot)), 4, 2.4, RUBY if c == CORAL else CORAL, rot + 20)
-    return finish(im, 2)
+    im, d = canvas(TEAL)
+    for cx, cy, r in [(7, 6, 4), (42, 30, 5), (40, 6, 3)]: ell(d, cx, cy, r*1.6, r, GREEN, 20); ell(d, cx, cy, r*0.9, r*0.5, MINT, 20)
+    def fish(cx, cy, rot, body, spot):
+        ell(d, cx - 9*math.cos(math.radians(rot)), cy - 9*math.sin(math.radians(rot)), 5, 3, spot, rot + 25)
+        ell(d, cx, cy, 10, 4.2, body, rot); ell(d, cx + 1, cy, 4, 2, spot, rot)
+        ell(d, cx + 7*math.cos(math.radians(rot)), cy + 7*math.sin(math.radians(rot)), 1.2, 1.2, NAVY)
+    fish(16, 14, -25, CORAL, CREAM); fish(31, 24, 160, AMBER, RUBY)
+    return im
 
 def peacock():
-    im, d = canvas(NAVY); grad(im, NAVY, rgb('#1B3F8C')); d = ImageDraw.Draw(im)
-    for r, c in [(22, DGREEN), (18, TEAL), (14, BLUE), (10, VIOLET), (6, GOLD)]: ell(d, 24, 36, r*1.25, r, c, a0=180, a1=360)
-    for k in range(7):
-        a = math.radians(200 + k*23.3); x, y = 24 + 17*math.cos(a), 36 + 14*math.sin(a)
-        ell(d, x, y, 3.2, 2.2, GOLD, math.degrees(a)); ell(d, x, y, 1.9, 1.3, BLUE, math.degrees(a))
-    ell(d, 24, 30, 2.5, 4.5, TEAL); ell(d, 24, 26, 1.6, 1.6, SKY)
-    return finish(im, 3)
+    im, d = canvas(NAVY)
+    ell(d, 24, 36, 23, 23, DGREEN)
+    for k in range(11):
+        a = math.radians(190 + k*16); x, y = 24 + 15*math.cos(a), 34 + 15*math.sin(a)
+        ell(d, x, y, 3.2, 4.2, TEAL, math.degrees(a) + 90); ell(d, x, y, 2.2, 3, BLUE, math.degrees(a) + 90); ell(d, x, y, 1.1, 1.6, GOLD, math.degrees(a) + 90)
+    ell(d, 24, 36, 8, 12, VIOLET); ell(d, 24, 28, 3, 6, TEAL); ell(d, 24, 22, 2.4, 2.4, TEAL)
+    poly(d, [(24, 20), (22.7, 17), (25.3, 17)], GOLD); ell(d, 23.3, 22, 0.7, 0.7, NAVY)
+    return im
 
 def peaks():
-    im, d = canvas(SKY); grad(im, rgb('#7A6BD6'), rgb('#FFC9A0'), 0, 24*S); d = ImageDraw.Draw(im)
-    ell(d, 33, 10, 6, 6, GOLD)
-    poly(d, [(0, 26), (10, 8), (22, 26)], VIOLET); poly(d, [(14, 26), (28, 12), (44, 26)], BLUE); poly(d, [(30, 26), (42, 14), (48, 20), (48, 26)], rgb('#4A74D0'))
-    poly(d, [(10, 8), (7, 14), (13, 14)], CREAM); poly(d, [(28, 12), (25, 17), (31, 17)], CREAM)
-    wave(d, 25, 1, 2, 0, TEAL); wave(d, 29, 1.5, 3, 1, BLUE); wave(d, 33, 1.2, 4, 2, NAVY)
-    return finish(im, 4)
+    im, d = canvas(SKY)
+    ell(d, 37, 8, 5, 5, GOLD)
+    poly(d, [(18, 28), (33, 12), (48, 24), (48, 28)], BLUE)
+    poly(d, [(0, 28), (11, 8), (24, 28)], VIOLET); poly(d, [(11, 8), (8.2, 13), (10.4, 12), (11.6, 13.4), (14, 12.2)], CREAM)
+    poly(d, [(33, 12), (30.4, 16), (32.8, 15), (35, 16.4)], CREAM)
+    wave(d, 27, 1.5, 2, 0.5, TEAL); wave(d, 31, 1.4, 2.5, 1, GREEN)
+    return im
 
 def blossom():
-    im, d = canvas(SKY); grad(im, rgb('#9AD8F5'), rgb('#C9B7F0')); d = ImageDraw.Draw(im)
-    poly(d, [(0, 30), (14, 24), (30, 18), (48, 9), (48, 12), (30, 21), (14, 27), (0, 34)], BROWN)
-    for x, y in [(10, 25), (22, 20), (34, 15), (43, 10), (16, 30), (40, 22)]:
-        for k in range(5):
-            a = math.radians(k*72 + 20); ell(d, x + 2.6*math.cos(a), y + 2.6*math.sin(a), 2.9, 1.7, PINK if (x + y) % 2 else rgb('#FFD0E4'), k*72 + 20)
-        ell(d, x, y, 1.2, 1.2, GOLD)
-    for x, y, r in [(6, 16, 3), (28, 30, 3.5), (44, 31, 3)]: ell(d, x, y, r, r*0.6, GREEN, 30)
-    return finish(im, 5)
+    im, d = canvas(SKY)
+    ell(d, 38, 6, 3.5, 3.5, GOLD)
+    poly(d, [(0, 30), (0, 27), (48, 7), (48, 10)], BROWN)
+    for cx, cy in [(12, 22), (24, 16), (36, 12), (6, 14), (30, 22)]:
+        for k in range(5): a = math.radians(k*72 + 20); ell(d, cx + 2.6*math.cos(a), cy + 2.6*math.sin(a), 2.6, 1.7, PINK, k*72 + 20)
+        ell(d, cx, cy, 1.5, 1.5, GOLD)
+    for x, y in [(4, 30), (20, 30), (42, 24), (44, 4)]: ell(d, x, y, 3.2, 1.6, GREEN, 30)
+    poly(d, [(0, 33), (48, 33), (48, 36), (0, 36)], DGREEN)
+    return im
 
-ART = dict(butterfly=butterfly, lotus=lotus, harbor=harbor, moontree=moontree, arch=arch, sunset=sunset, koi=koi, peacock=peacock, peaks=peaks, blossom=blossom)
+def tulips():
+    im, d = canvas(CREAM)
+    wave(d, 29, 1.2, 2, 0.3, GREEN); poly(d, [(0, 31), (48, 31), (48, 36), (0, 36)], DGREEN)
+    for x, c, y in [(10, RUBY, 12), (24, AMBER, 8), (38, PINK, 13)]:
+        poly(d, [(x - 0.6, y + 4), (x + 0.6, y + 4), (x + 0.6, 31), (x - 0.6, 31)], DGREEN)
+        ell(d, x, y + 3, 5, 5.5, c); poly(d, [(x - 5, y + 2), (x - 3, y - 4), (x, y), (x + 3, y - 4), (x + 5, y + 2)], c)
+        ell(d, x, y + 4, 2.3, 4, GOLD if c != AMBER else CORAL)
+        ell(d, x - 3.5 if x < 24 else x + 3.5, 25, 4, 1.4, GREEN, -40 if x < 24 else 40)
+    ell(d, 44, 4, 3, 3, GOLD); ell(d, 4, 5, 2, 2, SKY)
+    return im
+
+def owl():
+    im, d = canvas(NAVY)
+    ell(d, 38, 7, 5, 5, CREAM); ell(d, 40, 6, 4, 4, NAVY)
+    poly(d, [(0, 27), (48, 27), (48, 22), (0, 24)], BROWN); poly(d, [(0, 28), (48, 28), (48, 36), (0, 36)], DGREEN)
+    ell(d, 24, 19, 9.5, 12, AMBER); ell(d, 24, 22, 6, 8, CREAM)
+    poly(d, [(15, 12), (17, 5), (21, 9)], AMBER); poly(d, [(33, 12), (31, 5), (27, 9)], AMBER)
+    for k in range(3): ell(d, 24, 18 + k*3.6, 2.8, 1.5, CORAL)
+    for s in (-1, 1): ell(d, 24 + s*4.6, 12.5, 3.6, 3.6, GOLD); ell(d, 24 + s*4.6, 12.5, 1.8, 1.8, NAVY)
+    poly(d, [(24, 14), (22.8, 16.6), (25.2, 16.6)], RUBY)
+    ell(d, 17, 21, 3, 7, BROWN, 12); ell(d, 31, 21, 3, 7, BROWN, -12)
+    return im
+
+def sunflower():
+    im, d = canvas(SKY)
+    poly(d, [(0, 30), (48, 30), (48, 36), (0, 36)], GREEN); wave(d, 29, 1.2, 3, 1, DGREEN)
+    poly(d, [(23.2, 18), (24.8, 18), (24.8, 32), (23.2, 32)], DGREEN)
+    ell(d, 18, 26, 6, 2.4, GREEN, -30); ell(d, 31, 25, 6, 2.4, DGREEN, 30)
+    for k in range(14): a = math.radians(k*360/14); ell(d, 24 + 8*math.cos(a), 13 + 8*math.sin(a), 4.6, 2.2, GOLD if k % 2 else AMBER, k*360/14)
+    ell(d, 24, 13, 5.4, 5.4, BROWN); ell(d, 24, 13, 2.8, 2.8, NAVY)
+    ell(d, 6, 6, 4, 2, CREAM); ell(d, 43, 5, 4.5, 2, CREAM)
+    return im
+
+def seahorse():
+    im, d = canvas(BLUE)
+    wave(d, 6, 1.4, 2, 0.2, TEAL, 9); wave(d, 31, 1.6, 2.4, 0.6, AMBER)
+    for x, y in [(6, 30), (40, 30), (44, 28)]: ell(d, x, y, 1.2, 4, CORAL, 20 if x < 24 else -20)
+    ell(d, 25, 16, 8, 8.5, GOLD); ell(d, 25, 18, 4.5, 6, AMBER)
+    ell(d, 20, 8, 4.5, 4, GOLD); poly(d, [(14, 8), (9, 9), (14, 10)], AMBER); ell(d, 20, 7.4, 1, 1, NAVY)
+    ell(d, 27, 26, 3, 6, GOLD, 20); ell(d, 29, 32, 3.2, 3.2, GOLD); ell(d, 29, 32, 1.5, 1.5, BLUE)
+    for k in range(4): ell(d, 33, 11 + k*3.8, 2.2, 1.2, CORAL, -20)
+    ell(d, 40, 14, 1.4, 1.4, PINK); ell(d, 8, 20, 1.2, 1.2, PINK); ell(d, 42, 6, 1.4, 1.4, SKY)
+    return im
+
+def cottage():
+    im, d = canvas(SKY)
+    ell(d, 8, 7, 5, 5, GOLD); ell(d, 36, 5, 5, 1.8, CREAM)
+    poly(d, [(0, 22), (48, 22), (48, 36), (0, 36)], GREEN); wave(d, 21, 2, 1.5, 0.3, DGREEN)
+    poly(d, [(14, 15), (14, 30), (34, 30), (34, 15)], CREAM); poly(d, [(11, 16), (24, 6), (37, 16)], RUBY)
+    poly(d, [(21, 30), (21, 22), (27, 22), (27, 30)], BROWN); poly(d, [(16, 18), (16, 22), (20, 22), (20, 18)], SKY); poly(d, [(28, 18), (28, 22), (32, 22), (32, 18)], SKY)
+    poly(d, [(29, 8), (29, 4), (32, 4), (32, 10)], BROWN)
+    ell(d, 6, 28, 3.6, 3.6, DGREEN); ell(d, 6, 26, 2.2, 2.2, GREEN); ell(d, 42, 29, 4, 4, DGREEN)
+    for x in (10, 38): ell(d, x, 33, 1.3, 1.3, PINK)
+    poly(d, [(22, 30), (26, 30), (30, 36), (18, 36)], AMBER)
+    return im
+
+ART = {k: f for k, f in [(n, globals()[n]) for n in ('butterfly', 'lotus', 'harbor', 'moontree', 'lighthouse', 'sunset', 'koi', 'peacock', 'peaks', 'blossom', 'tulips', 'owl', 'sunflower', 'seahorse', 'cottage')]}
+
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for k, f in ART.items(): f().save(os.path.join(out, k + '.png'))
+    names = list(ART)
+    sheet = Image.new('RGB', (GW*S//2*5, GH*S//2*3))
+    for i, k in enumerate(names): sheet.paste(Image.open(os.path.join(out, k + '.png')).resize((GW*S//2, GH*S//2)), ((i % 5)*GW*S//2, (i//5)*GH*S//2))
+    sheet.save(os.path.join(out, 'sheet.png'))

@@ -81,7 +81,7 @@ object MosaicGenerator {
                 val t = MosaicTemplates.get(spec.template ?: error("template key"))
                 val chars = t.rows.joinToString("").toSet().toList()
                 val labels = IntArray(MosaicRegions.COLS * MosaicRegions.ROWS) { chars.indexOf(t.rows[it / MosaicRegions.COLS][it % MosaicRegions.COLS]) }
-                val (r, par) = MosaicRegions.subdivide(labels, p.perPiece + spec.variant * 12, seed)
+                val (r, par) = MosaicRegions.subdivide(labels, maxOf(p.perPiece, 70) + spec.variant * 12, seed)
                 parent = IntArray(par.size) { t.palette.getValue(chars[par[it]]) }
                 r
             }
@@ -104,12 +104,16 @@ object MosaicGenerator {
         val out = IntArray(g.faces.size)
         val set = MosaicPalettes.SETS[paletteIdx % MosaicPalettes.SETS.size]
         val rnd = Random(seed xor 0x5f3)
+        // repair may add labels beyond the parent table; inherit from an adjacent face
+        val bases = IntArray(g.faces.size)
+        for (i in g.faces.indices) bases[i] = parentColor?.getOrNull(i) ?: adj[i].orEmpty().firstOrNull { it < i }?.let { bases[it] } ?: 0
+        fun baseOf(i: Int) = bases[i]
         for (i in g.faces.indices) {
             val around = adj[i].orEmpty().filter { it < i }.map { out[it] }.toSet()
             if (parentColor != null) {
-                val base = parentColor[i]
+                val base = baseOf(i)
                 val shades = listOf(0.0, 0.12, -0.12, 0.22, -0.2)
-                val used = adj[i].orEmpty().filter { it < i && parentColor[it] == base }.map { out[it] }.toSet()
+                val used = adj[i].orEmpty().filter { it < i && baseOf(it) == base }.map { out[it] }.toSet()
                 out[i] = shades.map { MosaicPalettes.shade(base, it) }.firstOrNull { it !in used } ?: base
             } else {
                 val pref = rnd.nextInt(set.size)
