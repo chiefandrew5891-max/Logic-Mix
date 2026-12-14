@@ -25,7 +25,7 @@ class KeyCand(val def: KeyDef, val region: Region, val reason: KeyReason)
 object KeyMutations {
     val kinds = listOf("move_feature", "resize_feature", "turn_feature", "remove_feature", "add_feature", "swap_shape", "curvature")
 
-    fun make(pr: KeyProfile, rnd: Random, kind: String = kinds[rnd.nextInt(kinds.size)]): KeyCand? {
+    fun make(pr: KeyProfile, rnd: Random, kind: String = kinds[rnd.nextInt(kinds.size)], mech: Boolean = false): KeyCand? {
         val parts = pr.def.parts
         val feats = parts.indices.drop(1)
         if (feats.isEmpty() && kind != "curvature") return null
@@ -51,7 +51,7 @@ object KeyMutations {
             }
             "turn_feature" -> {
                 val i = feats[rnd.nextInt(feats.size)]; val p = parts[i]
-                val a = doubleArrayOf(25.0, 45.0, 70.0, 90.0)[rnd.nextInt(4)] * (if (rnd.nextBoolean()) 1 else -1)
+                val a = (if (mech) doubleArrayOf(90.0) else doubleArrayOf(25.0, 45.0, 70.0, 90.0))[rnd.nextInt(if (mech) 1 else 4)] * (if (rnd.nextBoolean()) 1 else -1)
                 np[i] = p.copy(rot = p.rot + a)
                 detail = "part $i turned by %.0f degrees".format(a)
             }
@@ -62,7 +62,7 @@ object KeyMutations {
             }
             "add_feature" -> {
                 val t = parts[feats[rnd.nextInt(feats.size)]]
-                val phi = rnd.nextDouble() * 360
+                val phi = if (mech) 90.0 * rnd.nextInt(4) else rnd.nextDouble() * 360
                 val a = anchor(pr.raw, cx, cy, phi) ?: return null
                 val flip = rnd.nextInt(3) == 0
                 np.add(t.copy(add = if (flip) !t.add else t.add, x = a.x, y = a.y, rot = phi))

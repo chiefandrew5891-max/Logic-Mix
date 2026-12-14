@@ -1,4 +1,66 @@
-# Keyhole V2: технический каталог (ответы и пояснения)
+# Keyhole V3: технический каталог прототипов
+
+## KV-D1 · D1 · kb-01 step-bit
+- Вид: FRONT (BACK: замки показаны зеркально), поворот ключа φ=0°, замков 4. **Верный замок: B.**
+
+| Замок | Роль | Вид ошибки |
+|---|---|---|
+| A | неверный | move_feature: part 1 moved by 17.4 (along the edge) |
+| B | **верный** | — |
+| C | неверный | resize_feature: part 1 size x2.40 |
+| D | неверный | remove_feature: part 3 removed (a projection) |
+
+## KV-D2 · D2 · kb-02 wave-slot-bit
+- Вид: FRONT (BACK: замки показаны зеркально), поворот ключа φ=90°, замков 4. **Верный замок: A.**
+
+| Замок | Роль | Вид ошибки |
+|---|---|---|
+| A | **верный** | — |
+| B | неверный | move_feature: part 1 moved by 16.2 (along the edge) |
+| C | неверный | remove_feature: part 2 removed (a projection) |
+| D | неверный | wrong_view: the lock picture with the view treated the other way round |
+
+## KV-D3 · D3 · kb-03 comb-bit
+- Вид: BACK (BACK: замки показаны зеркально), поворот ключа φ=0°, замков 6. **Верный замок: E.**
+
+| Замок | Роль | Вид ошибки |
+|---|---|---|
+| A | неверный | turn_feature: part 2 turned by -90 degrees |
+| B | неверный | add_feature: opposite of a feature added at 180 degrees |
+| C | неверный | resize_feature: part 2 size x1.80 |
+| D | неверный | remove_feature: part 1 removed (a groove) |
+| E | **верный** | — |
+| F | неверный | wrong_view: the lock picture with the view treated the other way round |
+
+## KV-D4 · D4 · kb-04 diagonal-guide-bit
+- Вид: BACK (BACK: замки показаны зеркально), поворот ключа φ=180°, замков 6. **Верный замок: B.**
+
+| Замок | Роль | Вид ошибки |
+|---|---|---|
+| A | неверный | resize_feature: part 2 width x2.40 |
+| B | **верный** | — |
+| C | неверный | move_feature: part 3 moved by 17.1 (along the edge) |
+| D | неверный | add_feature: copy of a feature added at 180 degrees |
+| E | неверный | remove_feature: part 2 removed (a groove) |
+| F | неверный | wrong_view: the lock picture with the view treated the other way round |
+
+## KV-D5 · D5 · kb-05 multi-step-wave-bit
+- Вид: BACK (BACK: замки показаны зеркально), поворот ключа φ=37°, замков 8. **Верный замок: B.**
+
+| Замок | Роль | Вид ошибки |
+|---|---|---|
+| A | неверный | move_feature: part 5 moved by -9.0 (across the edge) |
+| B | **верный** | — |
+| C | неверный | resize_feature: part 4 width x0.35 |
+| D | неверный | add_feature: opposite of a feature added at 90 degrees |
+| E | неверный | remove_feature: part 4 removed (a groove) |
+| F | неверный | wrong_view: the lock picture with the view treated the other way round |
+| G | неверный | move_feature: part 1 moved by 9.8 (across the edge) |
+| H | неверный | remove_feature: part 5 removed (a projection) |
+
+---
+# История: V2 (отклонён)
+
 
 Сгенерировано из `KeyCatalog` (`KeyProfileDump.dumpTasks`). Номера вариантов 1–4. `dev` — локальное отклонение (Хаусдорф после лучшего поворота) относительно замка, ед. поля 100×100; у правильного ключа ≈0.
 

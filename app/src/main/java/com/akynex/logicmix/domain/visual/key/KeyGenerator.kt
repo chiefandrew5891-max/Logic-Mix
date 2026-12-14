@@ -10,7 +10,7 @@ import kotlin.math.abs
 enum class KeyView { FRONT, BACK }
 
 /** A task: which base profile, how the key pictures are viewed and turned (the turn is the physical turn of the key, free for every option). */
-class KeySpec(val id: String, val level: Int, val profile: Int, val view: KeyView, val angle: Double, val seed: Long)
+class KeySpec(val id: String, val level: Int, val profile: Int, val view: KeyView, val angle: Double, val seed: Long, val locks: Int = 4, val mech: Boolean = false)
 
 /** An option as shown (view and turn already applied) and as it is in the lock frame ([lock], before the view and the turn). [reason] is null for the right key. */
 class KeyOption(val lock: Region, val shown: Region, val reason: KeyReason?)
@@ -46,7 +46,7 @@ object KeyValidator {
 
     fun problems(t: KeyTask): List<String> {
         val out = ArrayList<String>()
-        if (t.options.size != 4 || t.answer !in 0..3) { out.add("need four options"); return out }
+        if (t.options.size != t.spec.locks || t.answer !in t.options.indices) { out.add("need ${t.spec.locks} options"); return out }
         if (t.options.count { it.reason == null } != 1 || t.options[t.answer].reason != null) out.add("not exactly one correct option")
         val min = minDev[t.level - 1] * 0.95
         val hole = t.profile.probe
@@ -64,7 +64,7 @@ object KeyValidator {
             val ratio = KeyGeom.area(o.shown.rings[0]) / KeyGeom.area(t.hole.rings[0])
             if (ratio !in 0.75..1.33) out.add("option $i differs in size (area ratio %.2f)".format(ratio))
         }
-        for (i in 0..3) for (j in i + 1..3) {
+        for (i in t.options.indices) for (j in i + 1 until t.options.size) {
             val d = KeyGeom.near(KeyProbe(t.options[i].shown.rings[0]), KeyProbe(t.options[j].shown.rings[0]), min)
             if (d < min) out.add("options $i and $j are alike under a free turn: dev=%.2f".format(d))
         }
@@ -90,10 +90,10 @@ object KeyDifficultyEvaluator {
 object KeyGenerator {
     private const val ATTEMPTS = 60
     private const val POOL = 14
+    private fun pool(locks: Int) = maxOf(POOL, locks * 3)
 
     /** Deterministic: attempt k has its own seed derived from the spec seed. Null if the budget ran out or no attempt passed the validator. */
-    fun generate(spec: KeySpec, budget: SearchBudget = SearchBudget(60_000, 30_000)): KeyTask? {
-        val profile = KeyProfiles.all[spec.profile]
+    fun generate(spec: KeySpec, budget: SearchBudget = SearchBudget(60_000, 30_000), profile: KeyProfile = KeyProfiles.all[spec.profile]): KeyTask? {
         for (attempt in 0 until ATTEMPTS) {
             if (!budget.tick()) return null
             build(spec, profile, attempt, Random(spec.seed * 1_000_003L + attempt), budget)?.let { return it }
@@ -107,30 +107,31 @@ object KeyGenerator {
         val hole = profile.probe
         class C(val cand: KeyCand, val probe: KeyProbe, val d: Double)
         val cs = ArrayList<C>()
-        val kinds = if (lv == 1) listOf("move_feature", "resize_feature", "remove_feature", "add_feature", "swap_shape", "curvature") else KeyMutations.kinds
+        val kinds = if (spec.mech) listOf("move_feature", "resize_feature", "remove_feature", "add_feature", "swap_shape", "curvature", "turn_feature") else if (lv == 1) listOf("move_feature", "resize_feature", "remove_feature", "add_feature", "swap_shape", "curvature") else KeyMutations.kinds
         if (lv >= 2 && profile.mirrorDev >= min) {
             val m = KeyGeom.mirror(profile.hole)
             val mp = KeyProbe(m.rings[0])
             cs.add(C(KeyCand(profile.def, m, KeyReason("wrong_view", "the lock picture with the view treated the other way round")), mp, profile.mirrorDev))
         }
         var tries = 0
-        while (cs.size < POOL && tries++ < POOL * 5) {
+        val pool = pool(spec.locks); val need = spec.locks - 1
+        while (cs.size < pool && tries++ < pool * 5) {
             if (!budget.tick()) return null
-            val c = KeyMutations.make(profile, rnd, kinds[rnd.nextInt(kinds.size)]) ?: continue
+            val c = KeyMutations.make(profile, rnd, kinds[rnd.nextInt(kinds.size)], spec.mech) ?: continue
             val p = KeyProbe(c.region.rings[0])
             val d = KeyGeom.near(hole, p, target * 2.2)
             if (d < min || d > target * 2.2) continue
             cs.add(C(c, p, d))
         }
-        if (cs.size < 3) return null
+        if (cs.size < need) return null
         val picked = ArrayList<C>()
         fun fits(c: C) = picked.all { KeyGeom.near(it.probe, c.probe, min) >= min }
         cs.firstOrNull { it.cand.reason.kind == "wrong_view" && lv >= 3 }?.let { picked.add(it) }
         val ordered = cs.filter { it !in picked }.sortedBy { abs(it.d - target) + rnd.nextDouble() * (if (lv <= 2) 6.0 else 1.2) }
         val distinct = lv <= 3
-        for (c in ordered) if (picked.size < 3 && (!distinct || picked.none { it.cand.reason.kind == c.cand.reason.kind }) && fits(c)) picked.add(c)
-        for (c in ordered) if (picked.size < 3 && c !in picked && fits(c)) picked.add(c)
-        if (picked.size < 3) return null
+        for (c in ordered) if (picked.size < need && (!distinct || picked.none { it.cand.reason.kind == c.cand.reason.kind }) && fits(c)) picked.add(c)
+        for (c in ordered) if (picked.size < need && c !in picked && fits(c)) picked.add(c)
+        if (picked.size < need) return null
         val opts = (picked.map { c -> KeyOption(c.cand.region, KeyTransform.shown(c.cand.region, spec.view, spec.angle), c.cand.reason) } +
             KeyOption(profile.hole, KeyTransform.shown(profile.hole, spec.view, spec.angle), null)).shuffled(rnd)
         val answer = opts.indexOfFirst { it.reason == null }

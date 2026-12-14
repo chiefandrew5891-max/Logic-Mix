@@ -32,4 +32,39 @@ class KeyProfileDump {
         }
         File(out).writeText(sb.append("]").toString())
     }
+
+    @Test fun dumpProto() {
+        val out = System.getenv("KEY_PROTO") ?: return
+        fun ring(r: com.akynex.logicmix.domain.visual.comp.Region) = r.rings[0].joinToString(",") { "[%.3f,%.3f]".format(it.x, it.y) }
+        fun pr(l: List<com.akynex.logicmix.domain.visual.comp.P>) = l.joinToString(",") { "[%.3f,%.3f]".format(it.x, it.y) }
+        val specs = listOf(
+            KeySpec("kv-d1", 1, 0, KeyView.FRONT, 0.0, (System.getenv("KS1") ?: "11").toLong(), 4, true),
+            KeySpec("kv-d2", 2, 1, KeyView.FRONT, 90.0, (System.getenv("KS2") ?: "12").toLong(), 4, true),
+            KeySpec("kv-d3", 3, 2, KeyView.BACK, 0.0, (System.getenv("KS3") ?: "13").toLong(), 6, true),
+            KeySpec("kv-d4", 4, 3, KeyView.BACK, 180.0, (System.getenv("KS4") ?: "14").toLong(), 6, true),
+            KeySpec("kv-d5", 5, 4, KeyView.BACK, 37.0, (System.getenv("KS5") ?: "15").toLong(), 8, true),
+        )
+        val cam = KeyCamera()
+        val sb = StringBuilder("[")
+        specs.forEachIndexed { n, s ->
+            val prof = KeyBits.all[s.profile]
+            val t0 = System.nanoTime()
+            val t = KeyGenerator.generate(s, com.akynex.logicmix.domain.visual.x.SearchBudget(60_000, 30_000), prof)
+            val ms = (System.nanoTime() - t0) / 1e6
+            println("${s.id} ${prof.id} mirrorDev=%.2f gen=%.0f ms ok=${t != null}".format(prof.mirrorDev, ms))
+            if (t == null) return@forEachIndexed
+            println("  problems=" + KeyValidator.problems(t) + " nearest=%.2f".format(t.difficulty.nearest))
+            val keySec = KeyTransform.shown(prof.hole, KeyView.FRONT, s.angle)
+            val iso = KeyIso.bit(keySec.rings[0], 85.0, cam)
+            if (n > 0) sb.append(",")
+            sb.append("{\"id\":\"${s.id}\",\"level\":${s.level},\"view\":\"${s.view}\",\"angle\":${s.angle},\"answer\":${t.answer},\"gen_ms\":%.0f,".format(ms))
+            sb.append("\"section\":[${ring(keySec)}],\"front\":[${pr(iso.front)}],\"axis\":[${iso.axis.x},${iso.axis.y}],\"back\":[${iso.backCenter.x},${iso.backCenter.y}],")
+            sb.append("\"walls\":[" + iso.walls.joinToString(",") { "{\"q\":[${pr(it.quad)}],\"s\":%.3f}".format(it.shade) } + "],")
+            sb.append("\"locks\":[" + t.options.joinToString(",") { o ->
+                val hole = if (s.view == KeyView.BACK) KeyGeom.mirror(o.lock) else o.lock
+                "{\"kind\":\"${o.reason?.kind ?: "correct"}\",\"detail\":\"${o.reason?.detail ?: ""}\",\"ring\":[${ring(hole)}]}"
+            } + "]}")
+        }
+        File(out).writeText(sb.append("]").toString())
+    }
 }
