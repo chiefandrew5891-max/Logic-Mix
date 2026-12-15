@@ -728,6 +728,19 @@
     <string name="comp_step">Étape %1$d</string>
     <!-- Keyhole v2 (Visual Logic, debug test mode) -->
     <string name="vtm_key_v2">Serrure (v2)</string>
+    <string name="vtm_key_v3">Keyhole V3</string>
+    <string name="k3_q">Quelle serrure ouvre cette clé ?</string>
+    <string name="k3_view_front">Les serrures sont vues du côté de la pointe</string>
+    <string name="k3_view_back">Les serrures sont vues de l\'arrière (en miroir)</string>
+    <string name="k3_h1_front">Indice 1 : les serrures sont vues du même côté que le bout de la clé, une simple rotation suffit, sans miroir.</string>
+    <string name="k3_h1_back">Indice 1 : les serrures sont vues de l\'arrière, chacune est donc l\'image miroir du bout de la clé. Inversez d\'abord le bout mentalement, puis tournez-le.</string>
+    <string name="k3_h2">Indice 2 : cherchez sur les serrures le détail marqué du bout de la clé.</string>
+    <string name="k3_h3">Indice 3 : le contour en pointillés est le bout de la clé tel que les serrures le montrent (après changement de côté et demi-tour).</string>
+    <string name="k3_s_sel">La serrure choisie</string>
+    <string name="k3_s_spin">La clé tourne dans l\'espace</string>
+    <string name="k3_s_turn">La clé est tournée vers la position de la serrure</string>
+    <string name="k3_s_in">La clé entre dans la serrure</string>
+    <string name="k3_s_fit">La clé s\'ajuste exactement</string>
     <string name="key_q">Quelle clé va dans la serrure ?</string>
     <string name="key_lock">Serrure, vue de face</string>
     <string name="key_view_front">Les clés sont vues par la pointe, comme la serrure</string>

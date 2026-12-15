@@ -724,6 +724,19 @@
     <string name="comp_step">Schritt %1$d</string>
     <!-- Keyhole v2 (Visual Logic, debug test mode) -->
     <string name="vtm_key_v2">Schlüsselloch (v2)</string>
+    <string name="vtm_key_v3">Keyhole V3</string>
+    <string name="k3_q">Welches Schloss öffnet dieser Schlüssel?</string>
+    <string name="k3_view_front">Die Schlösser werden von der Spitzenseite gezeigt</string>
+    <string name="k3_view_back">Die Schlösser werden von hinten gezeigt (gespiegelt)</string>
+    <string name="k3_h1_front">Hinweis 1: Die Schlösser werden von derselben Seite wie die Schlüsselspitze gesehen, also genügt eine Drehung ohne Spiegelung.</string>
+    <string name="k3_h1_back">Hinweis 1: Die Schlösser werden von hinten gezeigt, daher ist jedes das Spiegelbild der Schlüsselspitze. Spiegeln Sie die Spitze zuerst im Kopf, dann drehen Sie sie.</string>
+    <string name="k3_h2">Hinweis 2: Suchen Sie an den Schlössern das markierte Merkmal der Schlüsselspitze.</string>
+    <string name="k3_h3">Hinweis 3: Die gestrichelte Kontur ist die Schlüsselspitze, wie die Schlösser sie zeigen (nach Seitenwechsel und halber Drehung).</string>
+    <string name="k3_s_sel">Das gewählte Schloss</string>
+    <string name="k3_s_spin">Der Schlüssel dreht sich im Raum</string>
+    <string name="k3_s_turn">Der Schlüssel wird in die Lage des Schlosses gedreht</string>
+    <string name="k3_s_in">Der Schlüssel gleitet hinein</string>
+    <string name="k3_s_fit">Der Schlüssel passt genau</string>
     <string name="key_q">Welcher Schlüssel passt ins Schloss?</string>
     <string name="key_lock">Schloss, von vorn gesehen</string>
     <string name="key_view_front">Die Schlüssel sind von der Spitze aus gesehen, wie das Schloss</string>

@@ -732,6 +732,19 @@
     <string name="comp_step">Шаг %1$d</string>
     <!-- Keyhole v2 (Visual Logic, debug test mode) -->
     <string name="vtm_key_v2">Замочная скважина (v2)</string>
+    <string name="vtm_key_v3">Keyhole V3</string>
+    <string name="k3_q">Какой замок открывает этот ключ?</string>
+    <string name="k3_view_front">Замки показаны со стороны острия</string>
+    <string name="k3_view_back">Замки показаны с обратной стороны (зеркально)</string>
+    <string name="k3_h1_front">Подсказка 1: замки видны с той же стороны, что и торец ключа, поэтому нужен только поворот, без зеркала.</string>
+    <string name="k3_h1_back">Подсказка 1: замки показаны с обратной стороны, поэтому каждый — зеркальное отражение торца ключа. Сначала отразите торец мысленно, потом поверните.</string>
+    <string name="k3_h2">Подсказка 2: найдите на замках отмеченную особенность торца ключа.</string>
+    <string name="k3_h3">Подсказка 3: пунктир — торец ключа так, как его видят замки (после смены стороны и половины поворота).</string>
+    <string name="k3_s_sel">Выбранный замок</string>
+    <string name="k3_s_spin">Ключ поворачивается в пространстве</string>
+    <string name="k3_s_turn">Ключ поворачивается к положению замка</string>
+    <string name="k3_s_in">Ключ входит в замок</string>
+    <string name="k3_s_fit">Ключ точно подходит к замку</string>
     <string name="key_q">Какой ключ подходит к замку?</string>
     <string name="key_lock">Замок, вид спереди</string>
     <string name="key_view_front">Ключи показаны со стороны кончика, как и замок</string>

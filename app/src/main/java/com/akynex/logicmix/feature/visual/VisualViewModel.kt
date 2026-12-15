@@ -18,6 +18,7 @@ import com.akynex.logicmix.domain.visual.comp.CompCatalog
 import com.akynex.logicmix.domain.visual.comp.CompGame
 import com.akynex.logicmix.domain.visual.key.KeyCatalog
 import com.akynex.logicmix.domain.visual.key.KeyGame
+import com.akynex.logicmix.domain.visual.key.KeyV3Catalog
 import com.akynex.logicmix.domain.visual.odd.OddCatalog
 import com.akynex.logicmix.domain.visual.odd.OddGame
 import com.akynex.logicmix.domain.visual.seq.SeqCatalog
@@ -170,6 +171,7 @@ class VisualViewModel @Inject constructor(
         if (entry.mech == VisualTestMech.OddV2) { openOdd(entry.index); return }
         if (entry.mech == VisualTestMech.CompositionV2) { openComp(entry.index); return }
         if (entry.mech == VisualTestMech.KeyholeV2) { openKey(entry.index); return }
+        if (entry.mech == VisualTestMech.KeyholeV3) { openKeyV3(entry.index); return }
         testJob = viewModelScope.launch { open(entry.index) }
     }
 
@@ -400,6 +402,17 @@ class VisualViewModel @Inject constructor(
             val spec = KeyCatalog.specs.getOrNull(catalogIndex)
             val task = withContext(Dispatchers.Default) { spec?.let { runCatching { KeyCatalog.task(it, SearchBudget(60_000, 20_000)) }.getOrNull() } }
             _state.value = if (task == null) VisualUiState(loading = false) else VisualUiState(loading = false, index = catalogIndex, total = KeyCatalog.specs.size, key = KeyGame.start(task))
+        }
+    }
+
+    /** Keyhole V3 demo tasks; same off-thread generation under a budget, the task is cached in [KeyV3Catalog]. */
+    private fun openKeyV3(catalogIndex: Int) {
+        stopHint()
+        _state.value = VisualUiState(loading = true)
+        testJob = viewModelScope.launch {
+            val spec = KeyV3Catalog.specs.getOrNull(catalogIndex)
+            val task = withContext(Dispatchers.Default) { spec?.let { runCatching { KeyV3Catalog.task(it) }.getOrNull() } }
+            _state.value = if (task == null) VisualUiState(loading = false) else VisualUiState(loading = false, index = catalogIndex, total = KeyV3Catalog.specs.size, key = KeyGame.start(task))
         }
     }
 

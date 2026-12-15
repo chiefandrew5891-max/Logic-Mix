@@ -50,6 +50,7 @@ internal fun VisualTestMech.titleRes(): Int = when (this) {
     VisualTestMech.OddV2 -> R.string.vtm_odd_v2
     VisualTestMech.CompositionV2 -> R.string.vtm_comp_v2
     VisualTestMech.KeyholeV2 -> R.string.vtm_key_v2
+    VisualTestMech.KeyholeV3 -> R.string.vtm_key_v3
 }
 
 /** Debug-only test panel; same structure as the Word Logic one: mechanic tiles, difficulty tiles, id, prev / next / restart. */

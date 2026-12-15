@@ -102,15 +102,18 @@ class VisualDebugCatalogTest {
         assertTrue(VisualDebugCatalog.entries.none { it.id.startsWith("cp-", ignoreCase = true) })
     }
 
-    @Test fun keyholeV2ReplacesTheOldKeyholeTileAndStaysDebugOnly() {
+    @Test fun keyholeV3ReplacesTheKeyholeTileAndV2StaysReachableById() {
         val m = VisualDebugCatalog.testMechanics
-        assertTrue(VisualTestMech.KeyholeV2 in m)
+        assertTrue(VisualTestMech.KeyholeV3 in m)
+        assertTrue(VisualTestMech.KeyholeV2 !in m)
         assertTrue(VisualTestMech.Geo(com.akynex.logicmix.domain.visual.geo.GeoFamily.KEYHOLE) !in m)
         assertEquals(VisualDebugCatalog.mechanics.size, m.size)
+        assertEquals(5, VisualDebugCatalog.tasks(VisualTestMech.KeyholeV3).size)
+        for (d in 1..5) assertEquals(1, VisualDebugCatalog.tasks(VisualTestMech.KeyholeV3, d).size)
+        assertEquals(VisualTestMech.KeyholeV3, VisualDebugCatalog.byId("K3-003")!!.mech)
         assertEquals(30, VisualDebugCatalog.tasks(VisualTestMech.KeyholeV2).size)
-        for (d in 1..5) assertEquals(6, VisualDebugCatalog.tasks(VisualTestMech.KeyholeV2, d).size)
         assertEquals(VisualTestMech.KeyholeV2, VisualDebugCatalog.byId("KY-007")!!.mech)
-        assertTrue(VisualDebugCatalog.entries.none { it.id.startsWith("ky-", ignoreCase = true) })
+        assertTrue(VisualDebugCatalog.entries.none { it.id.startsWith("ky-", ignoreCase = true) || it.id.startsWith("k3-", ignoreCase = true) })
         assertTrue(VisualDebugCatalog.entries.any { it.mech == VisualTestMech.Geo(com.akynex.logicmix.domain.visual.geo.GeoFamily.KEYHOLE) })
     }
 }

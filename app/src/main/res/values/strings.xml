@@ -724,6 +724,19 @@
     <string name="comp_step">Step %1$d</string>
     <!-- Keyhole v2 (Visual Logic, debug test mode) -->
     <string name="vtm_key_v2">Keyhole (v2)</string>
+    <string name="vtm_key_v3">Keyhole V3</string>
+    <string name="k3_q">Which lock does this key open?</string>
+    <string name="k3_view_front">Locks are shown from the tip side</string>
+    <string name="k3_view_back">Locks are shown from the back (mirrored)</string>
+    <string name="k3_h1_front">Hint 1: the locks are seen from the same side as the key tip, so only a turn is needed, no mirroring.</string>
+    <string name="k3_h1_back">Hint 1: the locks are seen from the back, so each one is the mirror image of the key tip. Mirror the tip in your mind first, then turn it.</string>
+    <string name="k3_h2">Hint 2: find the marked feature of the key tip on the locks.</string>
+    <string name="k3_h3">Hint 3: the dashed outline is the key tip as the locks show it (after the change of side and half of the turn).</string>
+    <string name="k3_s_sel">The chosen lock</string>
+    <string name="k3_s_spin">The key turns in space</string>
+    <string name="k3_s_turn">The key is turned to the lock</string>
+    <string name="k3_s_in">The key slides in</string>
+    <string name="k3_s_fit">The key fits the lock exactly</string>
     <string name="key_q">Which key fits the lock?</string>
     <string name="key_lock">Lock, seen from the front</string>
     <string name="key_view_front">The keys are seen from the tip, like the lock</string>

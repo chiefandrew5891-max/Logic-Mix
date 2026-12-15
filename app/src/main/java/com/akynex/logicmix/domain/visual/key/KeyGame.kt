@@ -24,7 +24,7 @@ class KeyGame private constructor(
     )
 
     fun choose(option: Int): KeyGame? {
-        if (solved || option !in 0..3 || option in wrong) return null
+        if (solved || option !in task.options.indices || option in wrong) return null
         return if (option == task.answer) KeyGame(task, wrong, hintsUsed, true) else KeyGame(task, wrong + option, hintsUsed, false)
     }
 
@@ -50,7 +50,7 @@ class KeyGame private constructor(
             if (p.size != 5 || p[0] != VERSION || p[1] != task.id) return null
             val h = p[2].toIntOrNull()?.takeIf { it in 0..HintPolicy.DEFAULT_MAX } ?: return null
             val w = p[4].map { it.digitToIntOrNull() ?: return null }.toSet()
-            if (w.any { it !in 0..3 || it == task.answer }) return null
+            if (w.any { it !in task.options.indices || it == task.answer }) return null
             return KeyGame(task, w, h, p[3] == "1")
         }
     }

@@ -728,6 +728,19 @@
     <string name="comp_step">Passaggio %1$d</string>
     <!-- Keyhole v2 (Visual Logic, debug test mode) -->
     <string name="vtm_key_v2">Serratura (v2)</string>
+    <string name="vtm_key_v3">Keyhole V3</string>
+    <string name="k3_q">Quale serratura apre questa chiave?</string>
+    <string name="k3_view_front">Le serrature sono viste dal lato della punta</string>
+    <string name="k3_view_back">Le serrature sono viste da dietro (speculari)</string>
+    <string name="k3_h1_front">Indizio 1: le serrature sono viste dallo stesso lato della punta della chiave, quindi serve solo una rotazione, senza specchio.</string>
+    <string name="k3_h1_back">Indizio 1: le serrature sono viste da dietro, quindi ognuna è l\'immagine speculare della punta della chiave. Rifletti prima la punta a mente, poi ruotala.</string>
+    <string name="k3_h2">Indizio 2: cerca sulle serrature la caratteristica segnata sulla punta della chiave.</string>
+    <string name="k3_h3">Indizio 3: il contorno tratteggiato è la punta della chiave come la vedono le serrature (dopo il cambio di lato e metà rotazione).</string>
+    <string name="k3_s_sel">La serratura scelta</string>
+    <string name="k3_s_spin">La chiave ruota nello spazio</string>
+    <string name="k3_s_turn">La chiave viene ruotata nella posizione della serratura</string>
+    <string name="k3_s_in">La chiave entra nella serratura</string>
+    <string name="k3_s_fit">La chiave combacia esattamente</string>
     <string name="key_q">Quale chiave entra nella serratura?</string>
     <string name="key_lock">Serratura, vista di fronte</string>
     <string name="key_view_front">Le chiavi sono viste dalla punta, come la serratura</string>

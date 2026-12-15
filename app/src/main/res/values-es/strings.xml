@@ -725,6 +725,19 @@
     <string name="comp_step">Paso %1$d</string>
     <!-- Keyhole v2 (Visual Logic, debug test mode) -->
     <string name="vtm_key_v2">Cerradura (v2)</string>
+    <string name="vtm_key_v3">Keyhole V3</string>
+    <string name="k3_q">¿Qué cerradura abre esta llave?</string>
+    <string name="k3_view_front">Las cerraduras se ven desde el lado de la punta</string>
+    <string name="k3_view_back">Las cerraduras se ven desde atrás (en espejo)</string>
+    <string name="k3_h1_front">Pista 1: las cerraduras se ven desde el mismo lado que la punta de la llave, así que solo hace falta girar, sin espejo.</string>
+    <string name="k3_h1_back">Pista 1: las cerraduras se ven desde atrás, así que cada una es la imagen especular de la punta de la llave. Refleja primero la punta mentalmente y luego gírala.</string>
+    <string name="k3_h2">Pista 2: busca en las cerraduras el rasgo marcado en la punta de la llave.</string>
+    <string name="k3_h3">Pista 3: el contorno discontinuo es la punta de la llave como la ven las cerraduras (tras cambiar de lado y media vuelta).</string>
+    <string name="k3_s_sel">La cerradura elegida</string>
+    <string name="k3_s_spin">La llave gira en el espacio</string>
+    <string name="k3_s_turn">La llave se gira a la posición de la cerradura</string>
+    <string name="k3_s_in">La llave entra en la cerradura</string>
+    <string name="k3_s_fit">La llave encaja exactamente</string>
     <string name="key_q">¿Qué llave encaja en la cerradura?</string>
     <string name="key_lock">Cerradura, vista de frente</string>
     <string name="key_view_front">Las llaves se ven desde la punta, como la cerradura</string>
