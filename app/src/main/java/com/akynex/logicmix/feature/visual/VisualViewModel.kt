@@ -418,11 +418,25 @@ class VisualViewModel @Inject constructor(
 
     fun keyChoose(option: Int) {
         val g = _state.value.key ?: return
+        if (g.lost) return
         val next = g.choose(option)
         if (next == null) { sfx.play(Sfx.WRONG); return }
         _state.update { it.copy(key = next) }
         sfx.play(if (next.solved) Sfx.CORRECT else Sfx.WRONG)
+        // The defeat is reached once: choose() refuses every further tap on a lost game, so the replacement is scheduled exactly once.
+        if (next.lost) {
+            val round = ++keyRound
+            val spec = next.task.spec
+            testJob = viewModelScope.launch {
+                kotlinx.coroutines.delay(1400)
+                val task = withContext(Dispatchers.Default) { runCatching { KeyV3Catalog.replacement(spec, round) }.getOrNull() }
+                val cur = _state.value
+                if (task != null && cur.key?.task === next.task) _state.value = cur.copy(key = KeyGame.start(task))
+            }
+        }
     }
+
+    private var keyRound = 0
 
     private fun keyHint() {
         val g = _state.value.key ?: return

@@ -751,4 +751,6 @@
     <string name="key_s_flip">We look from the tip side: the picture is flipped</string>
     <string name="key_s_turn">The key is turned to the position of the lock</string>
     <string name="key_s_fit">The outline matches the lock exactly</string>
+    <string name="k3_tries">Attempts</string>
+    <string name="k3_lost">Defeat — new task</string>
 </resources>

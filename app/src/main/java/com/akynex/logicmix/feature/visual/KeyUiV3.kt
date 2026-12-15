@@ -66,7 +66,13 @@ internal fun KeyholeV3Content(game: KeyGame, vm: VisualViewModel) {
         stringResource(R.string.vtm_key_v3) + " · " + task.id.uppercase() + " · D" + task.level,
         style = LogicMixTokens.typography.labelMedium, color = gold, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
     )
-    Text(stringResource(R.string.k3_q), style = LogicMixTokens.typography.titleMedium, color = ink, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    Text(stringResource(R.string.k3_q), style = MaterialTheme.typography.titleMedium, color = ink, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        for (i in 0 until KeyGame.MAX_ATTEMPTS) Text("\u2665", fontSize = 20.sp, color = if (i < game.attemptsLeft) MaterialTheme.colorScheme.error else ink.copy(alpha = 0.25f), modifier = Modifier.padding(horizontal = 2.dp))
+        Text(stringResource(R.string.k3_tries), style = MaterialTheme.typography.bodySmall, color = ink.copy(alpha = 0.75f), modifier = Modifier.padding(start = 6.dp))
+    }
+    if (game.lost) Text(stringResource(R.string.k3_lost), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val screenH = LocalConfiguration.current.screenHeightDp.dp
@@ -86,8 +92,8 @@ internal fun KeyholeV3Content(game: KeyGame, vm: VisualViewModel) {
                         Column(Modifier.width(plateW).alpha(if (isWrong) 0.32f else 1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Box(
                                 Modifier.fillMaxWidth().height(plateH)
-                                    .then(if (isRight) Modifier.border(3.dp, LogicMixTokens.colors.success, RoundedCornerShape(10.dp)) else Modifier)
-                                    .pointerInput(i, game.solved, isWrong) { detectTapGestures(onTap = { if (!game.solved && !isWrong) vm.keyChoose(i) }) },
+                                    .then(if (isRight) Modifier.border(3.dp, LogicMixTokens.colors.success, RoundedCornerShape(10.dp)) else if (isWrong) Modifier.border(2.dp, MaterialTheme.colorScheme.error, RoundedCornerShape(10.dp)) else Modifier)
+                                    .pointerInput(i, game.solved, isWrong) { detectTapGestures(onTap = { if (!game.solved && !game.lost && !isWrong) vm.keyChoose(i) }) },
                             ) { KeyLockPlateView(task.options[i].shown, pal, Modifier.matchParentSize()) }
                             Box(Modifier.size(22.dp).border(1.5.dp, gold.copy(alpha = 0.8f), CircleShape), contentAlignment = Alignment.Center) {
                                 Text(('A' + i).toString(), color = ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -110,7 +116,7 @@ internal fun KeyholeV3Content(game: KeyGame, vm: VisualViewModel) {
         )
         hint.ghost?.let { g -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { KeySectionView(g, pal, Modifier.fillMaxWidth(0.34f).aspectRatio(1f), ghost = true) } }
     }
-    if (!game.solved && game.denial != null) Text(stringResource(R.string.key_h_none), style = LogicMixTokens.typography.bodySmall, color = ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    if (!game.solved && game.denial != null) Text(stringResource(R.string.key_h_none), style = MaterialTheme.typography.bodySmall, color = ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
 
     if (game.solved) {
         com.akynex.logicmix.feature.game.Card {
@@ -118,7 +124,7 @@ internal fun KeyholeV3Content(game: KeyGame, vm: VisualViewModel) {
             KeySolveV3Card(game, pal)
         }
         com.akynex.logicmix.feature.game.ActionButton(stringResource(R.string.game_next), vm::next, filled = true)
-    } else {
+    } else if (!game.lost) {
         GameToolRow(listOf(
             GameTool(stringResource(R.string.cat_hint), vm::hint, enabled = game.hintsUsed < HintPolicy.DEFAULT_MAX),
             GameTool(stringResource(R.string.vi_reset), vm::restart),
@@ -141,7 +147,7 @@ private fun ViewPill(back: Boolean, ink: androidx.compose.ui.graphics.Color) {
         }
         Text(
             stringResource(if (back) R.string.k3_view_back else R.string.k3_view_front),
-            style = LogicMixTokens.typography.bodySmall, color = ink, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodySmall, color = ink, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
         )
     }
 }

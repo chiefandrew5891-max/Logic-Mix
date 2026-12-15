@@ -755,4 +755,6 @@
     <string name="key_s_flip">Guardiamo dal lato della punta: l’immagine si ribalta</string>
     <string name="key_s_turn">La chiave viene ruotata nella posizione della serratura</string>
     <string name="key_s_fit">Il contorno coincide esattamente con la serratura</string>
+    <string name="k3_tries">Tentativi</string>
+    <string name="k3_lost">Sconfitta — nuovo enigma</string>
 </resources>

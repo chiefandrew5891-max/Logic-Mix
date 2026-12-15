@@ -751,4 +751,6 @@
     <string name="key_s_flip">Wir sehen von der Spitze: das Bild wird gewendet</string>
     <string name="key_s_turn">Der Schlüssel wird in die Lage des Schlosses gedreht</string>
     <string name="key_s_fit">Der Umriss passt genau zum Schloss</string>
+    <string name="k3_tries">Versuche</string>
+    <string name="k3_lost">Niederlage — neue Aufgabe</string>
 </resources>

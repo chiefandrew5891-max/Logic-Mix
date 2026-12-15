@@ -759,4 +759,6 @@
     <string name="key_s_flip">Смотрим со стороны кончика: изображение переворачивается</string>
     <string name="key_s_turn">Ключ поворачивается в положение замка</string>
     <string name="key_s_fit">Контур точно совпадает с замком</string>
+    <string name="k3_tries">Попытки</string>
+    <string name="k3_lost">Поражение — новое задание</string>
 </resources>

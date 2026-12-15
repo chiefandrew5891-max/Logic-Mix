@@ -752,4 +752,6 @@
     <string name="key_s_flip">Miramos desde la punta: la imagen se voltea</string>
     <string name="key_s_turn">La llave gira hasta la posición de la cerradura</string>
     <string name="key_s_fit">El contorno coincide exactamente con la cerradura</string>
+    <string name="k3_tries">Intentos</string>
+    <string name="k3_lost">Derrota — nueva tarea</string>
 </resources>

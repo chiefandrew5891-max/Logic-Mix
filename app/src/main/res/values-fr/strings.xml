@@ -755,4 +755,6 @@
     <string name="key_s_flip">On regarde du côté de la pointe : l’image est retournée</string>
     <string name="key_s_turn">La clé est tournée vers la position de la serrure</string>
     <string name="key_s_fit">Le contour correspond exactement à la serrure</string>
+    <string name="k3_tries">Essais</string>
+    <string name="k3_lost">Défaite — nouvelle tâche</string>
 </resources>

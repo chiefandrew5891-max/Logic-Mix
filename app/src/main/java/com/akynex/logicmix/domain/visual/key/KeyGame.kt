@@ -23,8 +23,16 @@ class KeyGame private constructor(
         if (hintsUsed >= 3) KeyHints.ghost(task) else null,
     )
 
+    /** Keyhole V3 gives two attempts per task; V2 stays unlimited. */
+    val limited: Boolean get() = KeyV3Catalog.isV3(task)
+    val attemptsLeft: Int get() = if (!limited) Int.MAX_VALUE else (MAX_ATTEMPTS - wrong.size).coerceAtLeast(0)
+    val lost: Boolean get() = limited && !solved && wrong.size >= MAX_ATTEMPTS
+
+    /** Reward tier of a finished task: 1.0 first try, [SECOND_TRY_REWARD] second try, 0 when lost. Only data: debug mode applies nothing to real progress. */
+    val rewardFactor: Double get() = when { lost -> 0.0; !solved -> 0.0; wrong.isEmpty() -> 1.0; else -> SECOND_TRY_REWARD }
+
     fun choose(option: Int): KeyGame? {
-        if (solved || option !in task.options.indices || option in wrong) return null
+        if (lost || solved || option !in task.options.indices || option in wrong) return null
         return if (option == task.answer) KeyGame(task, wrong, hintsUsed, true) else KeyGame(task, wrong + option, hintsUsed, false)
     }
 
@@ -36,12 +44,14 @@ class KeyGame private constructor(
         return KeyGame(task, wrong, hintsUsed + 1, solved)
     }
 
-    fun restart(): KeyGame = if (solved) this else KeyGame(task, emptySet(), hintsUsed, false)
+    fun restart(): KeyGame = if (solved || limited) this else KeyGame(task, emptySet(), hintsUsed, false)
 
     fun encode(): String = "$VERSION|${task.id}|$hintsUsed|${if (solved) 1 else 0}|${wrong.sorted().joinToString("")}"
 
     companion object {
         const val VERSION = "ky1"
+        const val MAX_ATTEMPTS = 2
+        const val SECOND_TRY_REWARD = 0.5
 
         fun start(task: KeyTask) = KeyGame(task, emptySet(), 0, false)
 

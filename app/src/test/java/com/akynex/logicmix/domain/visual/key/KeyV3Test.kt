@@ -92,4 +92,50 @@ class KeyV3Test {
     @Test fun lockCardsKeepTheKeyAreaWithinTheValidatorFrame() {
         for (t in tasks) for (o in t.options) assertTrue(t.id, KeyGeom.maxRadius(o.shown) <= KeyGeom.MAX_R + 0.01)
     }
+
+    private fun wrongOf(t: KeyTask, n: Int) = t.options.indices.filter { it != t.answer }[n]
+
+    @Test fun rightOnFirstTryGivesFullReward() {
+        for (t in tasks) { val g = KeyGame.start(t).choose(t.answer)!!; assertTrue(g.solved); assertEquals(1.0, g.rewardFactor, 0.0) }
+    }
+
+    @Test fun rightOnSecondTryGivesReducedReward() {
+        for (t in tasks) {
+            val g = KeyGame.start(t).choose(wrongOf(t, 0))!!
+            assertEquals(1, g.attemptsLeft); assertTrue(!g.lost)
+            assertEquals(null, g.choose(wrongOf(t, 0)))
+            val s = g.choose(t.answer)!!
+            assertTrue(s.solved); assertEquals(KeyGame.SECOND_TRY_REWARD, s.rewardFactor, 0.0)
+        }
+    }
+
+    @Test fun twoWrongLoseAndThirdTryIsImpossible() {
+        for (t in tasks) {
+            val g = KeyGame.start(t).choose(wrongOf(t, 0))!!.choose(wrongOf(t, 1))!!
+            assertTrue(g.lost); assertEquals(0, g.attemptsLeft); assertEquals(0.0, g.rewardFactor, 0.0)
+            for (i in t.options.indices) assertEquals(null, g.choose(i))
+            assertEquals(g.wrong, g.restart().wrong)
+        }
+    }
+
+    @Test fun restartGivesNoFreeAttempts() {
+        val t = tasks[0]
+        val g = KeyGame.start(t).choose(wrongOf(t, 0))!!
+        assertEquals(1, g.restart().attemptsLeft)
+    }
+
+    @Test fun lostStateSurvivesEncodeRestore() {
+        val t = tasks[4]
+        val g = KeyGame.start(t).choose(wrongOf(t, 0))!!.choose(wrongOf(t, 1))!!
+        assertTrue(KeyGame.restore(t, g.encode())!!.lost)
+    }
+
+    @Test fun replacementIsAFreshTaskOfTheSameLevel() {
+        for (t in tasks) {
+            val n = requireNotNull(KeyV3Catalog.replacement(t.spec, 1))
+            assertEquals(t.level, n.level); assertTrue(KeyV3Catalog.isV3(n))
+            assertTrue(n.id != t.id && n.spec.profile != t.spec.profile && n.spec.seed != t.spec.seed)
+            assertEquals(KeyGame.MAX_ATTEMPTS, KeyGame.start(n).attemptsLeft)
+        }
+    }
 }

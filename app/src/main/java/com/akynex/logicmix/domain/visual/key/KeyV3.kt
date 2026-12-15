@@ -34,6 +34,22 @@ object KeyV3Catalog {
 
     fun handle(spec: KeySpec): KeyHandle = plan[spec.profile].handle
     fun isV3(task: KeyTask) = task.id.startsWith("k3-")
+    /**
+     * A new task of the same level after a defeat: another bit profile and another seed, so key, lock family, wrong locks and the place of the
+     * right one all change. Profiles are tried in turn; null only if none passes the validator within the budget.
+     */
+    fun replacement(prev: KeySpec, round: Int): KeyTask? {
+        val base = prev.id.substringBefore("-r")
+        val n = KeyBits.all.size
+        for (k in 1..n) {
+            val prof = (prev.profile + k) % n
+            val id = "$base-r${round}" + if (k > 1) "-$k" else ""
+            val s = KeySpec(id, prev.level, prof, prev.view, prev.angle, prev.seed * 31 + round * 7919L + k, prev.locks, true)
+            return KeyGenerator.generate(s, SearchBudget(200_000, 30_000), KeyBits.all[prof]) ?: continue
+        }
+        return null
+    }
+
     fun spec(id: String): KeySpec? = specs.firstOrNull { it.id.equals(id.trim(), true) }
 
     private const val CACHE = 6
