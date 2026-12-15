@@ -15,40 +15,49 @@ import kotlin.math.sqrt
 enum class KeyHandle { RING, LOZENGE, CLOVER, QUATREFOIL }
 
 /**
- * The five Keyhole V3 demo tasks (`k3-` ids), one per level: 5/6/6/8/10 locks, all on mechanical bit profiles ([KeyBits]) with feature mutations
- * only, so the wrong locks of one task are close relatives of the right one. The levels fix view and turn: D1 same view; D2 turned by 90;
+ * The 25 Keyhole V3 tasks (`k3-` ids), five per level D1..D5 with 5/6/6/8/10 locks: one mechanical bit ([KeyBits]) and four sections of the owner's
+ * library ([KeyLibrary]) per level; the wrong locks of a task are close relatives of the right one. The levels fix view and turn: D1 same view; D2 turned by 90;
  * D3 seen from the back (mirrored); D4 mirrored and upside down; D5 mirrored and turned by 135.
  */
 object KeyV3Catalog {
-    private class Plan(val view: KeyView, val angle: Double, val locks: Int, val handle: KeyHandle)
 
-    private val plan = listOf(
-        Plan(KeyView.FRONT, 0.0, 5, KeyHandle.RING),
-        Plan(KeyView.FRONT, 90.0, 6, KeyHandle.LOZENGE),
-        Plan(KeyView.BACK, 0.0, 6, KeyHandle.CLOVER),
-        Plan(KeyView.BACK, 180.0, 8, KeyHandle.QUATREFOIL),
-        Plan(KeyView.BACK, 135.0, 10, KeyHandle.CLOVER),
+    /** Spec profile index: 0..4 are the mechanical bits [KeyBits], 5..24 the library families [KeyLibrary] (index - 5 is the family). */
+    private const val LIB = 5
+    private val handles = KeyHandle.values()
+
+    private class Plan(val view: KeyView, val angle: Double, val locks: Int)
+    private val levels = listOf(
+        Plan(KeyView.FRONT, 0.0, 5), Plan(KeyView.FRONT, 90.0, 6), Plan(KeyView.BACK, 0.0, 6), Plan(KeyView.BACK, 180.0, 8), Plan(KeyView.BACK, 135.0, 10),
     )
 
-    val specs: List<KeySpec> = plan.mapIndexed { i, p -> KeySpec("k3-%03d".format(i + 1), i + 1, i, p.view, p.angle, 9100L + i * 7919L, p.locks, true) }
+    /** 25 tasks, five per level: the legacy bit of the level first, then four library families. Ids k3-001..k3-025 in level order. */
+    val specs: List<KeySpec> = List(25) { n ->
+        val lv = n / 5; val k = n % 5; val p = levels[lv]
+        val prof = if (k == 0) lv else LIB + KeyLibrary.byLevel[lv][k - 1]
+        KeySpec("k3-%03d".format(n + 1), lv + 1, prof, p.view, p.angle, 9100L + n * 7919L, p.locks, true)
+    }
 
-    fun handle(spec: KeySpec): KeyHandle = plan[spec.profile].handle
+    fun handle(spec: KeySpec): KeyHandle = handles[spec.id.substringBefore("-r").takeLast(3).toInt() % handles.size]
     fun isV3(task: KeyTask) = task.id.startsWith("k3-")
+
     /**
-     * A new task of the same level after a defeat: another bit profile and another seed, so key, lock family, wrong locks and the place of the
-     * right one all change. Profiles are tried in turn; null only if none passes the validator within the budget.
+     * A new task of the same level after a defeat: the next of the other four tasks of the level (another key, section and set of locks), with
+     * a fresh seed so even a repeated family gets other wrong locks and another place of the right one.
      */
     fun replacement(prev: KeySpec, round: Int): KeyTask? {
-        val base = prev.id.substringBefore("-r")
-        val n = KeyBits.all.size
-        for (k in 1..n) {
-            val prof = (prev.profile + k) % n
-            val id = "$base-r${round}" + if (k > 1) "-$k" else ""
-            val s = KeySpec(id, prev.level, prof, prev.view, prev.angle, prev.seed * 31 + round * 7919L + k, prev.locks, true)
-            return KeyGenerator.generate(s, SearchBudget(200_000, 30_000), KeyBits.all[prof]) ?: continue
+        val baseId = prev.id.substringBefore("-r")
+        val peers = specs.filter { it.level == prev.level }
+        val at = peers.indexOfFirst { it.id == baseId }
+        for (k in 1 until peers.size) {
+            val b = peers[(at + k) % peers.size]
+            val s = KeySpec("${b.id}-r$round", b.level, b.profile, b.view, b.angle, b.seed * 31 + round * 7919L, b.locks, true)
+            generate(s, SearchBudget(200_000, 30_000))?.let { return it }
         }
         return null
     }
+
+    private fun generate(spec: KeySpec, budget: SearchBudget): KeyTask? =
+        if (spec.profile >= LIB) KeyLibrary.generate(spec, spec.profile - LIB, budget) else KeyGenerator.generate(spec, budget, KeyBits.all[spec.profile])
 
     fun spec(id: String): KeySpec? = specs.firstOrNull { it.id.equals(id.trim(), true) }
 
@@ -60,7 +69,7 @@ object KeyV3Catalog {
     /** Builds (or returns the cached) task; heavy, so call off the main thread. Null if the budget ran out. */
     fun task(spec: KeySpec, budget: SearchBudget = SearchBudget(200_000, 30_000)): KeyTask? {
         synchronized(cache) { cache[spec.id]?.let { return it } }
-        val t = KeyGenerator.generate(spec, budget, KeyBits.all[spec.profile]) ?: return null
+        val t = generate(spec, budget) ?: return null
         synchronized(cache) { cache[spec.id] = t }
         return t
     }

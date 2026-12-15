@@ -68,7 +68,7 @@ object KeyValidator {
             val d = KeyGeom.near(KeyProbe(t.options[i].shown.rings[0]), KeyProbe(t.options[j].shown.rings[0]), min)
             if (d < min) out.add("options $i and $j are alike under a free turn: dev=%.2f".format(d))
         }
-        if (t.spec.level >= 3 && t.profile.mirrorDev < minDev[t.level - 1]) out.add("profile is not chiral enough for the view to matter")
+        if (t.spec.level >= 3 && (!t.spec.mech || t.spec.view == KeyView.BACK) && t.profile.mirrorDev < minDev[t.level - 1]) out.add("profile is not chiral enough for the view to matter")
         return out
     }
 }

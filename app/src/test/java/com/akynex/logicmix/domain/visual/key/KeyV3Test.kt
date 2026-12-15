@@ -12,8 +12,9 @@ class KeyV3Test {
     private val tasks by lazy { KeyV3Catalog.specs.map { requireNotNull(KeyV3Catalog.task(it)) { "${it.id} was not generated" } } }
 
     @Test fun fiveTasksWithTheLevelLockCounts() {
-        assertEquals(listOf(5, 6, 6, 8, 10), tasks.map { it.options.size })
-        assertEquals(listOf(1, 2, 3, 4, 5), tasks.map { it.level })
+        assertEquals(25, tasks.size)
+        assertEquals(listOf(5, 6, 6, 8, 10), tasks.chunked(5).map { c -> c.map { it.options.size }.distinct().single() })
+        assertEquals(listOf(1, 2, 3, 4, 5), tasks.chunked(5).map { c -> c.map { it.level }.distinct().single() })
         assertTrue(tasks.all { it.id.startsWith("k3-") && KeyV3Catalog.isV3(it) })
     }
 
@@ -36,7 +37,7 @@ class KeyV3Test {
 
     @Test fun backViewTasksAreMirroredAndTheKeyIsChiral() {
         for (t in tasks.filter { it.spec.view == KeyView.BACK }) assertTrue(t.id, t.profile.mirrorDev >= KeyValidator.minDev[t.level - 1])
-        assertEquals(listOf(KeyView.FRONT, KeyView.FRONT, KeyView.BACK, KeyView.BACK, KeyView.BACK), tasks.map { it.spec.view })
+        assertEquals(listOf(KeyView.FRONT, KeyView.FRONT, KeyView.BACK, KeyView.BACK, KeyView.BACK), tasks.chunked(5).map { c -> c.map { it.spec.view }.distinct().single() })
     }
 
     @Test fun generationIsDeterministic() {
@@ -136,6 +137,21 @@ class KeyV3Test {
             assertEquals(t.level, n.level); assertTrue(KeyV3Catalog.isV3(n))
             assertTrue(n.id != t.id && n.spec.profile != t.spec.profile && n.spec.seed != t.spec.seed)
             assertEquals(KeyGame.MAX_ATTEMPTS, KeyGame.start(n).attemptsLeft)
+        }
+    }
+
+    @Test fun libraryFamiliesAreAllUsedAndNoTwoTasksShareGeometry() {
+        assertEquals(20, tasks.count { it.profile.def.family == "library" })
+        assertEquals(20, tasks.filter { it.profile.def.family == "library" }.map { it.profile.id }.distinct().size)
+        for (i in tasks.indices) for (j in i + 1 until tasks.size)
+            assertTrue("${tasks[i].id} ~ ${tasks[j].id}", KeyGeom.near(KeyProbe(tasks[i].profile.hole.rings[0]), KeyProbe(tasks[j].profile.hole.rings[0]), 3.0) >= 3.0 &&
+                KeyGeom.near(KeyProbe(KeyGeom.mirror(tasks[i].profile.hole).rings[0]), KeyProbe(tasks[j].profile.hole.rings[0]), 3.0) >= 3.0)
+    }
+
+    @Test fun libraryDistractorsComeFromTheSameFamily() {
+        for (t in tasks.filter { it.profile.def.family == "library" }) {
+            val fam = t.profile.def.name
+            assertTrue(t.id, t.options.filter { it.reason != null && it.reason.kind == "library" }.all { it.reason!!.detail.startsWith(fam) })
         }
     }
 }
