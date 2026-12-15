@@ -1,0 +1,1 @@
+Fixed viewBox 0 0 100 100. Black filled path = aperture or extrusion cross-section. Master is 01. Other paths are distractors. Curves sampled as polylines. Runtime must validate all allowed rotations, reflections and perceptual tolerance; reference library is not a production validator.
