@@ -30,9 +30,17 @@ class PlayReviewLauncherTest {
         assertEquals("https://play.google.com/store/apps/details?id=com.akynex.logicmix", PlayStoreLinks.web("com.akynex.logicmix"))
     }
 
+    private class Rejecting(base: android.content.Context, val rejectMarket: Boolean, val rejectWeb: Boolean) : android.content.ContextWrapper(base) {
+        override fun startActivity(intent: android.content.Intent) {
+            val market = intent.data?.scheme == "market"
+            if ((market && rejectMarket) || (!market && rejectWeb)) throw android.content.ActivityNotFoundException()
+        }
+    }
+
     @Test fun openerFallsBackToTheBrowserThenToNothing() {
-        val ctx = RuntimeEnvironment.getApplication()
-        // Robolectric has no handler for market:// or https by default: nothing opens, and nothing throws.
-        assertEquals(null, PlayStoreOpener.open(ctx, "com.akynex.logicmix"))
+        val app = RuntimeEnvironment.getApplication()
+        assertEquals("market", PlayStoreOpener.open(Rejecting(app, rejectMarket = false, rejectWeb = false), "com.akynex.logicmix"))
+        assertEquals("web", PlayStoreOpener.open(Rejecting(app, rejectMarket = true, rejectWeb = false), "com.akynex.logicmix"))
+        assertEquals(null, PlayStoreOpener.open(Rejecting(app, rejectMarket = true, rejectWeb = true), "com.akynex.logicmix"))
     }
 }
