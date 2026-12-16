@@ -1,8 +1,6 @@
 package com.akynex.logicmix.core.designsystem
 
-import java.awt.image.BufferedImage
 import java.io.File
-import javax.imageio.ImageIO
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -174,15 +172,30 @@ class NeonSignTest {
         assertEquals(x1 * 2, x2, 1e-3f); assertEquals(y1 * 2, y2, 1e-3f)
     }
 
+    // java.desktop отсутствует в компиляционном classpath Android-модуля, поэтому AWT вызывается рефлексией.
     private fun maskOfLogo(): NeonMasks {
         val file = File("src/main/res/drawable-nodpi/logo_logic_mix_player.png")
-        val src = ImageIO.read(file)
-        val w = src.width / 4; val h = src.height / 4
-        val small = BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB)
-        val g = small.createGraphics()
-        g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR)
-        g.drawImage(src, 0, 0, w, h, null); g.dispose()
-        return NeonMasks.build(small.getRGB(0, 0, w, h, null, 0, w), w, h)
+        val imageIo = Class.forName("javax.imageio.ImageIO")
+        val src = imageIo.getMethod("read", File::class.java).invoke(null, file)
+        val srcCls = src.javaClass
+        val w = (srcCls.getMethod("getWidth").invoke(src) as Int) / 4
+        val h = (srcCls.getMethod("getHeight").invoke(src) as Int) / 4
+        val biCls = Class.forName("java.awt.image.BufferedImage")
+        val small = biCls.getConstructor(Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType)
+            .newInstance(w, h, 2)
+        val g = biCls.getMethod("createGraphics").invoke(small)
+        val gCls = Class.forName("java.awt.Graphics2D")
+        val hints = Class.forName("java.awt.RenderingHints")
+        gCls.getMethod("setRenderingHint", Class.forName("java.awt.RenderingHints\$Key"), Any::class.java)
+            .invoke(g, hints.getField("KEY_INTERPOLATION").get(null), hints.getField("VALUE_INTERPOLATION_BILINEAR").get(null))
+        gCls.getMethod("drawImage", Class.forName("java.awt.Image"), Int::class.javaPrimitiveType, Int::class.javaPrimitiveType,
+            Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Class.forName("java.awt.image.ImageObserver"))
+            .invoke(g, src, 0, 0, w, h, null)
+        gCls.getMethod("dispose").invoke(g)
+        val ip = Int::class.javaPrimitiveType
+        val pixels = biCls.getMethod("getRGB", ip, ip, ip, ip, IntArray::class.java, ip, ip)
+            .invoke(small, 0, 0, w, h, null, 0, w) as IntArray
+        return NeonMasks.build(pixels, w, h)
     }
 
     @Test fun masksFollowLetterShapesNotRectangles() {
