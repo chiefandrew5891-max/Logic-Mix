@@ -250,7 +250,7 @@ class ProgressRepositoryTest {
     @Test
     fun xpDependsOnCategoryDifficultyAndHints() {
         assertEquals(30, solveIn(GameCategory.SUDOKU, "s1").xpAwarded) // 25 + no-hint 5
-        assertEquals(35, solveIn(GameCategory.NUMBER_SEQUENCE, "n1", difficulty = "3").xpAwarded) // 20 + 5 medium + 5
+        assertEquals(30, solveIn(GameCategory.NUMBER_SEQUENCE, "n1", difficulty = "3").xpAwarded) // 20 + 5 medium + 5
         assertEquals(30, solveIn(GameCategory.NUMBER_SEQUENCE, "n2", hints = 1, difficulty = "5").xpAwarded) // 20 + 10 hard
         assertEquals(0, solveIn(GameCategory.NUMBER_SEQUENCE, "n1", difficulty = "3").xpAwarded) // repeat pays nothing
     }

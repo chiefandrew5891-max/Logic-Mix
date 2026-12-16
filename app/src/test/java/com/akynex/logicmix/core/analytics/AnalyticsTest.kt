@@ -42,7 +42,7 @@ class AnalyticsTest {
     private val problems = mutableListOf<String>()
     private var allowed = true
     private val tracker = GuardedAnalyticsTracker(sink, { allowed }, { m, _ -> problems += m })
-    private fun ga() = GameAnalytics(tracker) { now }
+    private fun ga() = GameAnalytics(tracker, clock = { now })
 
     @Test fun allEventNamesAndParamsAreValidForFirebase() {
         val g = ga()

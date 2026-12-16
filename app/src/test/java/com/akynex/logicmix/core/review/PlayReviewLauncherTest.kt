@@ -1,6 +1,7 @@
 package com.akynex.logicmix.core.review
 
 import android.app.Activity
+import android.app.Application
 import com.google.android.play.core.review.testing.FakeReviewManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -12,7 +13,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], application = Application::class)
 class PlayReviewLauncherTest {
     @Test fun fakeReviewManagerCompletesTheFlowWithoutError() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
