@@ -24,10 +24,6 @@ import com.akynex.logicmix.feature.wordlogic.ui.WordTile
 
 private fun geoTitle(f: com.akynex.logicmix.domain.visual.geo.GeoFamily): Int = when (f) {
     com.akynex.logicmix.domain.visual.geo.GeoFamily.MATRIX -> R.string.vtm_geo_matrix
-    com.akynex.logicmix.domain.visual.geo.GeoFamily.ROTATION -> R.string.vtm_geo_rotation
-    com.akynex.logicmix.domain.visual.geo.GeoFamily.MIRROR -> R.string.vtm_geo_mirror
-    com.akynex.logicmix.domain.visual.geo.GeoFamily.SILHOUETTE -> R.string.vtm_geo_silhouette
-    com.akynex.logicmix.domain.visual.geo.GeoFamily.ABSTRACT -> R.string.vtm_geo_abstract
     com.akynex.logicmix.domain.visual.geo.GeoFamily.KEYHOLE -> R.string.vtm_geo_keyhole
     com.akynex.logicmix.domain.visual.geo.GeoFamily.FRAGMENT -> R.string.vtm_geo_fragment
     com.akynex.logicmix.domain.visual.geo.GeoFamily.SPATIAL -> R.string.vtm_geo_spatial
@@ -45,7 +41,6 @@ internal fun VisualTestMech.titleRes(): Int = when (this) {
     VisualTestMech.AreaParadox -> R.string.vtm_paradox_v2
     VisualTestMech.MosaicV2 -> R.string.vtm_mosaic_v2
     VisualTestMech.DissectV2 -> R.string.vtm_dissect_v2
-    VisualTestMech.SilhouetteV2 -> R.string.vtm_silhouette_v2
     VisualTestMech.SequenceV2 -> R.string.vtm_sequence_v2
     VisualTestMech.OddV2 -> R.string.vtm_odd_v2
     VisualTestMech.CompositionV2 -> R.string.vtm_comp_v2

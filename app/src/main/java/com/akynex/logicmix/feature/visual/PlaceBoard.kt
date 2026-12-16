@@ -119,11 +119,6 @@ internal fun DrawScope.drawTile(grid: Grid, center: Offset, color: Color, alpha:
             drawRoundRect(lead, tl, Size(side, side), rr, style = Stroke(side * 0.07f))
             return
         }
-        if (grid.family == PlaceFamily.SILHOUETTE) {
-            drawRoundRect(color, tl - Offset(gap, gap), Size(side + gap * 2, side + gap * 2), CornerRadius(side * 0.1f), alpha = alpha)
-            drawRoundRect(Color.White.copy(alpha = 0.22f * alpha), tl, Size(side, side * 0.45f), CornerRadius(side * 0.1f))
-            return
-        }
         drawRoundRect(Color.Black.copy(alpha = 0.22f * alpha * lift), tl + Offset(0f, side * 0.07f * lift), Size(side, side), corner)
         drawRoundRect(Brush.verticalGradient(listOf(light, color, dark), tl.y, tl.y + side), tl, Size(side, side), corner, alpha = alpha)
         drawLine(Color.White.copy(alpha = 0.55f * alpha), Offset(tl.x + side * 0.2f, tl.y + side * 0.07f), Offset(tl.x + side * 0.8f, tl.y + side * 0.07f), strokeWidth = side * 0.05f)
@@ -297,9 +292,9 @@ internal fun PlaceBoard(
             }
             val socketFill = onSurface.copy(alpha = if (colors.isDark) 0.07f else 0.09f)
             val socketEdge = if (puzzle.family == PlaceFamily.PARADOX) Color(0xFF55607A) else onSurface.copy(alpha = 0.2f)
-            val fused = puzzle.family == PlaceFamily.SILHOUETTE || puzzle.family == PlaceFamily.DISSECTION
+            val fused = puzzle.family == PlaceFamily.DISSECTION
             if (fused) {
-                drawRegion(grid, boardCenters, boardOutline, if (puzzle.family == PlaceFamily.SILHOUETTE) onSurface.copy(alpha = if (colors.isDark) 0.16f else 0.18f) else socketFill, if (puzzle.family == PlaceFamily.SILHOUETTE) onSurface.copy(alpha = 0.55f) else colors.gold.copy(alpha = 0.8f), dashed = puzzle.family == PlaceFamily.DISSECTION)
+                drawRegion(grid, boardCenters, boardOutline, socketFill, colors.gold.copy(alpha = 0.8f), dashed = puzzle.family == PlaceFamily.DISSECTION)
             } else for (c in puzzle.board) {
                 val tc = puzzle.targetColors?.get(c)
                 val tint = tc?.let { palette.piece(it).copy(alpha = 0.28f) }

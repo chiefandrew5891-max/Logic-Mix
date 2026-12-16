@@ -48,7 +48,7 @@ class GeoVisualTest {
 
     @Test fun difficultyRaisesComplexity() {
         fun avg(family: GeoFamily, d: Int) = seeds.map { s -> GeoGenerators.generate(family, d, s).let { it.stimulus.sumOf { f -> f.w * f.h } + it.badge.length } }.average()
-        for (f in listOf(GeoFamily.ROTATION, GeoFamily.SPATIAL, GeoFamily.KEYHOLE, GeoFamily.MATRIX)) assertTrue(f.name, avg(f, 5) > avg(f, 1))
+        for (f in listOf(GeoFamily.SPATIAL, GeoFamily.KEYHOLE, GeoFamily.MATRIX)) assertTrue(f.name, avg(f, 5) > avg(f, 1))
         assertTrue(seeds.all { GeoGenerators.generate(GeoFamily.MATRIX, 3, it).columns == 3 })
         assertTrue(seeds.all { GeoGenerators.generate(GeoFamily.MATRIX, 1, it).columns == 2 })
     }
@@ -137,10 +137,11 @@ class GeoVisualTest {
     @Test fun careerIsDeterministicNeverRepeatsAFamilyAndKeepsClassicLevelsFirst() {
         val classic = com.akynex.logicmix.domain.visual.VisualPacks.all
         assertEquals(classic.map { it.id }, (classic.indices).map { VisualCareer.levelAt(it)!!.id })
-        val families = (0 until VisualCareer.generatedCount).map { VisualCareer.familyAt(it) }
+        val generated = (0 until VisualCareer.generatedCount).map { (VisualCareer.levelAt(classic.size + it) as VisualLevel.Generated).puzzle }
+        val families = generated.map { it.family }
         assertTrue(families.zipWithNext().all { (a, b) -> a != b })
         assertEquals(GeoFamily.entries.toSet(), families.toSet())
-        val difficulties = (0 until VisualCareer.generatedCount).map { VisualCareer.difficultyAt(it) }
+        val difficulties = generated.map { it.difficulty }
         assertEquals(difficulties.sorted(), difficulties)
         assertEquals(1, difficulties.first())
         assertEquals(5, difficulties.last())

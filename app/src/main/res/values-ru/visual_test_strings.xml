@@ -2,10 +2,6 @@
 <resources>
     <string name="vtm_classic">Классический выбор</string>
     <string name="vtm_geo_matrix">Матрица</string>
-    <string name="vtm_geo_rotation">Поворот</string>
-    <string name="vtm_geo_mirror">Зеркало</string>
-    <string name="vtm_geo_silhouette">Силуэт</string>
-    <string name="vtm_geo_abstract">Абстракция</string>
     <string name="vtm_geo_keyhole">Замочная скважина</string>
     <string name="vtm_geo_fragment">Фрагмент</string>
     <string name="vtm_geo_spatial">Пространственные шаги</string>

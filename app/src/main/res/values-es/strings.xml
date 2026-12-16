@@ -198,10 +198,6 @@
     <string name="vl_hint_combined">Cambian dos cosas a la vez: sigue cada una por separado.</string>
     <string name="vl_hint_matrix">Compara filas y columnas: cada dirección tiene su regla.</string>
     <string name="vlg_matrix">Encuentra la pieza que completa la cuadrícula.</string>
-    <string name="vlg_rotation">¿Qué figura es la original girada el ángulo indicado?</string>
-    <string name="vlg_mirror">¿Qué figura es la original tras el reflejo indicado?</string>
-    <string name="vlg_silhouette">¿Qué figura tiene la silueta mostrada?</string>
-    <string name="vlg_abstract">¿Qué figura es la misma, solo girada?</string>
     <string name="vlg_keyhole">¿Qué llave encaja en la abertura? Las llaves se giran, no se voltean.</string>
     <string name="vlg_fragment">¿Qué fragmento llena la parte que falta del patrón?</string>
     <string name="vlg_spatial">Aplica los pasos en orden. ¿Qué obtienes?</string>
@@ -396,7 +392,6 @@
 
     <!-- Visual Logic: interactive puzzles -->
     <string name="vi_fam_polyomino">Empaquetado de poliominós</string>
-    <string name="vi_fam_silhouette">Silueta con piezas</string>
     <string name="vi_fam_dissection">Disección</string>
     <string name="vi_fam_mosaic">Mosaico</string>
     <string name="vi_fam_hex">Empaquetado hexagonal</string>
@@ -405,7 +400,6 @@
     <string name="vi_fam_klotski">Bloques deslizantes</string>
     <string name="vi_fam_net">Desarrollo del cubo</string>
     <string name="vi_how_polyomino">Arrastra cada pieza al tablero hasta llenarlo. Toca una pieza y usa Girar o Reflejar para orientarla.</string>
-    <string name="vi_how_silhouette">Construye la silueta con todas las piezas. Arrástralas, gíralas y refléjalas hasta que nada se solape y la silueta quede llena.</string>
     <string name="vi_how_dissection">Estas piezas se recortaron de un rectángulo. Reordénalas para formar la nueva figura sin huecos.</string>
     <string name="vi_how_mosaic">Coloca las piezas de colores para que cada color caiga en la casilla del mismo tono.</string>
     <string name="vi_how_hex">Llena el tablero hexagonal con las piezas. Toca una pieza y gírala para encontrar su sitio.</string>
@@ -596,19 +590,6 @@
     <string name="dsc_h_none">Ahora no hay una pista útil.</string>
     <string name="dsc_sheet">Hoja</string>
     <string name="dsc_result">Figura</string>
-    <string name="vtm_silhouette_v2">Silueta con piezas</string>
-    <string name="sil_how">Arrastra las piezas sobre la silueta. Toca una pieza para seleccionarla; tócala de nuevo o usa los botones de giro para rotarla.</string>
-    <string name="sil_placed">Colocadas %1$d de %2$d</string>
-    <string name="sil_turn_left">Girar a la izquierda</string>
-    <string name="sil_turn_right">Girar a la derecha</string>
-    <string name="sil_flip">Voltear</string>
-    <string name="sil_to_tray">A la bandeja</string>
-    <string name="sil_done">¡La silueta está completa!</string>
-    <string name="sil_h_piece">Prueba con esta pieza.</string>
-    <string name="sil_h_area">Esta pieza va en la zona resaltada.</string>
-    <string name="sil_h_turn">Gírala %1$d° para que encaje.</string>
-    <string name="sil_h_flip">Voltéala y gírala %1$d° para que encaje.</string>
-    <string name="sil_h_none">Ahora mismo no hay una pista útil.</string>
     <!-- Sequence v2 (Visual Logic, debug test mode) -->
     <string name="vtm_sequence_v2">Secuencia</string>
     <string name="seq_q">¿Qué imagen viene después?</string>

@@ -5,7 +5,7 @@ import com.akynex.logicmix.domain.visual.geo.VisualLevel
 import kotlin.random.Random
 
 enum class InteractiveFamily(val place: PlaceFamily?) {
-    POLYOMINO(PlaceFamily.POLYOMINO), SILHOUETTE(PlaceFamily.SILHOUETTE), DISSECTION(PlaceFamily.DISSECTION), MOSAIC(PlaceFamily.MOSAIC),
+    POLYOMINO(PlaceFamily.POLYOMINO), DISSECTION(PlaceFamily.DISSECTION), MOSAIC(PlaceFamily.MOSAIC),
     HEX(PlaceFamily.HEX), PARADOX(PlaceFamily.PARADOX), RUSH_HOUR(null), KLOTSKI(null), CUBE_NET(null);
 }
 
@@ -25,29 +25,46 @@ sealed interface Interactive {
  */
 object VisualMix {
     const val ROUNDS = 30
-    private val families = InteractiveFamily.entries
+    private const val LEGACY_SLOTS = 9
+    // The original 9 family slots; the retired Silhouette slot stays empty so surviving vi-### ids and seeds never change.
+    private val legacyFamilies: List<InteractiveFamily?> = listOf(
+        InteractiveFamily.POLYOMINO, null, InteractiveFamily.DISSECTION, InteractiveFamily.MOSAIC, InteractiveFamily.HEX,
+        InteractiveFamily.PARADOX, InteractiveFamily.RUSH_HOUR, InteractiveFamily.KLOTSKI, InteractiveFamily.CUBE_NET,
+    )
     private const val PATTERN = "ICIICIIICI" // 7 interactive, 3 choice per ten levels
 
-    private val interactiveOrder: List<InteractiveFamily> by lazy {
-        val out = mutableListOf<InteractiveFamily>()
+    private val interactiveOrder: List<InteractiveFamily?> by lazy {
+        val out = mutableListOf<InteractiveFamily?>()
         for (r in 0 until ROUNDS) {
-            var round = families.shuffled(Random(0x1A7E_0000L + r))
+            var round = legacyFamilies.shuffled(Random(0x1A7E_0000L + r))
             if (out.isNotEmpty() && round.first() == out.last()) round = round.drop(1) + round.first()
             out += round
         }
         out
     }
 
-    val interactiveCount: Int get() = interactiveOrder.size
+    /** Stable ordinals (0-based, as in vi-###) of the interactive puzzles that still exist, in play order. */
+    private val live: IntArray by lazy {
+        val out = ArrayList<Int>()
+        for (r in 0 until ROUNDS) {
+            var idx = (r * LEGACY_SLOTS until (r + 1) * LEGACY_SLOTS).filter { interactiveOrder[it] != null }
+            // Dropping the retired slot can put the same family at a round seam; rotate the round so it never repeats.
+            if (out.isNotEmpty() && interactiveOrder[idx.first()] == interactiveOrder[out.last()]) idx = idx.drop(1) + idx.first()
+            out += idx
+        }
+        out.toIntArray()
+    }
 
-    /** Slot i is either an interactive ordinal (>= 0) or a choice index encoded as -(choiceIndex + 1). */
+    val interactiveCount: Int get() = live.size
+
+    /** Slot i is either a stable interactive ordinal (>= 0) or a choice index encoded as -(choiceIndex + 1). */
     private val slots: IntArray by lazy {
         val out = ArrayList<Int>()
         var inter = 0
         var choice = 0
         var i = 0
         while (inter < interactiveCount) {
-            if (PATTERN[i % PATTERN.length] == 'I') out += inter++ else out += -(choice++ + 1)
+            if (PATTERN[i % PATTERN.length] == 'I') out += live[inter++] else out += -(choice++ + 1)
             i++
         }
         while (choice < VisualCareer.total) out += -(choice++ + 1)
@@ -56,9 +73,9 @@ object VisualMix {
 
     val total: Int get() = slots.size
 
-    fun interactiveFamilyAt(ordinal: Int) = interactiveOrder[ordinal]
+    fun interactiveFamilyAt(ordinal: Int): InteractiveFamily = interactiveOrder[ordinal]!!
 
-    fun difficultyOf(ordinal: Int): Int = 1 + ordinal / families.size * 4 / (ROUNDS - 1)
+    fun difficultyOf(ordinal: Int): Int = 1 + ordinal / LEGACY_SLOTS * 4 / (ROUNDS - 1)
 
     fun idOf(ordinal: Int) = "vi-%03d".format(ordinal + 1)
 
@@ -73,7 +90,7 @@ object VisualMix {
     }
 
     fun interactiveAt(ordinal: Int): Interactive {
-        val family = interactiveOrder[ordinal]
+        val family = interactiveFamilyAt(ordinal)
         val d = difficultyOf(ordinal)
         val seed = 0xB10C_0000L + ordinal * 37L
         val id = idOf(ordinal)

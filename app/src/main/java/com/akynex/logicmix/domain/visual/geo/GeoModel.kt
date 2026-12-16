@@ -1,10 +1,16 @@
 package com.akynex.logicmix.domain.visual.geo
 
-/** The 13 procedural puzzle families. Each one has a generator in [GeoGenerators] and a rule check in [GeoValidator]. */
+/** The 9 procedural puzzle families (13 before Rotation, Mirror, Silhouette and Abstract were retired). Each one has a generator in [GeoGenerators] and a rule check in [GeoValidator]. */
 enum class GeoFamily {
-    MATRIX, ROTATION, MIRROR, SILHOUETTE, ABSTRACT, KEYHOLE, FRAGMENT, SPATIAL, PAPER_FOLD, CUBE_NET, COMPOSE, ODD_ONE, SEQUENCE;
+    MATRIX, KEYHOLE, FRAGMENT, SPATIAL, PAPER_FOLD, CUBE_NET, COMPOSE, ODD_ONE, SEQUENCE;
 
     val key: String get() = name.lowercase()
+
+    /** Position in the original 13-family list; keeps seeds, and so every surviving puzzle, unchanged. */
+    val legacyOrdinal: Int get() = when (this) {
+        MATRIX -> 0; KEYHOLE -> 5; FRAGMENT -> 6; SPATIAL -> 7; PAPER_FOLD -> 8
+        CUBE_NET -> 9; COMPOSE -> 10; ODD_ONE -> 11; SEQUENCE -> 12
+    }
 
     companion object {
         fun fromKey(key: String): GeoFamily? = entries.firstOrNull { it.key == key }

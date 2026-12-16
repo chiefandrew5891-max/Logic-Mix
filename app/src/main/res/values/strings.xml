@@ -198,10 +198,6 @@
     <string name="vl_hint_combined">Two things change at once: track each one separately.</string>
     <string name="vl_hint_matrix">Compare rows and columns: each direction has its own rule.</string>
     <string name="vlg_matrix">Find the tile that completes the grid.</string>
-    <string name="vlg_rotation">Which shape is the original turned by the shown angle?</string>
-    <string name="vlg_mirror">Which shape is the original after the shown flip?</string>
-    <string name="vlg_silhouette">Which figure has the shown silhouette?</string>
-    <string name="vlg_abstract">Which shape is the same, only turned?</string>
     <string name="vlg_keyhole">Which key fits the opening? Keys can be turned, not flipped.</string>
     <string name="vlg_fragment">Which fragment fills the missing part of the pattern?</string>
     <string name="vlg_spatial">Apply the steps in order. What do you get?</string>
@@ -395,7 +391,6 @@
 
     <!-- Visual Logic: interactive puzzles -->
     <string name="vi_fam_polyomino">Polyomino packing</string>
-    <string name="vi_fam_silhouette">Silhouette builder</string>
     <string name="vi_fam_dissection">Dissection</string>
     <string name="vi_fam_mosaic">Mosaic</string>
     <string name="vi_fam_hex">Hex packing</string>
@@ -404,7 +399,6 @@
     <string name="vi_fam_klotski">Sliding blocks</string>
     <string name="vi_fam_net">Cube net</string>
     <string name="vi_how_polyomino">Drag every piece onto the board so the whole board is filled. Tap a piece, then use Rotate or Flip to turn it.</string>
-    <string name="vi_how_silhouette">Build the outline using all the pieces. Drag, rotate and flip them until nothing overlaps and the outline is full.</string>
     <string name="vi_how_dissection">These pieces were cut from a rectangle. Rearrange them to form the new shape without gaps.</string>
     <string name="vi_how_mosaic">Place the coloured pieces so every colour lands on its matching tinted square.</string>
     <string name="vi_how_hex">Fill the hexagonal board with the pieces. Tap a piece and rotate it to find the fit.</string>
@@ -595,19 +589,6 @@
     <string name="dsc_h_none">No useful hint right now.</string>
     <string name="dsc_sheet">Sheet</string>
     <string name="dsc_result">Figure</string>
-    <string name="vtm_silhouette_v2">Silhouette Assembly</string>
-    <string name="sil_how">Drag the pieces onto the silhouette. Tap a piece to select it; tap it again or use the turn buttons to rotate it.</string>
-    <string name="sil_placed">Placed %1$d of %2$d</string>
-    <string name="sil_turn_left">Turn left</string>
-    <string name="sil_turn_right">Turn right</string>
-    <string name="sil_flip">Flip</string>
-    <string name="sil_to_tray">To the tray</string>
-    <string name="sil_done">The silhouette is complete!</string>
-    <string name="sil_h_piece">Try this piece next.</string>
-    <string name="sil_h_area">This piece belongs in the highlighted area.</string>
-    <string name="sil_h_turn">Turn it to %1$d° to fit.</string>
-    <string name="sil_h_flip">Flip it and turn it to %1$d° to fit.</string>
-    <string name="sil_h_none">No useful hint right now.</string>
     <!-- Sequence v2 (Visual Logic, debug test mode) -->
     <string name="vtm_sequence_v2">Sequence</string>
     <string name="seq_q">Which picture comes next?</string>

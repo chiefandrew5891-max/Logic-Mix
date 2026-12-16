@@ -13,14 +13,20 @@ class LegacyCatalogStabilityTest {
     private fun fingerprint(s: String) =
         MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }.take(16)
 
-    @Test fun legacy438KeepIdAndContent() {
+    /** Stand-alone Rotation, Mirror, Silhouette and Abstract were retired: their ids vanish, every other id keeps its content. */
+    @Test fun survivingLegacyIdsKeepTheirContent() {
         val golden = javaClass.classLoader!!.getResourceAsStream("visual_legacy_438.txt")!!.bufferedReader().readLines().filter { it.isNotBlank() }
         assertEquals(438, golden.size)
-        assertEquals(438, VisualMix.total)
-        golden.forEachIndexed { i, line ->
+        var kept = 0
+        for (line in golden) {
+            val id = line.substringBefore(' ')
+            val i = VisualMix.indexOfId(id) ?: continue
             val l = VisualMix.levelAt(i)!!
             assertEquals(line, "${l.id} ${fingerprint(l.toString())}")
+            kept++
         }
+        assertEquals(VisualMix.total, kept)
+        assertEquals(358, kept)
     }
 
     @Test fun newIdsNeverCollideWithLegacy() {

@@ -2,10 +2,6 @@
 <resources>
     <string name="vtm_classic">Klassische Auswahl</string>
     <string name="vtm_geo_matrix">Matrix</string>
-    <string name="vtm_geo_rotation">Drehung</string>
-    <string name="vtm_geo_mirror">Spiegel</string>
-    <string name="vtm_geo_silhouette">Silhouette</string>
-    <string name="vtm_geo_abstract">Abstrakt</string>
     <string name="vtm_geo_keyhole">Schlüsselloch</string>
     <string name="vtm_geo_fragment">Fragment</string>
     <string name="vtm_geo_spatial">Räumliche Schritte</string>

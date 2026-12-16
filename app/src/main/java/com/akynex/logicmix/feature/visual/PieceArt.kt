@@ -87,11 +87,6 @@ internal fun DrawScope.drawPiece(
             drawPath(outline, Color.White.copy(alpha = 0.9f * alpha), style = round(s * 0.07f))
             drawPath(outline, dark.copy(alpha = alpha), style = round(s * 0.025f))
         }
-        PlaceFamily.SILHOUETTE -> {
-            fillCells(grid, centers, scratch, s * 0.04f, s * 0.07f * lift, 1f) { drawPath(it, Color.Black.copy(alpha = 0.22f * alpha * lift)) }
-            fillCells(grid, centers, scratch, 0f, 0f, 1.01f) { drawPath(it, lerp(color, Color(0xFF8A8F9C), 0.35f).copy(alpha = alpha)) }
-            drawPath(outline, Color(0xFF1E2433).copy(alpha = alpha), style = round(s * 0.07f))
-        }
         else -> { // POLYOMINO: soft raised plate, one rim, hairline seams
             fillCells(grid, centers, scratch, 0f, s * 0.08f * lift, 1f) { drawPath(it, Color.Black.copy(alpha = 0.22f * alpha * lift)) }
             fillCells(grid, centers, scratch, 0f, 0f, 1.01f) { drawPath(it, Brush.verticalGradient(listOf(light, color, dark), top, bottom), alpha = alpha) }

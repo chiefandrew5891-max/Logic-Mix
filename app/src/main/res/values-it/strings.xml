@@ -198,10 +198,6 @@
     <string name="vl_hint_combined">Cambiano due cose insieme: segui ognuna separatamente.</string>
     <string name="vl_hint_matrix">Confronta righe e colonne: ogni direzione ha la sua regola.</string>
     <string name="vlg_matrix">Trova la tessera che completa la griglia.</string>
-    <string name="vlg_rotation">Quale figura è l\'originale ruotata dell\'angolo indicato?</string>
-    <string name="vlg_mirror">Quale figura è l\'originale dopo il ribaltamento indicato?</string>
-    <string name="vlg_silhouette">Quale figura ha la sagoma mostrata?</string>
-    <string name="vlg_abstract">Quale figura è la stessa, solo ruotata?</string>
     <string name="vlg_keyhole">Quale chiave entra nell\'apertura? Le chiavi si ruotano, non si ribaltano.</string>
     <string name="vlg_fragment">Quale frammento riempie la parte mancante del motivo?</string>
     <string name="vlg_spatial">Applica i passaggi in ordine. Cosa ottieni?</string>
@@ -396,7 +392,6 @@
 
     <!-- Visual Logic: interactive puzzles -->
     <string name="vi_fam_polyomino">Incastro di poliomini</string>
-    <string name="vi_fam_silhouette">Sagoma da comporre</string>
     <string name="vi_fam_dissection">Dissezione</string>
     <string name="vi_fam_mosaic">Mosaico</string>
     <string name="vi_fam_hex">Incastro esagonale</string>
@@ -405,7 +400,6 @@
     <string name="vi_fam_klotski">Blocchi scorrevoli</string>
     <string name="vi_fam_net">Sviluppo del cubo</string>
     <string name="vi_how_polyomino">Trascina ogni pezzo sul tabellone fino a riempirlo. Tocca un pezzo e usa Ruota o Rifletti per girarlo.</string>
-    <string name="vi_how_silhouette">Costruisci la sagoma con tutti i pezzi. Trascinali, ruotali e riflettili finché nulla si sovrappone e la sagoma è piena.</string>
     <string name="vi_how_dissection">Questi pezzi sono stati ritagliati da un rettangolo. Riordinali per formare la nuova figura senza vuoti.</string>
     <string name="vi_how_mosaic">Posiziona i pezzi colorati in modo che ogni colore finisca sulla casella dello stesso colore.</string>
     <string name="vi_how_hex">Riempi il tabellone esagonale con i pezzi. Tocca un pezzo e ruotalo per trovare l\'incastro.</string>
@@ -599,19 +593,6 @@
     <string name="dsc_h_none">Nessun suggerimento utile al momento.</string>
     <string name="dsc_sheet">Foglio</string>
     <string name="dsc_result">Figura</string>
-    <string name="vtm_silhouette_v2">Sagoma da assemblare</string>
-    <string name="sil_how">Trascina i pezzi sulla sagoma. Tocca un pezzo per selezionarlo; toccalo di nuovo o usa i pulsanti di rotazione per ruotarlo.</string>
-    <string name="sil_placed">Posizionati %1$d su %2$d</string>
-    <string name="sil_turn_left">Ruota a sinistra</string>
-    <string name="sil_turn_right">Ruota a destra</string>
-    <string name="sil_flip">Specchia</string>
-    <string name="sil_to_tray">Nel vassoio</string>
-    <string name="sil_done">La sagoma è completa!</string>
-    <string name="sil_h_piece">Prova con questo pezzo.</string>
-    <string name="sil_h_area">Questo pezzo va nell\'area evidenziata.</string>
-    <string name="sil_h_turn">Ruotalo di %1$d° per farlo combaciare.</string>
-    <string name="sil_h_flip">Specchialo e ruotalo di %1$d° per farlo combaciare.</string>
-    <string name="sil_h_none">Al momento non c\'è un aiuto utile.</string>
     <!-- Sequence v2 (Visual Logic, debug test mode) -->
     <string name="vtm_sequence_v2">Sequenza</string>
     <string name="seq_q">Quale immagine viene dopo?</string>

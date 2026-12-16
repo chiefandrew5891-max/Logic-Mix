@@ -3,7 +3,7 @@ package com.akynex.logicmix.domain.visual.place
 import com.akynex.logicmix.domain.hint.HintPolicy
 
 /** Interactive Visual Logic families. Each one is a hands-on puzzle, not a multiple-choice question. */
-enum class PlaceFamily { POLYOMINO, SILHOUETTE, DISSECTION, MOSAIC, HEX, PARADOX }
+enum class PlaceFamily { POLYOMINO, DISSECTION, MOSAIC, HEX, PARADOX }
 
 data class Cell(val x: Int, val y: Int) {
     operator fun plus(o: Cell) = Cell(x + o.x, y + o.y)

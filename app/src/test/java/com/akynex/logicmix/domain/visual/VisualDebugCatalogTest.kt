@@ -10,17 +10,17 @@ import org.junit.Test
 class VisualDebugCatalogTest {
     @Test fun coversAllActiveTasksOnceAndExcludesInactiveVx() {
         val e = VisualDebugCatalog.entries
-        assertEquals(438, e.size)
-        assertEquals(438, e.map { it.id }.toSet().size)
+        assertEquals(358, e.size)
+        assertEquals(358, e.map { it.id }.toSet().size)
         assertTrue(e.none { it.id.startsWith("vx-") })
     }
 
     @Test fun everyTaskBelongsToExactlyOneMechanicAndAllMechanicsHaveTasks() {
         val all = VisualDebugCatalog.mechanics.flatMap { VisualDebugCatalog.tasks(it) }
-        assertEquals(438, all.size)
-        assertEquals(438, all.map { it.id }.toSet().size)
+        assertEquals(358, all.size)
+        assertEquals(358, all.map { it.id }.toSet().size)
         assertTrue(VisualDebugCatalog.mechanics.all { VisualDebugCatalog.tasks(it).isNotEmpty() })
-        assertEquals(23, VisualDebugCatalog.mechanics.size)
+        assertEquals(18, VisualDebugCatalog.mechanics.size)
     }
 
     @Test fun tasksOfAMechanicKeepCatalogOrderAndDifficultyFilterIsExact() {
@@ -57,16 +57,6 @@ class VisualDebugCatalogTest {
         for (d in 1..5) assertEquals(3, VisualDebugCatalog.tasks(VisualTestMech.DissectV2, d).size)
         assertEquals(VisualTestMech.DissectV2, VisualDebugCatalog.byId("VD-004")!!.mech)
         assertTrue(VisualDebugCatalog.entries.none { it.id.startsWith("vd-") })
-    }
-
-    @Test fun silhouetteV2ReplacesTheOldSilhouetteTileAndStaysDebugOnly() {
-        val m = VisualDebugCatalog.testMechanics
-        assertTrue(VisualTestMech.SilhouetteV2 in m)
-        assertTrue(VisualTestMech.Hands(com.akynex.logicmix.domain.visual.place.InteractiveFamily.SILHOUETTE) !in m)
-        assertEquals(VisualDebugCatalog.mechanics.size, m.size)
-        assertEquals(20, VisualDebugCatalog.tasks(VisualTestMech.SilhouetteV2).size)
-        for (d in 1..5) assertEquals(4, VisualDebugCatalog.tasks(VisualTestMech.SilhouetteV2, d).size)
-        assertEquals(VisualTestMech.SilhouetteV2, VisualDebugCatalog.byId("SIL-003")!!.mech)
     }
 
     @Test fun sequenceV2ReplacesTheOldSequenceTileAndStaysDebugOnly() {

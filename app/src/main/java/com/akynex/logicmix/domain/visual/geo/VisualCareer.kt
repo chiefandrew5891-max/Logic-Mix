@@ -12,29 +12,49 @@ sealed interface VisualLevel {
 }
 
 /**
- * Deterministic family scheduler. Levels are dealt in blocks of all 13 families in a seeded shuffle, and a block
- * never starts with the family that ended the previous one, so the same family never appears twice in a row.
- * Level i always yields the same puzzle. [familyAt] and [difficultyAt] also serve future Endless and Daily modes.
+ * Deterministic family scheduler. Levels are dealt in blocks in a seeded shuffle of the original 13 family slots
+ * (the four retired ones stay as empty slots), so every surviving level keeps its id, seed and content exactly.
+ * Generated ids (vg-NNN) therefore have gaps; [familyAt] and [difficultyAt] take that stable generated number.
  */
 object VisualCareer {
     const val BLOCKS = 12
-    private val families = GeoFamily.entries
-    val generatedCount = BLOCKS * families.size
-    val total: Int get() = VisualPacks.all.size + generatedCount
+    private const val LEGACY_SLOTS = 13
+    private val legacyFamilies: List<GeoFamily?> = listOf(
+        GeoFamily.MATRIX, null, null, null, null, GeoFamily.KEYHOLE, GeoFamily.FRAGMENT, GeoFamily.SPATIAL,
+        GeoFamily.PAPER_FOLD, GeoFamily.CUBE_NET, GeoFamily.COMPOSE, GeoFamily.ODD_ONE, GeoFamily.SEQUENCE,
+    )
 
-    private val order: List<GeoFamily> by lazy {
-        val out = mutableListOf<GeoFamily>()
+    private val order: List<GeoFamily?> by lazy {
+        val out = mutableListOf<GeoFamily?>()
         for (b in 0 until BLOCKS) {
-            var block = families.shuffled(Random(0x5EED_0000L + b))
+            var block = legacyFamilies.shuffled(Random(0x5EED_0000L + b))
             if (out.isNotEmpty() && block.first() == out.last()) block = block.drop(1) + block.first()
             out += block
         }
         out
     }
 
-    fun familyAt(generatedIndex: Int): GeoFamily = order[generatedIndex]
+    /** Stable generated numbers (0-based, as in vg-NNN) of the families that still exist, in play order. */
+    private val live: IntArray by lazy {
+        val out = ArrayList<Int>()
+        for (b in 0 until BLOCKS) {
+            var idx = (b * LEGACY_SLOTS until (b + 1) * LEGACY_SLOTS).filter { order[it] != null }
+            // Dropping retired slots can put the same family at a block seam; rotate the block so it never repeats.
+            if (out.isNotEmpty() && order[idx.first()] == order[out.last()]) idx = idx.drop(1) + idx.first()
+            out += idx
+        }
+        out.toIntArray()
+    }
 
-    fun difficultyAt(generatedIndex: Int): Int = 1 + (generatedIndex / families.size) * 5 / BLOCKS
+    val generatedCount: Int get() = live.size
+    val total: Int get() = VisualPacks.all.size + generatedCount
+
+    /** Family of the generated puzzle with stable number [generatedIndex] (null for a retired slot). */
+    fun familyOrNull(generatedIndex: Int): GeoFamily? = order.getOrNull(generatedIndex)
+
+    fun familyAt(generatedIndex: Int): GeoFamily = order[generatedIndex]!!
+
+    fun difficultyAt(generatedIndex: Int): Int = 1 + (generatedIndex / LEGACY_SLOTS) * 5 / BLOCKS
 
     fun seedAt(generatedIndex: Int): Long = 0xA11CE000L + generatedIndex * 31L
 
@@ -46,7 +66,7 @@ object VisualCareer {
         return when {
             index < 0 -> null
             index < classic.size -> classic[index].id
-            index - classic.size < generatedCount -> idAt(index - classic.size)
+            index - classic.size < generatedCount -> idAt(live[index - classic.size])
             else -> null
         }
     }
@@ -55,8 +75,9 @@ object VisualCareer {
         val classic = VisualPacks.all
         if (index < 0) return null
         if (index < classic.size) return VisualLevel.Classic(classic[index])
-        val g = index - classic.size
-        if (g >= generatedCount) return null
+        val k = index - classic.size
+        if (k >= generatedCount) return null
+        val g = live[k]
         return VisualLevel.Generated(GeoGenerators.generate(familyAt(g), difficultyAt(g), seedAt(g), idAt(g)))
     }
 }

@@ -13,26 +13,22 @@ object GeoGenerators {
     fun generate(family: GeoFamily, difficulty: Int, seed: Long, id: String = ""): GeoPuzzle {
         val d = difficulty.coerceIn(1, 5)
         for (attempt in 0 until ATTEMPTS) {
-            val rnd = Random(seed * 1_000_003L + attempt * 7_919L + family.ordinal)
+            val rnd = Random(seed * 1_000_003L + attempt * 7_919L + family.legacyOrdinal)
             val p = build(family, d, rnd, seed)?.copy(id = id) ?: continue
             if (GeoValidator.problems(p).isEmpty()) return p
         }
         return fallback(id, d, seed)
     }
 
-    /** A fixed rotation puzzle; the unit tests prove it valid. */
+    /** A fixed spatial puzzle; the unit tests prove it valid. */
     fun fallback(id: String, difficulty: Int, seed: Long): GeoPuzzle {
         val fig = Figure(3, 3, listOf(1, 1, 1, 1, 0, 0, 0, 1, 0))
-        return assemble(GeoFamily.ROTATION, difficulty, seed, listOf(fig), -1, 1, GeoRules.rotationToken(90), fig.rotate(90),
+        return assemble(GeoFamily.SPATIAL, difficulty, seed, listOf(fig), -1, 1, GeoRules.rotationToken(90), fig.rotate(90),
             listOf(fig.rotate(180), fig.rotate(270), fig.rotate(90).flipH()), Random(seed))!!.copy(id = id)
     }
 
     private fun build(f: GeoFamily, d: Int, rnd: Random, seed: Long): GeoPuzzle? = when (f) {
         GeoFamily.MATRIX -> matrix(d, rnd, seed)
-        GeoFamily.ROTATION -> rotation(d, rnd, seed)
-        GeoFamily.MIRROR -> mirror(d, rnd, seed)
-        GeoFamily.SILHOUETTE -> silhouette(d, rnd, seed)
-        GeoFamily.ABSTRACT -> abstract(d, rnd, seed)
         GeoFamily.KEYHOLE -> keyhole(d, rnd, seed)
         GeoFamily.FRAGMENT -> fragment(d, rnd, seed)
         GeoFamily.SPATIAL -> spatial(d, rnd, seed)
@@ -102,57 +98,6 @@ object GeoGenerators {
     }
 
     // ---- families ----
-
-    private fun rotation(d: Int, rnd: Random, seed: Long): GeoPuzzle? {
-        val n = sizeFor(d)
-        val fig = paint(chiral(rnd, n, cellsFor(n)) ?: return null, rnd, if (d >= 3) 2 else 1)
-        val angle = listOf(90, 180, 270).random(rnd)
-        val answer = fig.rotate(angle)
-        val others = listOf(90, 180, 270).filter { it != angle }.map { fig.rotate(it) }
-        val pool = (others + listOf(answer.flipH(), fig)).shuffled(rnd)
-        return assemble(GeoFamily.ROTATION, d, seed, listOf(fig), -1, 1, GeoRules.rotationToken(angle), answer, pool, rnd)
-    }
-
-    private fun mirror(d: Int, rnd: Random, seed: Long): GeoPuzzle? {
-        val n = sizeFor(d)
-        val fig = paint(chiral(rnd, n, cellsFor(n)) ?: return null, rnd, if (d >= 4) 2 else 1)
-        val tokens = mutableListOf(listOf(GeoRules.FLIP_H, GeoRules.FLIP_V).random(rnd))
-        if (d >= 3) tokens += GeoRules.rotationToken(listOf(90, 180, 270).random(rnd))
-        val badge = tokens.joinToString(GeoRules.ARROW)
-        val answer = GeoRules.applyBadge(fig, badge) ?: return null
-        val others = fig.dihedral().filter { it != answer }
-        val plain = listOf(fig, fig.flipH(), fig.flipV()).filter { it != answer }
-        val pool = (plain + others.shuffled(rnd)).distinct()
-        return assemble(GeoFamily.MIRROR, d, seed, listOf(fig), -1, 1, badge, answer, pool, rnd)
-    }
-
-    private fun silhouette(d: Int, rnd: Random, seed: Long): GeoPuzzle? {
-        val n = if (d <= 2) 4 else 5
-        val base = blob(rnd, n, cellsFor(n))
-        val turn = if (d >= 3) listOf(90, 180, 270).random(rnd) else 0
-        val exp = base.rotate(turn)
-        val orbit = exp.rotations()
-        val masks = mutableListOf<Figure>()
-        repeat(12) {
-            val m = nudge(exp, rnd)?.takeIf { cand -> orbit.none { it == cand } && cand !in masks }
-            if (m != null) masks += m
-        }
-        if (masks.size < 3) return null
-        fun toned(m: Figure) = m.map { if (it == 0) 0 else 1 + rnd.nextInt(2) }
-        return assemble(
-            GeoFamily.SILHOUETTE, d, seed, listOf(base.recolor(Figure.DARK)), -1, 1,
-            if (turn == 0) "" else GeoRules.rotationToken(turn), toned(exp), masks.map(::toned), rnd,
-        )
-    }
-
-    private fun abstract(d: Int, rnd: Random, seed: Long): GeoPuzzle? {
-        val n = if (d <= 2) 4 else 5
-        val fig = paint(chiral(rnd, n, cellsFor(n) + d / 2) ?: return null, rnd, if (d >= 3) 2 else 1)
-        val answer = fig.rotate(listOf(90, 180, 270).random(rnd))
-        val wrong = mutableListOf(fig.flipH().rotate(90 * rnd.nextInt(4)), fig.flipV().rotate(90 * rnd.nextInt(4)))
-        repeat(8) { nudge(answer, rnd)?.let { wrong += it } }
-        return assemble(GeoFamily.ABSTRACT, d, seed, listOf(fig), -1, 1, "", answer, wrong.filter { !fig.inRotationOrbit(it) }, rnd)
-    }
 
     private fun keyhole(d: Int, rnd: Random, seed: Long): GeoPuzzle? {
         val n = sizeFor(d)

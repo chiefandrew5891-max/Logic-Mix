@@ -198,10 +198,6 @@
     <string name="vl_hint_combined">Змінюються одразу дві речі: стежте за кожною окремо.</string>
     <string name="vl_hint_matrix">Порівняйте рядки й стовпці: кожен напрямок має своє правило.</string>
     <string name="vlg_matrix">Знайдіть плитку, що завершує сітку.</string>
-    <string name="vlg_rotation">Яка фігура — вихідна, повернута на показаний кут?</string>
-    <string name="vlg_mirror">Яка фігура — вихідна після показаного відображення?</string>
-    <string name="vlg_silhouette">Яка фігура має показаний силует?</string>
-    <string name="vlg_abstract">Яка фігура така сама, лише повернута?</string>
     <string name="vlg_keyhole">Який ключ підходить до отвору? Ключ можна повертати, але не перевертати.</string>
     <string name="vlg_fragment">Який фрагмент закриває пропуск у візерунку?</string>
     <string name="vlg_spatial">Виконайте кроки по порядку. Що вийде?</string>
@@ -397,7 +393,6 @@
 
     <!-- Visual Logic: interactive puzzles -->
     <string name="vi_fam_polyomino">Укладання поліміно</string>
-    <string name="vi_fam_silhouette">Силует із деталей</string>
     <string name="vi_fam_dissection">Перекроювання</string>
     <string name="vi_fam_mosaic">Мозаїка</string>
     <string name="vi_fam_hex">Шестикутне укладання</string>
@@ -406,7 +401,6 @@
     <string name="vi_fam_klotski">Блоки, що зсуваються</string>
     <string name="vi_fam_net">Розгортка куба</string>
     <string name="vi_how_polyomino">Перетягніть усі деталі на поле, щоб заповнити його повністю. Торкніться деталі й поверніть або відобразіть її кнопками.</string>
-    <string name="vi_how_silhouette">Складіть силует з усіх деталей. Перетягуйте, обертайте й відображайте їх, поки нічого не перекривається і силует заповнений.</string>
     <string name="vi_how_dissection">Ці деталі вирізано з прямокутника. Переставте їх так, щоб вийшла нова фігура без порожнин.</string>
     <string name="vi_how_mosaic">Розставте кольорові деталі так, щоб кожен колір ліг на клітинку такого самого відтінку.</string>
     <string name="vi_how_hex">Заповніть шестикутне поле деталями. Торкніться деталі та поверніть її, щоб знайти потрібне положення.</string>
@@ -603,19 +597,6 @@
     <string name="dsc_h_none">Зараз корисної підказки немає.</string>
     <string name="dsc_sheet">Аркуш</string>
     <string name="dsc_result">Фігура</string>
-    <string name="vtm_silhouette_v2">Силует із деталей</string>
-    <string name="sil_how">Перетягніть деталі на силует. Торкніться деталі, щоб вибрати її; повторний дотик або кнопки повороту обертають деталь.</string>
-    <string name="sil_placed">Розміщено %1$d з %2$d</string>
-    <string name="sil_turn_left">Ліворуч</string>
-    <string name="sil_turn_right">Праворуч</string>
-    <string name="sil_flip">Віддзеркалити</string>
-    <string name="sil_to_tray">До лотка</string>
-    <string name="sil_done">Силует зібрано!</string>
-    <string name="sil_h_piece">Спробуйте цю деталь.</string>
-    <string name="sil_h_area">Ця деталь підходить у підсвічену область.</string>
-    <string name="sil_h_turn">Поверніть її на %1$d°, щоб вона підійшла.</string>
-    <string name="sil_h_flip">Віддзеркальте деталь і поверніть на %1$d°, щоб вона підійшла.</string>
-    <string name="sil_h_none">Зараз корисної підказки немає.</string>
     <!-- Sequence v2 (Visual Logic, debug test mode) -->
     <string name="vtm_sequence_v2">Послідовність</string>
     <string name="seq_q">Яке зображення наступне?</string>

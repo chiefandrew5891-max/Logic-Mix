@@ -84,7 +84,6 @@ fun VisualRoute(onBack: () -> Unit, onOpenTest: (() -> Unit)? = null, viewModel:
         state.paradox?.let { ParadoxContent(it, viewModel) }
         state.mosaic?.let { MosaicContent(it, viewModel) }
         state.dissect?.let { DissectContent(it, viewModel) }
-        state.silhouette?.let { SilhouetteContent(it, viewModel) }
         state.seq?.let { SequenceContent(it, viewModel.isTest, viewModel) }
         state.odd?.let { OddContent(it, viewModel.isTest, viewModel) }
         state.comp?.let { CompositionContent(it, viewModel.isTest, viewModel) }
@@ -153,10 +152,6 @@ private fun TileCanvas(tile: Tile, skin: Int, modifier: Modifier = Modifier) {
 
 private fun GeoFamily.prompt(): Int = when (this) {
     GeoFamily.MATRIX -> R.string.vlg_matrix
-    GeoFamily.ROTATION -> R.string.vlg_rotation
-    GeoFamily.MIRROR -> R.string.vlg_mirror
-    GeoFamily.SILHOUETTE -> R.string.vlg_silhouette
-    GeoFamily.ABSTRACT -> R.string.vlg_abstract
     GeoFamily.KEYHOLE -> R.string.vlg_keyhole
     GeoFamily.FRAGMENT -> R.string.vlg_fragment
     GeoFamily.SPATIAL -> R.string.vlg_spatial

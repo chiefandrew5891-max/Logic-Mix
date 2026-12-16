@@ -15,7 +15,7 @@ class VisualLogicTest {
 
     @Test fun packCoversEveryRuleWithTwoPuzzlesPerGroupAndRisingDifficulty() {
         assertTrue(all.size >= 10)
-        listOf(VisualRule.SHAPE, VisualRule.COUNT, VisualRule.ROTATION, VisualRule.COMBINED, VisualRule.MATRIX)
+        listOf(VisualRule.SHAPE, VisualRule.COUNT, VisualRule.COMBINED, VisualRule.MATRIX)
             .forEach { rule -> assertTrue(rule.name, all.count { it.rule == rule } >= 2) }
         assertTrue(all.count { it.rule == VisualRule.COLOR || it.rule == VisualRule.POSITION } >= 2)
         assertEquals(1, all.first().difficulty)
@@ -25,12 +25,6 @@ class VisualLogicTest {
     @Test fun correctOptionIsNotAlwaysInTheSameSlot() {
         val positions = all.map { p -> p.options.indexOfFirst { it.id == p.correctId } }.toSet()
         assertTrue(positions.size >= 3)
-    }
-
-    @Test fun rotationAnswerFollowsTheTurn() {
-        val p = all.first { it.rule == VisualRule.ROTATION }
-        val rotations = p.tiles.map { it.rotation }
-        assertEquals((rotations[p.gapIndex - 1] + 90) % 360, rotations[p.gapIndex])
     }
 
     @Test fun wrongChoiceIsMarkedAndCorrectSolves() {

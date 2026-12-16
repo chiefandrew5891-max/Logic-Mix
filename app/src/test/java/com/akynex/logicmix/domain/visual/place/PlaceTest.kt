@@ -55,7 +55,7 @@ class PlaceTest {
     }
 
     @Test fun stateRoundTripsThroughEncoding() {
-        val p = PlaceGenerators.generate(PlaceFamily.SILHOUETTE, 3, 4, "t")
+        val p = PlaceGenerators.generate(PlaceFamily.DISSECTION, 3, 4, "t")
         var g = PlaceGame(p)
         for (piece in p.pieces.take(2)) g = g.place(piece.id, p.solution.getValue(piece.id))!!
         val back = PlaceGame.restore(p, g.encode())

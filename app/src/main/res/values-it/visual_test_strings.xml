@@ -2,10 +2,6 @@
 <resources>
     <string name="vtm_classic">Scelta classica</string>
     <string name="vtm_geo_matrix">Matrice</string>
-    <string name="vtm_geo_rotation">Rotazione</string>
-    <string name="vtm_geo_mirror">Specchio</string>
-    <string name="vtm_geo_silhouette">Sagoma</string>
-    <string name="vtm_geo_abstract">Astratto</string>
     <string name="vtm_geo_keyhole">Serratura</string>
     <string name="vtm_geo_fragment">Frammento</string>
     <string name="vtm_geo_spatial">Passi spaziali</string>

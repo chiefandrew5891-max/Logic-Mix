@@ -198,10 +198,6 @@
     <string name="vl_hint_combined">Zwei Dinge ändern sich gleichzeitig: verfolge jedes einzeln.</string>
     <string name="vl_hint_matrix">Vergleiche Zeilen und Spalten: Jede Richtung hat ihre eigene Regel.</string>
     <string name="vlg_matrix">Finde das Feld, das das Raster vervollständigt.</string>
-    <string name="vlg_rotation">Welche Form ist das Original, um den gezeigten Winkel gedreht?</string>
-    <string name="vlg_mirror">Welche Form ist das Original nach der gezeigten Spiegelung?</string>
-    <string name="vlg_silhouette">Welche Figur hat die gezeigte Silhouette?</string>
-    <string name="vlg_abstract">Welche Form ist dieselbe, nur gedreht?</string>
     <string name="vlg_keyhole">Welcher Schlüssel passt in die Öffnung? Schlüssel kann man drehen, nicht spiegeln.</string>
     <string name="vlg_fragment">Welches Teil füllt die fehlende Stelle im Muster?</string>
     <string name="vlg_spatial">Führe die Schritte der Reihe nach aus. Was entsteht?</string>
@@ -395,7 +391,6 @@
 
     <!-- Visual Logic: interactive puzzles -->
     <string name="vi_fam_polyomino">Polyomino-Packen</string>
-    <string name="vi_fam_silhouette">Silhouette legen</string>
     <string name="vi_fam_dissection">Zerlegung</string>
     <string name="vi_fam_mosaic">Mosaik</string>
     <string name="vi_fam_hex">Hexagon-Packen</string>
@@ -404,7 +399,6 @@
     <string name="vi_fam_klotski">Schiebeblöcke</string>
     <string name="vi_fam_net">Würfelnetz</string>
     <string name="vi_how_polyomino">Ziehe jedes Teil aufs Feld, bis es ganz gefüllt ist. Tippe ein Teil an und drehe oder spiegele es mit den Tasten.</string>
-    <string name="vi_how_silhouette">Lege die Silhouette aus allen Teilen. Ziehe, drehe und spiegele sie, bis nichts überlappt und die Form gefüllt ist.</string>
     <string name="vi_how_dissection">Diese Teile wurden aus einem Rechteck geschnitten. Ordne sie zur neuen Form ohne Lücken.</string>
     <string name="vi_how_mosaic">Setze die farbigen Teile so, dass jede Farbe auf dem gleichfarbigen Feld liegt.</string>
     <string name="vi_how_hex">Fülle das sechseckige Feld mit den Teilen. Tippe ein Teil an und drehe es, bis es passt.</string>
@@ -595,19 +589,6 @@
     <string name="dsc_h_none">Gerade gibt es keinen nützlichen Hinweis.</string>
     <string name="dsc_sheet">Blatt</string>
     <string name="dsc_result">Figur</string>
-    <string name="vtm_silhouette_v2">Silhouette aus Teilen</string>
-    <string name="sil_how">Ziehe die Teile auf die Silhouette. Tippe ein Teil an, um es auszuwählen; erneutes Tippen oder die Drehtasten drehen es.</string>
-    <string name="sil_placed">Gelegt: %1$d von %2$d</string>
-    <string name="sil_turn_left">Nach links drehen</string>
-    <string name="sil_turn_right">Nach rechts drehen</string>
-    <string name="sil_flip">Spiegeln</string>
-    <string name="sil_to_tray">Zurück in die Ablage</string>
-    <string name="sil_done">Die Silhouette ist vollständig!</string>
-    <string name="sil_h_piece">Probiere dieses Teil.</string>
-    <string name="sil_h_area">Dieses Teil gehört in den markierten Bereich.</string>
-    <string name="sil_h_turn">Drehe es um %1$d°, damit es passt.</string>
-    <string name="sil_h_flip">Spiegle es und drehe es um %1$d°, damit es passt.</string>
-    <string name="sil_h_none">Im Moment gibt es keinen nützlichen Tipp.</string>
     <!-- Sequence v2 (Visual Logic, debug test mode) -->
     <string name="vtm_sequence_v2">Folge</string>
     <string name="seq_q">Welches Bild kommt als Nächstes?</string>

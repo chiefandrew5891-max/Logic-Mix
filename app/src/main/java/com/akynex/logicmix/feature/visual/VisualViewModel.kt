@@ -23,8 +23,6 @@ import com.akynex.logicmix.domain.visual.odd.OddCatalog
 import com.akynex.logicmix.domain.visual.odd.OddGame
 import com.akynex.logicmix.domain.visual.seq.SeqCatalog
 import com.akynex.logicmix.domain.visual.seq.SeqGame
-import com.akynex.logicmix.domain.visual.silhouette.SilCatalog
-import com.akynex.logicmix.domain.visual.silhouette.SilGame
 import com.akynex.logicmix.domain.visual.x.Pt
 import com.akynex.logicmix.domain.visual.x.SearchBudget
 import com.akynex.logicmix.domain.visual.mosaic.MPt
@@ -75,8 +73,6 @@ data class VisualUiState(
     val mosaic: MosaicGame? = null,
     /** Dissection v2 (cut, then rearrange true-shape paper pieces); debug test panel only until the owner approves it. */
     val dissect: DissectGame? = null,
-    /** Silhouette Assembly v2 (move and turn true-shape pieces onto a silhouette); debug test panel only until the owner approves it. */
-    val silhouette: SilGame? = null,
     /** Sequence v2 (four pictures, pick the fifth); debug test panel only until the owner approves it. */
     val seq: SeqGame? = null,
     /** Odd One Out v2 (four figures, pick the odd one); debug test panel only until the owner approves it. */
@@ -166,7 +162,6 @@ class VisualViewModel @Inject constructor(
         if (entry.mech == VisualTestMech.AreaParadox) { openParadox(entry.index); return }
         if (entry.mech == VisualTestMech.MosaicV2) { openMosaic(entry.index); return }
         if (entry.mech == VisualTestMech.DissectV2) { openDissect(entry.index); return }
-        if (entry.mech == VisualTestMech.SilhouetteV2) { openSilhouette(entry.index); return }
         if (entry.mech == VisualTestMech.SequenceV2) { openSequence(entry.index); return }
         if (entry.mech == VisualTestMech.OddV2) { openOdd(entry.index); return }
         if (entry.mech == VisualTestMech.CompositionV2) { openComp(entry.index); return }
@@ -249,50 +244,6 @@ class VisualViewModel @Inject constructor(
             if (next != null && _state.value.dissect === g) {
                 if (next.shown != null) sfx.play(Sfx.HINT)
                 _state.update { it.copy(dissect = next) }
-            }
-        }
-    }
-
-    // ---- Silhouette Assembly (test mode only: no saves, XP, HP or director involvement) ----
-    /** Template import and validation run off the main thread; [SilCatalog] keeps a small LRU. */
-    private fun openSilhouette(catalogIndex: Int) {
-        stopHint()
-        _state.value = VisualUiState(loading = true)
-        testJob = viewModelScope.launch {
-            val puzzle = withContext(Dispatchers.Default) { runCatching { SilCatalog.puzzle(catalogIndex) }.getOrNull() }
-            _state.value = if (puzzle == null) VisualUiState(loading = false) else VisualUiState(loading = false, index = catalogIndex, total = SilCatalog.specs.size, silhouette = SilGame.start(puzzle))
-        }
-    }
-
-    private fun silAction(ok: Sfx = Sfx.PUZZLE_MOVE, f: (SilGame) -> SilGame?): Boolean {
-        val g = _state.value.silhouette ?: return false
-        stopHint()
-        val next = f(g)
-        if (next == null) { sfx.play(Sfx.WRONG); return false }
-        _state.update { it.copy(silhouette = next) }
-        sfx.play(if (next.solved && !g.solved) Sfx.CORRECT else ok)
-        return true
-    }
-
-    fun silPlace(piece: Int, x: Double, y: Double) = silAction(Sfx.PUZZLE_PLACE) { it.place(piece, x, y) }
-    fun silPick(piece: Int) { silAction { it.pick(piece) } }
-    fun silTurn(piece: Int, dir: Int) { silAction { it.turn(piece, dir) } }
-    fun silFlip(piece: Int) { silAction { it.flip(piece) } }
-    fun silUndo() { silAction { it.undo() } }
-    fun silReset() { silAction { it.reset() } }
-
-    /** Hints are cheap, but still run off the main thread with a budget and are cancelled by any other action; nothing is spent unless a hint is shown. */
-    private fun silHint() {
-        val g = _state.value.silhouette ?: return
-        if (g.solved) return
-        stopHint()
-        val budget = SearchBudget(200_000, 400)
-        hintBudget = budget
-        hintJob = viewModelScope.launch {
-            val next = withContext(Dispatchers.Default) { runCatching { g.hint(budget) }.getOrNull() }
-            if (next != null && _state.value.silhouette === g) {
-                if (next.shown != null) sfx.play(Sfx.HINT)
-                _state.update { it.copy(silhouette = next) }
             }
         }
     }
@@ -658,7 +609,6 @@ class VisualViewModel @Inject constructor(
         if (_state.value.paradox != null) return paradoxHint()
         if (_state.value.mosaic != null) return mosaicHint()
         if (_state.value.dissect != null) return dissectHint()
-        if (_state.value.silhouette != null) return silHint()
         if (_state.value.seq != null) return seqHint()
         if (_state.value.odd != null) return oddHint()
         if (_state.value.comp != null) return compHint()
@@ -678,7 +628,6 @@ class VisualViewModel @Inject constructor(
         _state.value.paradox?.let { return paradoxReset() }
         _state.value.mosaic?.let { return mosaicReset() }
         _state.value.dissect?.let { return dissectReset() }
-        _state.value.silhouette?.let { return silReset() }
         _state.value.seq?.let { return seqRestart() }
         _state.value.odd?.let { return oddRestart() }
         _state.value.comp?.let { return compRestart() }

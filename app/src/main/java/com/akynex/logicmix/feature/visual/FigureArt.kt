@@ -27,15 +27,11 @@ import kotlin.math.sin
  * Per-family artwork for pixel [Figure]s. Every look is a pure function of the cell values and positions, so a
  * transformed copy of a figure is drawn exactly like the transformed original: art can never create or hide a clue.
  */
-internal enum class ArtStyle { STAMP, CRYSTAL, RINGS, GEMS, TILES, SILHOUETTE, KEY, FRAGMENT, EXTRUDE, PAPER, NET, GLASS, BLOB }
+internal enum class ArtStyle { RINGS, GEMS, KEY, FRAGMENT, EXTRUDE, PAPER, NET, GLASS, BLOB }
 
 internal fun GeoFamily.artStyle(): ArtStyle = when (this) {
-    GeoFamily.ROTATION -> ArtStyle.STAMP
-    GeoFamily.MIRROR -> ArtStyle.CRYSTAL
     GeoFamily.MATRIX -> ArtStyle.RINGS
     GeoFamily.SEQUENCE -> ArtStyle.GEMS
-    GeoFamily.ABSTRACT -> ArtStyle.TILES
-    GeoFamily.SILHOUETTE -> ArtStyle.SILHOUETTE
     GeoFamily.KEYHOLE -> ArtStyle.KEY
     GeoFamily.FRAGMENT -> ArtStyle.FRAGMENT
     GeoFamily.SPATIAL -> ArtStyle.EXTRUDE
@@ -118,21 +114,6 @@ private fun DrawScope.drawFigure(f: Figure, style: ArtStyle, fr: Frame, outer: P
     fun shade(base: Color) = Brush.verticalGradient(listOf(lerp(base, Color.White, 0.3f), base, lerp(base, Color.Black, 0.3f)), tl.y, tl.y + box.height)
     val round = Stroke(c * 0.12f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
     when (style) {
-        ArtStyle.STAMP -> {
-            // one solid ink-stamped shape; colour regions are separated by a thin white seam
-            f.forCells { x, y, v -> drawRect(shade(hue(v)), Offset(fr.x(x) - 0.5f, fr.y(y) - 0.5f), Size(c + 1f, c + 1f)) }
-            drawPath(seams, Color.White.copy(alpha = 0.55f), style = Stroke(c * 0.05f, cap = StrokeCap.Round))
-            drawPath(outer, Ink, style = round)
-        }
-        ArtStyle.CRYSTAL -> {
-            drawPath(outer, Color(0xFF7FA8C9).copy(alpha = 0.35f), style = Stroke(c * 0.3f, cap = StrokeCap.Round))
-            f.forCells { x, y, v ->
-                val base = lerp(hue(v), Color(0xFF9FD8F5), 0.35f)
-                drawRect(Brush.linearGradient(listOf(lerp(base, Color.White, 0.5f), base, lerp(base, Color(0xFF1B4D7A), 0.45f)), Offset(fr.x(x), fr.y(y)), Offset(fr.x(x) + c, fr.y(y) + c)), Offset(fr.x(x) - 0.5f, fr.y(y) - 0.5f), Size(c + 1f, c + 1f))
-                drawLine(Color.White.copy(alpha = 0.45f), Offset(fr.x(x) + c * 0.15f, fr.y(y) + c * 0.15f), Offset(fr.x(x) + c * 0.5f, fr.y(y) + c * 0.15f), c * 0.07f, StrokeCap.Round)
-            }
-            drawPath(outer, Color.White.copy(alpha = 0.85f), style = Stroke(c * 0.06f, cap = StrokeCap.Round))
-        }
         ArtStyle.RINGS -> f.forCells { x, y, v ->
             val col = Offset(fr.cx(x), fr.cy(y)); val r = c * 0.36f; val k = hue(v)
             when (((v - 1) % 3 + 3) % 3) {
@@ -148,19 +129,6 @@ private fun DrawScope.drawFigure(f: Figure, style: ArtStyle, fr: Frame, outer: P
                 1 -> { val hx = polygonPath(List(6) { i -> val a = PI / 3 * i; Offset(col.x + r * cos(a).toFloat(), col.y + r * sin(a).toFloat()) }); drawPath(hx, k); drawPath(hx, Color.White.copy(alpha = 0.6f), style = Stroke(c * 0.04f)); drawCircle(Color.White.copy(alpha = 0.55f), r * 0.25f, col) }
                 else -> { val t = r * 0.42f; drawPath(polygonPath(listOf(Offset(col.x - t, col.y - r), Offset(col.x + t, col.y - r), Offset(col.x + t, col.y - t), Offset(col.x + r, col.y - t), Offset(col.x + r, col.y + t), Offset(col.x + t, col.y + t), Offset(col.x + t, col.y + r), Offset(col.x - t, col.y + r), Offset(col.x - t, col.y + t), Offset(col.x - r, col.y + t), Offset(col.x - r, col.y - t), Offset(col.x - t, col.y - t))), k) }
             }
-        }
-        ArtStyle.TILES -> f.forCells { x, y, v ->
-            val col = Offset(fr.cx(x), fr.cy(y)); val r = c * 0.42f; val k = hue(v)
-            when (((v - 1) % 3 + 3) % 3) {
-                0 -> for (a in 0 until 4) drawCircle(k, r * 0.5f, Offset(col.x + r * 0.5f * cos(a * PI / 2).toFloat(), col.y + r * 0.5f * sin(a * PI / 2).toFloat())).also { if (a == 3) drawCircle(Color.White.copy(alpha = 0.7f), r * 0.22f, col) }
-                1 -> { drawCircle(k, r, col); drawCircle(Color.White.copy(alpha = 0.85f), r * 0.62f, col); drawCircle(k, r * 0.32f, col) }
-                else -> { val d = polygonPath(listOf(Offset(col.x, col.y - r * 1.1f), Offset(col.x + r * 1.1f, col.y), Offset(col.x, col.y + r * 1.1f), Offset(col.x - r * 1.1f, col.y))); drawPath(d, k); drawPath(polygonPath(listOf(Offset(col.x, col.y - r * 0.5f), Offset(col.x + r * 0.5f, col.y), Offset(col.x, col.y + r * 0.5f), Offset(col.x - r * 0.5f, col.y))), Color.White.copy(alpha = 0.75f)) }
-            }
-        }
-        ArtStyle.SILHOUETTE -> {
-            fillCells(f, fr, { Color.Black.copy(alpha = 0.28f) }, 0.5f, c * 0.08f, c * 0.1f)
-            fillCells(f, fr, { v -> if (v == Figure.DARK) (if (dark) Color(0xFF4A5472) else Color(0xFF2E3548)) else if (v == 1) Color(0xFF7D8AA3) else Color(0xFF5E6C86) })
-            drawPath(outer, if (dark) Color(0xFFC3CCE4) else Ink, style = round)
         }
         ArtStyle.KEY -> {
             if (f.cells.any { it == Figure.DARK }) {

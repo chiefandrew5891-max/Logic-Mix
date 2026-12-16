@@ -121,10 +121,8 @@ object GeoValidator {
         val opt = p.options[i]
         val s = p.stimulus
         return when (p.family) {
-            GeoFamily.ROTATION, GeoFamily.MIRROR, GeoFamily.SPATIAL ->
+            GeoFamily.SPATIAL ->
                 s.size == 1 && GeoRules.applyBadge(s[0], p.badge) == opt
-            GeoFamily.ABSTRACT -> s.size == 1 && s[0].inRotationOrbit(opt)
-            GeoFamily.SILHOUETTE -> s.size == 1 && expectedSilhouette(p)?.let { opt.mask() == it } == true
             GeoFamily.KEYHOLE -> s.size == 1 && GeoRules.fits(opt, s[0])
             GeoFamily.FRAGMENT -> s.size == 1 && fragmentFits(s[0], opt)
             GeoFamily.PAPER_FOLD -> s.size == 1 && GeoRules.foldAxes(p.badge).let { (x, y) -> GeoRules.unfold(s[0], x, y) == opt }
@@ -137,15 +135,10 @@ object GeoValidator {
 
     private fun ruleIsUnambiguous(p: GeoPuzzle): Boolean = when (p.family) {
         GeoFamily.SEQUENCE, GeoFamily.MATRIX -> predictions(p).size == 1
-        GeoFamily.ROTATION, GeoFamily.MIRROR, GeoFamily.SPATIAL, GeoFamily.ABSTRACT, GeoFamily.KEYHOLE ->
+        GeoFamily.SPATIAL, GeoFamily.KEYHOLE ->
             p.stimulus.firstOrNull()?.mask()?.isChiral() == true
         GeoFamily.ODD_ONE -> p.options.map { GeoRules.orbitKey(it) }.toSet().size == 2
         else -> true
-    }
-
-    private fun expectedSilhouette(p: GeoPuzzle): Figure? {
-        val base = p.stimulus.firstOrNull()?.mask() ?: return null
-        return if (p.badge.isEmpty()) base else GeoRules.applyBadge(base, p.badge)
     }
 
     private fun fragmentFits(pattern: Figure, patch: Figure): Boolean {

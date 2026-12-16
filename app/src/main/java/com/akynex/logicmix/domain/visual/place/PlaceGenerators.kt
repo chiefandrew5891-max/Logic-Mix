@@ -12,7 +12,6 @@ object PlaceGenerators {
         val d = difficulty.coerceIn(1, 5)
         return when (family) {
             PlaceFamily.POLYOMINO -> polyomino(id, d, rng)
-            PlaceFamily.SILHOUETTE -> assembled(id, PlaceFamily.SILHOUETTE, d, rng, flip = true)
             PlaceFamily.DISSECTION -> assembled(id, PlaceFamily.DISSECTION, d, rng, flip = false)
             PlaceFamily.MOSAIC -> mosaic(id, d, rng)
             PlaceFamily.HEX -> hex(id, d, rng)
@@ -92,8 +91,8 @@ object PlaceGenerators {
     }
 
     /**
-     * Silhouette / dissection: a rectangle is cut into pieces, then the same pieces are laid edge to edge into a new
-     * outline that becomes the board. Dissection only turns pieces; the silhouette family may also flip them.
+     * Dissection: a rectangle is cut into pieces, then the same pieces are laid edge to edge into a new
+     * outline that becomes the board. Pieces may be turned and, when [flip] is set, flipped.
      */
     private fun assembled(id: String, family: PlaceFamily, d: Int, rng: Random, flip: Boolean): PlacePuzzle {
         val lattice = Lattice.SQUARE

@@ -34,7 +34,6 @@ private fun c(v: Long) = Color(v)
 
 internal fun paletteOf(f: InteractiveFamily): FamilyPalette = when (f) {
     InteractiveFamily.POLYOMINO -> FamilyPalette(c(0xFF9B7BFF), listOf(c(0xFF8F6CFF), c(0xFF3EE6D6), c(0xFFFFB300), c(0xFFFF6B7D), c(0xFF4C9BFF), c(0xFF3DDC97)), c(0xFF9B7BFF))
-    InteractiveFamily.SILHOUETTE -> FamilyPalette(c(0xFFFF9F43), listOf(c(0xFFFF9F43), c(0xFFFFD66B), c(0xFFFF6B7D), c(0xFFB8860B), c(0xFFE76F51), c(0xFFFFC857)), c(0xFFFFB300))
     InteractiveFamily.DISSECTION -> FamilyPalette(c(0xFF3EE6D6), listOf(c(0xFF1FB5C9), c(0xFF4C9BFF), c(0xFF3EE6D6), c(0xFF6C7BFF), c(0xFF22C3A6), c(0xFF5AB8F5)), c(0xFF3EE6D6))
     InteractiveFamily.MOSAIC -> FamilyPalette(c(0xFFFF6B7D), listOf(c(0xFFFF6B7D), c(0xFF3EE6D6), c(0xFFFFB300), c(0xFF9B7BFF), c(0xFF3DDC97), c(0xFF4C9BFF)), c(0xFFFF6B7D))
     InteractiveFamily.HEX -> FamilyPalette(c(0xFF3DDC97), listOf(c(0xFF3DDC97), c(0xFF2BB5B8), c(0xFF8BD450), c(0xFF35A7FF), c(0xFFB0E57C), c(0xFF1FCFA1)), c(0xFF3DDC97))
@@ -46,7 +45,6 @@ internal fun paletteOf(f: InteractiveFamily): FamilyPalette = when (f) {
 
 internal fun InteractiveFamily.title() = when (this) {
     InteractiveFamily.POLYOMINO -> R.string.vi_fam_polyomino
-    InteractiveFamily.SILHOUETTE -> R.string.vi_fam_silhouette
     InteractiveFamily.DISSECTION -> R.string.vi_fam_dissection
     InteractiveFamily.MOSAIC -> R.string.vi_fam_mosaic
     InteractiveFamily.HEX -> R.string.vi_fam_hex
@@ -58,7 +56,6 @@ internal fun InteractiveFamily.title() = when (this) {
 
 private fun InteractiveFamily.how() = when (this) {
     InteractiveFamily.POLYOMINO -> R.string.vi_how_polyomino
-    InteractiveFamily.SILHOUETTE -> R.string.vi_how_silhouette
     InteractiveFamily.DISSECTION -> R.string.vi_how_dissection
     InteractiveFamily.MOSAIC -> R.string.vi_how_mosaic
     InteractiveFamily.HEX -> R.string.vi_how_hex
