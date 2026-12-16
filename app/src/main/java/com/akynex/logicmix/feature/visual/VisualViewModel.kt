@@ -81,6 +81,8 @@ data class VisualUiState(
     val comp: CompGame? = null,
     /** Keyhole v2 (match the lock outline with a key profile seen from a given side and turned); debug test panel only until the owner approves it. */
     val key: KeyGame? = null,
+    /** Matrix V2 (pick the piece that completes the matrix; two attempts, three hints); debug test panel only until the owner approves it. */
+    val mx: com.akynex.logicmix.domain.visual.matrix2.MxGame? = null,
     val family: com.akynex.logicmix.domain.visual.place.InteractiveFamily? = null,
     val allDone: Boolean = false,
     val xpAwarded: Int = 0,
@@ -167,6 +169,7 @@ class VisualViewModel @Inject constructor(
         if (entry.mech == VisualTestMech.CompositionV2) { openComp(entry.index); return }
         if (entry.mech == VisualTestMech.KeyholeV2) { openKey(entry.index); return }
         if (entry.mech == VisualTestMech.KeyholeV3) { openKeyV3(entry.index); return }
+        if (entry.mech == VisualTestMech.MatrixV2) { openMx(entry.index); return }
         testJob = viewModelScope.launch { open(entry.index) }
     }
 
@@ -401,6 +404,46 @@ class VisualViewModel @Inject constructor(
         _state.update { it.copy(key = g.restart()) }
     }
 
+    // ---- Matrix V2 (test mode only: no saves, XP, HP or director involvement) ----
+    private val mxUsed = HashSet<String>()
+
+    private fun openMx(catalogIndex: Int) {
+        stopHint()
+        _state.value = VisualUiState(loading = true)
+        testJob = viewModelScope.launch {
+            val task = withContext(Dispatchers.Default) { com.akynex.logicmix.domain.visual.matrix2.MxCatalog.tasks.getOrNull(catalogIndex) }
+            _state.value = if (task == null) VisualUiState(loading = false)
+            else VisualUiState(loading = false, index = catalogIndex, total = com.akynex.logicmix.domain.visual.matrix2.MxCatalog.tasks.size, mx = com.akynex.logicmix.domain.visual.matrix2.MxGame.start(task))
+            task?.let { mxUsed += it.id }
+        }
+    }
+
+    fun mxChoose(option: Int) {
+        val g = _state.value.mx ?: return
+        if (g.lost) return
+        val next = g.choose(option)
+        if (next == null) { sfx.play(Sfx.WRONG); return }
+        _state.update { it.copy(mx = next) }
+        sfx.play(if (next.solved) Sfx.CORRECT else Sfx.WRONG)
+        // choose() refuses every tap on a lost game, so the replacement of the same level is scheduled exactly once and costs no second penalty.
+        if (next.lost) {
+            val level = next.task.level
+            testJob = viewModelScope.launch {
+                kotlinx.coroutines.delay(1400)
+                val task = withContext(Dispatchers.Default) { runCatching { com.akynex.logicmix.domain.visual.matrix2.MxCatalog.replacement(level, mxUsed.toSet()) }.getOrNull() }
+                val cur = _state.value
+                if (task != null && cur.mx?.task === next.task) { mxUsed += task.id; _state.value = cur.copy(mx = com.akynex.logicmix.domain.visual.matrix2.MxGame.start(task)) }
+            }
+        }
+    }
+
+    private fun mxHint() {
+        val g = _state.value.mx ?: return
+        val next = g.hint()
+        if (next.hintsUsed > g.hintsUsed) sfx.play(Sfx.HINT)
+        _state.update { it.copy(mx = next) }
+    }
+
     // ---- Mosaic (test mode only: no saves, XP, HP or director involvement) ----
     /** Returns true when the piece fitted a hole; false sends it back to the tray. */
     fun mosaicPlace(pieceId: Int, at: MPt): Boolean {
@@ -613,6 +656,7 @@ class VisualViewModel @Inject constructor(
         if (_state.value.odd != null) return oddHint()
         if (_state.value.comp != null) return compHint()
         if (_state.value.key != null) return keyHint()
+        if (_state.value.mx != null) return mxHint()
         if (_state.value.family != null) return handsHint()
         _state.value.geo?.let { return hintGeo(it) }
         val game = _state.value.game ?: return
@@ -632,6 +676,7 @@ class VisualViewModel @Inject constructor(
         _state.value.odd?.let { return oddRestart() }
         _state.value.comp?.let { return compRestart() }
         _state.value.key?.let { return keyRestart() }
+        _state.value.mx?.let { return }
         _state.value.place?.let { return resetPlace() }
         _state.value.slide?.let { return slideReset() }
         _state.value.geo?.let { return restartGeo(it) }

@@ -714,6 +714,7 @@
     <!-- Keyhole v2 (Visual Logic, debug test mode) -->
     <string name="vtm_key_v2">Замкова щілина (v2)</string>
     <string name="vtm_key_v3">Keyhole V3</string>
+    <string name="vtm_matrix_v2">Matrix V2</string>
     <string name="k3_q">Який замок відмикає цей ключ?</string>
     <string name="k3_view_front">Замки показано з боку вістря</string>
     <string name="k3_view_back">Замки показано зі зворотного боку (дзеркально)</string>

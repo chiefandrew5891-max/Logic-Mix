@@ -710,6 +710,7 @@
     <!-- Keyhole v2 (Visual Logic, debug test mode) -->
     <string name="vtm_key_v2">Serratura (v2)</string>
     <string name="vtm_key_v3">Keyhole V3</string>
+    <string name="vtm_matrix_v2">Matrix V2</string>
     <string name="k3_q">Quale serratura apre questa chiave?</string>
     <string name="k3_view_front">Le serrature sono viste dal lato della punta</string>
     <string name="k3_view_back">Le serrature sono viste da dietro (speculari)</string>

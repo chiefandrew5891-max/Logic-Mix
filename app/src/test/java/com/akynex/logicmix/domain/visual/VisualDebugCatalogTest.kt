@@ -106,4 +106,16 @@ class VisualDebugCatalogTest {
         assertTrue(VisualDebugCatalog.entries.none { it.id.startsWith("ky-", ignoreCase = true) || it.id.startsWith("k3-", ignoreCase = true) })
         assertTrue(VisualDebugCatalog.entries.any { it.mech == VisualTestMech.Geo(com.akynex.logicmix.domain.visual.geo.GeoFamily.KEYHOLE) })
     }
+
+    @Test fun matrixV2ReplacesTheMatrixTileAndStaysDebugOnly() {
+        val m = VisualDebugCatalog.testMechanics
+        assertTrue(VisualTestMech.MatrixV2 in m)
+        assertTrue(VisualTestMech.Geo(com.akynex.logicmix.domain.visual.geo.GeoFamily.MATRIX) !in m)
+        assertEquals(VisualDebugCatalog.mechanics.size, m.size)
+        assertEquals(50, VisualDebugCatalog.tasks(VisualTestMech.MatrixV2).size)
+        for (d in 1..5) assertEquals(10, VisualDebugCatalog.tasks(VisualTestMech.MatrixV2, d).size)
+        assertEquals(VisualTestMech.MatrixV2, VisualDebugCatalog.byId("MX2-D3-04")!!.mech)
+        assertTrue(VisualDebugCatalog.entries.none { it.id.startsWith("mx2-", ignoreCase = true) })
+        assertTrue(VisualDebugCatalog.entries.any { it.mech == VisualTestMech.Geo(com.akynex.logicmix.domain.visual.geo.GeoFamily.MATRIX) })
+    }
 }

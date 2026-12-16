@@ -8,6 +8,7 @@ import com.akynex.logicmix.domain.visual.dissect.DissectCatalog
 import com.akynex.logicmix.domain.visual.comp.CompCatalog
 import com.akynex.logicmix.domain.visual.key.KeyCatalog
 import com.akynex.logicmix.domain.visual.key.KeyV3Catalog
+import com.akynex.logicmix.domain.visual.matrix2.MxCatalog
 import com.akynex.logicmix.domain.visual.odd.OddCatalog
 import com.akynex.logicmix.domain.visual.seq.SeqCatalog
 import com.akynex.logicmix.domain.visual.mosaic.MosaicCatalog
@@ -36,6 +37,8 @@ sealed class VisualTestMech(val key: String) {
     object KeyholeV2 : VisualTestMech("keyhole.v2")
     /** Keyhole V3 (`k3-` ids): one spatial key, plated locks of one profile family, 5 demo tasks D1-D5; debug-only. It replaces the V2 tile of the panel; V2 stays reachable by id (KY-xxx). */
     object KeyholeV3 : VisualTestMech("keyhole.v3")
+    /** Matrix V2 (`mx2-` ids): parametric matrices with a validated unique answer, 50 tasks D1-D5; debug-only. It replaces the Matrix tile of the panel; Career keeps the old Matrix. */
+    object MatrixV2 : VisualTestMech("matrix.v2")
 }
 
 /**
@@ -58,6 +61,7 @@ object VisualDebugCatalog {
             VisualTestMech.Geo(GeoFamily.ODD_ONE) -> VisualTestMech.OddV2
             VisualTestMech.Geo(GeoFamily.COMPOSE) -> VisualTestMech.CompositionV2
             VisualTestMech.Geo(GeoFamily.KEYHOLE) -> VisualTestMech.KeyholeV3
+            VisualTestMech.Geo(GeoFamily.MATRIX) -> VisualTestMech.MatrixV2
             else -> it
         }
     }
@@ -97,6 +101,11 @@ object VisualDebugCatalog {
         KeyV3Catalog.specs.mapIndexed { i, s -> Entry(i, s.id.uppercase(), VisualTestMech.KeyholeV3, s.level) }
     }
 
+    /** Matrix V2 entries; their [Entry.index] is the position in [MxCatalog.tasks]. Ids and difficulty only. */
+    val matrixV2Entries: List<Entry> by lazy {
+        MxCatalog.tasks.mapIndexed { i, t -> Entry(i, t.id.uppercase(), VisualTestMech.MatrixV2, t.level) }
+    }
+
     /** Paradox v2 entries; their [Entry.index] is the position in [ParadoxCatalog.all], not a VisualMix index. */
     val paradoxEntries: List<Entry> by lazy {
         ParadoxCatalog.all.mapIndexed { i, p -> Entry(i, p.id, VisualTestMech.AreaParadox, p.difficulty) }
@@ -120,7 +129,7 @@ object VisualDebugCatalog {
 
     /** Tasks of one mechanic in catalog order; [difficulty] 0 means any. */
     fun tasks(mech: VisualTestMech, difficulty: Int = 0): List<Entry> =
-        (when (mech) { VisualTestMech.AreaParadox -> paradoxEntries; VisualTestMech.MosaicV2 -> mosaicEntries; VisualTestMech.DissectV2 -> dissectEntries; VisualTestMech.SequenceV2 -> sequenceEntries; VisualTestMech.OddV2 -> oddEntries; VisualTestMech.CompositionV2 -> compositionEntries; VisualTestMech.KeyholeV2 -> keyholeEntries; VisualTestMech.KeyholeV3 -> keyholeV3Entries; else -> byMech[mech].orEmpty() }).filter { difficulty == 0 || it.difficulty == difficulty }
+        (when (mech) { VisualTestMech.AreaParadox -> paradoxEntries; VisualTestMech.MosaicV2 -> mosaicEntries; VisualTestMech.DissectV2 -> dissectEntries; VisualTestMech.SequenceV2 -> sequenceEntries; VisualTestMech.OddV2 -> oddEntries; VisualTestMech.CompositionV2 -> compositionEntries; VisualTestMech.KeyholeV2 -> keyholeEntries; VisualTestMech.KeyholeV3 -> keyholeV3Entries; VisualTestMech.MatrixV2 -> matrixV2Entries; else -> byMech[mech].orEmpty() }).filter { difficulty == 0 || it.difficulty == difficulty }
 
-    fun byId(id: String): Entry? = (entries + paradoxEntries + mosaicEntries + dissectEntries + sequenceEntries + oddEntries + compositionEntries + keyholeEntries + keyholeV3Entries).firstOrNull { it.id.equals(id.trim(), ignoreCase = true) }
+    fun byId(id: String): Entry? = (entries + paradoxEntries + mosaicEntries + dissectEntries + sequenceEntries + oddEntries + compositionEntries + keyholeEntries + keyholeV3Entries + matrixV2Entries).firstOrNull { it.id.equals(id.trim(), ignoreCase = true) }
 }

@@ -707,6 +707,7 @@
     <!-- Keyhole v2 (Visual Logic, debug test mode) -->
     <string name="vtm_key_v2">Cerradura (v2)</string>
     <string name="vtm_key_v3">Keyhole V3</string>
+    <string name="vtm_matrix_v2">Matrix V2</string>
     <string name="k3_q">¿Qué cerradura abre esta llave?</string>
     <string name="k3_view_front">Las cerraduras se ven desde el lado de la punta</string>
     <string name="k3_view_back">Las cerraduras se ven desde atrás (en espejo)</string>
