@@ -61,6 +61,8 @@ data class HelpSpec(
     val topicId: String,
     val persist: Boolean = true,
     val onVisibleChange: ((Boolean) -> Unit)? = null,
+    /** False while the screen still shows a placeholder topic (loading); the first-run dialog waits for the real one. */
+    val settled: Boolean = true,
 )
 
 /** The "?" button of the standard top bar plus its modal dialog. Opening it never touches hints, attempts, XP or progress. */
@@ -72,7 +74,8 @@ fun HelpButton(spec: HelpSpec) {
     var open by rememberSaveable(spec.topicId) { mutableStateOf(false) }
     var highlight by remember(spec.topicId) { mutableStateOf(false) }
 
-    LaunchedEffect(spec.topicId, spec.persist) {
+    LaunchedEffect(spec.topicId, spec.persist, spec.settled) {
+        if (!spec.settled) return@LaunchedEffect
         val ledger = store?.ledger ?: return@LaunchedEffect
         val (auto, soft) = withContext(Dispatchers.IO) {
             ledger.shouldAutoShow(topic, spec.persist) to ledger.shouldHighlight(topic, spec.persist)
@@ -84,7 +87,7 @@ fun HelpButton(spec: HelpSpec) {
 
     HeaderIconButton(R.drawable.ic_help, HelpUiText.BUTTON[lang], { open = true }, highlight = highlight)
     if (open) {
-        val firstRun = remember(topic.id) { store?.ledger?.state(topic, spec.persist) == null }
+        val firstRun = remember(topic.id) { spec.persist && store?.ledger?.state(topic, spec.persist) == null }
         fun finish(state: HelpIntroState) {
             if (firstRun) store?.ledger?.mark(topic, state, spec.persist)
             highlight = false

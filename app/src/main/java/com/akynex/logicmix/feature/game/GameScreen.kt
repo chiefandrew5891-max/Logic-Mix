@@ -203,6 +203,7 @@ private fun Header(state: GameUiState, onBack: () -> Unit, onRestart: () -> Unit
         help = com.akynex.logicmix.core.designsystem.HelpSpec(
             state.mech?.let { com.akynex.logicmix.domain.help.HelpTopics.numMech(it.entry.mechanic) } ?: com.akynex.logicmix.domain.help.HelpTopics.numFamily(state.puzzle?.family ?: com.akynex.logicmix.domain.game.NumFamily.SEQUENCE),
             persist = state.visualTest == null,
+            settled = !state.loading,
         ),
     )
 }

@@ -65,7 +65,7 @@ fun VisualRoute(onBack: () -> Unit, onOpenTest: (() -> Unit)? = null, viewModel:
         GameHeader(
             title = stringResource(R.string.category_visual_logic),
             onBack = onBack,
-            help = com.akynex.logicmix.core.designsystem.HelpSpec(visualHelpTopic(state), persist = !viewModel.isTest),
+            help = com.akynex.logicmix.core.designsystem.HelpSpec(visualHelpTopic(state), persist = !viewModel.isTest, settled = !state.loading),
             subtitle = when {
                 viewModel.isTest -> if (testUi.current != null) stringResource(R.string.cat_level, testUi.pos + 1, testUi.tasks.size) else null
                 game != null || state.geo != null || state.family != null -> stringResource(R.string.cat_level, state.index + 1, state.total)

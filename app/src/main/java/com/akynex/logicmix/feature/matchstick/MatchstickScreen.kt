@@ -179,6 +179,7 @@ private fun MatchstickScreen(state: MatchUiState, onBack: () -> Unit, vm: Matchs
                         state.fig != null -> com.akynex.logicmix.domain.help.HelpTopics.matchFigures()
                         else -> com.akynex.logicmix.domain.help.HelpTopics.matchEquations()
                     },
+                    settled = state.game != null || state.fig != null || state.shape != null,
                 ),
             )
             if (state.allDone) {

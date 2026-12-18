@@ -156,4 +156,33 @@ class HelpSystemTest {
         assertEquals(1, kv.map.size)
         assertTrue(kv.map.values.single().endsWith("skipped"))
     }
+
+    @Test fun matchesVariantsShareOneIntro() {
+        val ledger = HelpIntroLedger(MapKv())
+        val eq = HelpRegistry.get(HelpTopics.matchEquations())!!
+        val fig = HelpRegistry.get(HelpTopics.matchFigures())!!
+        val shape = HelpRegistry.get(HelpTopics.matchShape(MatchShapeKind.ROMAN))!!
+        assertTrue(ledger.shouldAutoShow(eq, true))
+        ledger.mark(eq, HelpIntroState.SEEN, true)
+        assertFalse(ledger.shouldAutoShow(fig, true))
+        assertFalse(ledger.shouldAutoShow(shape, true))
+    }
+
+    @Test fun testModeNeverAutoOpensNorHighlights() {
+        val ledger = HelpIntroLedger(MapKv())
+        HelpRegistry.topics.forEach {
+            assertFalse(it.id, ledger.shouldAutoShow(it, false))
+            assertFalse(it.id, ledger.shouldHighlight(it, false))
+        }
+    }
+
+    @Test fun seenInRealModeSurvivesRestartAndTestModeUse() {
+        val kv = MapKv()
+        val t = HelpRegistry.get(HelpTopics.matchEquations())!!
+        HelpIntroLedger(kv).mark(t, HelpIntroState.SEEN, true)
+        val restarted = HelpIntroLedger(kv)
+        restarted.mark(t, HelpIntroState.SKIPPED, false)
+        assertFalse(restarted.shouldAutoShow(t, true))
+        assertEquals(HelpIntroState.SEEN, restarted.state(t, true))
+    }
 }
