@@ -1,0 +1,33 @@
+# Mechanical Logic — Master Plan
+
+Категория: `GameCategory.MECHANIC_LOGIC` (идентификатор не менялся). Статус на этапе ML-0: **все 18 механик PLANNED**, категория в production остаётся Coming Soon.
+Источник списка: каталог, восстановленный владельцем (ТЗ Stage ML-0). Оригинальные номера сохранены для связи с историческим каталогом из 50 головоломок.
+
+Краткие описания в приложении — **предварительные**; правила, математика, графика, число заданий и параметры D1–D5 утверждаются отдельными ТЗ.
+
+| № | ID | English | Русский | Группа | Статус |
+|---|----|---------|---------|--------|--------|
+| 14 | `ml.gear_mechanism` | Gear Mechanism | Шестерёнки | A. Механические устройства | PLANNED |
+| 18 | `ml.lever_logic` | Lever Logic | Система рычагов | A | PLANNED |
+| 20 | `ml.clockwork` | Clockwork | Часовой механизм | A | PLANNED |
+| 7 | `ml.mirror_beam` | Mirror Beam | Путь света | B. Оптика и свет | PLANNED |
+| 8 | `ml.beam_splitter` | Beam Splitter | Разделение луча | B | PLANNED |
+| 9 | `ml.color_optics` | Color Optics | Цветные лучи | B | PLANNED |
+| 11 | `ml.sun_dial` | Sun Dial | Солнечные часы | B | PLANNED |
+| 3 | `ml.water_control` | Water Control | Гидравлика | C. Жидкости и гидравлика | PLANNED |
+| 29 | `ml.pipe_connection` | Pipe Connection | Водопровод | C | PLANNED |
+| 43 | `ml.pin_logic` | Pin Logic | Вытащи штифт | C | PLANNED |
+| 30 | `ml.power_circuit` | Power Circuit | Электрическая цепь | D. Электричество и сети | PLANNED |
+| 31 | `ml.logic_gates` | Logic Gates | Логические схемы | D | PLANNED |
+| 33 | `ml.bridges` | Bridges | Острова и мосты | D | PLANNED |
+| 42 | `ml.ball_track` | Ball Track | Маршрут шарика | E. Физические процессы | PLANNED |
+| 44 | `ml.chain_reaction` | Chain Reaction | Цепная реакция | E | PLANNED |
+| 45 | `ml.bridge_builder` | Bridge Builder | Строительство моста | E | PLANNED |
+| 46 | `ml.rope_logic` | Rope Logic | Переплетённые верёвки | F. Пространственные механизмы | PLANNED |
+| 19 | `ml.mechanical_disassembly` | Mechanical Disassembly | Разборная конструкция | F | PLANNED |
+
+№19 Mechanical Disassembly — **предложенный перенос из Spatial Logic**, ещё не подтверждён (`transferProposed = true`).
+
+Стабильные ID (`ml.*`) не меняются после начала реализации. Ориентиры математических моделей по группам: шестерёнки — геометрия и граф связей; оптика — геометрические лучи; гидравлика — объёмы и уровни; электричество — графы и дискретные сигналы; шарики — траектории и состояния направляющих; цепные реакции — последовательности событий; конструкции — пространственные ограничения. Единого физического движка нет.
+
+Источник данных в коде: `domain/mechanical/MechanicalCatalog.kt`.
