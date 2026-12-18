@@ -1,3 +1,5 @@
+> **Архив / исторический документ.** Перечни механик ниже отражают состояние на момент написания. Актуальный каталог: `docs/GLOBAL_PUZZLE_HELP_SYSTEM_REPORT.md` (таблица покрытия). Abstraction, Silhouette, Mirror и Rotation как самостоятельные механики удалены и не возвращаются.
+
 # Visual Logic: Silhouette Assembly («Силуэт из деталей»), отчёт редизайна 04
 
 Ветка `feature/stage-b`. Затронута только механика Silhouette Assembly; Area Paradox, Mosaic, Dissection, другие механики, Backend и Website не изменялись.
