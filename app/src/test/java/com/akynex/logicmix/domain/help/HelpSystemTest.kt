@@ -78,7 +78,7 @@ class HelpSystemTest {
         assertEquals("a", l["zh"])
         assertEquals("a", l[""])
         assertEquals("g", l["fr"])
-        assertEquals("a", HelpLanguages.normalize(null))
+        assertEquals("en", HelpLanguages.normalize(null))
     }
 
     @Test fun matrixHelpDoesNotNeedChineseOrExtraLanguages() {
