@@ -14,7 +14,7 @@ import com.akynex.logicmix.domain.wordlogic.engine.MechanicType
  */
 object HelpRegistry {
     val topics: List<HelpTopic> by lazy {
-        HelpContentNumbers.topics + HelpContentWords.topics + HelpContentVisual.topics
+        HelpContentNumbers.topics + HelpContentWords.topics + HelpContentVisual.topics + HelpContentMechanical.topics
     }
 
     private val byId: Map<String, HelpTopic> by lazy { topics.associateBy { it.id } }
@@ -41,6 +41,7 @@ object HelpTopics {
     const val VISUAL_CLASSIC = "visual.classic"
     const val KEYHOLE_V3 = "visual.keyhole_v3"
     const val MATRIX_V2 = "visual.matrix_v2"
+    const val MECHANICAL_CATEGORY = "mechanical.category"
 
     fun geo(f: GeoFamily) = when (f) {
         GeoFamily.MATRIX -> MATRIX_V2

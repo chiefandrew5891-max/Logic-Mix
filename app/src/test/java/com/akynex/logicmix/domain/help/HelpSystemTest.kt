@@ -34,6 +34,7 @@ class HelpSystemTest {
             listOf(
                 HelpTopics.CROSSWORD, HelpTopics.WORDSEARCH, HelpTopics.SUDOKU, HelpTopics.ORB, HelpTopics.TWO_DOTS,
                 HelpTopics.VISUAL_CLASSIC, HelpTopics.KEYHOLE_V3, HelpTopics.MATRIX_V2,
+                HelpTopics.MECHANICAL_CATEGORY,
             )
 
     @Test fun everyMechanicHasAnInstruction() {
