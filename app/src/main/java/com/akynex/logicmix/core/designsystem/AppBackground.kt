@@ -20,7 +20,7 @@ import kotlin.random.Random
 enum class AppBackground(val storedValue: String) {
     CLASSIC("classic"), EMERALD_WAVE("emerald_wave"), VIOLET_WAVE("violet_wave"),
     GOLDEN_WAVE("golden_wave"), HEXAGON("hexagon"), CRYSTAL("crystal"),
-    /** Растровый фон (res/drawable-nodpi/background_sapphire_aurora.webp), одинаковый в обеих темах. */
+    /** Программный фон (Canvas): тёмный сапфир с фиолетово-синими лентами и светлый жемчужно-голубой вариант. */
     SAPPHIRE_AURORA("sapphire_aurora");
 
     companion object {
@@ -30,9 +30,9 @@ enum class AppBackground(val storedValue: String) {
 
 val LocalAppBackground = compositionLocalOf { AppBackground.CLASSIC }
 
-private class BgPalette(val base0: Color, val base1: Color, val a: Color, val b: Color, val glow: Color)
+internal class BgPalette(val base0: Color, val base1: Color, val a: Color, val b: Color, val glow: Color)
 
-private fun palette(bg: AppBackground, dark: Boolean): BgPalette = when (bg) {
+internal fun palette(bg: AppBackground, dark: Boolean): BgPalette = when (bg) {
     AppBackground.EMERALD_WAVE ->
         if (dark) BgPalette(Color(0xFF03211F), Color(0xFF062E2A), Color(0xFF14B8A6), Color(0xFF10B981), Color(0xFF5EEAD4))
         else BgPalette(Color(0xFFE6FAF5), Color(0xFFCFF3EA), Color(0xFF2DD4BF), Color(0xFF34D399), Color(0xFFFFFFFF))
@@ -48,7 +48,10 @@ private fun palette(bg: AppBackground, dark: Boolean): BgPalette = when (bg) {
     AppBackground.CRYSTAL ->
         if (dark) BgPalette(Color(0xFF0A0F26), Color(0xFF1B1245), Color(0xFF6366F1), Color(0xFFEC4899), Color(0xFFC4B5FD))
         else BgPalette(Color(0xFFEEF0FF), Color(0xFFF3E8FF), Color(0xFF818CF8), Color(0xFFF472B6), Color(0xFFFFFFFF))
-    AppBackground.CLASSIC, AppBackground.SAPPHIRE_AURORA -> BgPalette(Color.Black, Color.Black, Color.Black, Color.Black, Color.Black)
+    AppBackground.SAPPHIRE_AURORA ->
+        if (dark) BgPalette(Color(0xFF03204F), Color(0xFF0A2A6E), Color(0xFF9B5CF6), Color(0xFF3B6BFF), Color(0xFFD8BFFF))
+        else BgPalette(Color(0xFFEAF4FF), Color(0xFFDDE6FF), Color(0xFFB08CFF), Color(0xFF4F8DFF), Color(0xFFFFFFFF))
+    AppBackground.CLASSIC -> BgPalette(Color.Black, Color.Black, Color.Black, Color.Black, Color.Black)
 }
 
 /**
@@ -60,6 +63,7 @@ fun DrawScope.drawAppBackground(bg: AppBackground, dark: Boolean) {
     val w = size.width
     val h = size.height
     val k = if (dark) 1f else 0.7f
+    if (bg == AppBackground.SAPPHIRE_AURORA) { aurora(p, dark); return }
     drawRect(Brush.linearGradient(listOf(p.base0, p.base1, p.base0), Offset.Zero, Offset(w, h)))
     when (bg) {
         AppBackground.EMERALD_WAVE, AppBackground.VIOLET_WAVE, AppBackground.GOLDEN_WAVE -> waves(p, k, bg.ordinal)
@@ -70,6 +74,36 @@ fun DrawScope.drawAppBackground(bg: AppBackground, dark: Boolean) {
     // Мягкое свечение сверху и затемнение/осветление краёв для читаемости контента.
     drawRect(Brush.radialGradient(listOf(p.glow.copy(alpha = 0.22f * k), Color.Transparent), Offset(w * 0.8f, h * 0.08f), w * 0.8f))
     drawRect(Brush.verticalGradient(listOf(Color.Transparent, p.base0.copy(alpha = if (dark) 0.55f else 0.35f)), startY = h * 0.55f))
+}
+
+/** Sapphire Aurora: calm sapphire field, soft corner glow and two crossing luminous ribbons along the bottom edge. */
+private fun DrawScope.aurora(p: BgPalette, dark: Boolean) {
+    val w = size.width
+    val h = size.height
+    drawRect(Brush.verticalGradient(listOf(p.base0, p.base1, p.base0)))
+    val corner = if (dark) Color(0xFF0B6CC4) else Color(0xFF7FD3F0)
+    drawRect(Brush.radialGradient(listOf(corner.copy(alpha = if (dark) 0.30f else 0.35f), Color.Transparent), Offset(0f, 0f), w * 1.1f))
+    if (!dark) drawRect(Brush.radialGradient(listOf(p.a.copy(alpha = 0.22f), Color.Transparent), Offset(w, h * 0.45f), w * 0.9f))
+    val turquoise = if (dark) p.b else Color(0xFF3CC8D8)
+    ribbon(w, h, fromLeft = true, fill = p.a, edge = p.glow, dark = dark)
+    ribbon(w, h, fromLeft = false, fill = if (dark) p.b else turquoise, edge = if (dark) Color(0xFF9CC2FF) else p.a, dark = dark)
+}
+
+private fun DrawScope.ribbon(w: Float, h: Float, fromLeft: Boolean, fill: Color, edge: Color, dark: Boolean) {
+    fun x(v: Float) = if (fromLeft) w * v else w * (1f - v)
+    val top = h * (if (fromLeft) 0.80f else 0.74f)
+    val line = Path().apply {
+        moveTo(x(-0.05f), top)
+        cubicTo(x(0.18f), top + h * 0.02f, x(0.28f), h * 0.97f, x(0.58f), h * 1.02f)
+    }
+    val area = Path().apply {
+        addPath(line)
+        lineTo(x(-0.05f), h * 1.02f); close()
+    }
+    val a = if (dark) 1f else 0.8f
+    drawPath(area, Brush.linearGradient(listOf(fill.copy(alpha = 0.50f * a), Color.Transparent), Offset(x(0f), top), Offset(x(0.6f), h * 1.02f)))
+    drawPath(line, edge.copy(alpha = 0.16f * a), style = Stroke(width = w * 0.03f))
+    drawPath(line, edge.copy(alpha = 0.85f * a), style = Stroke(width = (w * 0.004f).coerceAtLeast(1.5f)))
 }
 
 private fun DrawScope.waves(p: BgPalette, k: Float, salt: Int) {

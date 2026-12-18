@@ -528,12 +528,6 @@ private fun BackgroundTile(bg: com.akynex.logicmix.core.designsystem.AppBackgrou
                     androidx.compose.ui.res.painterResource(if (colors.isDark) R.drawable.premium_background_dark else R.drawable.premium_background_light),
                     null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                 )
-            } else if (bg == com.akynex.logicmix.core.designsystem.AppBackground.SAPPHIRE_AURORA) {
-                // the portrait image keeps its waves at the bottom, so the thumbnail is cropped from there
-                androidx.compose.foundation.Image(
-                    androidx.compose.ui.res.painterResource(R.drawable.background_sapphire_aurora),
-                    null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.BottomCenter,
-                )
             } else {
                 com.akynex.logicmix.core.designsystem.ProgrammaticBackground(bg, colors.isDark, Modifier.fillMaxSize())
             }
