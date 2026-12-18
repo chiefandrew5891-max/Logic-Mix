@@ -170,7 +170,7 @@ private fun FitText(text: String, modifier: Modifier) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val measurer = rememberTextMeasurer()
         val density = LocalDensity.current
-        val language = LocalConfiguration.current.locales[0].language
+        val language = com.akynex.logicmix.core.help.currentAppLanguageTag()
         val family = remember(language) {
             when (TitleFont.forLanguage(language)) {
                 TitleFont.TITAN -> FontFamily(Font(R.font.titan_one))

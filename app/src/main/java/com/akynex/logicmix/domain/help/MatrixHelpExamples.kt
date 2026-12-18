@@ -32,7 +32,7 @@ object MatrixHelpExamples {
         HelpExample.MX_SHAPE -> listOf(MxDemoRow((0..2).map { cell(shape = it) }, listOf("→", "→")))
         HelpExample.MX_SIZE -> listOf(MxDemoRow((0..2).map { cell(size = it) }, listOf("→", "→")))
         HelpExample.MX_FILL -> listOf(MxDemoRow((0..2).map { cell(fill = it) }, listOf("→", "→")))
-        HelpExample.MX_ROTATION -> listOf(MxDemoRow(listOf(0, 2, 4).map { cell(shape = 1, rotation = it) }, listOf("→", "→")))
+        HelpExample.MX_ROTATION -> listOf(MxDemoRow(listOf(0, 2, 4).map { cell(shape = 0, rotation = it) }, listOf("→", "→")))
         HelpExample.MX_ORDER -> listOf(
             MxDemoRow(listOf(cell(shape = 0), cell(shape = 1), cell(shape = 2)), listOf("", "")),
             MxDemoRow(listOf(cell(shape = 1), cell(shape = 2), cell(shape = 0)), listOf("", "")),

@@ -68,6 +68,7 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var music: com.akynex.logicmix.core.audio.MusicController
     @Inject lateinit var review: com.akynex.logicmix.core.review.ReviewCoordinator
     @Inject lateinit var splashAudio: com.akynex.logicmix.core.audio.SplashAudio
+    @Inject lateinit var helpIntro: com.akynex.logicmix.core.help.HelpIntroStore
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -85,11 +86,18 @@ class MainActivity : AppCompatActivity() {
             val themeMode by settings.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
             val language by settings.language.collectAsState(initial = null)
             LaunchedEffect(language) { language?.let { LocaleApplier.apply(it) } }
+            // The help follows the language chosen inside LogicMix, not necessarily the phone's.
+            val helpLanguage = language?.let { com.akynex.logicmix.core.locale.LanguageResolver.effective(it, com.akynex.logicmix.core.locale.SystemLocales.tags()).tag }
             val appBackground by settings.appBackground.collectAsState(initial = com.akynex.logicmix.core.designsystem.AppBackground.CLASSIC)
             LogicMixTheme(themeMode) {
               CompositionLocalProvider(com.akynex.logicmix.core.designsystem.LocalAppBackground provides appBackground) {
                 val gameStyle by settings.gameStyle.collectAsState(initial = null)
-                CompositionLocalProvider(LocalUiFeedback provides sfx) {
+                CompositionLocalProvider(
+                    LocalUiFeedback provides sfx,
+                    com.akynex.logicmix.core.help.LocalAppLanguageTag provides helpLanguage,
+                    com.akynex.logicmix.core.help.LocalHelpIntroStore provides helpIntro,
+                    com.akynex.logicmix.core.help.LocalHelpExampleRenderer provides com.akynex.logicmix.feature.visual.helpExampleRenderer,
+                ) {
                     androidx.compose.foundation.layout.Box {
                         LogicMixNavigation(rememberNavController(), gameStyle, sfx, review, music)
                         com.akynex.logicmix.feature.levelup.LevelUpHost()

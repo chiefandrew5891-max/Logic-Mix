@@ -92,7 +92,7 @@ private fun SudokuScreen(state: SudokuUiState, onBack: () -> Unit, vm: SudokuVie
                 .align(Alignment.TopCenter),
             verticalArrangement = com.akynex.logicmix.core.designsystem.stickyFooterArrangement(LogicMixTokens.spacingM),
         ) {
-            Header(state, onBack, vm::reset)
+            Header(state, onBack, vm::reset, vm::setHelpOpen)
             val game = state.game
             when {
                 state.phase == SudokuPhase.LOADING ->
@@ -170,13 +170,14 @@ internal object SudokuBoardGeometry {
 private fun formatTime(sec: Long) = "%d:%02d".format(sec / 60, sec % 60)
 
 @Composable
-private fun Header(state: SudokuUiState, onBack: () -> Unit, onRestart: () -> Unit) {
+private fun Header(state: SudokuUiState, onBack: () -> Unit, onRestart: () -> Unit, onHelpVisible: (Boolean) -> Unit) {
     GameHeader(
         title = stringResource(R.string.sudoku_title),
         onBack = onBack,
         subtitle = state.difficulty?.let { stringResource(it.label()) },
         onRestart = onRestart,
         restartEnabled = state.game != null && !state.solved,
+        help = com.akynex.logicmix.core.designsystem.HelpSpec(com.akynex.logicmix.domain.help.HelpTopics.SUDOKU, onVisibleChange = onHelpVisible),
         trailing = {
             if (state.game != null) {
                 Text(formatTime(state.elapsedSec), style = LogicMixTokens.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)

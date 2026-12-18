@@ -50,6 +50,11 @@ fun WordLogicRoute(onBack: () -> Unit, onOpenDebug: (() -> Unit)? = null, viewMo
             title = stringResource(R.string.category_word_logic),
             onBack = onBack,
             subtitle = if (game != null) stringResource(R.string.cat_level, state.index + 1, state.puzzles.size) else null,
+            help = when {
+                mechanicId != null -> com.akynex.logicmix.domain.wordlogic.engine.PuzzleId.parse(mechanicId)?.let { com.akynex.logicmix.core.designsystem.HelpSpec(com.akynex.logicmix.domain.help.HelpTopics.wordMech(it.type)) }
+                game != null -> com.akynex.logicmix.core.designsystem.HelpSpec(com.akynex.logicmix.domain.help.HelpTopics.wordLegacy(game.puzzle.type))
+                else -> null
+            },
         )
         if (state.unavailable) InfoNote(stringResource(R.string.wl_unavailable))
         if (onOpenDebug != null && com.akynex.logicmix.BuildConfig.WORD_LOGIC_DEBUG) ActionButton(stringResource(R.string.wlm_dbg_open), onOpenDebug, filled = false)

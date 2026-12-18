@@ -79,6 +79,7 @@ fun CrosswordRoute(onBack: () -> Unit, viewModel: CrosswordViewModel = hiltViewM
             subtitle = if (game != null) stringResource(R.string.cat_level, state.index + 1, state.puzzles.size) else null,
             onRestart = viewModel::restart,
             restartEnabled = game != null && !game.solved,
+            help = com.akynex.logicmix.core.designsystem.HelpSpec(com.akynex.logicmix.domain.help.HelpTopics.CROSSWORD),
         )
         if (state.unsupported) {
             InfoNote(stringResource(R.string.cw_unsupported_language))

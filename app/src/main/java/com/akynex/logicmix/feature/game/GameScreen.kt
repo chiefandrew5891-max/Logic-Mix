@@ -200,6 +200,10 @@ private fun Header(state: GameUiState, onBack: () -> Unit, onRestart: () -> Unit
         title = stringResource(state.mech?.let { mechTitle(it.entry.mechanic) } ?: R.string.category_number_sequence),
         onBack = onBack,
         subtitle = difficulty?.let { stringResource(R.string.game_task_info, state.number, state.total, it) },
+        help = com.akynex.logicmix.core.designsystem.HelpSpec(
+            state.mech?.let { com.akynex.logicmix.domain.help.HelpTopics.numMech(it.entry.mechanic) } ?: com.akynex.logicmix.domain.help.HelpTopics.numFamily(state.puzzle?.family ?: com.akynex.logicmix.domain.game.NumFamily.SEQUENCE),
+            persist = state.visualTest == null,
+        ),
     )
 }
 

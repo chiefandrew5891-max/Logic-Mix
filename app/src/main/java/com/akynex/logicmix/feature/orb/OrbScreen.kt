@@ -63,7 +63,7 @@ private fun OrbScreen(state: OrbUiState, onBack: () -> Unit, vm: OrbViewModel) {
                 .align(Alignment.TopCenter),
             verticalArrangement = com.akynex.logicmix.core.designsystem.stickyFooterArrangement(LogicMixTokens.spacingM),
         ) {
-            GameHeader(stringResource(R.string.orb_title), onBack, onRestart = vm::newGame, restartEnabled = !state.busy)
+            GameHeader(stringResource(R.string.orb_title), onBack, onRestart = vm::newGame, restartEnabled = !state.busy, help = com.akynex.logicmix.core.designsystem.HelpSpec(com.akynex.logicmix.domain.help.HelpTopics.ORB))
             if (game != null) {
                 state.goal?.let { goal ->
                     val shown = minOf(game.lines, goal)

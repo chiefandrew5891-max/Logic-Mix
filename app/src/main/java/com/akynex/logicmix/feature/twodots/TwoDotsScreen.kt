@@ -48,6 +48,7 @@ fun TwoDotsRoute(onBack: () -> Unit, viewModel: TwoDotsViewModel = hiltViewModel
             onBack = onBack,
             onRestart = viewModel::restart,
             restartEnabled = game != null && !state.busy,
+            help = com.akynex.logicmix.core.designsystem.HelpSpec(com.akynex.logicmix.domain.help.HelpTopics.TWO_DOTS),
         )
         if (game != null) {
             // Arcade always plays CLASSIC (the mode with a finite goal), so the mode switch is not offered there.

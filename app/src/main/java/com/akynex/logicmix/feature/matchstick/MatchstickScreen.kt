@@ -173,6 +173,13 @@ private fun MatchstickScreen(state: MatchUiState, onBack: () -> Unit, vm: Matchs
                 title = stringResource(R.string.match_title),
                 onBack = onBack,
                 subtitle = if (state.levelNo > 0) stringResource(R.string.match_level, state.levelNo, MatchLevels.total) else null,
+                help = com.akynex.logicmix.core.designsystem.HelpSpec(
+                    when {
+                        state.shape != null -> com.akynex.logicmix.domain.help.HelpTopics.matchShape(state.shape.puzzle.kind)
+                        state.fig != null -> com.akynex.logicmix.domain.help.HelpTopics.matchFigures()
+                        else -> com.akynex.logicmix.domain.help.HelpTopics.matchEquations()
+                    },
+                ),
             )
             if (state.allDone) {
                 Card { Text(stringResource(R.string.match_all_done), color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center) }

@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -92,29 +93,48 @@ fun GameHeader(
     subtitle: String? = null,
     onRestart: (() -> Unit)? = null,
     restartEnabled: Boolean = true,
+    help: HelpSpec? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LogicMixTokens.spacingM)) {
         HeaderIconButton(R.drawable.ic_back, stringResource(R.string.back), onBack, isBack = true)
-        Column(Modifier.weight(1f)) {
-            Text(title, style = LogicMixTokens.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground, maxLines = 1)
-            if (subtitle != null) Text(subtitle, style = LogicMixTokens.typography.labelMedium, color = LogicMixTokens.colors.gold)
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                title, style = LogicMixTokens.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+            )
+            if (subtitle != null) Text(subtitle, style = LogicMixTokens.typography.labelMedium, color = LogicMixTokens.colors.gold, textAlign = TextAlign.Center)
         }
         trailing()
         if (onRestart != null) RestartButton(onRestart, restartEnabled)
+        if (help != null) HelpButton(help)
     }
 }
 
+/** The shared 48 dp header button; the back, restart and help buttons all use this one look. */
 @Composable
-private fun HeaderIconButton(icon: Int, description: String, onClick: () -> Unit, enabled: Boolean = true, isBack: Boolean = false) {
+internal fun HeaderIconButton(
+    icon: Int, description: String, onClick: () -> Unit, enabled: Boolean = true, isBack: Boolean = false, highlight: Boolean = false,
+) {
     val colors = LogicMixTokens.colors
     val shape = LogicMixTokens.radii.medium
+    val pulse = remember { androidx.compose.animation.core.Animatable(0f) }
+    // A short, soft glow (three slow pulses) instead of endless or flashing animation.
+    LaunchedEffect(highlight) {
+        if (highlight) repeat(3) {
+            pulse.animateTo(1f, androidx.compose.animation.core.tween(700))
+            pulse.animateTo(0f, androidx.compose.animation.core.tween(700))
+        }
+    }
     Box(
         Modifier
             .size(LogicMixTokens.minTouchTarget)
             .clip(shape)
             .background(colors.cardBrush)
-            .border(BorderStroke(1.dp, colors.cardBorder), shape)
+            .border(
+                BorderStroke((1f + pulse.value).dp, androidx.compose.ui.graphics.lerp(colors.cardBorder, colors.gold, pulse.value)),
+                shape,
+            )
             .clickable(enabled = enabled, role = Role.Button, onClick = if (isBack) withBack(onClick) else withTap(onClick)),
         contentAlignment = Alignment.Center,
     ) {

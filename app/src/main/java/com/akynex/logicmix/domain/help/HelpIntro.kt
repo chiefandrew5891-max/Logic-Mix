@@ -14,7 +14,7 @@ enum class HelpIntroState { SEEN, SKIPPED }
  * player's real data is never touched.
  */
 class HelpIntroLedger(private val kv: HelpKv) {
-    private val session = HashMap<String, String>()
+    private val session = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     private fun key(id: String) = "help.intro.$id"
 

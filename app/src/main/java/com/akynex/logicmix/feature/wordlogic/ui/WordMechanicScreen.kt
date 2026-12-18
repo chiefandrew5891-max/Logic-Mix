@@ -81,6 +81,7 @@ private fun WordMechanicScreen(onBack: () -> Unit, vm: WordMechanicViewModel) {
             title = stringResource(if (game != null) game.puzzle.type.title() else ui.type.title()),
             onBack = onBack,
             subtitle = if (game != null && ui.ids.isNotEmpty()) stringResource(R.string.cat_level, ui.index + 1, ui.ids.size) else null,
+            help = com.akynex.logicmix.core.designsystem.HelpSpec(com.akynex.logicmix.domain.help.HelpTopics.wordMech(game?.puzzle?.type ?: ui.type), persist = !ui.debug),
         )
         WordMechanicBody(vm, onNext = null)
     }

@@ -112,6 +112,10 @@ class SudokuViewModel @Inject constructor(
         }
     }
 
+    /** The instruction dialog freezes the clock; it never resets or changes it. */
+    @Volatile private var helpOpen = false
+    fun setHelpOpen(open: Boolean) { helpOpen = open }
+
     // Counts only while the app is visible, so a backgrounded game does not run up the clock.
     private suspend fun tick() {
         var sinceSave = 0
@@ -119,6 +123,7 @@ class SudokuViewModel @Inject constructor(
             delay(1000)
             val s = _state.value
             if (s.phase != SudokuPhase.PLAY || s.solved) continue
+            if (helpOpen) continue
             if (!ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) continue
             _state.update { it.copy(elapsedSec = it.elapsedSec + 1) }
             if (++sinceSave >= 5) { sinceSave = 0; persist() }

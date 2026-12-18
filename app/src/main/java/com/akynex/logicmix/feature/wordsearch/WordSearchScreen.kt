@@ -189,6 +189,7 @@ private fun Header(state: WordSearchUiState, onBack: () -> Unit, onRestart: () -
         subtitle = level?.let { stringResource(R.string.ws_level_info, state.levelNumber, state.totalLevels, it.difficulty) },
         onRestart = onRestart,
         restartEnabled = level != null && !state.completed && !state.loading,
+        help = com.akynex.logicmix.core.designsystem.HelpSpec(com.akynex.logicmix.domain.help.HelpTopics.WORDSEARCH),
     )
 }
 

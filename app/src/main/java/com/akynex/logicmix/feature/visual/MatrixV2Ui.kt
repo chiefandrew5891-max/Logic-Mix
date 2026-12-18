@@ -65,7 +65,7 @@ private val NavyBottom = Color(0xFF081226)
 internal fun MatrixV2Content(game: MxGame, vm: VisualViewModel) {
     val task = game.task
     val ink = MaterialTheme.colorScheme.onBackground
-    val lang = LocalConfiguration.current.locales[0].language.takeIf { it in MxText.LANGUAGES } ?: "en"
+    val lang = com.akynex.logicmix.core.help.currentAppLanguageTag().takeIf { it in MxText.LANGUAGES } ?: "en"
     val text = remember(task.id, lang) { MxText.represent(task, lang) }
     val hint = game.lastHint
 
