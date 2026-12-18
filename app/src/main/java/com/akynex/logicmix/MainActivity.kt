@@ -169,6 +169,7 @@ object Routes {
     const val MINI_CROSSWORD = "mini_crossword"
     const val VISUAL_LOGIC = "visual_logic"
     const val CATEGORY_SOON = "category_soon/{category}"
+    const val MECHANICAL_LOGIC = "mechanical_logic"
     const val GAME_STYLE = "game_style/{start}"
     const val STYLE_INFO = "style_info/{style}"
     const val ARCADE = "arcade"
@@ -189,6 +190,8 @@ object Routes {
         GameCategory.WORD_LOGIC -> WORD_LOGIC
         GameCategory.MINI_CROSSWORD -> MINI_CROSSWORD
         GameCategory.VISUAL_LOGIC -> VISUAL_LOGIC
+        // Foundation catalog in debug only; release keeps the Coming Soon screen.
+        GameCategory.MECHANIC_LOGIC -> if (com.akynex.logicmix.BuildConfig.DEBUG) MECHANICAL_LOGIC else "category_soon/${category.name}"
         else -> "category_soon/${category.name}"
     }
 
@@ -309,6 +312,9 @@ private fun LogicMixNavigation(navController: NavHostController, gameStyle: Game
         }
         composable(Routes.MATCHSTICKS) {
             MatchstickRoute(onBack = goBack)
+        }
+        if (com.akynex.logicmix.BuildConfig.DEBUG) composable(Routes.MECHANICAL_LOGIC) {
+            com.akynex.logicmix.feature.mechanical.MechanicalLogicRoute(onBack = goBack)
         }
         composable(Routes.CATEGORY_SOON, arguments = listOf(navArgument("category") { type = NavType.StringType })) { entry ->
             val category = GameCategory.entries.firstOrNull { it.name == entry.arguments?.getString("category") }
