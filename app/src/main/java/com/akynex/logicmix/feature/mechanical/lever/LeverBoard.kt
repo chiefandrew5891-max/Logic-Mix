@@ -377,7 +377,7 @@ fun LeverBoard(
 }
 
 /** A hanging weight: rope from ([cx], [top]) to the body, size growing with its mass; the number stays the exact value. */
-private fun DrawScope.drawWeight(measurer: TextMeasurer, mass: Int, cx: Float, top: Float, s: Float, look: LeverLook, alpha: Float, rope: Boolean) {
+internal fun DrawScope.drawWeight(measurer: TextMeasurer, mass: Int, cx: Float, top: Float, s: Float, look: LeverLook, alpha: Float, rope: Boolean) {
     val w = LeverLayout.weightWidth(mass).toFloat() * s
     val h = LeverLayout.weightHeight(mass).toFloat() * s
     val y0 = if (rope) top + LeverLayout.ROPE.toFloat() * s else top
