@@ -124,7 +124,6 @@ class GearPolishTest {
 
     @Test fun twoAttemptsAreSpentOnlyByExplicitChecks() {
         val g = game()
-        assertEquals(GearVerdict.NOTHING, g.check())
         assertTrue(wrong(g))
         g.run(); g.stop(); g.undo(); g.restart()
         assertTrue(wrong(g))
@@ -251,6 +250,12 @@ class GearPolishTest {
         assertEquals(0, g.attemptsUsed)
         assertFalse(g.state.solved)
         assertEquals(MechanicalOutcome.IN_PROGRESS, GearPuzzle.outcome(g.task, g.state))
+    }
+
+    @Test fun checkIsAvailableOnAnEmptyBoardAndCountsAsAnAnswer() {
+        val g = game(1, 0)
+        assertEquals(GearVerdict.WRONG, g.check())
+        assertEquals(1, g.attemptsUsed)
     }
 
     @Test fun finalCheckJudgesAnUnsuitableConstruction() {

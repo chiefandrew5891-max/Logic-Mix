@@ -49,24 +49,40 @@ import com.akynex.logicmix.domain.mechanical.gear.GearPhysics
 import com.akynex.logicmix.domain.mechanical.gear.GearPiece
 import com.akynex.logicmix.domain.mechanical.gear.GearTask
 
-/** A short red marker on an axle after a refused placement; [token] makes repeated refusals on one axle distinct. */
-class GearFlash(val axleId: Int, val token: Int)
-
 private const val SPEED = 1.0
 private const val SNAP_RADIUS = 10.0
 private const val AXLE_HIT = 8.0
-private const val COLS = 6
+private const val COLS = 8
 
-private class Geom(val w: Float, val plan: GearInventoryPlan) {
-    val s = w / 100f
+private class Geom(val w: Float, val plan: GearInventoryPlan, task: GearTask) {
+    // The view is framed on the construction (all axles with room for their parts), centred, one scale for every part.
+    private val margin = task.inventory.map { it.reach }.average().coerceIn(6.0, 14.0)
+    private val minX: Double
+    private val maxX: Double
+    private val minY: Double
+    private val maxY: Double
+    init {
+        var x0 = Double.MAX_VALUE; var x1 = -Double.MAX_VALUE; var y0 = Double.MAX_VALUE; var y1 = -Double.MAX_VALUE
+        for (a in task.axles) {
+            val r = a.fixed?.reach ?: margin
+            x0 = minOf(x0, a.x - r); x1 = maxOf(x1, a.x + r); y0 = minOf(y0, a.y - r); y1 = maxOf(y1, a.y + r)
+        }
+        minX = x0; maxX = x1; minY = y0; maxY = y1
+    }
+    private val spanX = (maxX - minX).coerceAtLeast(50.0)
+    private val spanY = (maxY - minY).coerceAtLeast(40.0)
+    val s = minOf(w / spanX.toFloat(), 0.95f * w / spanY.toFloat())
+    val fieldH = spanY.toFloat() * s
+    private val ox = ((minX + maxX) / 2).toFloat() - w / (2f * s)
+    private val oy = ((minY + maxY) / 2).toFloat() - fieldH / (2f * s)
     val slot = w / COLS
-    val invTop = w * 1.04f
+    val invTop = fieldH + w * 0.03f
     val height = invTop + plan.rows * slot
     /** Pixels per board unit in the inventory: one preview scale for all parts, independent of the field scale. */
     val previewScale = (plan.scale * slot).toFloat()
     fun tileRect(t: GearTile) = Offset(t.col * slot, invTop + t.row * slot) to Size(t.w * slot, t.h * slot)
     fun tileCenter(t: GearTile) = Offset((t.col + t.w / 2f) * slot, invTop + (t.row + t.h / 2f) * slot)
-    fun axleCenter(a: Axle) = Offset(a.x.toFloat() * s, a.y.toFloat() * s)
+    fun axleCenter(a: Axle) = Offset((a.x.toFloat() - ox) * s, (a.y.toFloat() - oy) * s)
 }
 
 private sealed class Hit {
@@ -88,10 +104,10 @@ fun GearBoard(
     placed: Map<Int, String>,
     selected: String?,
     hint: GearAction?,
-    flash: GearFlash?,
     timeSec: () -> Float,
     description: String,
     locked: Boolean,
+    solved: Boolean,
     onSelect: (String?) -> Unit,
     onTryPlace: (pieceId: String, axleId: Int) -> Boolean,
     onRemove: (axleId: Int) -> Unit,
@@ -100,14 +116,10 @@ fun GearBoard(
     val colors = LogicMixTokens.colors
     val density = LocalDensity.current
     val onBg = MaterialTheme.colorScheme.onBackground
-    val errorColor = MaterialTheme.colorScheme.error
     val eval = remember(task, placed) { GearPhysics.evaluate(task, placed) }
     val pieces = remember(task, placed) { GearPhysics.piecesOn(task, placed) }
     var drag by remember { mutableStateOf<Drag?>(null) }
     val active = drag?.pieceId ?: selected
-    val legal = remember(task, placed, active) {
-        if (active == null) emptySet() else task.freeAxles.filter { GearPhysics.canPlace(task, placed - it.id, active, it.id) }.map { it.id }.toSet()
-    }
     val pulse = if (hint != null) {
         rememberInfiniteTransition(label = "gearHint").animateFloat(
             0.35f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "gearHintAlpha",
@@ -124,7 +136,7 @@ fun GearBoard(
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val wPx = with(density) { maxWidth.toPx() }
-        val geom = remember(wPx, plan) { Geom(wPx, plan) }
+        val geom = remember(wPx, plan, task) { Geom(wPx, plan, task) }
         val heightDp = with(density) { geom.height.toDp() }
 
         fun hitTest(p: Offset): Hit {
@@ -223,8 +235,8 @@ fun GearBoard(
                                 val piece = dragPiece ?: continue
                                 val ghost = Offset(ch.position.x, ch.position.y - 9f * geom.s)
                                 val near = nearestAxle(ghost)
-                                val snap = near != null && GearPhysics.canPlace(task, placedS, piece, near.id)
-                                drag = Drag(piece, if (snap) geom.axleCenter(near!!) else ghost)
+                                val snap = near != null
+                                drag = Drag(piece, if (snap) geom.axleCenter(near) else ghost)
                             }
                         }
                     }
@@ -236,12 +248,12 @@ fun GearBoard(
                 eval.sim.phase(axle, rimIdx) + (eval.sim.omega[axle]?.toDouble() ?: 0.0) * t * SPEED
 
             // Field
-            drawRoundRect(colors.cardBrush, Offset.Zero, Size(geom.w, geom.w), CornerRadius(16.dp.toPx()))
-            drawRoundRect(colors.cardBorder, Offset.Zero, Size(geom.w, geom.w), CornerRadius(16.dp.toPx()), style = Stroke(1.dp.toPx()))
+            drawRoundRect(colors.cardBrush, Offset.Zero, Size(geom.w, geom.fieldH), CornerRadius(16.dp.toPx()))
+            drawRoundRect(colors.cardBorder, Offset.Zero, Size(geom.w, geom.fieldH), CornerRadius(16.dp.toPx()), style = Stroke(1.dp.toPx()))
             for (k in 1 until 10) {
-                val p = k * 10 * s
-                drawLine(onBg.copy(alpha = 0.06f), Offset(p, 0f), Offset(p, geom.w), 1f)
-                drawLine(onBg.copy(alpha = 0.06f), Offset(0f, p), Offset(geom.w, p), 1f)
+                val gx = geom.axleCenter(Axle(0, k * 10.0, k * 10.0, AxleRole.FREE))
+                if (gx.x in 0f..geom.w) drawLine(onBg.copy(alpha = 0.06f), Offset(gx.x, 0f), Offset(gx.x, geom.fieldH), 1f)
+                if (gx.y in 0f..geom.fieldH) drawLine(onBg.copy(alpha = 0.06f), Offset(0f, gx.y), Offset(geom.w, gx.y), 1f)
             }
 
             // Free axles
@@ -250,12 +262,10 @@ fun GearBoard(
                 val c = geom.axleCenter(a)
                 val hasPiece = a.id in placed
                 if (!hasPiece) {
-                    val ok = a.id in legal
-                    val ringColor = if (active != null && ok) colors.success else onBg.copy(alpha = 0.55f)
-                    drawCircle(ringColor, 5.5f * s, c, style = Stroke(if (ok && active != null) 2.5.dp.toPx() else 1.5.dp.toPx(), pathEffect = dash))
+                    // the same neutral ring for every axle; it says nothing about which part fits
+                    val ringColor = onBg.copy(alpha = if (active != null) 0.8f else 0.55f)
+                    drawCircle(ringColor, 5.5f * s, c, style = Stroke(if (active != null) 2.5.dp.toPx() else 1.5.dp.toPx(), pathEffect = dash))
                     drawCircle(ringColor, 1.2f * s, c)
-                } else if (active != null && a.id in legal) {
-                    drawCircle(colors.success.copy(alpha = 0.7f), (pieces.getValue(a.id).reach.toFloat() + 0.8f) * s, c, style = Stroke(2.dp.toPx(), pathEffect = dash))
                 }
             }
 
@@ -285,12 +295,12 @@ fun GearBoard(
                 val ax = task.axle(spec.axleId)
                 val c = geom.axleCenter(ax)
                 val r = (pieces[ax.id]?.reach ?: 8.0).toFloat()
-                val on = eval.solved
+                val on = solved
                 drawCircle(if (on) colors.success else GearLooks.copper.edge, (r + 1.2f) * s, c, style = Stroke(if (on) 3.dp.toPx() else 1.dp.toPx(), pathEffect = if (on) null else dash))
                 spec.direction?.let { drawTurnArrow(c.x, c.y, (r + 2.8f) * s, it > 0, GearLooks.copper.body, 2.dp.toPx()) }
             }
 
-            // Hint and refusal markers
+            // Hint markers (only from the Hint button)
             if (hint is GearAction.Place) {
                 val a = task.axle(hint.axleId)
                 drawCircle(colors.gold.copy(alpha = pulse), 6.5f * s, geom.axleCenter(a), style = Stroke(3.dp.toPx()))
@@ -299,10 +309,6 @@ fun GearBoard(
                 val a = task.axle(hint.axleId)
                 val r = (pieces[a.id]?.reach ?: 6.0).toFloat()
                 drawCircle(colors.gold.copy(alpha = pulse), (r + 1f) * s, geom.axleCenter(a), style = Stroke(3.dp.toPx()))
-            }
-            flash?.let { f ->
-                val a = task.axle(f.axleId)
-                drawCircle(errorColor.copy(alpha = 0.85f), 7f * s, geom.axleCenter(a), style = Stroke(3.dp.toPx()))
             }
 
             // Inventory: static tiles, a used part leaves an empty placeholder so nothing is rearranged

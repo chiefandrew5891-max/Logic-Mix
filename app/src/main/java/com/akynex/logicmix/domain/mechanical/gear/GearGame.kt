@@ -64,7 +64,6 @@ class GearGame private constructor(
 
     fun check(): GearVerdict {
         if (locked) return GearVerdict.LOCKED
-        if (state.placed.isEmpty()) return GearVerdict.NOTHING
         if (GearPhysics.evaluate(task, state.placed).solved) {
             session.perform(GearAction.Check)
             wrongKey = null

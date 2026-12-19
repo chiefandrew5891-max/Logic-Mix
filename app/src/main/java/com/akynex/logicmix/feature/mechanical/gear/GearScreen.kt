@@ -77,7 +77,7 @@ private object GearUi {
     val hintRemove = loc("Take off the highlighted gear: it blocks the solution.", "Зніміть виділену шестерню: вона заважає розв'язку.", "Снимите выделенную шестерёнку: она мешает решению.", "Rimuovi l'ingranaggio evidenziato: blocca la soluzione.", "Quita el engranaje resaltado: bloquea la solución.", "Nimm das markierte Zahnrad ab: es blockiert die Lösung.", "Retirez l'engrenage surligné : il bloque la solution.")
     val hintPlace = loc("Put the gear with {z} teeth on the highlighted axle.", "Поставте шестерню з {z} зубцями на виділену вісь.", "Поставьте шестерёнку с {z} зубьями на выделенную ось.", "Metti l'ingranaggio da {z} denti sull'asse evidenziato.", "Pon el engranaje de {z} dientes en el eje resaltado.", "Setze das Zahnrad mit {z} Zähnen auf die markierte Achse.", "Placez l'engrenage de {z} dents sur l'axe surligné.")
     val running = loc("Running. Rearranging stops the mechanism.", "Працює. Зміна деталей зупиняє механізм.", "Работает. Перестановка деталей останавливает механизм.", "In funzione. Spostare i pezzi ferma il meccanismo.", "En marcha. Mover piezas detiene el mecanismo.", "Läuft. Umbauen stoppt den Mechanismus.", "En marche. Déplacer une pièce arrête le mécanisme.")
-    val idle = loc("Place gears, try them with Run, then press Check.", "Розставте шестерні, випробуйте «Пуск» і натисніть «Перевірити».", "Расставьте шестерёнки, попробуйте «Пуск» и нажмите «Проверить».", "Posiziona gli ingranaggi, prova con «Avvia» e premi «Verifica».", "Coloca los engranajes, prueba con «Iniciar» y pulsa «Comprobar».", "Setze Zahnräder ein, probiere «Start» und drücke «Prüfen».", "Placez les engrenages, essayez « Lancer » puis appuyez sur « Vérifier ».")
+    val idle = loc("Place gears on the axles, then press Check.", "Розставте шестерні на осях і натисніть «Перевірити».", "Расставьте шестерёнки на осях и нажмите «Проверить».", "Posiziona gli ingranaggi sugli assi e premi «Verifica».", "Coloca los engranajes en los ejes y pulsa «Comprobar».", "Setze die Zahnräder auf die Achsen und drücke «Prüfen».", "Placez les engrenages sur les axes puis appuyez sur « Vérifier ».")
 }
 
 private class Saved(val taskId: String, val game: String)
@@ -146,8 +146,6 @@ private fun GearPlay(task: GearTask, restored: Saved?, lang: String, onSave: (St
     var selected by remember(game) { mutableStateOf<String?>(null) }
     var hint by remember(game) { mutableStateOf<GearAction?>(null) }
     var message by remember(game) { mutableStateOf<String?>(null) }
-    var flash by remember(game) { mutableStateOf<GearFlash?>(null) }
-    var flashToken by remember(game) { mutableIntStateOf(0) }
     var time by remember(game) { mutableFloatStateOf(0f) }
     var xp by remember(game) { mutableIntStateOf(GearTestLedger.amount(task.ref.taskId)) }
 
@@ -159,14 +157,9 @@ private fun GearPlay(task: GearTask, restored: Saved?, lang: String, onSave: (St
         onSave(game.save())
     }
 
-    fun reject(axleId: Int) {
-        flash = GearFlash(axleId, ++flashToken)
-        message = GearUi.refused[lang]
-    }
-
     fun tryPlace(pieceId: String, axleId: Int): Boolean {
         if (game.locked) return false
-        if (!game.place(pieceId, axleId)) { reject(axleId); return false }
+        if (!game.place(pieceId, axleId)) return false
         selected = null; hint = null; message = null
         sync()
         return true
@@ -194,7 +187,7 @@ private fun GearPlay(task: GearTask, restored: Saved?, lang: String, onSave: (St
             GearVerdict.SOLVED -> { selected = null; hint = null; message = null }
             GearVerdict.WRONG -> { sfx?.play(Sfx.WRONG); hint = null; message = GearUi.wrong[lang] }
             GearVerdict.LOST -> { sfx?.play(Sfx.WRONG); hint = null; message = null }
-            GearVerdict.UNCHANGED -> message = GearUi.unchanged[lang]
+            GearVerdict.UNCHANGED -> { sfx?.play(Sfx.WRONG); hint = null; message = GearUi.wrong[lang] }
             else -> Unit
         }
         sync()
@@ -214,7 +207,6 @@ private fun GearPlay(task: GearTask, restored: Saved?, lang: String, onSave: (St
             }
         }
     }
-    LaunchedEffect(flash) { if (flash != null) { delay(700); flash = null } }
     // Result is recorded once per task: the ledger pays a task id only the first time, so a recreated screen cannot repeat it.
     LaunchedEffect(status) {
         when (status) {
@@ -260,10 +252,10 @@ private fun GearPlay(task: GearTask, restored: Saved?, lang: String, onSave: (St
         placed = state.placed,
         selected = selected,
         hint = hint,
-        flash = flash,
         timeSec = { time },
         description = GearUi.board[lang],
         locked = locked,
+        solved = status == GearStatus.SOLVED,
         onSelect = { selected = it },
         onTryPlace = { p, a -> tryPlace(p, a) },
         onRemove = { a ->
@@ -283,10 +275,6 @@ private fun GearPlay(task: GearTask, restored: Saved?, lang: String, onSave: (St
         val hintsLeft = HintPolicy.left(hintsUsed)
         GameToolRow(
             listOf(
-                GameTool(if (running) GearUi.stop[lang] else GearUi.run[lang], {
-                    if (if (running) game.stop() else game.run()) { hint = null; message = null }
-                    sync()
-                }, enabled = !locked && (running || state.placed.isNotEmpty()), selected = running),
                 GameTool(GearUi.undo[lang], {
                     if (game.undo()) { selected = null; hint = null; message = null }
                     sync()
@@ -294,8 +282,8 @@ private fun GearPlay(task: GearTask, restored: Saved?, lang: String, onSave: (St
                 GameTool("${GearUi.hint[lang]} $hintsLeft", { requestHint() }, enabled = !locked),
             ),
         )
-        ActionButton(GearUi.check[lang], { check() }, filled = false, enabled = !locked && state.placed.isNotEmpty())
-        InfoNote(message ?: if (running) GearUi.running[lang] else GearUi.idle[lang])
+        ActionButton(GearUi.check[lang], { check() }, filled = false, enabled = !locked)
+        InfoNote(message ?: GearUi.idle[lang])
     }
     InfoNote("${task.ref.taskId} · seed ${task.ref.seed} · gen v${task.ref.generatorVersion}")
 }
