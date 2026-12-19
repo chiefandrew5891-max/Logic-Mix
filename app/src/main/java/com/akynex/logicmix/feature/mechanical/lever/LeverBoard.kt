@@ -63,8 +63,8 @@ private const val SNAP = 9.0 // board units
 internal class LeverLook(val body: Color, val edge: Color)
 
 internal object LeverLooks {
-    val copper = LeverLook(Color(0xFFD9A06D), Color(0xFF5B3A20))
-    val support = LeverLook(Color(0xFFC98B55), Color(0xFF4E3220))
+    val copper = LeverLook(Color(0xFFE0937E), Color(0xFF6B3328))
+    val support = LeverLook(Color(0xFFDDBF5E), Color(0xFF6E5819))
     val steel = LeverLook(Color(0xFFA9BBCC), Color(0xFF34465A))
     val beam = LeverLook(Color(0xFFBCCAD8), Color(0xFF3A4C60))
     val shine = Color(0xFFE6EDF3)
@@ -91,6 +91,7 @@ private sealed class Hit {
     class Placed(val slot: Int) : Hit()
     class Empty(val slot: Int) : Hit()
     class Pivot(val beam: Int, val x: Int) : Hit()
+    class Support(val beam: Int) : Hit()
     object None : Hit()
 }
 
@@ -210,6 +211,14 @@ fun LeverBoard(
                 }
             }
             if (best !is Hit.None) return best
+            // The support itself: a tap moves it on to the next position
+            for (b in task.beams) if (b.movable) {
+                val pv = geom.pt(neutralS.pivots[b.id])
+                val rc = railPoint(b, stateS.pivotOf(task, b.id))
+                val top = minOf(pv.y, rc.y) - 1.5f * s
+                val bottom = maxOf(pv.y, rc.y) + 2.5f * s
+                if (abs(p.x - pv.x) <= 5.4f * s && p.y in top..bottom) return Hit.Support(b.id)
+            }
             for (b in task.beams) if (b.movable) {
                 for (q in b.pivots) {
                     val o = railPoint(b, q)
@@ -284,6 +293,12 @@ fun LeverBoard(
                                         if (sel != null) onTryPlaceS(sel, hit.slot) else onRemoveS(hit.slot)
                                     }
                                     is Hit.Pivot -> { onSelectS(null); onMovePivotS(hit.beam, hit.x) }
+                                    is Hit.Support -> {
+                                        onSelectS(null)
+                                        val ps = task.beams[hit.beam].pivots.sorted()
+                                        val cur = stateS.pivotOf(task, hit.beam)
+                                        onMovePivotS(hit.beam, ps[(ps.indexOf(cur) + 1) % ps.size])
+                                    }
                                     Hit.None -> onSelectS(null)
                                 }
                             }
@@ -303,10 +318,7 @@ fun LeverBoard(
                                         origin = hit.slot
                                         onRemoveS(hit.slot)
                                     }
-                                    is Hit.Pivot -> if (hit.x == stateS.pivotOf(task, hit.beam)) {
-                                        movingBeam = hit.beam
-                                        onSelectS(null)
-                                    }
+                                    is Hit.Support -> { movingBeam = hit.beam; onSelectS(null) }
                                     else -> Unit
                                 }
                             }
