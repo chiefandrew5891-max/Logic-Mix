@@ -295,7 +295,7 @@ fun LeverBoard(
                     lineTo(pv0.x - half, groundY - 0.8f * s)
                     close()
                 }
-                drawPath(Brush.horizontalGradient(listOf(LeverLooks.support.body, LeverLooks.support.body.copy(alpha = 0.78f)), pv0.x - half, pv0.x + half), tri)
+                drawPath(tri, Brush.horizontalGradient(listOf(LeverLooks.support.body, LeverLooks.support.body.copy(alpha = 0.78f)), pv0.x - half, pv0.x + half))
                 drawPath(tri, LeverLooks.support.edge, style = Stroke(0.9f * s, join = StrokeJoin.Round))
                 drawLine(LeverLooks.shine.copy(alpha = 0.7f), Offset(pv0.x - 0.6f * s, pv0.y + 4f * s), Offset(pv0.x - half * 0.55f, groundY - 2.5f * s), 0.6f * s, StrokeCap.Round)
                 drawCircle(LeverLooks.support.edge, 0.7f * s, Offset(pv0.x, groundY - 3.2f * s))
