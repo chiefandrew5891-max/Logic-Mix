@@ -212,4 +212,85 @@ class GearPolishTest {
         }
         assertTrue((0 until 5).any { GearCatalog.task(4, it).inventory.any { p -> p.isCompound } })
     }
+
+    // ---- ML-01.2: free assembly, validation only on the final check ----
+
+    @Test fun anyPartGoesOnAnyFreeAxleEvenIfMathematicallyWrong() {
+        for (d in 1..5) for (i in 0 until 5) {
+            val g = game(d, i)
+            val t = g.task
+            var wrongAccepted = 0
+            for (ax in t.axles.filter { it.role == AxleRole.FREE }) for (p in t.inventory) {
+                g.restart()
+                val geometricallyFine = GearPhysics.canPlace(t, emptyMap(), p.id, ax.id)
+                assertTrue("D$d/$i ${p.id}@${ax.id}", g.place(p.id, ax.id))
+                if (!geometricallyFine) wrongAccepted++
+            }
+            assertEquals(0, g.attemptsUsed)
+            if (d >= 2) assertTrue("D$d/$i has some physically impossible placement", wrongAccepted > 0)
+        }
+    }
+
+    @Test fun onlyTechnicallyImpossibleActionsAreRefused() {
+        val g = game(2, 0)
+        val t = g.task
+        val free = t.axles.filter { it.role == AxleRole.FREE }
+        assertTrue(g.place(t.inventory[0].id, free[0].id))
+        assertFalse("occupied axle", g.place(t.inventory[1].id, free[0].id))
+        assertFalse("same part twice", g.place(t.inventory[0].id, free[1].id))
+        assertFalse("not a free axle", g.place(t.inventory[1].id, t.motorAxle.id))
+        assertFalse("unknown part", g.place("nope", free[1].id))
+        assertEquals(0, g.attemptsUsed)
+    }
+
+    @Test fun placementGivesNoVerdictAndNoAttemptsAreSpent() {
+        val g = game(3, 0)
+        val before = g.status
+        for (ax in g.task.axles.filter { it.role == AxleRole.FREE }) for (p in g.task.inventory) { g.restart(); g.place(p.id, ax.id) }
+        assertEquals(before, g.status)
+        assertEquals(0, g.attemptsUsed)
+        assertFalse(g.state.solved)
+        assertEquals(MechanicalOutcome.IN_PROGRESS, GearPuzzle.outcome(g.task, g.state))
+    }
+
+    @Test fun finalCheckJudgesAnUnsuitableConstruction() {
+        val g = game(3, 0)
+        val t = g.task
+        var found = false
+        loop@ for (ax in t.axles.filter { it.role == AxleRole.FREE }) for (p in t.inventory) {
+            g.restart()
+            g.place(p.id, ax.id)
+            if (!GearPhysics.evaluate(t, g.state.placed).solved) { found = true; break@loop }
+        }
+        assertTrue(found)
+        assertEquals(GearVerdict.WRONG, g.check())
+        assertEquals(1, g.attemptsUsed)
+        assertFalse(g.state.solved)
+    }
+
+    @Test fun validatorStaysMathematicallyCorrectAndOfficialHintsStillWork() {
+        for (d in 1..5) for (i in 0 until 5) {
+            val t = GearCatalog.task(d, i)
+            val sol = GearSolver.solve(t).first()
+            assertTrue(GearPhysics.evaluate(t, sol.placed).solved)
+            val g = GearGame(t)
+            // junk on the field: the hint must still lead to the solution
+            val ax = t.axles.first { it.role == AxleRole.FREE }
+            g.place(t.inventory.last().id, ax.id)
+            var guard = 0
+            while (g.status == GearStatus.PLAYING && guard++ < 30) {
+                val before = g.state.placed
+                val h = g.hint()
+                if (h == null) break
+                when (h) {
+                    is GearAction.Place -> assertTrue(g.place(h.pieceId, h.axleId))
+                    is GearAction.Remove -> assertTrue(g.remove(h.axleId))
+                    GearAction.Check -> { assertEquals(GearVerdict.SOLVED, g.check()) }
+                    else -> Unit
+                }
+                if (before == g.state.placed && g.status == GearStatus.PLAYING && h !is GearAction.Check) break
+            }
+            assertTrue(g.hintsUsed <= 3)
+        }
+    }
 }

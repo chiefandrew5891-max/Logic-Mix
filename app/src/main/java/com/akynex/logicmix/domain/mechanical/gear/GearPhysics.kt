@@ -118,7 +118,16 @@ object GearPhysics {
         }
     }
 
-    /** Whether [pieceId] may be put on [axleId] now: free axle, unused piece, and the whole train stays geometrically sound. */
+    /**
+     * Whether the action itself is allowed: a free axle that is empty and an inventory part that is not already on the field.
+     * This says nothing about whether the result is correct; correctness is judged only by [evaluate] on the final check.
+     */
+    fun canSeat(task: GearTask, placed: Map<Int, String>, pieceId: String, axleId: Int): Boolean {
+        val axle = task.axles.firstOrNull { it.id == axleId } ?: return false
+        return axle.role == AxleRole.FREE && axleId !in placed && task.piece(pieceId) != null && pieceId !in placed.values
+    }
+
+    /** Solver-side test: whether [pieceId] may be put on [axleId] now: free axle, unused piece, and the whole train stays geometrically sound. */
     fun canPlace(task: GearTask, placed: Map<Int, String>, pieceId: String, axleId: Int): Boolean {
         val axle = task.axles.firstOrNull { it.id == axleId } ?: return false
         if (axle.role != AxleRole.FREE || axleId in placed || task.piece(pieceId) == null || pieceId in placed.values) return false

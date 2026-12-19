@@ -66,11 +66,11 @@ object GearPuzzle : MechanicalPuzzle<GearTask, GearState, GearAction> {
     override fun initialState(task: GearTask) = GearState()
 
     override fun isLegal(task: GearTask, state: GearState, action: GearAction): Boolean = when (action) {
-        is GearAction.Place -> GearPhysics.canPlace(task, state.placed, action.pieceId, action.axleId)
+        is GearAction.Place -> !state.solved && GearPhysics.canSeat(task, state.placed, action.pieceId, action.axleId)
         is GearAction.Remove -> action.axleId in state.placed
         GearAction.Start -> !state.running
         GearAction.Stop -> state.running
-        GearAction.Check -> !state.solved && state.placed.isNotEmpty() && GearPhysics.evaluate(task, state.placed).solved
+        GearAction.Check -> !state.solved && state.placed.isNotEmpty() && GearPhysics.evaluate(task, state.placed).solved // only a correct answer is a game move; wrong ones never change state
     }
 
     override fun apply(task: GearTask, state: GearState, action: GearAction): GearState = when (action) {

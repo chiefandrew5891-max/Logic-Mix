@@ -144,7 +144,9 @@ class GearMechanismTest {
     @Test fun sessionFlowDoesNotSpendAttempts() {
         val task = chainTask()
         val s = MechanicalSession(GearPuzzle, GearStateCodec, task.ref, task)
-        assertEquals(MechanicalMoveResult.REJECTED, s.perform(GearAction.Place("b", 1)))
+        assertEquals(MechanicalMoveResult.APPLIED, s.perform(GearAction.Place("b", 1))) // wrong part is still a legal move
+        assertEquals(MechanicalMoveResult.REJECTED, s.perform(GearAction.Place("a", 1))) // axle is occupied
+        assertEquals(MechanicalMoveResult.APPLIED, s.perform(GearAction.Remove(1)))
         assertEquals(MechanicalMoveResult.APPLIED, s.perform(GearAction.Place("a", 1)))
         assertEquals(MechanicalMoveResult.APPLIED, s.perform(GearAction.Start))
         assertEquals(MechanicalOutcome.IN_PROGRESS, s.outcome)

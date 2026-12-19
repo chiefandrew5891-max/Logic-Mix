@@ -45,10 +45,9 @@ class GearGame private constructor(
 
     private fun key(placed: Map<Int, String>) = placed.entries.sortedBy { it.key }.joinToString(",") { "${it.key}=${it.value}" }
 
-    /** Moving pieces is allowed any number of times, but never after the task is finished. */
+    /** Any part may go on any empty free axle, correct or not; only a technically impossible action is refused. Never after the task is finished. */
     fun place(pieceId: String, axleId: Int): Boolean {
-        if (locked || !GearPhysics.canPlace(task, state.placed - axleId, pieceId, axleId)) return false
-        if (axleId in state.placed) session.perform(GearAction.Remove(axleId))
+        if (locked) return false
         return session.perform(GearAction.Place(pieceId, axleId)) == MechanicalMoveResult.APPLIED
     }
 
