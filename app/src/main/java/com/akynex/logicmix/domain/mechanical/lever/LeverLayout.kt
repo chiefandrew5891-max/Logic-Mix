@@ -27,8 +27,8 @@ object LeverLayout {
     const val MAX_TILT_DEG = 5.0
     private const val TILT_ALLOWANCE = 5.0
 
-    fun weightWidth(mass: Int) = 4.0 + min(mass, 12) * 0.4
-    fun weightHeight(mass: Int) = 7.0 + min(mass, 12) * 0.8
+    fun weightWidth(mass: Int) = 6.0 + min(mass, 12) * 0.28
+    fun weightHeight(mass: Int) = 8.0 + min(mass, 12) * 0.7
     private val maxWeightHeight = weightHeight(12)
 
     /** Positions for the given support choices; [angle] (radians, clockwise on screen) tilts a beam about its pivot. */

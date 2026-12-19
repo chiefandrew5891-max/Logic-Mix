@@ -24,7 +24,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -50,17 +52,20 @@ import com.akynex.logicmix.domain.mechanical.lever.LeverTask
 import kotlin.math.cos
 import kotlin.math.sin
 
-private const val COLS = 5
+private const val COLS = 4
 private const val SNAP = 9.0 // board units
 
 /** Object palette: muted copper, steel blue and neutral shades. */
 internal class LeverLook(val body: Color, val edge: Color)
 
 internal object LeverLooks {
-    val copper = LeverLook(Color(0xFFC27B47), Color(0xFF4E3220))
-    val steel = LeverLook(Color(0xFF8AA0B5), Color(0xFF26364A))
-    val beam = LeverLook(Color(0xFF6A8196), Color(0xFF26364A))
-    val ink = Color(0xFF1B1209)
+    val copper = LeverLook(Color(0xFFD9A06D), Color(0xFF5B3A20))
+    val support = LeverLook(Color(0xFFC98B55), Color(0xFF4E3220))
+    val steel = LeverLook(Color(0xFFA9BBCC), Color(0xFF34465A))
+    val beam = LeverLook(Color(0xFFBCCAD8), Color(0xFF3A4C60))
+    val shine = Color(0xFFE6EDF3)
+    val hole = Color(0xFF24313F)
+    val ink = Color(0xFF14110E)
 }
 
 private class Geom(val w: Float, task: LeverTask, padPx: Float, extraPx: Float) {
@@ -69,7 +74,7 @@ private class Geom(val w: Float, task: LeverTask, padPx: Float, extraPx: Float) 
     val s = vp.scale.toFloat()
     val fieldH = vp.height.toFloat()
     val slot = w / COLS
-    val tileH = slot * 0.9f
+    val tileH = slot * 1.05f
     val invTop = fieldH + w * 0.03f
     val rows = (task.inventory.size + COLS - 1) / COLS
     val height = invTop + rows * tileH
@@ -176,7 +181,7 @@ fun LeverBoard(
                 val c = neutralS.pivots[b.id]
                 val cur = stateS.pivotOf(task, b.id)
                 for (q in b.pivots) {
-                    val o = geom.pt(LeverPt(c.x + (q - cur) * LeverLayout.U, c.y - 3.2))
+                    val o = geom.pt(LeverPt(c.x + (q - cur) * LeverLayout.U, c.y - 4.6))
                     val d = StrictMath.hypot((p.x - o.x).toDouble(), (p.y - o.y).toDouble()) / s
                     if (d <= 4.2 && d < bestD) { bestD = d; best = Hit.Pivot(b.id, q) }
                 }
@@ -273,13 +278,37 @@ fun LeverBoard(
             drawRoundRect(colors.cardBrush, Offset.Zero, Size(geom.w, geom.fieldH), CornerRadius(16.dp.toPx()))
             drawRoundRect(colors.cardBorder, Offset.Zero, Size(geom.w, geom.fieldH), CornerRadius(16.dp.toPx()), style = Stroke(1.dp.toPx()))
 
-            // Ceiling rail over every place the top beam can hang from
-            val root = task.beams[0]
-            val rootP = neutral.pivots[0]
-            val rootCur = state.pivotOf(task, 0)
-            val railL = geom.pt(LeverPt(rootP.x + (root.pivots.min() - rootCur) * LeverLayout.U - 4, 0.0))
-            val railR = geom.pt(LeverPt(rootP.x + (root.pivots.max() - rootCur) * LeverLayout.U + 4, 0.0))
-            drawLine(LeverLooks.beam.edge, railL, railR, 2.2f * s, StrokeCap.Round)
+            val standing = task.beams.size == 1
+            val ringAlpha = if (active != null) 0.85f else 0.6f
+
+            if (standing) {
+                // Single lever: a solid support stands under the beam; its apex is exactly the pivot
+                val pv0 = g.pivots[0].let { geom.pt(it) }
+                val groundY = pv0.y + 17f * s
+                val half = 4.6f * s
+                val foot = half + 0.6f * s
+                drawLine(LeverLooks.support.edge, Offset(pv0.x - foot, groundY), Offset(pv0.x + foot, groundY), 1.6f * s, StrokeCap.Round)
+                drawLine(LeverLooks.shine, Offset(pv0.x - foot, groundY - 0.4f * s), Offset(pv0.x + foot, groundY - 0.4f * s), 0.5f * s, StrokeCap.Round)
+                val tri = Path().apply {
+                    moveTo(pv0.x, pv0.y)
+                    lineTo(pv0.x + half, groundY - 0.8f * s)
+                    lineTo(pv0.x - half, groundY - 0.8f * s)
+                    close()
+                }
+                drawPath(Brush.horizontalGradient(listOf(LeverLooks.support.body, LeverLooks.support.body.copy(alpha = 0.78f)), pv0.x - half, pv0.x + half), tri)
+                drawPath(tri, LeverLooks.support.edge, style = Stroke(0.9f * s, join = StrokeJoin.Round))
+                drawLine(LeverLooks.shine.copy(alpha = 0.7f), Offset(pv0.x - 0.6f * s, pv0.y + 4f * s), Offset(pv0.x - half * 0.55f, groundY - 2.5f * s), 0.6f * s, StrokeCap.Round)
+                drawCircle(LeverLooks.support.edge, 0.7f * s, Offset(pv0.x, groundY - 3.2f * s))
+            } else {
+                // Hanging system: ceiling rail over every place the top beam can hang from
+                val root = task.beams[0]
+                val rootP = neutral.pivots[0]
+                val rootCur = state.pivotOf(task, 0)
+                val railL = geom.pt(LeverPt(rootP.x + (root.pivots.min() - rootCur) * LeverLayout.U - 4, 0.0))
+                val railR = geom.pt(LeverPt(rootP.x + (root.pivots.max() - rootCur) * LeverLayout.U + 4, 0.0))
+                drawLine(LeverLooks.beam.edge, railL, railR, 2.6f * s, StrokeCap.Round)
+                drawLine(LeverLooks.beam.body, railL, railR, 1.4f * s, StrokeCap.Round)
+            }
 
             for (beam in task.beams) {
                 val p = state.pivotOf(task, beam.id)
@@ -288,26 +317,32 @@ fun LeverBoard(
                 val pv = geom.pt(g.pivots[beam.id])
                 fun at(k: Double) = Offset(pv.x + (k.toFloat() - p) * u * s * dx, pv.y + (k.toFloat() - p) * u * s * dy)
                 val nx = -dy; val ny = dx
-                // Hanger: from the rail or from the parent's mark down to the pivot
-                val top = task.parentSlot(beam.id)?.let { geom.pt(g.slots.getValue(it.id)) } ?: Offset(pv.x, geom.pt(LeverPt(0.0, 0.0)).y)
-                drawLine(LeverLooks.beam.edge, top, pv, 0.6f * s, StrokeCap.Round)
-                // Beam body
+                if (!standing) {
+                    // Hanger rod from the rail or from the parent's mark down to the hinge, with an eye at the upper end
+                    val top = task.parentSlot(beam.id)?.let { geom.pt(g.slots.getValue(it.id)) } ?: Offset(pv.x, geom.pt(LeverPt(0.0, 0.0)).y)
+                    drawLine(LeverLooks.support.edge, top, pv, 1.3f * s, StrokeCap.Round)
+                    drawLine(LeverLooks.support.body, top, pv, 0.7f * s, StrokeCap.Round)
+                    drawCircle(LeverLooks.support.edge, 1.1f * s, top, style = Stroke(0.6f * s))
+                }
+                // Beam: outline, pastel body and a light top edge
                 val l = at(0.0); val r = at(beam.length.toDouble())
-                drawLine(if (solved) colors.success else LeverLooks.beam.edge, l, r, 3.6f * s, StrokeCap.Round)
-                drawLine(LeverLooks.beam.body, l, r, 2.6f * s, StrokeCap.Round)
+                drawLine(if (solved) colors.success else LeverLooks.beam.edge, l, r, 5.6f * s, StrokeCap.Round)
+                drawLine(LeverLooks.beam.body, l, r, 4.4f * s, StrokeCap.Round)
+                drawLine(LeverLooks.shine, Offset(l.x - nx * 1.2f * s, l.y - ny * 1.2f * s), Offset(r.x - nx * 1.2f * s, r.y - ny * 1.2f * s), 1.1f * s, StrokeCap.Round)
                 for (k in 0..beam.length) {
                     val m = at(k.toDouble())
-                    drawCircle(LeverLooks.beam.edge, 0.45f * s, m)
-                    drawLine(LeverLooks.beam.edge.copy(alpha = 0.5f), Offset(m.x + nx * 1.9f * s, m.y + ny * 1.9f * s), Offset(m.x + nx * 3.0f * s, m.y + ny * 3.0f * s), 0.4f * s)
+                    drawCircle(LeverLooks.hole, 0.85f * s, m)
+                    drawLine(LeverLooks.beam.edge.copy(alpha = 0.75f), Offset(m.x + nx * 3.2f * s, m.y + ny * 3.2f * s), Offset(m.x + nx * 4.4f * s, m.y + ny * 4.4f * s), 0.5f * s)
                 }
-                drawCircle(LeverLooks.copper.body, 1.5f * s, pv)
-                drawCircle(LeverLooks.copper.edge, 1.5f * s, pv, style = Stroke(0.5f * s))
+                // Hinge at the pivot
+                drawCircle(LeverLooks.support.body, 2.2f * s, pv)
+                drawCircle(LeverLooks.support.edge, 2.2f * s, pv, style = Stroke(0.7f * s))
+                drawCircle(LeverLooks.hole, 0.8f * s, pv)
                 // Possible supports: the same neutral marks for every option
                 if (beam.movable) for (q in beam.pivots) {
                     val m = at(q.toDouble())
-                    val c = Offset(m.x - nx * 3.2f * s, m.y - ny * 3.2f * s)
-                    val ringColor = onBg.copy(alpha = if (active != null) 0.8f else 0.55f)
-                    drawCircle(ringColor, 1.5f * s, c, style = Stroke(1.5.dp.toPx(), pathEffect = dash))
+                    val c = Offset(m.x - nx * 4.6f * s, m.y - ny * 4.6f * s)
+                    drawCircle(onBg.copy(alpha = ringAlpha), 1.6f * s, c, style = Stroke(1.5.dp.toPx(), pathEffect = dash))
                 }
             }
 
@@ -340,7 +375,7 @@ fun LeverBoard(
                 val beam = task.beams[hint.beam]
                 val p = state.pivotOf(task, hint.beam)
                 val pv = geom.pt(g.pivots[hint.beam])
-                val c = Offset(pv.x + (hint.x - p) * u * s, pv.y - 3.2f * s)
+                val c = Offset(pv.x + (hint.x - p) * u * s, pv.y - 4.6f * s)
                 if (beam.movable) drawCircle(colors.gold.copy(alpha = pulse), 2.3f * s, c, style = Stroke(3.dp.toPx()))
             }
 
@@ -348,12 +383,13 @@ fun LeverBoard(
             val usedIds = state.placed.values.toSet()
             val corner = CornerRadius(10.dp.toPx())
             val pad = 3.dp.toPx()
-            val previewScale = geom.slot * 0.6f / LeverLayout.weightHeight(12).toFloat()
+            val band = 20.dp.toPx()
+            val previewScale = (geom.tileH - 2 * pad - band - 8.dp.toPx()) / (LeverLayout.weightHeight(12).toFloat() + 2f)
             task.inventory.forEachIndexed { i, w ->
                 val o = geom.tileOrigin(i)
                 val tl = Offset(o.x + pad, o.y + pad)
                 val ts = Size(geom.slot - 2 * pad, geom.tileH - 2 * pad)
-                val c = Offset(o.x + geom.slot / 2f, o.y + geom.tileH / 2f)
+                val c = Offset(o.x + geom.slot / 2f, o.y + pad + band + (geom.tileH - 2 * pad - band) / 2f)
                 drawRoundRect(onBg.copy(alpha = 0.08f), tl, ts, corner)
                 drawRoundRect(colors.cardBorder, tl, ts, corner, style = Stroke(1.dp.toPx()))
                 if (w.id !in usedIds) {
@@ -364,7 +400,7 @@ fun LeverBoard(
                     drawRoundRect(onBg.copy(alpha = 0.25f), tl, ts, corner, style = Stroke(1.dp.toPx(), pathEffect = dash))
                 }
                 if (hint is LeverAction.Place && hint.weightId == w.id) drawRoundRect(colors.gold.copy(alpha = pulse), tl, ts, corner, style = Stroke(3.dp.toPx()))
-                letterBadge(measurer, ('A' + i).toString(), Offset(tl.x + 17.dp.toPx(), tl.y + 17.dp.toPx()), 11.dp.toPx(), onBg, colors.gold)
+                letterLabel(measurer, ('A' + i).toString(), Offset(tl.x + 8.dp.toPx(), tl.y + 3.dp.toPx()), colors.gold)
             }
 
             // Dragged weight
@@ -376,24 +412,31 @@ fun LeverBoard(
     }
 }
 
-/** A hanging weight: rope from ([cx], [top]) to the body, size growing with its mass; the number stays the exact value. */
+/** A mechanical weight with a hanging ring and a tapered body; its size grows with the mass, the number stays the exact value. */
 internal fun DrawScope.drawWeight(measurer: TextMeasurer, mass: Int, cx: Float, top: Float, s: Float, look: LeverLook, alpha: Float, rope: Boolean) {
     val w = LeverLayout.weightWidth(mass).toFloat() * s
     val h = LeverLayout.weightHeight(mass).toFloat() * s
     val y0 = if (rope) top + LeverLayout.ROPE.toFloat() * s else top
-    if (rope) drawLine(look.edge.copy(alpha = alpha), Offset(cx, top), Offset(cx, y0), 0.5f * s)
-    val tl = Offset(cx - w / 2f, y0)
-    val corner = CornerRadius(1.2f * s)
-    drawRoundRect(Brush.verticalGradient(listOf(look.body.copy(alpha = alpha), look.body.copy(alpha = alpha * 0.8f)), y0, y0 + h), tl, Size(w, h), corner)
-    drawRoundRect(look.edge.copy(alpha = alpha), tl, Size(w, h), corner, style = Stroke(0.5f * s))
-    val layout = measurer.measure(mass.toString(), TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold))
-    drawText(layout, color = LeverLooks.ink.copy(alpha = alpha), topLeft = Offset(cx - layout.size.width / 2f, y0 + h / 2f - layout.size.height / 2f))
+    val ringR = 1.3f * s
+    if (rope) drawLine(look.edge.copy(alpha = alpha), Offset(cx, top), Offset(cx, y0 - ringR), 0.7f * s)
+    drawCircle(look.edge.copy(alpha = alpha), ringR, Offset(cx, y0 - ringR * 0.2f), style = Stroke(0.7f * s))
+    val inset = w * 0.14f
+    val body = Path().apply {
+        moveTo(cx - w / 2f + inset, y0)
+        lineTo(cx + w / 2f - inset, y0)
+        lineTo(cx + w / 2f, y0 + h)
+        lineTo(cx - w / 2f, y0 + h)
+        close()
+    }
+    drawPath(body, Brush.verticalGradient(listOf(look.body.copy(alpha = alpha), look.body.copy(alpha = alpha * 0.82f)), y0, y0 + h))
+    drawPath(body, look.edge.copy(alpha = alpha), style = Stroke(0.8f * s, join = StrokeJoin.Round))
+    drawLine(LeverLooks.shine.copy(alpha = alpha * 0.8f), Offset(cx - w / 2f + inset + 0.9f * s, y0 + 1.0f * s), Offset(cx - w / 2f + 1.3f * s, y0 + h - 1.2f * s), 0.6f * s, StrokeCap.Round)
+    val layout = measurer.measure(mass.toString(), TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold))
+    drawText(layout, color = LeverLooks.ink.copy(alpha = alpha), topLeft = Offset(cx - layout.size.width / 2f, y0 + h * 0.55f - layout.size.height / 2f))
 }
 
-/** Letter in a ring, in the same style as the Visual Logic answer badges: gold border, bold 12sp, theme text colour. */
-private fun DrawScope.letterBadge(measurer: TextMeasurer, letter: String, c: Offset, r: Float, textColor: Color, border: Color) {
-    drawCircle(Color.Transparent, r, c)
-    drawCircle(border.copy(alpha = 0.8f), r, c, style = Stroke(1.5.dp.toPx()))
-    val layout = measurer.measure(letter, TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold))
-    drawText(layout, color = textColor, topLeft = Offset(c.x - layout.size.width / 2f, c.y - layout.size.height / 2f))
+/** Plain bold letter in its own band of the card, in the Visual Logic answer style (gold, no ring), so it never touches the weight. */
+private fun DrawScope.letterLabel(measurer: TextMeasurer, letter: String, topLeft: Offset, color: Color) {
+    val layout = measurer.measure(letter, TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold))
+    drawText(layout, color = color, topLeft = topLeft)
 }
