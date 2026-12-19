@@ -51,6 +51,7 @@ object MatrixHelpExamples {
                 listOf("→", "→"),
             ),
         )
-        HelpExample.GEAR_MESH, HelpExample.GEAR_REVERSE, HelpExample.GEAR_COMPOUND -> emptyList() // drawn by the gear example view
+        HelpExample.GEAR_MESH, HelpExample.GEAR_REVERSE, HelpExample.GEAR_COMPOUND,
+        HelpExample.LEVER_BALANCE, HelpExample.LEVER_ARMS, HelpExample.LEVER_LINKED -> emptyList() // drawn by the gear / lever example views
     }
 }

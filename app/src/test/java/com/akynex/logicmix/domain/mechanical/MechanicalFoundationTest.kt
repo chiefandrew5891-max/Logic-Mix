@@ -54,13 +54,13 @@ class MechanicalFoundationTest {
         MechanicalStatus.values().forEach { sevenLanguages(it.name, it.title) }
     }
 
-    @Test fun onlyGearIsDebugReadyAndNothingIsInGameModes() {
-        val gear = "ml.gear_mechanism"
-        assertEquals(MechanicalStatus.DEBUG_READY, all.first { it.id == gear }.status)
-        assertTrue(all.filter { it.id != gear }.all { it.status == MechanicalStatus.PLANNED })
+    @Test fun onlyGearAndLeverAreDebugReadyAndNothingIsInGameModes() {
+        val ready = setOf("ml.gear_mechanism", "ml.lever_logic")
+        assertTrue(all.filter { it.id in ready }.all { it.status == MechanicalStatus.DEBUG_READY })
+        assertTrue(all.filter { it.id !in ready }.all { it.status == MechanicalStatus.PLANNED })
         assertTrue(MechanicalRegistry.forGameModes().isEmpty())
-        assertEquals(listOf(gear), MechanicalRegistry.forTestMode().map { it.id })
-        assertEquals(setOf(gear), MechanicalRegistry.modules.keys)
+        assertEquals(ready, MechanicalRegistry.forTestMode().map { it.id }.toSet())
+        assertEquals(ready, MechanicalRegistry.modules.keys)
         assertTrue(MechanicalRegistry.problems().isEmpty())
     }
 
@@ -84,7 +84,8 @@ class MechanicalFoundationTest {
     }
 
     @Test fun plannedMechanicCannotBeSelectedForTesting() {
-        assertFalse(MechanicalTestSelection("ml.lever_logic", 1, 0).isValid())
+        assertFalse(MechanicalTestSelection("ml.clockwork", 1, 0).isValid())
+        assertTrue(MechanicalTestSelection("ml.lever_logic", 1, 0).isValid())
         assertTrue(MechanicalTestSelection("ml.gear_mechanism", 1, 0).isValid())
         assertFalse(MechanicalTestSelection("unknown", 1, 0).isValid())
     }
@@ -92,6 +93,7 @@ class MechanicalFoundationTest {
     @Test fun categoryHelpTopicExists() {
         assertNotNull(HelpRegistry.get(HelpTopics.MECHANICAL_CATEGORY))
         assertNotNull(HelpRegistry.get("ml.gear_mechanism"))
-        assertNull(HelpRegistry.get("ml.lever_logic"))
+        assertNotNull(HelpRegistry.get("ml.lever_logic"))
+        assertNull(HelpRegistry.get("ml.clockwork"))
     }
 }

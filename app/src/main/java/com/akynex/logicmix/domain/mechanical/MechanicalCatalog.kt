@@ -10,7 +10,7 @@ import com.akynex.logicmix.domain.mechanical.MechanicalGroup.SPATIAL
 
 /**
  * The 18 planned mechanics (owner's recovered catalog). Summaries are preliminary one-line principles; the real rules,
- * mathematics and difficulty parameters are approved per mechanic in later tasks. Every status is PLANNED except Gear Mechanism (DEBUG_READY since ML-01).
+ * mathematics and difficulty parameters are approved per mechanic in later tasks. Every status is PLANNED except Gear Mechanism (DEBUG_READY since ML-01) and Lever Logic (DEBUG_READY since ML-02).
  */
 internal object MechanicalCatalog {
     val all: List<MechanicalMechanic> = listOf(
@@ -24,6 +24,7 @@ internal object MechanicalCatalog {
             "ml.lever_logic", 18, DEVICES,
             loc("Lever Logic", "Система важелів", "Система рычагов", "Sistema di leve", "Sistema de palancas", "Hebelsystem", "Système de leviers"),
             loc("Operate a system of levers to reach the goal.", "Керуйте системою важелів, щоб досягти мети.", "Управляйте системой рычагов, чтобы достичь цели.", "Aziona un sistema di leve per raggiungere l'obiettivo.", "Maneja un sistema de palancas para alcanzar la meta.", "Bediene ein Hebelsystem, um das Ziel zu erreichen.", "Actionnez un système de leviers pour atteindre le but."),
+            MechanicalStatus.DEBUG_READY,
         ),
         MechanicalMechanic(
             "ml.clockwork", 20, DEVICES,

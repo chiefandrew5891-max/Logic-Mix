@@ -2,6 +2,9 @@ package com.akynex.logicmix.domain.mechanical
 
 import com.akynex.logicmix.domain.mechanical.gear.GearGenerator
 import com.akynex.logicmix.domain.mechanical.gear.GearMechanism
+import com.akynex.logicmix.domain.mechanical.lever.LeverGenerator
+import com.akynex.logicmix.domain.mechanical.lever.LeverMechanism
+import com.akynex.logicmix.domain.mechanical.lever.LeverVerifier
 
 /**
  * What a mechanic has registered so far. A mechanic gains a module when its generator and validator exist; the UI part
@@ -16,7 +19,7 @@ class MechanicalModule(
     val hasTestMode: Boolean = false,
 )
 
-/** Single registry of the Mechanical Logic mechanics. Gear Mechanism (ML-01) is the only registered module so far; the other 17 are PLANNED. */
+/** Single registry of the Mechanical Logic mechanics. Gear Mechanism (ML-01) and Lever Logic (ML-02) are registered; the other 16 are PLANNED. */
 object MechanicalRegistry {
     val mechanics: List<MechanicalMechanic> get() = MechanicalCatalog.all
     private val byId: Map<String, MechanicalMechanic> by lazy { mechanics.associateBy { it.id } }
@@ -26,6 +29,10 @@ object MechanicalRegistry {
         GearMechanism.ID to MechanicalModule(
             GearMechanism.ID, MechanicalDifficulty.LEVELS.toSet(), GearGenerator, GearGenerator,
             helpTopicId = GearMechanism.ID, hasTestMode = true,
+        ),
+        LeverMechanism.ID to MechanicalModule(
+            LeverMechanism.ID, MechanicalDifficulty.LEVELS.toSet(), LeverGenerator, LeverVerifier,
+            helpTopicId = LeverMechanism.ID, hasTestMode = true,
         ),
     )
 

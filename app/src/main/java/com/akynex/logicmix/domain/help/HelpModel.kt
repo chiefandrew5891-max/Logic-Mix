@@ -22,6 +22,7 @@ enum class HelpExample {
     MX_COUNT, MX_SHAPE, MX_SIZE, MX_FILL, MX_ROTATION, MX_ORDER,
     MX_UNION, MX_INTERSECTION, MX_DIFFERENCE, MX_XOR, MX_MASK_ROTATE, MX_COMBINED,
     GEAR_MESH, GEAR_REVERSE, GEAR_COMPOUND,
+    LEVER_BALANCE, LEVER_ARMS, LEVER_LINKED,
 }
 
 class HelpSection(val title: Loc, val body: Loc, val examples: List<HelpExample> = emptyList())

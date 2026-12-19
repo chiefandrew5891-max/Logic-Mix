@@ -83,8 +83,69 @@ internal object HelpContentMechanical {
         ),
     )
 
+    private val lever = HelpTopic(
+        "ml.lever_logic", 1,
+        loc("Lever Logic", "Система важелів", "Система рычагов", "Sistema di leve", "Sistema de palancas", "Hebelsystem", "Système de leviers"),
+        listOf(
+            sec(
+                HelpTitles.GOAL,
+                loc("Balance every beam. A beam rests on a support (the pivot) and is balanced when the turning effect on its left equals the turning effect on its right.",
+                    "Зрівноважте кожну балку. Балка спирається на опору, і вона в рівновазі, коли обертальна дія ліворуч дорівнює дії праворуч.",
+                    "Уравновесьте каждую балку. Балка опирается на опору и находится в равновесии, когда вращающее действие слева равно действию справа.",
+                    "Equilibra ogni trave. Una trave poggia su un sostegno (il fulcro) ed è in equilibrio quando l'effetto di rotazione a sinistra è uguale a quello a destra.",
+                    "Equilibra cada viga. Una viga se apoya en un soporte (el fulcro) y está en equilibrio cuando el efecto de giro a la izquierda iguala al de la derecha.",
+                    "Bringe jeden Balken ins Gleichgewicht. Ein Balken ruht auf einer Stütze (dem Drehpunkt) und ist im Gleichgewicht, wenn die Drehwirkung links gleich der rechts ist.",
+                    "Équilibrez chaque poutre. Une poutre repose sur un appui (le pivot) et elle est en équilibre quand l'effet de rotation à gauche égale celui de droite."),
+                HelpExample.LEVER_BALANCE,
+            ),
+            sec(
+                loc("Distance matters", "Відстань має значення", "Расстояние имеет значение", "La distanza conta", "La distancia importa", "Der Abstand zählt", "La distance compte"),
+                loc("Count the marks from the pivot to a weight. Weight × distance is its turning effect: a weight twice as far away turns as much as a weight twice as heavy. With several weights, add up each side separately.",
+                    "Рахуйте поділки від опори до вантажу. Маса × відстань — це його обертальна дія: вантаж удвічі далі діє як вантаж удвічі важчий. Якщо вантажів кілька, додайте кожну сторону окремо.",
+                    "Считайте деления от опоры до груза. Масса × расстояние — его вращающее действие: груз вдвое дальше действует как груз вдвое тяжелее. Если грузов несколько, сложите каждую сторону отдельно.",
+                    "Conta le tacche dal fulcro al peso. Massa × distanza è il suo effetto di rotazione: un peso lontano il doppio vale quanto un peso doppio. Con più pesi, somma ogni lato separatamente.",
+                    "Cuenta las marcas desde el fulcro hasta el peso. Masa × distancia es su efecto de giro: un peso al doble de distancia actúa como un peso doble. Con varios pesos, suma cada lado por separado.",
+                    "Zähle die Markierungen vom Drehpunkt bis zum Gewicht. Masse × Abstand ist seine Drehwirkung: Ein doppelt so weit entferntes Gewicht wirkt wie ein doppelt so schweres. Bei mehreren Gewichten addiere jede Seite einzeln.",
+                    "Comptez les repères du pivot au poids. Masse × distance est son effet de rotation : un poids deux fois plus loin agit comme un poids deux fois plus lourd. Avec plusieurs poids, additionnez chaque côté séparément."),
+                HelpExample.LEVER_ARMS,
+            ),
+            sec(
+                loc("Linked levers", "Зв'язані важелі", "Связанные рычаги", "Leve collegate", "Palancas enlazadas", "Verbundene Hebel", "Leviers liés"),
+                loc("A beam can hang from another one. The lower beam pulls on the upper one with all of its weight, as if that total hung at the hanging point. Every beam must be balanced on its own.",
+                    "Балка може висіти на іншій. Нижня балка тягне верхню всією своєю вагою, ніби ця сума висить у точці підвісу. Кожна балка має бути в рівновазі окремо.",
+                    "Балка может висеть на другой. Нижняя балка тянет верхнюю всем своим весом, как будто эта сумма висит в точке подвеса. Каждая балка должна быть в равновесии сама по себе.",
+                    "Una trave può essere appesa a un'altra. La trave sotto tira quella sopra con tutto il suo peso, come se il totale fosse appeso al punto di aggancio. Ogni trave deve essere in equilibrio da sola.",
+                    "Una viga puede colgar de otra. La viga inferior tira de la superior con todo su peso, como si ese total colgara del punto de enganche. Cada viga debe estar equilibrada por sí misma.",
+                    "Ein Balken kann an einem anderen hängen. Der untere zieht mit seinem gesamten Gewicht am oberen, als hinge diese Summe am Aufhängepunkt. Jeder Balken muss für sich im Gleichgewicht sein.",
+                    "Une poutre peut être suspendue à une autre. La poutre du bas tire celle du haut avec tout son poids, comme si ce total pendait au point d'attache. Chaque poutre doit être équilibrée seule."),
+                HelpExample.LEVER_LINKED,
+            ),
+            sec(
+                loc("Placing and checking", "Розміщення та перевірка", "Размещение и проверка", "Posizionare e controllare", "Colocar y comprobar", "Setzen und prüfen", "Placer et vérifier"),
+                loc("Drag a weight from the tray onto a free mark, or tap a weight and then a mark. Some tasks let you move the pivot: tap one of its dashed positions. The beams stay level and nothing tells you whether you are right until you press Check. Placing, moving and removing parts costs nothing.",
+                    "Перетягніть вантаж із лотка на вільну позначку або торкніться вантажу, а потім позначки. У деяких завданнях можна пересунути опору: торкніться однієї з її пунктирних позицій. Балки лишаються рівними, і ніщо не підказує, чи ви праві, доки ви не натиснете «Перевірити». Розміщення, переміщення та зняття деталей безкоштовні.",
+                    "Перетащите груз из лотка на свободную отметку или коснитесь груза, а затем отметки. В некоторых заданиях можно сдвинуть опору: коснитесь одной из её пунктирных позиций. Балки остаются ровными, и ничто не подскажет, правы ли вы, пока вы не нажмёте «Проверить». Размещение, перемещение и снятие деталей бесплатны.",
+                    "Trascina un peso dal vassoio su un segno libero, oppure tocca il peso e poi il segno. In alcuni compiti puoi spostare il fulcro: tocca una delle sue posizioni tratteggiate. Le travi restano orizzontali e nulla ti dice se hai ragione finché non premi Controlla. Posare, spostare e togliere pezzi è gratis.",
+                    "Arrastra un peso de la bandeja a una marca libre, o toca el peso y luego la marca. En algunas tareas puedes mover el fulcro: toca una de sus posiciones discontinuas. Las vigas siguen niveladas y nada te dice si aciertas hasta pulsar Comprobar. Colocar, mover y quitar piezas es gratis.",
+                    "Ziehe ein Gewicht aus der Ablage auf eine freie Markierung oder tippe erst das Gewicht, dann die Markierung an. Bei manchen Aufgaben kannst du den Drehpunkt versetzen: tippe eine seiner gestrichelten Positionen an. Die Balken bleiben waagerecht und nichts verrät, ob du richtig liegst, bis du Prüfen drückst. Setzen, Versetzen und Entfernen kostet nichts.",
+                    "Faites glisser un poids du bac vers un repère libre, ou touchez le poids puis le repère. Dans certaines tâches, vous pouvez déplacer le pivot : touchez l'une de ses positions en pointillés. Les poutres restent horizontales et rien ne dit si vous avez juste avant d'appuyer sur Vérifier. Placer, déplacer et retirer des pièces est gratuit."),
+            ),
+            HelpSection(
+                HelpTitles.TIPS,
+                loc("Start with the beam hanging lowest, then work up. Not every weight has to be used. A hint is a separate, limited help for the current task; this instruction is always free.",
+                    "Почніть з найнижчої балки й рухайтеся вгору. Не обов'язково використовувати всі вантажі. Підказка — окрема обмежена допомога для поточного завдання; ця інструкція завжди безкоштовна.",
+                    "Начните с самой нижней балки и поднимайтесь вверх. Использовать все грузы не обязательно. Подсказка — отдельная ограниченная помощь для текущего задания; эта инструкция всегда бесплатна.",
+                    "Parti dalla trave più in basso e risali. Non serve usare tutti i pesi. Il suggerimento è un aiuto separato e limitato per il compito attuale; questa guida è sempre gratuita.",
+                    "Empieza por la viga más baja y sube. No hace falta usar todos los pesos. La pista es una ayuda aparte y limitada para la tarea actual; estas instrucciones son siempre gratis.",
+                    "Beginne beim tiefsten Balken und arbeite dich nach oben. Es müssen nicht alle Gewichte benutzt werden. Ein Tipp ist eine eigene, begrenzte Hilfe für die aktuelle Aufgabe; diese Anleitung ist immer kostenlos.",
+                    "Commencez par la poutre la plus basse puis remontez. Il n'est pas nécessaire d'utiliser tous les poids. Un indice est une aide distincte et limitée pour la tâche en cours ; cette notice est toujours gratuite."),
+            ),
+        ),
+    )
+
     val topics: List<HelpTopic> = listOf(
         gear,
+        lever,
         topic(
             HelpTopics.MECHANICAL_CATEGORY,
             loc("Mechanical Logic", "Механічна логіка", "Механическая логика", "Logica meccanica", "Lógica mecánica", "Mechanische Logik", "Logique mécanique"),
