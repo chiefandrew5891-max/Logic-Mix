@@ -39,6 +39,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.akynex.logicmix.domain.mechanical.gear.GearInventoryLayout
+import com.akynex.logicmix.domain.mechanical.gear.GearViewport
 import com.akynex.logicmix.domain.mechanical.gear.GearInventoryPlan
 import com.akynex.logicmix.domain.mechanical.gear.GearTile
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
@@ -54,27 +55,11 @@ private const val SNAP_RADIUS = 10.0
 private const val AXLE_HIT = 8.0
 private const val COLS = 8
 
-private class Geom(val w: Float, val plan: GearInventoryPlan, task: GearTask) {
-    // The view is framed on the construction (all axles with room for their parts), centred, one scale for every part.
-    private val margin = task.inventory.map { it.reach }.average().coerceIn(6.0, 14.0)
-    private val minX: Double
-    private val maxX: Double
-    private val minY: Double
-    private val maxY: Double
-    init {
-        var x0 = Double.MAX_VALUE; var x1 = -Double.MAX_VALUE; var y0 = Double.MAX_VALUE; var y1 = -Double.MAX_VALUE
-        for (a in task.axles) {
-            val r = a.fixed?.reach ?: margin
-            x0 = minOf(x0, a.x - r); x1 = maxOf(x1, a.x + r); y0 = minOf(y0, a.y - r); y1 = maxOf(y1, a.y + r)
-        }
-        minX = x0; maxX = x1; minY = y0; maxY = y1
-    }
-    private val spanX = (maxX - minX).coerceAtLeast(50.0)
-    private val spanY = (maxY - minY).coerceAtLeast(40.0)
-    val s = minOf(w / spanX.toFloat(), 0.95f * w / spanY.toFloat())
-    val fieldH = spanY.toFloat() * s
-    private val ox = ((minX + maxX) / 2).toFloat() - w / (2f * s)
-    private val oy = ((minY + maxY) / 2).toFloat() - fieldH / (2f * s)
+private class Geom(val w: Float, val plan: GearInventoryPlan, task: GearTask, padPx: Float, extraPx: Float) {
+    // Framing comes from the task only (see GearViewport), so nothing shifts while playing.
+    private val vp = GearViewport.fit(task, w.toDouble(), w.toDouble(), padPx.toDouble(), extraPx.toDouble())
+    val s = vp.scale.toFloat()
+    val fieldH = vp.height.toFloat()
     val slot = w / COLS
     val invTop = fieldH + w * 0.03f
     val height = invTop + plan.rows * slot
@@ -82,7 +67,7 @@ private class Geom(val w: Float, val plan: GearInventoryPlan, task: GearTask) {
     val previewScale = (plan.scale * slot).toFloat()
     fun tileRect(t: GearTile) = Offset(t.col * slot, invTop + t.row * slot) to Size(t.w * slot, t.h * slot)
     fun tileCenter(t: GearTile) = Offset((t.col + t.w / 2f) * slot, invTop + (t.row + t.h / 2f) * slot)
-    fun axleCenter(a: Axle) = Offset((a.x.toFloat() - ox) * s, (a.y.toFloat() - oy) * s)
+    fun axleCenter(a: Axle) = Offset(vp.x(a.x).toFloat(), vp.y(a.y).toFloat())
 }
 
 private sealed class Hit {
@@ -136,7 +121,7 @@ fun GearBoard(
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val wPx = with(density) { maxWidth.toPx() }
-        val geom = remember(wPx, plan, task) { Geom(wPx, plan, task) }
+        val geom = remember(wPx, plan, task, density) { Geom(wPx, plan, task, with(density) { 14.dp.toPx() }, with(density) { 8.dp.toPx() }) }
         val heightDp = with(density) { geom.height.toDp() }
 
         fun hitTest(p: Offset): Hit {
