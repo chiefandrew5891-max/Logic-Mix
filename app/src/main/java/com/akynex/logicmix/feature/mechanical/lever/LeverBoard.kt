@@ -1,5 +1,6 @@
 package com.akynex.logicmix.feature.mechanical.lever
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,12 +45,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.domain.mechanical.lever.LeverAction
+import com.akynex.logicmix.domain.mechanical.lever.LeverBeam
 import com.akynex.logicmix.domain.mechanical.lever.LeverLayout
 import com.akynex.logicmix.domain.mechanical.lever.LeverPt
 import com.akynex.logicmix.domain.mechanical.lever.LeverSlot
 import com.akynex.logicmix.domain.mechanical.lever.LeverSlotKind
 import com.akynex.logicmix.domain.mechanical.lever.LeverState
 import com.akynex.logicmix.domain.mechanical.lever.LeverTask
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -92,6 +96,9 @@ private sealed class Hit {
 
 private class Drag(val weightId: String, val center: Offset)
 
+/** The support carriage of [beam] is being dragged along its guide; [x] is the pointer x in pixels. */
+private class PivotDrag(val beam: Int, val x: Float)
+
 private const val RING_DROP = 3.0 // ring of an empty seat hangs this far below its rope
 private val ROPE_F = LeverLayout.ROPE.toFloat()
 private val DROP_F = RING_DROP.toFloat()
@@ -120,7 +127,21 @@ fun LeverBoard(
     val density = LocalDensity.current
     val onBg = MaterialTheme.colorScheme.onBackground
     var drag by remember { mutableStateOf<Drag?>(null) }
+    var pivotDrag by remember { mutableStateOf<PivotDrag?>(null) }
     val active = drag?.weightId ?: selected
+    // Short slide when a support moves: the previous choices are kept and eased out over the animation
+    val curPivots = task.beams.map { state.pivotOf(task, it.id) }
+    var shownPivots by remember(task) { mutableStateOf(curPivots) }
+    var fromPivots by remember(task) { mutableStateOf(curPivots) }
+    val moveAnim = remember(task) { Animatable(1f) }
+    LaunchedEffect(curPivots) {
+        if (curPivots != shownPivots) {
+            fromPivots = shownPivots
+            shownPivots = curPivots
+            moveAnim.snapTo(0f)
+            moveAnim.animateTo(1f, tween(240))
+        }
+    }
     val pulse = if (hint != null) {
         rememberInfiniteTransition(label = "leverHint").animateFloat(
             0.35f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "leverHintAlpha",
@@ -145,6 +166,18 @@ fun LeverBoard(
         fun ringCenter(s: LeverSlot): Offset {
             val p = neutralS.slots.getValue(s.id)
             return geom.pt(LeverPt(p.x, p.y + LeverLayout.ROPE + RING_DROP))
+        }
+
+        /** Centre of the guide notch for support position [q] of [b], in the settled geometry. */
+        fun railPoint(b: LeverBeam, q: Int): Offset {
+            val c = neutralS.pivots[b.id]
+            val cur = stateS.pivotOf(task, b.id)
+            val y = when {
+                task.beams.size == 1 -> c.y + LeverLayout.GUIDE_DROP + LeverLayout.GUIDE_THICK / 2
+                b.id == 0 -> 0.0
+                else -> c.y - LeverLayout.RAIL_UP
+            }
+            return geom.pt(LeverPt(c.x + (q - cur) * LeverLayout.U, y))
         }
 
         fun hitTest(p: Offset): Hit {
@@ -178,12 +211,15 @@ fun LeverBoard(
             }
             if (best !is Hit.None) return best
             for (b in task.beams) if (b.movable) {
-                val c = neutralS.pivots[b.id]
-                val cur = stateS.pivotOf(task, b.id)
                 for (q in b.pivots) {
-                    val o = geom.pt(LeverPt(c.x + (q - cur) * LeverLayout.U, c.y - 4.6))
-                    val d = StrictMath.hypot((p.x - o.x).toDouble(), (p.y - o.y).toDouble()) / s
-                    if (d <= 4.2 && d < bestD) { bestD = d; best = Hit.Pivot(b.id, q) }
+                    val o = railPoint(b, q)
+                    val dx = abs(p.x - o.x) / s
+                    val dy = abs(p.y - o.y) / s
+                    // Wide, forgiving target around each position on the guide
+                    if (dx <= 4.9 && dy <= 5.5) {
+                        val d = dx + dy * 0.3
+                        if (d < bestD) { bestD = d; best = Hit.Pivot(b.id, q) }
+                    }
                 }
             }
             return best
@@ -214,8 +250,21 @@ fun LeverBoard(
                         var dragging = false
                         var dragWeight: String? = null
                         var origin: Int? = null
+                        var movingBeam: Int? = null
                         var last = start
+                        fun railXs(beam: Int): List<Pair<Int, Float>> =
+                            task.beams[beam].pivots.map { it to railPoint(task.beams[beam], it).x }
                         fun finish(commit: Boolean) {
+                            val mb = movingBeam
+                            if (mb != null) {
+                                val px = pivotDrag?.x ?: last.x
+                                pivotDrag = null
+                                if (commit) {
+                                    val q = railXs(mb).minByOrNull { abs(it.second - px) }?.first
+                                    if (q != null) onMovePivotS(mb, q)
+                                }
+                                return
+                            }
                             val w = dragWeight
                             if (dragging && w != null) {
                                 val target = if (commit) nearestSlot(drag?.center ?: last) else null
@@ -245,7 +294,7 @@ fun LeverBoard(
                             if (ch == null) { finish(false); break }
                             last = ch.position
                             if (!ch.pressed) { finish(true); break }
-                            if (!dragging && (ch.position - start).getDistance() > viewConfiguration.touchSlop) {
+                            if (!dragging && movingBeam == null && (ch.position - start).getDistance() > viewConfiguration.touchSlop) {
                                 when (hit) {
                                     is Hit.Inv -> { dragging = true; dragWeight = hit.id; onSelectS(null) }
                                     is Hit.Placed -> {
@@ -254,8 +303,19 @@ fun LeverBoard(
                                         origin = hit.slot
                                         onRemoveS(hit.slot)
                                     }
+                                    is Hit.Pivot -> if (hit.x == stateS.pivotOf(task, hit.beam)) {
+                                        movingBeam = hit.beam
+                                        onSelectS(null)
+                                    }
                                     else -> Unit
                                 }
+                            }
+                            val mb = movingBeam
+                            if (mb != null) {
+                                ch.consume()
+                                val xs = railXs(mb).map { it.second }
+                                pivotDrag = PivotDrag(mb, ch.position.x.coerceIn(xs.min(), xs.max()))
+                                continue
                             }
                             if (dragging) {
                                 ch.consume()
@@ -280,52 +340,110 @@ fun LeverBoard(
 
             val standing = task.beams.size == 1
             val ringAlpha = if (active != null) 0.85f else 0.6f
-
-            if (standing) {
-                // Single lever: a solid support stands under the beam; its apex is exactly the pivot
-                val pv0 = g.pivots[0].let { geom.pt(it) }
-                val groundY = pv0.y + 17f * s
-                val half = 4.6f * s
-                val foot = half + 0.6f * s
-                drawLine(LeverLooks.support.edge, Offset(pv0.x - foot, groundY), Offset(pv0.x + foot, groundY), 1.6f * s, StrokeCap.Round)
-                drawLine(LeverLooks.shine, Offset(pv0.x - foot, groundY - 0.4f * s), Offset(pv0.x + foot, groundY - 0.4f * s), 0.5f * s, StrokeCap.Round)
-                val tri = Path().apply {
-                    moveTo(pv0.x, pv0.y)
-                    lineTo(pv0.x + half, groundY - 0.8f * s)
-                    lineTo(pv0.x - half, groundY - 0.8f * s)
-                    close()
-                }
-                drawPath(tri, Brush.horizontalGradient(listOf(LeverLooks.support.body, LeverLooks.support.body.copy(alpha = 0.78f)), pv0.x - half, pv0.x + half))
-                drawPath(tri, LeverLooks.support.edge, style = Stroke(0.9f * s, join = StrokeJoin.Round))
-                drawLine(LeverLooks.shine.copy(alpha = 0.7f), Offset(pv0.x - 0.6f * s, pv0.y + 4f * s), Offset(pv0.x - half * 0.55f, groundY - 2.5f * s), 0.6f * s, StrokeCap.Round)
-                drawCircle(LeverLooks.support.edge, 0.7f * s, Offset(pv0.x, groundY - 3.2f * s))
-            } else {
-                // Hanging system: ceiling rail over every place the top beam can hang from
-                val root = task.beams[0]
-                val rootP = neutral.pivots[0]
-                val rootCur = state.pivotOf(task, 0)
-                val railL = geom.pt(LeverPt(rootP.x + (root.pivots.min() - rootCur) * LeverLayout.U - 4, 0.0))
-                val railR = geom.pt(LeverPt(rootP.x + (root.pivots.max() - rootCur) * LeverLayout.U + 4, 0.0))
-                drawLine(LeverLooks.beam.edge, railL, railR, 2.6f * s, StrokeCap.Round)
-                drawLine(LeverLooks.beam.body, railL, railR, 1.4f * s, StrokeCap.Round)
+            val n = task.beams.size
+            val rem = 1f - moveAnim.value
+            // Sliding offset of every beam body (board units); a root beam stays put and only its support slides
+            val shift = FloatArray(n)
+            for (b in task.beams.sortedBy { task.depth(it.id) }) {
+                val par = task.parentSlot(b.id)?.beam ?: continue
+                shift[b.id] = shift[par] + (curPivots[b.id] - fromPivots[b.id]) * u * rem
+            }
+            fun slotPt(slot: LeverSlot): Offset {
+                val q = geom.pt(g.slots.getValue(slot.id))
+                return Offset(q.x + shift[slot.beam] * s, q.y)
             }
 
             for (beam in task.beams) {
                 val p = state.pivotOf(task, beam.id)
                 val a = if (solved) LeverLayout.swing(t, task.depth(beam.id)) else 0.0
                 val dx = cos(a).toFloat(); val dy = sin(a).toFloat()
-                val pv = geom.pt(g.pivots[beam.id])
-                fun at(k: Double) = Offset(pv.x + (k.toFloat() - p) * u * s * dx, pv.y + (k.toFloat() - p) * u * s * dy)
+                val parentId = task.parentSlot(beam.id)?.beam
+                val body = geom.pt(g.pivots[beam.id]).let { Offset(it.x + shift[beam.id] * s, it.y) }
+                // Where the support sits: for a root beam it slides, for a hanging beam it stays under its hook
+                val hookX = if (parentId == null) body.x + (fromPivots[beam.id] - p) * u * s * rem
+                else geom.pt(g.pivots[beam.id]).x + shift[parentId] * s
+                val dragX = pivotDrag?.takeIf { it.beam == beam.id }?.x
+                val pvx = dragX ?: hookX
+                val pv = Offset(pvx, body.y + (pvx - body.x) * dy / dx)
+                fun at(k: Double) = Offset(body.x + (k.toFloat() - p) * u * s * dx, body.y + (k.toFloat() - p) * u * s * dy)
                 val nx = -dy; val ny = dx
-                if (!standing) {
-                    // Hanger rod from the rail or from the parent's mark down to the hinge, with an eye at the upper end
-                    val top = task.parentSlot(beam.id)?.let { geom.pt(g.slots.getValue(it.id)) } ?: Offset(pv.x, geom.pt(LeverPt(0.0, 0.0)).y)
-                    drawLine(LeverLooks.support.edge, top, pv, 1.3f * s, StrokeCap.Round)
-                    drawLine(LeverLooks.support.body, top, pv, 0.7f * s, StrokeCap.Round)
-                    drawCircle(LeverLooks.support.edge, 1.1f * s, top, style = Stroke(0.6f * s))
-                }
-                // Beam: outline, pastel body and a light top edge
                 val l = at(0.0); val r = at(beam.length.toDouble())
+                val railOut = if (standing) 0f else if (parentId == null) 0f else LeverLayout.RAIL_UP.toFloat()
+                val guideC = { q: Int -> at(q.toDouble()).let { m -> Offset(m.x - nx * railOut * s, m.y - ny * railOut * s) } }
+
+                // Support
+                if (standing) {
+                    val railY = geom.pt(LeverPt(0.0, LeverLayout.TOP + LeverLayout.GUIDE_DROP)).y
+                    val half = 4.6f * s
+                    val cw = 5.4f * s
+                    val plateH = 2.4f * s
+                    val plateTop = railY - plateH
+                    if (beam.movable) {
+                        val xs = beam.pivots.map { at(it.toDouble()).x }
+                        val rl = xs.min() - 6f * s; val rr = xs.max() + 6f * s
+                        val th = LeverLayout.GUIDE_THICK.toFloat() * s
+                        drawRoundRect(LeverLooks.beam.edge, Offset(rl, railY), Size(rr - rl, th), CornerRadius(1.3f * s))
+                        drawRoundRect(LeverLooks.beam.body, Offset(rl + 0.4f * s, railY + 0.4f * s), Size(rr - rl - 0.8f * s, th - 0.8f * s), CornerRadius(0.9f * s))
+                        for (x in xs) notch(Offset(x, railY + th / 2f), 1f, 0f, 0f, -1f, s)
+                    }
+                    val plateL = pv.x - cw
+                    drawRoundRect(LeverLooks.support.edge, Offset(plateL, plateTop), Size(2 * cw, plateH), CornerRadius(0.9f * s))
+                    drawRoundRect(LeverLooks.support.body, Offset(plateL + 0.35f * s, plateTop + 0.35f * s), Size(2 * cw - 0.7f * s, plateH - 0.7f * s), CornerRadius(0.6f * s))
+                    if (beam.movable) slideArrows(Offset(pv.x, plateTop + plateH / 2f), s)
+                    val tri = Path().apply {
+                        moveTo(pv.x, pv.y)
+                        lineTo(pv.x + half, plateTop + 0.2f * s)
+                        lineTo(pv.x - half, plateTop + 0.2f * s)
+                        close()
+                    }
+                    drawPath(tri, Brush.horizontalGradient(listOf(LeverLooks.support.body, LeverLooks.support.body.copy(alpha = 0.78f)), pv.x - half, pv.x + half))
+                    drawPath(tri, LeverLooks.support.edge, style = Stroke(0.9f * s, join = StrokeJoin.Round))
+                    drawLine(LeverLooks.shine.copy(alpha = 0.7f), Offset(pv.x - 0.6f * s, pv.y + 4f * s), Offset(pv.x - half * 0.55f, plateTop - 1.2f * s), 0.6f * s, StrokeCap.Round)
+                } else if (parentId == null) {
+                    // Hung from the ceiling: a plain bracket, or a guide rail with a sliding carriage when the hook can move
+                    val cy = geom.pt(LeverPt(0.0, 0.0)).y
+                    val th = LeverLayout.GUIDE_THICK.toFloat() * s
+                    if (beam.movable) {
+                        val xs = beam.pivots.map { at(it.toDouble()).x }
+                        val rl = xs.min() - 6f * s; val rr = xs.max() + 6f * s
+                        drawRoundRect(LeverLooks.beam.edge, Offset(rl, cy - th / 2f), Size(rr - rl, th), CornerRadius(1.3f * s))
+                        drawRoundRect(LeverLooks.beam.body, Offset(rl + 0.4f * s, cy - th / 2f + 0.4f * s), Size(rr - rl - 0.8f * s, th - 0.8f * s), CornerRadius(0.9f * s))
+                        for (x in xs) notch(Offset(x, cy), 1f, 0f, 0f, 1f, s)
+                    }
+                    val cw = 3.4f * s; val ch = 2.8f * s
+                    val topY = cy + th / 2f - 0.2f * s
+                    drawRoundRect(LeverLooks.support.edge, Offset(pv.x - cw, topY), Size(2 * cw, ch), CornerRadius(0.9f * s))
+                    drawRoundRect(LeverLooks.support.body, Offset(pv.x - cw + 0.35f * s, topY + 0.35f * s), Size(2 * cw - 0.7f * s, ch - 0.7f * s), CornerRadius(0.6f * s))
+                    if (beam.movable) slideArrows(Offset(pv.x, topY + ch / 2f), s)
+                    val bottom = Offset(pv.x, topY + ch)
+                    drawLine(LeverLooks.support.edge, bottom, pv, 1.3f * s, StrokeCap.Round)
+                    drawLine(LeverLooks.support.body, bottom, pv, 0.7f * s, StrokeCap.Round)
+                } else {
+                    // Hanging beam: rod from the parent's mark to the hinge, with a guide rail on the beam if the support can slide
+                    val hook = geom.pt(g.slots.getValue(task.parentSlot(beam.id)!!.id)).let { Offset(it.x + shift[parentId] * s, it.y) }
+                    val railMid = Offset(pv.x - nx * railOut * s, pv.y - ny * railOut * s)
+                    val rodEnd = if (beam.movable) Offset(railMid.x, railMid.y - 1.8f * s) else pv
+                    drawLine(LeverLooks.support.edge, hook, rodEnd, 1.3f * s, StrokeCap.Round)
+                    drawLine(LeverLooks.support.body, hook, rodEnd, 0.7f * s, StrokeCap.Round)
+                    drawCircle(LeverLooks.support.edge, 1.1f * s, hook, style = Stroke(0.6f * s))
+                    if (beam.movable) {
+                        val a0 = guideC(beam.pivots.min()); val a1 = guideC(beam.pivots.max())
+                        val e0 = Offset(a0.x - dx * 6f * s, a0.y - dy * 6f * s); val e1 = Offset(a1.x + dx * 6f * s, a1.y + dy * 6f * s)
+                        val th = LeverLayout.GUIDE_THICK.toFloat() * s
+                        drawLine(LeverLooks.beam.edge, e0, e1, th, StrokeCap.Round)
+                        drawLine(LeverLooks.beam.body, e0, e1, th - 0.8f * s, StrokeCap.Round)
+                        for (q in beam.pivots) notch(guideC(q), dx, dy, nx, ny, s)
+                        // Stem and carriage between the rail and the hinge
+                        drawLine(LeverLooks.support.edge, railMid, pv, 2.4f * s, StrokeCap.Butt)
+                        drawLine(LeverLooks.support.body, railMid, pv, 1.6f * s, StrokeCap.Butt)
+                        val cw = 3.4f * s
+                        drawLine(LeverLooks.support.edge, Offset(railMid.x - dx * cw, railMid.y - dy * cw), Offset(railMid.x + dx * cw, railMid.y + dy * cw), 3.4f * s, StrokeCap.Round)
+                        drawLine(LeverLooks.support.body, Offset(railMid.x - dx * cw, railMid.y - dy * cw), Offset(railMid.x + dx * cw, railMid.y + dy * cw), 2.6f * s, StrokeCap.Round)
+                        slideArrows(railMid, s)
+                    }
+                }
+
+                // Beam: outline, pastel body and a light top edge
                 drawLine(if (solved) colors.success else LeverLooks.beam.edge, l, r, 5.6f * s, StrokeCap.Round)
                 drawLine(LeverLooks.beam.body, l, r, 4.4f * s, StrokeCap.Round)
                 drawLine(LeverLooks.shine, Offset(l.x - nx * 1.2f * s, l.y - ny * 1.2f * s), Offset(r.x - nx * 1.2f * s, r.y - ny * 1.2f * s), 1.1f * s, StrokeCap.Round)
@@ -338,18 +456,12 @@ fun LeverBoard(
                 drawCircle(LeverLooks.support.body, 2.2f * s, pv)
                 drawCircle(LeverLooks.support.edge, 2.2f * s, pv, style = Stroke(0.7f * s))
                 drawCircle(LeverLooks.hole, 0.8f * s, pv)
-                // Possible supports: the same neutral marks for every option
-                if (beam.movable) for (q in beam.pivots) {
-                    val m = at(q.toDouble())
-                    val c = Offset(m.x - nx * 4.6f * s, m.y - ny * 4.6f * s)
-                    drawCircle(onBg.copy(alpha = ringAlpha), 1.6f * s, c, style = Stroke(1.5.dp.toPx(), pathEffect = dash))
-                }
             }
 
             // Weights and empty seats
             for (slot in task.slots) {
                 if (slot.kind == LeverSlotKind.LINK) continue
-                val sp = geom.pt(g.slots.getValue(slot.id))
+                val sp = slotPt(slot)
                 val mass: Int
                 val look: LeverLook
                 if (slot.kind == LeverSlotKind.FIXED) { mass = slot.mass; look = LeverLooks.steel }
@@ -373,10 +485,7 @@ fun LeverBoard(
             }
             if (hint is LeverAction.MovePivot) {
                 val beam = task.beams[hint.beam]
-                val p = state.pivotOf(task, hint.beam)
-                val pv = geom.pt(g.pivots[hint.beam])
-                val c = Offset(pv.x + (hint.x - p) * u * s, pv.y - 4.6f * s)
-                if (beam.movable) drawCircle(colors.gold.copy(alpha = pulse), 2.3f * s, c, style = Stroke(3.dp.toPx()))
+                if (beam.movable) drawCircle(colors.gold.copy(alpha = pulse), 3.4f * s, railPoint(beam, hint.x), style = Stroke(3.dp.toPx()))
             }
 
             // Inventory: static tiles, a used weight leaves an empty placeholder so nothing is rearranged
@@ -439,4 +548,30 @@ internal fun DrawScope.drawWeight(measurer: TextMeasurer, mass: Int, cx: Float, 
 private fun DrawScope.letterLabel(measurer: TextMeasurer, letter: String, topLeft: Offset, color: Color) {
     val layout = measurer.measure(letter, TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold))
     drawText(layout, color = color, topLeft = topLeft)
+}
+
+/** A small triangular recess of the guide at [c]; every position looks the same. ([dx],[dy]) runs along the rail, ([nx],[ny]) points to the beam. */
+private fun DrawScope.notch(c: Offset, dx: Float, dy: Float, nx: Float, ny: Float, s: Float) {
+    fun pt(a: Float, b: Float) = Offset(c.x + dx * a * s + nx * b * s, c.y + dy * a * s + ny * b * s)
+    val tri = Path().apply {
+        moveTo(pt(-1.1f, 0.9f).x, pt(-1.1f, 0.9f).y)
+        lineTo(pt(1.1f, 0.9f).x, pt(1.1f, 0.9f).y)
+        lineTo(pt(0f, -0.7f).x, pt(0f, -0.7f).y)
+        close()
+    }
+    drawPath(tri, LeverLooks.hole.copy(alpha = 0.8f))
+}
+
+/** Two small arrows on the support carriage: it can slide sideways. */
+private fun DrawScope.slideArrows(c: Offset, s: Float) {
+    for (sign in floatArrayOf(-1f, 1f)) {
+        val tip = Offset(c.x + sign * 3.0f * s, c.y)
+        val arrow = Path().apply {
+            moveTo(tip.x, tip.y)
+            lineTo(tip.x - sign * 1.5f * s, tip.y - 0.9f * s)
+            lineTo(tip.x - sign * 1.5f * s, tip.y + 0.9f * s)
+            close()
+        }
+        drawPath(arrow, LeverLooks.support.edge)
+    }
 }

@@ -31,6 +31,12 @@ object LeverLayout {
     fun weightHeight(mass: Int) = 8.0 + min(mass, 12) * 0.7
     private val maxWeightHeight = weightHeight(12)
 
+    /** Guide rail of a single standing lever: below the lowest possible weight, so it never crosses a hanging weight. */
+    val GUIDE_DROP = ROPE + maxWeightHeight + 4.0
+    const val GUIDE_THICK = 2.6
+    /** Guide rail of a movable hanging beam runs parallel to it this far above its axis. */
+    const val RAIL_UP = 5.6
+
     /** Positions for the given support choices; [angle] (radians, clockwise on screen) tilts a beam about its pivot. */
     fun geometry(task: LeverTask, state: LeverState, angle: (Int) -> Double = { 0.0 }): LeverGeometry {
         val pivots = arrayOfNulls<LeverPt>(task.beams.size)
@@ -88,7 +94,8 @@ object LeverLayout {
         val sp = spans(task)
         var maxDepth = 0
         for (b in task.beams) maxDepth = max(maxDepth, task.depth(b.id))
-        val bottom = TOP + maxDepth * ROW + TILT_ALLOWANCE * (maxDepth + 1) + ROPE + maxWeightHeight
+        var bottom = TOP + maxDepth * ROW + TILT_ALLOWANCE * (maxDepth + 1) + ROPE + maxWeightHeight
+        if (task.beams.size == 1) bottom = max(bottom, TOP + GUIDE_DROP + GUIDE_THICK)
         return LeverBounds(sp.minOf { it.first }, sp.maxOf { it.second }, 0.0 - TILT_ALLOWANCE, bottom)
     }
 

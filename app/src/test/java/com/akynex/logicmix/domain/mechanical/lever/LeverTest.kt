@@ -226,4 +226,18 @@ class LeverTest {
         }
         combos(0, LeverState())
     }
+
+    @Test fun guideRailsStayInsideFieldAndBelowWeights() {
+        for (task in LeverCatalog.all()) {
+            val b = LeverLayout.bounds(task)
+            if (task.beams.size == 1) {
+                val rail = LeverLayout.TOP + LeverLayout.GUIDE_DROP + LeverLayout.GUIDE_THICK
+                assertTrue(rail <= b.maxY)
+                assertTrue(LeverLayout.TOP + LeverLayout.ROPE + LeverLayout.weightHeight(12) < LeverLayout.TOP + LeverLayout.GUIDE_DROP)
+                val beam = task.beams[0]
+                assertTrue((beam.pivots.min() * LeverLayout.U - 6.0) >= b.minX)
+                assertTrue((beam.pivots.max() * LeverLayout.U + 6.0) <= b.maxX)
+            }
+        }
+    }
 }
