@@ -7,7 +7,7 @@
 
 | № | ID | English | Русский | Группа | Статус |
 |---|----|---------|---------|--------|--------|
-| 14 | `ml.gear_mechanism` | Gear Mechanism | Шестерёнки | A. Механические устройства | PLANNED |
+| 14 | `ml.gear_mechanism` | Gear Mechanism | Шестерёнки | A. Механические устройства | DEBUG_READY |
 | 18 | `ml.lever_logic` | Lever Logic | Система рычагов | A | PLANNED |
 | 20 | `ml.clockwork` | Clockwork | Часовой механизм | A | PLANNED |
 | 7 | `ml.mirror_beam` | Mirror Beam | Путь света | B. Оптика и свет | PLANNED |
