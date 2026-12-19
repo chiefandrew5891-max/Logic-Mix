@@ -11,7 +11,7 @@ import kotlin.random.Random
  */
 object GearGenerator : MechanicalGenerator<GearTask>, MechanicalTaskVerifier<GearTask> {
     override val mechanicId = GearMechanism.ID
-    override val generatorVersion = 1
+    override val generatorVersion = 2
 
     const val BOARD = 100.0
     private const val MAX_ATTEMPTS = 80
@@ -25,7 +25,28 @@ object GearGenerator : MechanicalGenerator<GearTask>, MechanicalTaskVerifier<Gea
         val parent: Int, val inPlane: Int,
     )
 
-    private class Build(val rnd: Random, val bend: Double) {
+    /** Tooth-count classes at module 1: very small, small, medium, large, very large (diameters of about 10 to 50 units). */
+    private val CLASSES = listOf(10..12, 13..17, 18..26, 27..36, 38..48)
+
+    /** Relative weight of each class per difficulty: the wide range is reserved for the harder levels. */
+    private fun weights(d: Int): IntArray = when (d) {
+        1 -> intArrayOf(1, 3, 3, 0, 0)
+        2 -> intArrayOf(1, 3, 3, 1, 0)
+        3 -> intArrayOf(1, 2, 2, 2, 1)
+        else -> intArrayOf(2, 2, 2, 2, 2)
+    }
+
+    private fun pickZ(rnd: Random, d: Int): Int {
+        val w = weights(d)
+        var roll = rnd.nextInt(w.sum())
+        for (i in w.indices) {
+            if (roll < w[i]) return CLASSES[i].random(rnd)
+            roll -= w[i]
+        }
+        return CLASSES[2].random(rnd)
+    }
+
+    private class Build(val rnd: Random, val bend: Double, val d: Int) {
         val nodes = ArrayList<Node>()
         val decoys = ArrayList<Pair<Double, Double>>()
     }
@@ -57,11 +78,12 @@ object GearGenerator : MechanicalGenerator<GearTask>, MechanicalTaskVerifier<Gea
             for (t in 0 until 24) {
                 val bendSpan = b.bend * bendScale * (if (t < 12) 1.0 else 1.6)
                 val ang = heading + (b.rnd.nextDouble() * 2 - 1) * bendSpan
-                val z = zr.random(b.rnd)
+                val z = pickZ(b.rnd, b.d)
                 val piece = if (kind == Kind.COMPOUND) {
-                    val zb = (8..16).random(b.rnd)
-                    if (zb == z) continue
-                    compound(z, zb)
+                    // one big and one small ring, in random order, so the two levels are clearly different
+                    val big = (22..40).random(b.rnd)
+                    val small = (10..16).random(b.rnd)
+                    if (b.rnd.nextBoolean()) compound(big, small) else compound(small, big)
                 } else simple(plane, z)
                 val pn = b.nodes[parent]
                 val pRim = pn.piece.rim(plane) ?: return -1
@@ -104,7 +126,7 @@ object GearGenerator : MechanicalGenerator<GearTask>, MechanicalTaskVerifier<Gea
         val rnd = b.rnd
         val mx = 18 + rnd.nextDouble() * 64
         val my = 18 + rnd.nextDouble() * 64
-        val motorZ = (14..20).random(rnd)
+        val motorZ = pickZ(rnd, d)
         val motor = simple(0, motorZ)
         if (!clear(b, mx, my, motor, -1)) return false
         b.nodes += Node(mx, my, motor, AxleRole.MOTOR, -1, 0)
@@ -135,9 +157,11 @@ object GearGenerator : MechanicalGenerator<GearTask>, MechanicalTaskVerifier<Gea
                 if (trunk < 0) return false
                 val th = StrictMath.atan2(b.nodes[trunk].y - my, b.nodes[trunk].x - mx)
                 val spread = 0.6 + rnd.nextDouble() * 0.7
+                val withCompound = rnd.nextInt(3) == 0
                 for (side in intArrayOf(-1, 1)) {
                     val n = 2 + rnd.nextInt(2)
-                    if (chain(b, trunk, 0, List(n) { Kind.FREE } + Kind.TARGET, th + side * spread, interior) < 0) return false
+                    val items = if (withCompound && side == -1) listOf(Kind.FREE, Kind.COMPOUND, Kind.TARGET) else List(n) { Kind.FREE } + Kind.TARGET
+                    if (chain(b, trunk, 0, items, th + side * spread, interior) < 0) return false
                 }
                 if (rnd.nextInt(3) == 0 && freeCount(b) < 7) addDecoy(b)
             }
@@ -215,10 +239,20 @@ object GearGenerator : MechanicalGenerator<GearTask>, MechanicalTaskVerifier<Gea
         val target = want.coerceAtLeast(solution.size + (if (d == 1) 1 else 2)).coerceAtMost(invRange.last)
         val pool = solution.filter { !it.isCompound }
         if (d >= 3) {
-            val twin = pool.firstOrNull { it.rims[0].teeth % 5 == 0 }
-            if (twin != null) {
-                val z = twin.rims[0].teeth
-                extra += GearPiece("tmp", listOf(GearRim(twin.rims[0].plane, z * 4 / 5)), 1.25)
+            // Same pitch radius, different tooth module: looks right, but must never mesh.
+            val big = pool.firstOrNull { it.rims[0].teeth % 5 == 0 && it.rims[0].teeth >= 15 }
+            val small = pool.firstOrNull { it.rims[0].teeth % 4 == 0 && it.rims[0].teeth >= 12 }
+            if (big != null) {
+                extra += GearPiece("tmp", listOf(GearRim(big.rims[0].plane, big.rims[0].teeth * 4 / 5)), 1.25)
+            } else if (small != null) {
+                extra += GearPiece("tmp", listOf(GearRim(small.rims[0].plane, small.rims[0].teeth * 5 / 4)), 0.8)
+            }
+        }
+        if (d >= 4) {
+            val comp = solution.firstOrNull { it.isCompound }
+            if (comp != null && comp.rims[0].teeth % 5 == 0 && comp.rims[0].teeth >= 15) {
+                // a compound twin whose input ring has another module (the second ring keeps the default)
+                extra += GearPiece("tmp", listOf(GearRim(0, comp.rims[0].teeth * 4 / 5, 1.25), comp.rims[1]))
             }
         }
         var guard = 0
@@ -227,8 +261,10 @@ object GearGenerator : MechanicalGenerator<GearTask>, MechanicalTaskVerifier<Gea
             val c = when (rnd.nextInt(3)) {
                 0 -> src
                 else -> {
-                    val delta = (1 + rnd.nextInt(3)) * (if (rnd.nextBoolean()) 1 else -1)
-                    if (src.isCompound) src else GearPiece("tmp", listOf(GearRim(src.rims[0].plane, (src.rims[0].teeth + delta).coerceIn(8, 20))))
+                    val z = src.rims[0].teeth
+                    val step = if (rnd.nextBoolean()) 1 + rnd.nextInt(3) else (z / 4).coerceAtLeast(2)
+                    val delta = step * (if (rnd.nextBoolean()) 1 else -1)
+                    if (src.isCompound) src else GearPiece("tmp", listOf(GearRim(src.rims[0].plane, (z + delta).coerceIn(GearMath.MIN_TEETH, 48))))
                 }
             }
             extra += c
@@ -245,7 +281,7 @@ object GearGenerator : MechanicalGenerator<GearTask>, MechanicalTaskVerifier<Gea
         for (attempt in 0 until MAX_ATTEMPTS) {
             val rnd = Random(seed * 1_000_003L + d * 7919L + attempt)
             val bend = when (d) { 1, 2 -> 0.45; 3 -> 1.1; else -> 0.9 }
-            val b = Build(rnd, bend)
+            val b = Build(rnd, bend, d)
             if (!layout(d, b)) continue
             val task = assemble(d, seed, b) ?: continue
             if (problems(task).isEmpty() && fitsDifficulty(task, d)) return task
@@ -317,7 +353,7 @@ object GearGenerator : MechanicalGenerator<GearTask>, MechanicalTaskVerifier<Gea
         val axles = task.axles.joinToString("|") { a ->
             "${a.role.name[0]}${a.fixed?.rims?.joinToString("+") { "${it.plane}:${it.teeth}" } ?: ""}"
         }
-        val inv = task.inventory.map { p -> p.rims.joinToString("+") { "${it.plane}:${it.teeth}" } + "@" + p.module }.sorted().joinToString(",")
+        val inv = task.inventory.map { p -> p.rims.joinToString("+") { "${it.plane}:${it.teeth}" + (it.module?.let { m -> "m$m" } ?: "") } + "@" + p.module }.sorted().joinToString(",")
         val tg = task.targets.joinToString(",") { "${it.direction}/${it.ratio}" }
         return "D${task.ref.difficulty}#$axles#$inv#$tg"
     }

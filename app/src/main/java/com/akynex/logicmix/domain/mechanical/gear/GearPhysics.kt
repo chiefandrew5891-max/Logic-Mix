@@ -54,7 +54,7 @@ object GearPhysics {
                     if (ra.plane != rb.plane) return@forEachIndexed
                     val sum = pa.radius(ra) + pb.radius(rb)
                     if (kotlin.math.abs(d - sum) <= GearMath.EPS) {
-                        if (kotlin.math.abs(pa.module - pb.module) > 1e-9) problems += GearProblem(GearProblemKind.INCOMPATIBLE_MODULE, ids[i], ids[j])
+                        if (kotlin.math.abs(pa.moduleOf(ra) - pb.moduleOf(rb)) > 1e-9) problems += GearProblem(GearProblemKind.INCOMPATIBLE_MODULE, ids[i], ids[j])
                         else meshes += GearMesh(ids[i], ia, ids[j], ib, StrictMath.atan2(dy, dx))
                     } else if (d < pa.outerRadius(ra) + pb.outerRadius(rb) - GearMath.EPS) {
                         problems += GearProblem(GearProblemKind.COLLISION, ids[i], ids[j])

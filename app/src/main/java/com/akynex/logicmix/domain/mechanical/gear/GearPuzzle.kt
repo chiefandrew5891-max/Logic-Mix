@@ -47,11 +47,11 @@ object GearSolver {
         return results
     }
 
-    /** The most useful next action for [state]: place the next gear of a working train, remove a blocking one, or start. */
+    /** The most useful next action for [state]: place the next gear of a working train, remove a blocking one, or check the finished mechanism. */
     fun hint(task: GearTask, state: GearState): GearAction? {
         val sol = solve(task, state.placed).firstOrNull()
         if (sol != null) {
-            return sol.steps.firstOrNull() ?: if (state.running) null else GearAction.Start
+            return sol.steps.firstOrNull() ?: if (state.solved) null else GearAction.Check
         }
         for (axle in state.placed.keys.reversed()) {
             if (solve(task, state.placed - axle).isNotEmpty()) return GearAction.Remove(axle)
@@ -70,6 +70,7 @@ object GearPuzzle : MechanicalPuzzle<GearTask, GearState, GearAction> {
         is GearAction.Remove -> action.axleId in state.placed
         GearAction.Start -> !state.running
         GearAction.Stop -> state.running
+        GearAction.Check -> !state.solved && state.placed.isNotEmpty() && GearPhysics.evaluate(task, state.placed).solved
     }
 
     override fun apply(task: GearTask, state: GearState, action: GearAction): GearState = when (action) {
@@ -77,25 +78,26 @@ object GearPuzzle : MechanicalPuzzle<GearTask, GearState, GearAction> {
         is GearAction.Remove -> GearState(state.placed - action.axleId, false)
         GearAction.Start -> state.copy(running = true)
         GearAction.Stop -> state.copy(running = false)
+        GearAction.Check -> state.copy(running = true, solved = true)
     }
 
-    /** Won as soon as the running mechanism satisfies every target; any valid arrangement counts, not only the generator's. */
+    /** Won only after an explicit successful Check; any mathematically valid arrangement counts, not only the generator's. */
     override fun outcome(task: GearTask, state: GearState): MechanicalOutcome =
-        if (state.running && GearPhysics.evaluate(task, state.placed).solved) MechanicalOutcome.WON else MechanicalOutcome.IN_PROGRESS
+        if (state.solved) MechanicalOutcome.WON else MechanicalOutcome.IN_PROGRESS
 
     override fun hint(task: GearTask, state: GearState): GearAction? = GearSolver.hint(task, state)
 }
 
 object GearStateCodec : MechanicalStateCodec<GearState> {
-    override val version = 1
+    override val version = 2
 
     override fun encode(state: GearState): String =
-        (if (state.running) "1" else "0") + ";" + state.placed.entries.joinToString(",") { "${it.key}=${it.value}" }
+        (if (state.solved) "2" else if (state.running) "1" else "0") + ";" + state.placed.entries.joinToString(",") { "${it.key}=${it.value}" }
 
     override fun decode(version: Int, raw: String): GearState? {
-        if (version != 1) return null
+        if (version != 2) return null
         val parts = raw.split(";", limit = 2)
-        if (parts.size != 2 || parts[0] !in listOf("0", "1")) return null
+        if (parts.size != 2 || parts[0] !in listOf("0", "1", "2")) return null
         val placed = LinkedHashMap<Int, String>()
         if (parts[1].isNotEmpty()) {
             for (item in parts[1].split(",")) {
@@ -105,6 +107,6 @@ object GearStateCodec : MechanicalStateCodec<GearState> {
                 placed[axle] = piece
             }
         }
-        return GearState(placed, parts[0] == "1")
+        return GearState(placed, parts[0] != "0", parts[0] == "2")
     }
 }

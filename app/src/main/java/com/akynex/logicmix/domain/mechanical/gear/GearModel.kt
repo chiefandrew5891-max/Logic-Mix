@@ -28,15 +28,19 @@ class Frac private constructor(val num: Long, val den: Long) : Comparable<Frac> 
     }
 }
 
-/** One toothed ring. Rims of one piece sit on different [plane]s and never mesh with each other. */
-data class GearRim(val plane: Int, val teeth: Int)
+/**
+ * One toothed ring. Rims of one piece sit on different [plane]s and never mesh with each other.
+ * [module] overrides the piece module for this ring only (a compound gear may carry rings of different tooth size).
+ */
+data class GearRim(val plane: Int, val teeth: Int, val module: Double? = null)
 
-/** A gear part. [module] is the tooth size m; the pitch radius of a rim is m * Z / 2. Only equal modules can mesh. */
+/** A gear part. [module] is the default tooth size m; the pitch radius of a rim is m * Z / 2. Only equal modules can mesh. */
 class GearPiece(val id: String, val rims: List<GearRim>, val module: Double = GearMath.MODULE) {
     val isCompound: Boolean get() = rims.size > 1
     fun rim(plane: Int): GearRim? = rims.firstOrNull { it.plane == plane }
-    fun radius(rim: GearRim) = GearMath.pitchRadius(module, rim.teeth)
-    fun outerRadius(rim: GearRim) = radius(rim) + GearMath.addendum(module)
+    fun moduleOf(rim: GearRim): Double = rim.module ?: module
+    fun radius(rim: GearRim) = GearMath.pitchRadius(moduleOf(rim), rim.teeth)
+    fun outerRadius(rim: GearRim) = GearMath.tipRadius(moduleOf(rim), rim.teeth)
 
     /** Largest outer radius over all rims, used for bounds and hit tests. */
     val reach: Double get() = rims.maxOf { outerRadius(it) }
@@ -65,20 +69,39 @@ class GearTask(
 }
 
 /** Mathematical state: which inventory piece sits on which free axle, and whether the mechanism runs. */
-data class GearState(val placed: Map<Int, String> = emptyMap(), val running: Boolean = false)
+/** [solved] is set only by an explicit, successful Check; a running mechanism alone never finishes the task. */
+data class GearState(val placed: Map<Int, String> = emptyMap(), val running: Boolean = false, val solved: Boolean = false)
 
 sealed class GearAction {
     data class Place(val pieceId: String, val axleId: Int) : GearAction()
     data class Remove(val axleId: Int) : GearAction()
     object Start : GearAction()
     object Stop : GearAction()
+
+    /** The player's explicit answer: legal only while the arrangement really solves the task. */
+    object Check : GearAction()
 }
 
 object GearMath {
     const val MODULE = 1.0
     const val EPS = 1e-6
 
+    /** Standard pressure angle of external spur gears. */
+    const val PRESSURE_ANGLE_DEG = 20.0
+
+    /** Smallest tooth count the profile supports without a visible undercut of the tooth foot. */
+    const val MIN_TEETH = 10
+
     /** r = m * Z / 2 */
     fun pitchRadius(module: Double, teeth: Int) = module * teeth / 2.0
-    fun addendum(module: Double) = 0.9 * module
+    fun addendum(module: Double) = module
+    fun dedendum(module: Double) = 1.25 * module
+
+    /** rb = r * cos(alpha) */
+    fun baseRadius(module: Double, teeth: Int) = pitchRadius(module, teeth) * StrictMath.cos(Math.toRadians(PRESSURE_ANGLE_DEG))
+    fun tipRadius(module: Double, teeth: Int) = pitchRadius(module, teeth) + addendum(module)
+    fun rootRadius(module: Double, teeth: Int) = pitchRadius(module, teeth) - dedendum(module)
+
+    /** Circular pitch p = pi * m. */
+    fun circularPitch(module: Double) = Math.PI * module
 }

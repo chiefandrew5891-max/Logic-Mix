@@ -129,16 +129,16 @@ class GearMechanismTest {
         val sols = GearSolver.solve(task, limit = 5)
         assertEquals(2, sols.map { it.placed[1] }.toSet().size)
         for (s in sols) {
-            val st = GearState(s.placed, true)
-            assertEquals(MechanicalOutcome.WON, GearPuzzle.outcome(task, st))
+            assertTrue(GearPuzzle.isLegal(task, GearState(s.placed), GearAction.Check))
         }
     }
 
     @Test fun unusedPiecesAndAxlesAreNotRequired() {
         val task = chainTask()
         val st = GearState(mapOf(1 to "c"), true)
-        assertEquals(MechanicalOutcome.WON, GearPuzzle.outcome(task, st))
-        assertEquals(MechanicalOutcome.IN_PROGRESS, GearPuzzle.outcome(task, st.copy(running = false)))
+        // a running mechanism is not an answer: only an explicit Check finishes the task
+        assertEquals(MechanicalOutcome.IN_PROGRESS, GearPuzzle.outcome(task, st))
+        assertEquals(MechanicalOutcome.WON, GearPuzzle.outcome(task, GearPuzzle.apply(task, st, GearAction.Check)))
     }
 
     @Test fun sessionFlowDoesNotSpendAttempts() {
@@ -147,6 +147,8 @@ class GearMechanismTest {
         assertEquals(MechanicalMoveResult.REJECTED, s.perform(GearAction.Place("b", 1)))
         assertEquals(MechanicalMoveResult.APPLIED, s.perform(GearAction.Place("a", 1)))
         assertEquals(MechanicalMoveResult.APPLIED, s.perform(GearAction.Start))
+        assertEquals(MechanicalOutcome.IN_PROGRESS, s.outcome)
+        assertEquals(MechanicalMoveResult.APPLIED, s.perform(GearAction.Check))
         assertEquals(MechanicalOutcome.WON, s.outcome)
         assertEquals(MechanicalMoveResult.FINISHED, s.perform(GearAction.Stop))
         assertEquals(0, s.snapshot().attemptsUsed)
@@ -155,10 +157,12 @@ class GearMechanismTest {
 
     @Test fun codecRoundTrip() {
         val st = GearState(mapOf(1 to "p3", 4 to "p0"), true)
-        assertEquals(st, GearStateCodec.decode(1, GearStateCodec.encode(st)))
-        assertEquals(GearState(), GearStateCodec.decode(1, GearStateCodec.encode(GearState())))
-        assertNull(GearStateCodec.decode(2, "0;"))
-        assertNull(GearStateCodec.decode(1, "x;1=a"))
+        assertEquals(st, GearStateCodec.decode(2, GearStateCodec.encode(st)))
+        val done = st.copy(solved = true)
+        assertEquals(done, GearStateCodec.decode(2, GearStateCodec.encode(done)))
+        assertEquals(GearState(), GearStateCodec.decode(2, GearStateCodec.encode(GearState())))
+        assertNull(GearStateCodec.decode(1, "0;"))
+        assertNull(GearStateCodec.decode(2, "x;1=a"))
     }
 
     @Test fun hintIsConcreteAndLeadsToWin() {
@@ -166,6 +170,7 @@ class GearMechanismTest {
         var st = GearState()
         var guard = 0
         while (GearPuzzle.outcome(task, st) != MechanicalOutcome.WON && guard++ < 20) {
+            assertTrue(guard < 19)
             val h = GearPuzzle.hint(task, st) ?: error("no hint")
             assertTrue(GearPuzzle.isLegal(task, st, h))
             st = GearPuzzle.apply(task, st, h)
@@ -176,8 +181,8 @@ class GearMechanismTest {
     @Test fun hintRemovesBlockingGear() {
         val task = chainTask()
         val st = GearState(mapOf(1 to "c").let { it }, false)
-        // free axle holds a working gear -> hint is Start
-        assertEquals(GearAction.Start, GearPuzzle.hint(task, st))
+        // the free axle holds a working gear -> the only thing left is to check the mechanism
+        assertEquals(GearAction.Check, GearPuzzle.hint(task, st))
     }
 
     @Test fun sameSeedSameTaskDifferentSeedDiffers() {
@@ -200,7 +205,7 @@ class GearMechanismTest {
                 assertTrue("D$d seed $seed fits", GearGenerator.fitsDifficulty(t, d))
                 val sol = GearSolver.solve(t).firstOrNull()
                 assertNotNull("D$d seed $seed solvable", sol)
-                assertEquals(MechanicalOutcome.WON, GearPuzzle.outcome(t, GearState(sol!!.placed, true)))
+                assertTrue(GearPuzzle.isLegal(t, GearState(sol!!.placed), GearAction.Check))
                 prints += GearGenerator.fingerprint(t)
             }
             assertTrue("D$d variety ${prints.size}", prints.size >= 95)
