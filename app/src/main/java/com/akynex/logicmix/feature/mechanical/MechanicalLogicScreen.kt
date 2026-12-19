@@ -1,5 +1,6 @@
 package com.akynex.logicmix.feature.mechanical
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -64,6 +65,14 @@ private val testCatalog = loc(
 fun MechanicalLogicRoute(onBack: () -> Unit) {
     val lang = currentAppLanguageTag()
     var message by rememberSaveable { mutableStateOf<String?>(null) }
+    var openId by rememberSaveable { mutableStateOf<String?>(null) }
+    // A testable mechanic opens in place; Back returns to this catalog instead of leaving the category.
+    val openScreen = openId?.let { id -> MechanicalRegistry.get(id)?.takeIf { MechanicalRegistry.canOpenInTestMode(it) }?.let { MechanicalUiRegistry.screen(id) } }
+    if (openScreen != null) {
+        BackHandler { openId = null }
+        openScreen { openId = null }
+        return
+    }
     CategoryScaffold {
         GameHeader(
             title = stringResource(R.string.category_mechanic_logic),
@@ -81,7 +90,12 @@ fun MechanicalLogicRoute(onBack: () -> Unit) {
             )
             items.forEach { m ->
                 MechanicRow(m, lang) {
-                    message = if (MechanicalRegistry.canOpenInTestMode(m)) null else m.title[lang] + ": " + notImplemented[lang]
+                    if (MechanicalRegistry.canOpenInTestMode(m) && MechanicalUiRegistry.hasScreen(m.id)) {
+                        message = null
+                        openId = m.id
+                    } else {
+                        message = m.title[lang] + ": " + notImplemented[lang]
+                    }
                 }
             }
         }

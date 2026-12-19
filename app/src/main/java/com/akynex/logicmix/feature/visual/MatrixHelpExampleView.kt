@@ -38,4 +38,7 @@ fun MatrixHelpExampleView(example: HelpExample, modifier: Modifier = Modifier) {
     }
 }
 
-val helpExampleRenderer: com.akynex.logicmix.core.help.HelpExampleRenderer = { example, modifier -> MatrixHelpExampleView(example, modifier) }
+val helpExampleRenderer: com.akynex.logicmix.core.help.HelpExampleRenderer = { example, modifier ->
+    if (example.name.startsWith("GEAR_")) com.akynex.logicmix.feature.mechanical.gear.GearHelpExampleView(example, modifier)
+    else MatrixHelpExampleView(example, modifier)
+}

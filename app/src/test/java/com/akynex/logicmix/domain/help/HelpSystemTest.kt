@@ -28,7 +28,7 @@ class HelpSystemTest {
             WordLogicType.values().map(HelpTopics::wordLegacy) +
             MechanicType.values().map(HelpTopics::wordMech) +
             MatchShapeKind.values().map(HelpTopics::matchShape) +
-            listOf(HelpTopics.matchEquations(), HelpTopics.matchFigures()) +
+            listOf(HelpTopics.matchEquations(), HelpTopics.matchFigures(), "ml.gear_mechanism") +
             GeoFamily.values().map(HelpTopics::geo) +
             InteractiveFamily.values().map(HelpTopics::interactive) +
             listOf(
@@ -88,7 +88,12 @@ class HelpSystemTest {
 
     @Test fun matrixTopicShowsEveryExample() {
         val shown = HelpRegistry.get(HelpTopics.MATRIX_V2)!!.sections.flatMap { it.examples }.toSet()
-        assertEquals(HelpExample.values().toSet(), shown)
+        assertEquals(HelpExample.values().filter { it.name.startsWith("MX_") }.toSet(), shown)
+    }
+
+    @Test fun gearTopicShowsEveryGearExample() {
+        val shown = HelpRegistry.get("ml.gear_mechanism")!!.sections.flatMap { it.examples }.toSet()
+        assertEquals(HelpExample.values().filter { it.name.startsWith("GEAR_") }.toSet(), shown)
     }
 
     @Test fun matrixSectorExamplesAreMathematicallyCorrect() {

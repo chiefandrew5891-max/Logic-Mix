@@ -1,5 +1,8 @@
 package com.akynex.logicmix.domain.mechanical
 
+import com.akynex.logicmix.domain.mechanical.gear.GearGenerator
+import com.akynex.logicmix.domain.mechanical.gear.GearMechanism
+
 /**
  * What a mechanic has registered so far. A mechanic gains a module when its generator and validator exist; the UI part
  * lives in the feature layer (`MechanicalUiRegistry`) so that this package stays free of Compose.
@@ -13,13 +16,18 @@ class MechanicalModule(
     val hasTestMode: Boolean = false,
 )
 
-/** Single registry of the Mechanical Logic mechanics. At ML-0 all 18 are PLANNED and no module is registered. */
+/** Single registry of the Mechanical Logic mechanics. Gear Mechanism (ML-01) is the only registered module so far; the other 17 are PLANNED. */
 object MechanicalRegistry {
     val mechanics: List<MechanicalMechanic> get() = MechanicalCatalog.all
     private val byId: Map<String, MechanicalMechanic> by lazy { mechanics.associateBy { it.id } }
 
     /** Modules registered by implemented mechanics; each future mechanic adds one entry here. */
-    val modules: Map<String, MechanicalModule> = emptyMap()
+    val modules: Map<String, MechanicalModule> = mapOf(
+        GearMechanism.ID to MechanicalModule(
+            GearMechanism.ID, MechanicalDifficulty.LEVELS.toSet(), GearGenerator, GearGenerator,
+            helpTopicId = GearMechanism.ID, hasTestMode = true,
+        ),
+    )
 
     fun get(id: String): MechanicalMechanic? = byId[id]
     fun module(id: String): MechanicalModule? = modules[id]
