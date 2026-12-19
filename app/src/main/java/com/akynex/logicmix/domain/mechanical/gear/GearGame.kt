@@ -110,16 +110,22 @@ class GearGame private constructor(
  * stored progress, and pays each task id once per process like the real once-per-puzzle rule.
  */
 object GearTestLedger {
-    private val paid = HashSet<String>()
+    private val paid = HashMap<String, Int>()
 
     /** Tier 0..2 of the shared XP table for difficulty D1..D5. */
     fun tier(difficulty: Int): Int = when (difficulty) { 1, 2 -> 0; 3, 4 -> 1; else -> 2 }
 
     @Synchronized
     fun award(taskId: String, difficulty: Int, hintsUsed: Int): Int {
-        if (!paid.add(taskId)) return 0
-        return Progression.awardFor(null, tier(difficulty), hintsUsed).total
+        if (taskId in paid) return 0
+        val xp = Progression.awardFor(null, tier(difficulty), hintsUsed).total
+        paid[taskId] = xp
+        return xp
     }
+
+    /** What the task paid in this process (0 if not solved yet); lets a recreated screen show the same amount. */
+    @Synchronized
+    fun amount(taskId: String): Int = paid[taskId] ?: 0
 
     @Synchronized
     fun clear() = paid.clear()

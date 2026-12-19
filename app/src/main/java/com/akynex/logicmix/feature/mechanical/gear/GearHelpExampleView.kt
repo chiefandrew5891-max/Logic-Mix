@@ -32,13 +32,13 @@ private fun demo(vararg parts: Triple<Double, Double, GearPiece>): GearDemo {
 private fun simple(z: Int, plane: Int = 0) = GearPiece("x", listOf(GearRim(plane, z)))
 
 private fun build(example: HelpExample): GearDemo = when (example) {
-    // Two meshed gears: the distance between axles is the sum of the pitch radii (8 + 6).
-    HelpExample.GEAR_MESH -> demo(Triple(18.0, 20.0, simple(16)), Triple(32.0, 20.0, simple(12)))
+    // Two meshed gears: the distance between axles is the sum of the pitch radii (10 + 6).
+    HelpExample.GEAR_MESH -> demo(Triple(16.0, 20.0, simple(20)), Triple(32.0, 20.0, simple(12)))
     HelpExample.GEAR_REVERSE -> demo(Triple(15.0, 20.0, simple(12)), Triple(27.0, 20.0, simple(12)), Triple(39.0, 20.0, simple(12)))
     else -> demo(
-        Triple(14.0, 20.0, simple(16)),
-        Triple(26.0, 20.0, GearPiece("x", listOf(GearRim(0, 8), GearRim(1, 16)))),
-        Triple(38.0, 20.0, simple(8, plane = 1)),
+        Triple(12.0, 20.0, simple(20)),
+        Triple(28.0, 20.0, GearPiece("x", listOf(GearRim(0, 12), GearRim(1, 20)))),
+        Triple(43.0, 20.0, simple(10, plane = 1)),
     )
 }
 

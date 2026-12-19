@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import com.akynex.logicmix.domain.mechanical.gear.GearMath
 import com.akynex.logicmix.domain.mechanical.gear.GearPiece
+import com.akynex.logicmix.domain.mechanical.gear.GearProfile
 import com.akynex.logicmix.domain.mechanical.gear.GearRim
 
 /** Two-to-three colour set of one gear part (flat vector art, no textures). */
@@ -21,47 +22,32 @@ object GearLooks {
     val steelDeep = GearLook(Color(0xFF6A8196), Color(0xFF1F2D3F), Color(0xFF4F667C))
 }
 
-/** Tooth outlines are built once per (teeth, module) in logical units around the origin and then only transformed. */
+/** Involute outlines come from the domain profile once per (teeth, module); drawing only rotates and scales the cached Path. */
 object GearPaths {
     private val cache = HashMap<Long, Path>()
-    private const val ROOT_DEPTH = 1.1
-    private const val BASE_HALF = 0.30
-    private const val TIP_HALF = 0.17
 
     fun outline(teeth: Int, module: Double): Path {
         val key = teeth * 100_000L + (module * 100).toLong()
-        return cache.getOrPut(key) { build(teeth, module) }
-    }
-
-    private fun build(teeth: Int, module: Double): Path {
-        val r = GearMath.pitchRadius(module, teeth)
-        val rootR = (r - ROOT_DEPTH * module).toFloat()
-        val tipR = (r + GearMath.addendum(module)).toFloat()
-        val pitch = 2.0 * Math.PI / teeth
-        val p = Path()
-        for (i in 0 until teeth) {
-            val c = i * pitch
-            fun pt(rad: Float, a: Double) = Offset((rad * StrictMath.cos(a)).toFloat(), (rad * StrictMath.sin(a)).toFloat())
-            val a = pt(rootR, c - BASE_HALF * pitch)
-            val b = pt(tipR, c - TIP_HALF * pitch)
-            val d = pt(tipR, c + TIP_HALF * pitch)
-            val e = pt(rootR, c + BASE_HALF * pitch)
-            if (i == 0) p.moveTo(a.x, a.y) else p.lineTo(a.x, a.y)
-            p.lineTo(b.x, b.y)
-            p.lineTo(d.x, d.y)
-            p.lineTo(e.x, e.y)
+        return cache.getOrPut(key) {
+            val o = GearProfile.outline(module, teeth)
+            Path().apply {
+                for (i in 0 until o.size / 2) {
+                    val x = o[2 * i].toFloat(); val y = o[2 * i + 1].toFloat()
+                    if (i == 0) moveTo(x, y) else lineTo(x, y)
+                }
+                close()
+            }
         }
-        p.close()
-        return p
     }
 
-    fun rootRadius(module: Double, teeth: Int) = (GearMath.pitchRadius(module, teeth) - ROOT_DEPTH * module).toFloat()
+    fun rootRadius(module: Double, teeth: Int) = GearMath.rootRadius(module, teeth).toFloat()
 }
 
 /** Draws one toothed ring centred at ([cx],[cy]) pixels; [s] is pixels per logical unit, [angle] radians (clockwise on screen). */
 fun DrawScope.drawGearRim(piece: GearPiece, rim: GearRim, cx: Float, cy: Float, s: Float, angle: Double, look: GearLook, alpha: Float = 1f, hub: Boolean = true) {
-    val path = GearPaths.outline(rim.teeth, piece.module)
-    val rootR = GearPaths.rootRadius(piece.module, rim.teeth)
+    val module = piece.moduleOf(rim)
+    val path = GearPaths.outline(rim.teeth, module)
+    val rootR = GearPaths.rootRadius(module, rim.teeth)
     val line = 1.4.dp.toPx() / s
     withTransform({
         translate(cx, cy)

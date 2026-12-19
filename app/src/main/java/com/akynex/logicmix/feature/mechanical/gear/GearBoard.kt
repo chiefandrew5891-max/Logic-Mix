@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -30,7 +31,16 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.akynex.logicmix.domain.mechanical.gear.GearInventoryLayout
+import com.akynex.logicmix.domain.mechanical.gear.GearInventoryPlan
+import com.akynex.logicmix.domain.mechanical.gear.GearTile
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.domain.mechanical.gear.Axle
 import com.akynex.logicmix.domain.mechanical.gear.AxleRole
@@ -47,13 +57,15 @@ private const val SNAP_RADIUS = 10.0
 private const val AXLE_HIT = 8.0
 private const val COLS = 6
 
-private class Geom(val w: Float, n: Int) {
+private class Geom(val w: Float, val plan: GearInventoryPlan) {
     val s = w / 100f
     val slot = w / COLS
-    private val rows = ((n + COLS - 1) / COLS).coerceAtLeast(1)
     val invTop = w * 1.04f
-    val height = invTop + rows * slot
-    fun slotCenter(i: Int) = Offset((i % COLS + 0.5f) * slot, invTop + (i / COLS + 0.5f) * slot)
+    val height = invTop + plan.rows * slot
+    /** Pixels per board unit in the inventory: one preview scale for all parts, independent of the field scale. */
+    val previewScale = (plan.scale * slot).toFloat()
+    fun tileRect(t: GearTile) = Offset(t.col * slot, invTop + t.row * slot) to Size(t.w * slot, t.h * slot)
+    fun tileCenter(t: GearTile) = Offset((t.col + t.w / 2f) * slot, invTop + (t.row + t.h / 2f) * slot)
     fun axleCenter(a: Axle) = Offset(a.x.toFloat() * s, a.y.toFloat() * s)
 }
 
@@ -79,6 +91,7 @@ fun GearBoard(
     flash: GearFlash?,
     timeSec: () -> Float,
     description: String,
+    locked: Boolean,
     onSelect: (String?) -> Unit,
     onTryPlace: (pieceId: String, axleId: Int) -> Boolean,
     onRemove: (axleId: Int) -> Unit,
@@ -105,20 +118,23 @@ fun GearBoard(
     val onSelectS by rememberUpdatedState(onSelect)
     val onTryPlaceS by rememberUpdatedState(onTryPlace)
     val onRemoveS by rememberUpdatedState(onRemove)
-    val maxReach = remember(task) { task.inventory.maxOfOrNull { it.reach } ?: 10.0 }
+    val lockedS by rememberUpdatedState(locked)
+    val measurer = rememberTextMeasurer()
+    val plan = remember(task) { GearInventoryLayout.pack(task.inventory, COLS) }
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val wPx = with(density) { maxWidth.toPx() }
-        val geom = remember(wPx, task.inventory.size) { Geom(wPx, task.inventory.size) }
+        val geom = remember(wPx, plan) { Geom(wPx, plan) }
         val heightDp = with(density) { geom.height.toDp() }
 
         fun hitTest(p: Offset): Hit {
             if (p.y >= geom.invTop) {
-                val col = (p.x / geom.slot).toInt()
-                val row = ((p.y - geom.invTop) / geom.slot).toInt()
-                val i = row * COLS + col
-                val piece = task.inventory.getOrNull(i)
-                return if (piece != null && col in 0 until COLS && piece.id !in placedS.values) Hit.Inv(piece.id) else Hit.None
+                val tile = plan.tiles.firstOrNull { t ->
+                    val (o, sz) = geom.tileRect(t)
+                    p.x >= o.x && p.x < o.x + sz.width && p.y >= o.y && p.y < o.y + sz.height
+                }
+                val piece = tile?.let { task.inventory.getOrNull(it.piece) }
+                return if (piece != null && piece.id !in placedS.values) Hit.Inv(piece.id) else Hit.None
             }
             var best: Hit = Hit.None
             var bestD = Double.MAX_VALUE
@@ -126,7 +142,7 @@ fun GearBoard(
                 val c = geom.axleCenter(a)
                 val d = StrictMath.hypot((p.x - c.x).toDouble(), (p.y - c.y).toDouble()) / geom.s
                 val id = placedS[a.id]
-                val limit = if (id != null) (task.piece(id)?.reach ?: AXLE_HIT) + 1.0 else AXLE_HIT
+                val limit = if (id != null) maxOf((task.piece(id)?.reach ?: AXLE_HIT) + 1.0, AXLE_HIT) else AXLE_HIT
                 if (d <= limit && d < bestD) {
                     bestD = d
                     best = if (id != null) Hit.Placed(a.id) else Hit.Empty(a.id)
@@ -154,6 +170,7 @@ fun GearBoard(
                 .pointerInput(task, geom) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
+                        if (lockedS) return@awaitEachGesture
                         val start = down.position
                         val hit = hitTest(start)
                         var dragging = false
@@ -288,23 +305,37 @@ fun GearBoard(
                 drawCircle(errorColor.copy(alpha = 0.85f), 7f * s, geom.axleCenter(a), style = Stroke(3.dp.toPx()))
             }
 
-            // Inventory
-            val invScale = minOf(s, geom.slot * 0.46f / maxReach.toFloat())
+            // Inventory: static tiles, a used part leaves an empty placeholder so nothing is rearranged
             val usedIds = placed.values.toSet()
-            task.inventory.forEachIndexed { i, piece ->
-                val c = geom.slotCenter(i)
-                val half = geom.slot * 0.46f
-                drawRoundRect(onBg.copy(alpha = 0.08f), Offset(c.x - half, c.y - half), Size(half * 2, half * 2), CornerRadius(10.dp.toPx()))
+            val corner = CornerRadius(10.dp.toPx())
+            val pad = 3.dp.toPx()
+            plan.tiles.forEach { tile ->
+                val piece = task.inventory[tile.piece]
+                val (o, sz) = geom.tileRect(tile)
+                val tl = Offset(o.x + pad, o.y + pad)
+                val ts = Size(sz.width - 2 * pad, sz.height - 2 * pad)
+                val c = geom.tileCenter(tile)
+                drawRoundRect(onBg.copy(alpha = 0.08f), tl, ts, corner)
+                drawRoundRect(colors.cardBorder, tl, ts, corner, style = Stroke(1.dp.toPx()))
                 val dragged = drag?.pieceId == piece.id
                 if (piece.id !in usedIds) {
-                    drawPiece(piece, c, invScale, if (dragged) 0.3f else 1f)
-                    if (selected == piece.id) {
-                        drawRoundRect(colors.gold, Offset(c.x - half, c.y - half), Size(half * 2, half * 2), CornerRadius(10.dp.toPx()), style = Stroke(2.5.dp.toPx()))
-                    }
+                    drawPiece(piece, c, geom.previewScale, if (dragged) 0.3f else 1f)
+                    if (selected == piece.id) drawRoundRect(colors.gold, tl, ts, corner, style = Stroke(2.5.dp.toPx()))
+                } else {
+                    drawRoundRect(onBg.copy(alpha = 0.25f), tl, ts, corner, style = Stroke(1.dp.toPx(), pathEffect = dash))
                 }
                 if (hint is GearAction.Place && hint.pieceId == piece.id) {
-                    drawRoundRect(colors.gold.copy(alpha = pulse), Offset(c.x - half, c.y - half), Size(half * 2, half * 2), CornerRadius(10.dp.toPx()), style = Stroke(3.dp.toPx()))
+                    drawRoundRect(colors.gold.copy(alpha = pulse), tl, ts, corner, style = Stroke(3.dp.toPx()))
                 }
+                letterBadge(measurer, ('A' + tile.piece).toString(), Offset(tl.x + 6.dp.toPx() + 11.dp.toPx(), tl.y + 6.dp.toPx() + 11.dp.toPx()), 11.dp.toPx(), onBg, colors.gold)
+            }
+
+            // Letters of placed inventory parts stay the same on the field
+            for ((axleId, piece) in pieces) {
+                val idx = task.inventory.indexOfFirst { it.id == piece.id }
+                if (idx < 0 || piece.reach.toFloat() * s < 16.dp.toPx()) continue
+                val r = (piece.reach.toFloat() * s * 0.28f).coerceIn(8.dp.toPx(), 11.dp.toPx())
+                letterBadge(measurer, ('A' + idx).toString(), geom.axleCenter(task.axle(axleId)), r, onBg, colors.gold, fill = colors.cardBrush)
             }
 
             // Dragged piece
@@ -321,4 +352,12 @@ private fun DrawScope.drawPiece(piece: GearPiece, c: Offset, scale: Float, alpha
             drawGearRim(piece, rim, c.x, c.y, scale, 0.0, look, alpha, hub = true)
         }
     }
+}
+
+/** Letter in a ring, in the same style as the Visual Logic answer badges: gold border, bold 12sp, theme text colour. */
+private fun DrawScope.letterBadge(measurer: TextMeasurer, letter: String, c: Offset, r: Float, textColor: Color, border: Color, fill: Brush? = null) {
+    if (fill != null) drawCircle(fill, r, c) else drawCircle(Color.Transparent, r, c)
+    drawCircle(border.copy(alpha = 0.8f), r, c, style = Stroke(1.5.dp.toPx()))
+    val layout = measurer.measure(letter, TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold))
+    drawText(layout, color = textColor, topLeft = Offset(c.x - layout.size.width / 2f, c.y - layout.size.height / 2f))
 }
