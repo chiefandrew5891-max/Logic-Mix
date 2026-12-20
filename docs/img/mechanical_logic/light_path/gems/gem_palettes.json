@@ -1,0 +1,58 @@
+{
+  "diamond": {
+    "name": "Бриллиант",
+    "base": "#91c7e9",
+    "light": "#f1fbff",
+    "dark": "#244783",
+    "hue": 207
+  },
+  "emerald": {
+    "name": "Изумруд",
+    "base": "#18c888",
+    "light": "#b0ffe1",
+    "dark": "#07523f",
+    "hue": 154
+  },
+  "amethyst": {
+    "name": "Аметист",
+    "base": "#a66be9",
+    "light": "#eedaff",
+    "dark": "#492080",
+    "hue": 275
+  },
+  "sapphire": {
+    "name": "Сапфир",
+    "base": "#347ce8",
+    "light": "#a1e2ff",
+    "dark": "#172a87",
+    "hue": 218
+  },
+  "ruby": {
+    "name": "Рубин",
+    "base": "#e83c70",
+    "light": "#ffd0dc",
+    "dark": "#780f3d",
+    "hue": 341
+  },
+  "amber": {
+    "name": "Янтарь",
+    "base": "#eda52c",
+    "light": "#fff0ad",
+    "dark": "#855018",
+    "hue": 39
+  },
+  "aquamarine": {
+    "name": "Аквамарин",
+    "base": "#31c8e3",
+    "light": "#d6ffff",
+    "dark": "#145a85",
+    "hue": 190
+  },
+  "pink_topaz": {
+    "name": "Розовый топаз",
+    "base": "#e961bb",
+    "light": "#ffe0f4",
+    "dark": "#821d68",
+    "hue": 321
+  }
+}
