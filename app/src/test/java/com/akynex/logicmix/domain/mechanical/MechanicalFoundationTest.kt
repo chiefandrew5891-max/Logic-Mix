@@ -60,7 +60,7 @@ class MechanicalFoundationTest {
         assertTrue(all.filter { it.id !in ready }.all { it.status == MechanicalStatus.PLANNED })
         assertTrue(MechanicalRegistry.forGameModes().isEmpty())
         assertEquals(ready, MechanicalRegistry.forTestMode().map { it.id }.toSet())
-        assertEquals(ready, MechanicalRegistry.modules.keys)
+        assertEquals(ready + "ml.clockwork", MechanicalRegistry.modules.keys)
         assertTrue(MechanicalRegistry.problems().isEmpty())
     }
 

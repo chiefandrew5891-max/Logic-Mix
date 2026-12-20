@@ -2,6 +2,9 @@ package com.akynex.logicmix.domain.mechanical
 
 import com.akynex.logicmix.domain.mechanical.gear.GearGenerator
 import com.akynex.logicmix.domain.mechanical.gear.GearMechanism
+import com.akynex.logicmix.domain.mechanical.clock.ClockGenerator
+import com.akynex.logicmix.domain.mechanical.clock.ClockMechanism
+import com.akynex.logicmix.domain.mechanical.clock.ClockVerifier
 import com.akynex.logicmix.domain.mechanical.lever.LeverGenerator
 import com.akynex.logicmix.domain.mechanical.lever.LeverMechanism
 import com.akynex.logicmix.domain.mechanical.lever.LeverVerifier
@@ -19,7 +22,7 @@ class MechanicalModule(
     val hasTestMode: Boolean = false,
 )
 
-/** Single registry of the Mechanical Logic mechanics. Gear Mechanism (ML-01) and Lever Logic (ML-02) are registered; the other 16 are PLANNED. */
+/** Single registry of the Mechanical Logic mechanics. Gear Mechanism (ML-01), Lever Logic (ML-02) and Clockwork (ML-03) are registered; the other 15 are PLANNED. */
 object MechanicalRegistry {
     val mechanics: List<MechanicalMechanic> get() = MechanicalCatalog.all
     private val byId: Map<String, MechanicalMechanic> by lazy { mechanics.associateBy { it.id } }
@@ -33,6 +36,10 @@ object MechanicalRegistry {
         LeverMechanism.ID to MechanicalModule(
             LeverMechanism.ID, MechanicalDifficulty.LEVELS.toSet(), LeverGenerator, LeverVerifier,
             helpTopicId = LeverMechanism.ID, hasTestMode = true,
+        ),
+        ClockMechanism.ID to MechanicalModule(
+            ClockMechanism.ID, MechanicalDifficulty.LEVELS.toSet(), ClockGenerator, ClockVerifier,
+            helpTopicId = ClockMechanism.ID, hasTestMode = true,
         ),
     )
 
