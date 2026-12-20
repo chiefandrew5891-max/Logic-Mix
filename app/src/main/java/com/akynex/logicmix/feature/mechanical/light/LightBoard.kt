@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -42,7 +43,8 @@ import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.domain.mechanical.light.GemCut
 import com.akynex.logicmix.domain.mechanical.light.GemLibrary
 import com.akynex.logicmix.domain.mechanical.light.GemProjection
-import com.akynex.logicmix.domain.mechanical.light.Heading
+import com.akynex.logicmix.domain.mechanical.light.Dir3
+import com.akynex.logicmix.domain.mechanical.light.LightWorld
 import com.akynex.logicmix.domain.mechanical.light.LightLayout
 import com.akynex.logicmix.domain.mechanical.light.LightOptics
 import com.akynex.logicmix.domain.mechanical.light.LightState
@@ -70,6 +72,9 @@ private object LightLooks {
     val rockStone = Stone(Color(0xFF9B9488), Color(0xFF766F65), Color(0xFF5C564E))
     val beam = Color(0xFF3BE6FF)
     val beamCore = Color(0xFFEFFFFF)
+    val entrance = Color(0xFFFFB02E)
+    val exit = Color(0xFF3BE6FF)
+    val metal = Stone(Color(0xFFC9CFD8), Color(0xFF8E96A3), Color(0xFF6C7482))
 
     fun ground(seed: Long, dark: Boolean) = tint(stones[Math.floorMod(seed, stones.size.toLong()).toInt()], dark, 0.0f)
     fun pedestal(seed: Long, dark: Boolean) = tint(stones[Math.floorMod(seed + 1, stones.size.toLong()).toInt()], dark, 0.12f)
@@ -111,6 +116,7 @@ internal fun LightBoard(
     description: String,
     onGem: (Int) -> Unit,
     onSlot: (Int) -> Unit,
+    onMove: (Int, Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = LogicMixTokens.colors
@@ -157,6 +163,9 @@ internal fun LightBoard(
     val hintAt by rememberUpdatedState(hintSlot)
     val onGemNow by rememberUpdatedState(onGem)
     val onSlotNow by rememberUpdatedState(onSlot)
+    val onMoveNow by rememberUpdatedState(onMove)
+    var dragGem by remember(task) { mutableStateOf<Int?>(null) }
+    var dragPos by remember(task) { mutableStateOf(Offset.Zero) }
     val stateNow by rememberUpdatedState(state)
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
@@ -171,23 +180,47 @@ internal fun LightBoard(
 
         fun at(x: Double, y: Double, z: Double): Offset = layout.screen(V3(x, y, z), fit).let { Offset(it.x.toFloat(), it.y.toFloat()) }
 
+        fun slotAt(p: Offset, reach: Float): Int {
+            var best = -1
+            var bestD = Float.MAX_VALUE
+            for (slot in task.pedestals.indices) {
+                val c = layout.centre(task.pedestals[slot]).let { at(it.x, it.y, it.z) }
+                val d = (c - p).getDistance()
+                if (d <= reach && d <= bestD) { best = slot; bestD = d }
+            }
+            return best
+        }
+
         Box(
             Modifier.fillMaxWidth().height(fieldHeight).clip(shape).background(colors.cardBrush).border(1.dp, colors.cardBorder, shape)
                 .semantics { contentDescription = description }
                 .pointerInput(fit, task) {
                     detectTapGestures { tap ->
-                        var best = -1
-                        var bestD = Float.MAX_VALUE
-                        val reach = (fit.scale * 0.5).toFloat()
-                        for (slot in task.pedestals.indices) {
-                            val c = layout.centre(task.point(slot)).let { at(it.x, it.y, it.z) }
-                            val d = (c - tap).getDistance()
-                            if (d <= reach && d <= bestD) { best = slot; bestD = d }
-                        }
+                        val best = slotAt(tap, (fit.scale * 0.5).toFloat())
                         if (best < 0) return@detectTapGestures
                         val gem = stateNow.slots.indexOf(best)
                         if (gem >= 0) onGemNow(gem) else if (best in task.freeSlots) onSlotNow(best)
                     }
+                }
+                .pointerInput(fit, task) {
+                    // drag a gem onto any free pedestal; where it lands is the player's own decision
+                    detectDragGestures(
+                        onDragStart = { start ->
+                            val at0 = slotAt(start, (fit.scale * 0.5).toFloat())
+                            val gem = if (at0 < 0) -1 else stateNow.slots.indexOf(at0)
+                            if (gem >= 0 && task.canMove && !task.gems[gem].fixed) { dragGem = gem; dragPos = start }
+                        },
+                        onDrag = { change, delta -> if (dragGem != null) { change.consume(); dragPos += delta } },
+                        onDragEnd = {
+                            val g = dragGem
+                            if (g != null) {
+                                val slot = slotAt(dragPos, (fit.scale * 0.6).toFloat())
+                                if (slot >= 0 && slot != stateNow.slots[g] && slot in task.freeSlots && stateNow.slots.indexOf(slot) < 0) onMoveNow(g, slot)
+                            }
+                            dragGem = null
+                        },
+                        onDragCancel = { dragGem = null },
+                    )
                 },
         ) {
             Canvas(Modifier.fillMaxSize().padding(0.dp)) {
@@ -218,6 +251,23 @@ internal fun LightBoard(
                     return p
                 }
 
+                fun drawGem(g: Int, o: Offset) {
+                    val gem = task.gems[g]
+                    val deg = shown[g].toDouble()
+                    val k = (deg - GemProjection.DEFAULT_YAW) / GemLibrary.STEP_DEG
+                    val sprite = if (abs(k - round(k)) < 1e-3) {
+                        val step = Math.floorMod(round(k).toInt(), 4)
+                        sprites.getOrPut((gem.cut.ordinal * 8 + gem.palette) * 4 + step) { buildSprite(library, gem.cut, gem.palette, GemLibrary.yawDegrees(step)) }
+                    } else buildSprite(library, gem.cut, gem.palette, deg)
+                    val s = (fit.scale * LightLayout.GEM).toFloat()
+                    withTransform({ translate(o.x, o.y); scale(s, s, Offset.Zero) }) {
+                        for ((path, color) in sprite.faces) {
+                            drawPath(path, color)
+                            drawPath(path, Color(0x40000000), style = Stroke(width = 0.7f * px / s))
+                        }
+                    }
+                }
+
                 // floor slab with a faint cell grid
                 box(0.0, 0.0, task.width.toDouble(), task.depth.toDouble(), -LightLayout.FLOOR, 0.0, ground)
                 for (x in 0 until task.width) for (y in 0 until task.depth) {
@@ -245,75 +295,103 @@ internal fun LightBoard(
                     if (p.h > 0) box(p.x + 0.12, p.y + 0.12, p.x + 0.88, p.y + 0.88, 0.0, top - 0.08, ped)
                     box(p.x + 0.05, p.y + 0.05, p.x + 0.95, p.y + 0.95, if (p.h > 0) top - 0.08 else 0.0, top, ped)
                     val cx = p.x + 0.5; val cy = p.y + 0.5
-                    val isSource = i == task.source.slot
-                    val isReceiver = i == task.receiverSlot
-                    if (i == hintAt) drawPath(ringPath(cx, cy, top, 0.47), LightLooks.beam, style = Stroke(width = 3.4f * px))
-                    if (i in task.freeSlots) drawPath(ringPath(cx, cy, top, 0.3), Color(if (dark) 0x66FFFFFF else 0x55000000), style = Stroke(width = 1.4f * px))
-                    if (isReceiver) {
-                        val glow = if (solved) progress.value else 0f
-                        drawPath(ringPath(cx, cy, top, 0.36), gold, style = Stroke(width = 2.2f * px))
-                        drawPath(ringPath(cx, cy, top, 0.22), LightLooks.beam.copy(alpha = 0.55f + 0.45f * glow), style = Stroke(width = 2.2f * px))
-                        drawPath(ringPath(cx, cy, top, 0.09), LightLooks.beam.copy(alpha = 0.6f + 0.4f * glow))
+                    if (i == hintAt) drawPath(ringPath(cx, cy, top, 0.47), LightLooks.beam, style = Stroke(width = 2.4f * px))
+                    if (i in task.freeSlots && i !in gemAt) drawPath(ringPath(cx, cy, top, 0.3), Color(if (dark) 0x55FFFFFF else 0x44000000), style = Stroke(width = 1.2f * px))
+                    if (i == task.source.slot) {
+                        // directional emitter: metal housing, glowing lens on the side it shoots, and a short static stub
+                        val c = LightWorld.centre(p.x, p.y, p.h)
+                        box(cx - 0.2, cy - 0.2, cx + 0.2, cy + 0.2, top, top + 0.2, LightLooks.metal)
+                        val lens = layout.point(layout.along(c, task.source.dir, 0.3)).let { at(it.x, it.y, it.z) }
+                        val (s0, s1) = layout.stub(p)
+                        drawLine(LightLooks.beam.copy(alpha = 0.35f), at(s0.x, s0.y, s0.z), at(s1.x, s1.y, s1.z), strokeWidth = 6f * px, cap = StrokeCap.Round)
+                        drawLine(LightLooks.beamCore, at(s0.x, s0.y, s0.z), at(s1.x, s1.y, s1.z), strokeWidth = 2f * px, cap = StrokeCap.Round)
+                        drawCircle(LightLooks.beam.copy(alpha = 0.4f), radius = (fit.scale * 0.13).toFloat(), center = lens)
+                        drawCircle(LightLooks.beam, radius = (fit.scale * 0.075).toFloat(), center = lens)
+                        drawCircle(LightLooks.beamCore, radius = (fit.scale * 0.035).toFloat(), center = lens)
                     }
-                    if (isSource) {
-                        val c = layout.centre(task.point(i))
-                        val tip = at(c.x + Heading.dx(task.source.heading) * 0.45, c.y + Heading.dy(task.source.heading) * 0.45, c.z + task.source.dz * 0.45 * LightLayout.HS)
-                        val o = at(c.x, c.y, c.z)
-                        drawPath(ringPath(cx, cy, top, 0.3), gold, style = Stroke(width = 2.2f * px))
-                        drawLine(LightLooks.beam.copy(alpha = 0.55f), o, tip, strokeWidth = 4f * px, cap = StrokeCap.Round)
-                        drawCircle(LightLooks.beam, radius = (fit.scale * 0.13).toFloat(), center = o)
-                        drawCircle(LightLooks.beamCore, radius = (fit.scale * 0.06).toFloat(), center = o)
+                    if (i == task.receiver.slot) {
+                        // receiver: a taller drum with a round aperture facing the direction it accepts light from
+                        val c = LightWorld.centre(p.x, p.y, p.h)
+                        val glow = if (solved) progress.value else 0f
+                        box(cx - 0.24, cy - 0.24, cx + 0.24, cy + 0.24, top, top + 0.1, LightLooks.metal)
+                        box(cx - 0.16, cy - 0.16, cx + 0.16, cy + 0.16, top + 0.1, top + 0.36, LightLooks.metal)
+                        val ap = layout.point(layout.along(c, task.receiver.port, 0.26)).let { at(it.x, it.y, it.z) }
+                        val r = (fit.scale * 0.11).toFloat()
+                        drawCircle(Color(0xFF1B2330), radius = r * 1.25f, center = ap)
+                        drawCircle(gold, radius = r * 1.25f, center = ap, style = Stroke(width = 1.8f * px))
+                        drawCircle(LightLooks.beam.copy(alpha = 0.25f + 0.75f * glow), radius = r * 0.7f, center = ap)
                     }
                     val g = gemAt[i]
                     if (g != null) {
                         val gem = task.gems[g]
                         drawPath(ringPath(cx, cy, top, 0.34), Color(0x44000000))
-                        if (gem.fixed) drawPath(ringPath(cx, cy, top, 0.38), gold, style = Stroke(width = 2f * px))
-                        val deg = shown[g].toDouble()
-                        val k = (deg - GemProjection.DEFAULT_YAW) / GemLibrary.STEP_DEG
-                        val sprite = if (abs(k - round(k)) < 1e-3) {
-                            val step = Math.floorMod(round(k).toInt(), 4)
-                            sprites.getOrPut((gem.cut.ordinal * 8 + gem.palette) * 4 + step) { buildSprite(library, gem.cut, gem.palette, GemLibrary.yawDegrees(step)) }
-                        } else buildSprite(library, gem.cut, gem.palette, deg)
-                        val s = (fit.scale * LightLayout.GEM).toFloat()
-                        val o = layout.centre(task.point(i)).let { at(it.x, it.y, it.z) }
-                        withTransform({ translate(o.x, o.y); scale(s, s, Offset.Zero) }) {
-                            for ((path, color) in sprite.faces) {
-                                drawPath(path, color)
-                                drawPath(path, Color(0x40000000), style = Stroke(width = 0.7f * px / s))
-                            }
+                        if (gem.fixed) drawPath(ringPath(cx, cy, top, 0.38), gold.copy(alpha = 0.8f), style = Stroke(width = 1.4f * px))
+                        if (g != dragGem) drawGem(g, layout.centre(p).let { at(it.x, it.y, it.z) })
+                    }
+                    if (g != null && g == sel) drawPath(ringPath(cx, cy, top, 0.45), gold.copy(alpha = 0.55f), style = Stroke(width = 1.6f * px))
+                }
+
+                // port markers: an arrow into the stone is an entrance, an arrow out of it an exit. They describe
+                // the stone as it stands, never whether the placement is right.
+                fun arrow(from: Offset, to: Offset, color: Color) {
+                    val d = to - from
+                    val len = d.getDistance()
+                    if (len < 1f) return
+                    val u = Offset(d.x / len, d.y / len)
+                    val n = Offset(-u.y, u.x)
+                    val head = 5.5f * px
+                    val base = to - u * head
+                    val tri = Path()
+                    tri.moveTo(to.x, to.y); tri.lineTo(base.x + n.x * head * 0.6f, base.y + n.y * head * 0.6f); tri.lineTo(base.x - n.x * head * 0.6f, base.y - n.y * head * 0.6f); tri.close()
+                    drawLine(Color(0xCC101820), from, base, strokeWidth = 4.2f * px, cap = StrokeCap.Round)
+                    drawLine(color, from, base, strokeWidth = 2.4f * px, cap = StrokeCap.Round)
+                    drawPath(tri, Color(0xCC101820), style = Stroke(width = 2f * px))
+                    drawPath(tri, color)
+                }
+                for (g in task.gems.indices) {
+                    val slot = state.slots[g]
+                    val p = task.pedestals[slot]
+                    val shift = if (g == dragGem) dragPos - layout.centre(p).let { at(it.x, it.y, it.z) } else Offset.Zero
+                    val (ei, eo) = layout.portArrow(p, task.gems[g].entrance(state.yaws[g]), true)
+                    val (xi, xo) = layout.portArrow(p, task.gems[g].exit(state.yaws[g]), false)
+                    arrow(at(ei.x, ei.y, ei.z) + shift, at(eo.x, eo.y, eo.z) + shift, LightLooks.entrance)
+                    arrow(at(xi.x, xi.y, xi.z) + shift, at(xo.x, xo.y, xo.z) + shift, LightLooks.exit)
+                }
+                dragGem?.let { g -> drawGem(g, dragPos) }
+
+                // enlarged scheme of the chosen stone: plan view and side view of its current ports
+                val chosen = sel
+                if (chosen != null && !solved && chosen in task.gems.indices) {
+                    val gem = task.gems[chosen]
+                    val cell = 54f * px
+                    val left = 6f * px; val topY = 6f * px
+                    drawRoundRect(Color(0xB0101820), Offset(left, topY), androidx.compose.ui.geometry.Size(cell * 2 + 4f * px, cell), androidx.compose.ui.geometry.CornerRadius(8f * px))
+                    val plan = Offset(left + cell / 2, topY + cell / 2)
+                    val side = Offset(left + cell * 1.5f + 4f * px, topY + cell / 2)
+                    drawLine(Color(0x44FFFFFF), Offset(side.x - cell * 0.42f, side.y), Offset(side.x + cell * 0.42f, side.y), strokeWidth = 1f * px)
+                    drawCircle(Color(0x66FFFFFF), radius = 3f * px, center = plan)
+                    drawCircle(Color(0x66FFFFFF), radius = 3f * px, center = side)
+                    fun drawPorts(d: Dir3, entrance: Boolean) {
+                        val color = if (entrance) LightLooks.entrance else LightLooks.exit
+                        val pv = Offset((d.x - d.y).toFloat(), (d.x + d.y) * 0.5f)
+                        val sv = Offset(((d.x - d.y).toFloat()).let { if (it == 0f) 0f else if (it > 0) (Math.abs(d.x) + Math.abs(d.y)).toFloat() else -(Math.abs(d.x) + Math.abs(d.y)).toFloat() }, -0.5f * d.h)
+                        for ((o, v) in listOf(plan to pv, side to sv)) {
+                            val l = v.getDistance().coerceAtLeast(0.001f)
+                            val u = Offset(v.x / l, v.y / l)
+                            val near = o + u * (7f * px); val far = o + u * (cell * 0.42f)
+                            if (entrance) arrow(far, near, color) else arrow(near, far, color)
                         }
                     }
-                    if (g != null && g == sel) {
-                        drawPath(ringPath(cx, cy, top, 0.45), gold, style = Stroke(width = 3f * px))
-                        // neutral optical faces of the chosen gem as it stands now: where light may enter and leave it
-                        val gem = task.gems[g]
-                        val c = layout.centre(task.point(i))
-                        val headings = if (gem.cut in setOf(GemCut.ROUND, GemCut.OVAL, GemCut.TRILLION, GemCut.PRINCESS)) 0..1 else 0..3
-                        for (h in headings) {
-                            val r = LightOptics.redirect(gem.cut, h, 0, state.yaws[g]) ?: continue
-                            val h2 = Math.floorMod(h + r.turn, 4)
-                            val a = at(c.x - Heading.dx(h) * 0.5, c.y - Heading.dy(h) * 0.5, c.z)
-                            val m = at(c.x, c.y, c.z)
-                            val b = at(c.x + Heading.dx(h2) * 0.5, c.y + Heading.dy(h2) * 0.5, c.z)
-                            drawLine(gold.copy(alpha = 0.55f), a, m, strokeWidth = 2f * px, cap = StrokeCap.Round)
-                            drawLine(gold, m, b, strokeWidth = 2.4f * px, cap = StrokeCap.Round)
-                            drawCircle(gold, radius = 3.2f * px, center = b)
-                            if (r.dz != 0) {
-                                val tri = Path()
-                                val up = if (r.dz > 0) -1f else 1f
-                                val t = 5f * px
-                                tri.moveTo(b.x, b.y + up * t); tri.lineTo(b.x - t, b.y - up * t); tri.lineTo(b.x + t, b.y - up * t); tri.close()
-                                drawPath(tri, gold)
-                            }
-                        }
-                    }
+                    drawPorts(gem.entrance(state.yaws[chosen]), true)
+                    drawPorts(gem.exit(state.yaws[chosen]), false)
                 }
 
                 // the beam is revealed only by a successful check
                 val t = trace
                 if (t != null) {
-                    val pts = layout.beamPath(t).map { at(it.x, it.y, it.z) }
+                    val segs = layout.beamSegments(t).map { (a, b) -> at(a.x, a.y, a.z) to at(b.x, b.y, b.z) }
+                    val pts = ArrayList<Offset>()
+                    segs.forEach { (a, b) -> pts.add(a); pts.add(b) }
                     if (pts.size >= 2) {
                         val lens = pts.zipWithNext { a, b -> (b - a).getDistance() }
                         val total = lens.sum()

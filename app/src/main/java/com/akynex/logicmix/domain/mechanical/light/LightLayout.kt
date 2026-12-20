@@ -18,12 +18,40 @@ class LightLayout(val task: LightTask, val library: GemLibrary) {
     /** Height of the top of a pedestal at level [h]. */
     fun top(h: Int) = h * HS + PLINTH
 
-    /** Height of the beam / gem centre for lattice level [z]. */
+    /** Height of the beam / gem centre for height level [z]. */
     fun beamZ(z: Int) = top(z) + 0.96 * GEM
+
+    /** Drawn height of the logical world height [zl] (see [LightWorld.z]); a straight line stays straight. */
+    fun zOf(zl: Double) = beamZ(0) + (zl - LightWorld.z(0)) * (HS / 0.5)
 
     fun gemRadius(cut: GemCut) = library.mesh(cut).radius * GEM
     fun world(x: Double, y: Double, z: Double) = V3(x, y, z)
-    fun centre(p: Pt) = V3(p.x + 0.5, p.y + 0.5, beamZ(p.z))
+    fun centre(p: Pedestal) = V3(p.x + 0.5, p.y + 0.5, beamZ(p.h))
+    fun point(p: P3) = V3(p.x + 0.5, p.y + 0.5, zOf(p.z))
+
+    /** Distance from a gem centre to the tip of its port arrow, and to the root, in logical units. */
+    val ARROW_FAR = 0.66
+    val ARROW_NEAR = 0.32
+    val STUB_FROM = 0.3
+    val STUB_TO = 0.85
+
+    fun along(c: P3, d: Dir3, r: Double): P3 {
+        val v = LightWorld.vec(d); val l = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z)
+        return P3(c.x + v.x / l * r, c.y + v.y / l * r, c.z + v.z / l * r)
+    }
+
+    /** The short static stub of the source: from the lens a little way along its direction. */
+    fun stub(p: Pedestal): Pair<V3, V3> {
+        val c = LightWorld.centre(p.x, p.y, p.h)
+        return point(along(c, task.source.dir, STUB_FROM)) to point(along(c, task.source.dir, STUB_TO))
+    }
+
+    /** The marker of a port on pedestal [p]: an arrow from [from] to [to]; an entrance points into the gem, an exit away from it. */
+    fun portArrow(p: Pedestal, dir: Dir3, entrance: Boolean): Pair<V3, V3> {
+        val c = LightWorld.centre(p.x, p.y, p.h)
+        val outer = point(along(c, dir, ARROW_FAR)); val inner = point(along(c, dir, ARROW_NEAR))
+        return if (entrance) outer to inner else inner to outer
+    }
 
     fun unit(v: V3): V2 = GemProjection.project(v, 0.0, 0.0, 1.0)
 
@@ -37,6 +65,10 @@ class LightLayout(val task: LightTask, val library: GemLibrary) {
         cube(0.0, 0.0, task.width.toDouble(), task.depth.toDouble(), -FLOOR, 0.0)
         task.pedestals.forEach { cube(it.x + 0.05, it.y + 0.05, it.x + 0.95, it.y + 0.95, 0.0, top(it.h)) }
         task.rocks.forEach { cube(it.x + 0.05, it.y + 0.05, it.x + 0.95, it.y + 0.95, 0.0, top(it.h + 1)) }
+        fun arrowBox(p: Pedestal, d: Dir3) {
+            val c = LightWorld.centre(p.x, p.y, p.h)
+            val a = point(along(c, d, ARROW_FAR + 0.1)); pts.add(unit(a))
+        }
         task.gems.forEach { g ->
             val slots = if (g.fixed || !task.canMove) listOf(g.startSlot) else task.freeSlots
             val m = library.mesh(g.cut)
@@ -44,7 +76,15 @@ class LightLayout(val task: LightTask, val library: GemLibrary) {
             slots.forEach { s ->
                 val p = task.pedestals[s]
                 cube(p.x + 0.5 - r, p.y + 0.5 - r, p.x + 0.5 + r, p.y + 0.5 + r, beamZ(p.h) + m.minZ * GEM, beamZ(p.h) + m.maxZ * GEM)
+                for (yaw in 0..3) { arrowBox(p, g.entrance(yaw)); arrowBox(p, g.exit(yaw)) }
             }
+        }
+        arrowBox(task.pedestals[task.source.slot], task.source.dir)
+        pts.add(unit(point(along(LightWorld.centre(task.pedestals[task.source.slot].x, task.pedestals[task.source.slot].y, task.pedestals[task.source.slot].h), task.source.dir, STUB_TO + 0.1))))
+        arrowBox(task.pedestals[task.receiver.slot], task.receiver.port)
+        listOf(task.source.slot, task.receiver.slot).forEach { s ->
+            val p = task.pedestals[s]
+            cube(p.x + 0.5 - 0.42, p.y + 0.5 - 0.42, p.x + 0.5 + 0.42, p.y + 0.5 + 0.42, beamZ(p.h) - 0.5, beamZ(p.h) + 0.5)
         }
         val lo = beamZ(0) - HS / 2 - GLOW; val hi = beamZ(task.levels - 1) + HS / 2 + GLOW
         cube(0.0 - GLOW, 0.0 - GLOW, task.width + GLOW, task.depth + GLOW, lo, hi)
@@ -61,18 +101,23 @@ class LightLayout(val task: LightTask, val library: GemLibrary) {
     }
 
     /**
-     * The drawn beam: through every lattice point it reaches. A beam that leaves the field or stops at an obstacle is
-     * cut half a step after its last free point, so it never leaves the picture.
+     * The drawn beam as straight pieces between the surfaces of the objects it meets: it leaves the emitter lens, enters
+     * and leaves each gem on its surface and ends on the aperture of the receiver, the obstacle or the field edge.
      */
-    fun beamPath(trace: Trace): List<V3> {
-        fun drawable(p: Pt) = LightOptics.inside(task, p) && !LightOptics.solid(task, p)
+    fun beamSegments(trace: Trace): List<Pair<V3, V3>> {
         val pts = trace.points
-        val out = ArrayList<V3>()
-        pts.forEach { if (drawable(it)) out.add(centre(it)) }
-        val last = pts.last()
-        if (pts.size >= 2 && !drawable(last)) {
-            val a = centre(pts[pts.size - 2]); val b = centre(last)
-            out.add(V3((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2))
+        val out = ArrayList<Pair<V3, V3>>()
+        for (i in 0 until pts.size - 1) {
+            val a = pts[i]; val b = pts[i + 1]
+            val dx = b.x - a.x; val dy = b.y - a.y; val dz = b.z - a.z
+            val l = Math.sqrt(dx * dx + dy * dy + dz * dz)
+            if (l < 1e-9) continue
+            val endsOnCentre = i + 1 < pts.size - 1 || trace.end == TraceEnd.REACHED
+            val cutA = if (i == 0) 0.22 else 0.3
+            val cutB = if (endsOnCentre) (if (trace.end == TraceEnd.REACHED && i + 1 == pts.size - 1) 0.2 else 0.3) else 0.0
+            if (l <= cutA + cutB) continue
+            val s = cutA / l; val e = 1 - cutB / l
+            out.add(point(P3(a.x + dx * s, a.y + dy * s, a.z + dz * s)) to point(P3(a.x + dx * e, a.y + dy * e, a.z + dz * e)))
         }
         return out
     }

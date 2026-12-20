@@ -4,94 +4,121 @@ package com.akynex.logicmix.domain.mechanical.light
 class LightSolution(val state: LightState, val route: List<Int>)
 
 /**
- * Independent solver: it follows the beam from the emitter and, at every free pedestal it meets, tries leaving it
- * empty or standing a loose gem there in each of the four turns. It never looks at a stored solution. Gems that the
- * beam does not use are parked on pedestals the beam never touches.
+ * Independent solver: it follows the real beam from the emitter. At every step it asks the optics what the beam meets
+ * first; where a free pedestal lies exactly on the line it tries each loose gem there in each turn whose entrance
+ * port faces the beam. It never looks at a stored solution. Gems that the beam does not use are parked on pedestals
+ * where they do not disturb the beam.
  */
 object LightSolver {
-    const val NODE_LIMIT = 400_000
+    const val NODE_LIMIT = 300_000
+    const val MAX_SOLUTIONS = 48
 
-    /** A winning state, preferring the player's current arrangement where it can be kept; null when none exists within the limit. */
-    fun solve(task: LightTask, prefer: LightState? = null): LightSolution? = Search(task, prefer).run()
+    /** All winning states found (up to [limit]), each with the gems it uses. */
+    fun solveAll(task: LightTask, limit: Int = MAX_SOLUTIONS): List<LightSolution> = Search(task, limit).run()
 
-    fun hasSolution(task: LightTask) = solve(task) != null
+    /** The winning state closest to [prefer] (the player's arrangement) or any one; null when none exists. */
+    fun solve(task: LightTask, prefer: LightState? = null): LightSolution? {
+        val all = solveAll(task)
+        if (prefer == null) return all.firstOrNull()
+        return all.minByOrNull { cost(it, prefer) }
+    }
 
-    private class Search(val task: LightTask, val prefer: LightState?) {
+    fun hasSolution(task: LightTask) = solveAll(task, 1).isNotEmpty()
+
+    private fun cost(s: LightSolution, p: LightState) =
+        s.route.sumOf { (if (s.state.slots[it] != p.slots[it]) 2 else 0) + (if (s.state.yaws[it] != p.yaws[it]) 1 else 0) }
+
+    private class Search(val task: LightTask, val limit: Int) {
         var nodes = 0
+        val found = ArrayList<LightSolution>()
+        val placed = HashMap<Int, Int>() // slot -> gem standing there during the search
+        val yaw = IntArray(task.gems.size) { task.gems[it].startYaw }
         val used = BooleanArray(task.gems.size)
-        val placeGem = HashMap<Int, Int>() // slot -> gem
-        val placeYaw = HashMap<Int, Int>()
         val route = ArrayList<Int>()
-        val visited = LinkedHashSet<Pt>()
-        var found: LightSolution? = null
-        val fixedAt: Map<Int, LightGem> = task.gems.filter { it.fixed }.associateBy { it.startSlot }
-        val homeOf: Map<Int, LightGem> = task.loose.associateBy { it.startSlot }
+        val seenFixed = HashSet<Int>()
 
-        fun run(): LightSolution? {
-            visited.add(task.sourcePoint)
-            dfs(task.sourcePoint, task.source.heading, task.source.dz)
+        fun run(): List<LightSolution> {
+            for (g in task.gems) if (g.fixed || !task.canMove) placed[g.startSlot] = g.id
+            val s = task.pedestals[task.source.slot]
+            dfs(LightWorld.centre(s.x, s.y, s.h), task.source.slot, task.source.dir)
             return found
         }
 
-        fun dfs(pos: Pt, heading: Int, dz: Int): Boolean {
-            if (++nodes > NODE_LIMIT) return false
-            val next = Pt(pos.x + Heading.dx(heading), pos.y + Heading.dy(heading), pos.z + dz)
-            if (!LightOptics.inside(task, next) || LightOptics.solid(task, next) || next in visited) return false
-            val slot = task.slotAtPoint(next)
-            if (slot == task.receiverSlot) { visited.add(next); val ok = finish(); visited.remove(next); return ok }
-            if (slot == task.source.slot) return false
-            visited.add(next)
-            val ok = step(next, slot, heading, dz)
-            visited.remove(next)
-            return ok
+        fun onRay(from: Int, to: Int, dir: Dir3): Boolean {
+            val a = task.pedestals[from]; val b = task.pedestals[to]
+            val dx = b.x - a.x; val dy = b.y - a.y; val dh = b.h - a.h
+            val k = when { dir.x != 0 -> dx / dir.x; dir.y != 0 -> dy / dir.y; else -> return false }
+            return k >= 1 && dx == k * dir.x && dy == k * dir.y && dh == k * dir.h
         }
 
-        fun step(next: Pt, slot: Int, heading: Int, dz: Int): Boolean {
-            if (slot < 0) return dfs(next, heading, dz)
-            val fixed = fixedAt[slot]
-            if (fixed != null) {
-                val r = LightOptics.redirect(fixed.cut, heading, dz, fixed.startYaw) ?: return false
-                route.add(fixed.id)
-                val ok = dfs(next, Math.floorMod(heading + r.turn, 4), r.dz)
-                if (!ok) route.removeAt(route.size - 1)
-                return ok
+        fun dfs(o: P3, own: Int, dir: Dir3) {
+            if (found.size >= limit || ++nodes > NODE_LIMIT) return
+            val hit = LightOptics.firstHit(task, placed, o, own, dir)
+            when (hit) {
+                is Hit.Receiver -> if (hit.onAxis && dir == -task.receiver.port) record()
+                is Hit.Gem -> enter(hit.slot, placed.getValue(hit.slot), dir)
+                else -> tryPlace(o, own, dir)
             }
-            val candidates: List<LightGem> = if (task.canMove) task.loose.filter { !used[it.id] } else listOfNotNull(homeOf[slot])
-            val ordered = candidates.sortedBy { if (prefer != null && prefer.slots[it.id] == slot) 0 else 1 }
-            for (g in ordered) {
-                val yaws = (0..3).sortedBy { if (prefer != null && prefer.slots[g.id] == slot && prefer.yaws[g.id] == it) 0 else 1 }
-                for (y in yaws) {
-                    val r = LightOptics.redirect(g.cut, heading, dz, y) ?: continue
-                    used[g.id] = true; placeGem[slot] = g.id; placeYaw[slot] = y; route.add(g.id)
-                    if (dfs(next, Math.floorMod(heading + r.turn, 4), r.dz)) return true
-                    used[g.id] = false; placeGem.remove(slot); placeYaw.remove(slot); route.removeAt(route.size - 1)
+        }
+
+        fun enter(slot: Int, g: Int, dir: Dir3) {
+            val gem = task.gems[g]
+            val p = task.pedestals[slot]
+            val c = LightWorld.centre(p.x, p.y, p.h)
+            if (gem.fixed) {
+                if (!seenFixed.add(g)) return
+                if (dir == -gem.entrance(gem.startYaw)) { route.add(g); dfs(c, slot, gem.exit(gem.startYaw)); route.removeAt(route.size - 1) }
+                seenFixed.remove(g)
+            } else if (!used[g]) {
+                for (y in 0..3) {
+                    if (dir != -gem.entrance(y)) continue
+                    used[g] = true; yaw[g] = y; route.add(g)
+                    dfs(c, slot, gem.exit(y))
+                    route.removeAt(route.size - 1); used[g] = false
                 }
             }
-            // an empty pedestal can be passed only when no loose gem is forced to stand on it
-            if (task.canMove || homeOf[slot] == null) return dfs(next, heading, dz)
-            return false
         }
 
-        fun finish(): Boolean {
+        fun tryPlace(o: P3, own: Int, dir: Dir3) {
+            if (!task.canMove) return
+            for (s in task.freeSlots) {
+                if (s in placed || !onRay(own, s, dir)) continue
+                for (gem in task.loose) {
+                    if (used[gem.id]) continue
+                    placed[s] = gem.id
+                    val h = LightOptics.firstHit(task, placed, o, own, dir)
+                    if (h is Hit.Gem && h.slot == s && h.onAxis) enter(s, gem.id, dir)
+                    placed.remove(s)
+                    if (found.size >= limit) return
+                }
+            }
+        }
+
+        fun record() {
             val n = task.gems.size
             val slots = IntArray(n) { task.gems[it].startSlot }
             val yaws = IntArray(n) { task.gems[it].startYaw }
-            for ((s, g) in placeGem) { slots[g] = s; yaws[g] = placeYaw.getValue(s) }
-            val rest = task.loose.filter { !used[it.id] }
+            val onRoute = HashSet<Int>()
+            for ((slot, g) in placed) if (used[g] || task.gems[g].fixed) { slots[g] = slot; if (used[g]) yaws[g] = yaw[g]; onRoute.add(g) }
             if (task.canMove) {
-                val touched = visited.map { task.slotAtPoint(it) }.toSet()
-                val free = ArrayDeque(task.freeSlots.filter { it !in placeGem && it !in touched })
-                for (g in rest) {
-                    val s = if (g.startSlot in free) g.startSlot else (free.firstOrNull() ?: return false)
-                    free.remove(s)
-                    slots[g.id] = s
-                    if (prefer != null) yaws[g.id] = prefer.yaws[g.id]
+                val rest = task.loose.filter { it.id !in onRoute }
+                val pool = task.freeSlots.filter { s -> onRoute.none { slots[it] == s } }
+                var parked = rest.isEmpty()
+                var attempt = 0
+                while (!parked && attempt < 12) {
+                    val free = ArrayDeque(pool.drop(attempt % pool.size.coerceAtLeast(1)) + pool.take(attempt % pool.size.coerceAtLeast(1)))
+                    for (g in rest) {
+                        val s = if (attempt == 0 && g.startSlot in free) g.startSlot else free.firstOrNull() ?: break
+                        free.remove(s); slots[g.id] = s
+                    }
+                    parked = LightOptics.isCorrect(task, LightState(slots.toList(), yaws.toList()))
+                    attempt++
                 }
+                if (!parked) return
             }
             val state = LightState(slots.toList(), yaws.toList())
-            if (!LightOptics.isCorrect(task, state)) return false
-            found = LightSolution(state, route.toList())
-            return true
+            if (!LightOptics.isCorrect(task, state)) return
+            found.add(LightSolution(state, route.toList()))
         }
     }
 
@@ -107,6 +134,17 @@ object LightSolver {
         val g = (if (level >= 3 && wrong.size > 1) wrong[1] else wrong[0])
         val slot = solution.state.slots[g]
         val steps = Math.floorMod(solution.state.yaws[g] - state.yaws[g], 4)
-        return if (level == 1 && state.slots[g] != slot) LightHint.Place(g, slot) else LightHint.Turn(g, slot, steps)
+        val blocker = state.slots.indexOf(slot).takeIf { it >= 0 && it != g }
+        if (state.slots[g] != slot && blocker != null) {
+            // the pedestal is taken: first clear it by moving the gem standing there to an empty one
+            val needed = solution.route.map { solution.state.slots[it] }.toSet()
+            val empty = task.freeSlots.firstOrNull { it !in state.slots && it !in needed } ?: task.freeSlots.firstOrNull { it !in state.slots }
+            if (empty != null && !task.gems[blocker].fixed) return LightHint.Place(blocker, empty)
+        }
+        val needsTurn = steps != 0
+        return when {
+            state.slots[g] != slot && (level == 1 || !needsTurn) -> LightHint.Place(g, slot)
+            else -> LightHint.Turn(g, slot, steps)
+        }
     }
 }

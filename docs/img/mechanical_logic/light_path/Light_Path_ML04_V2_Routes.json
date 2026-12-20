@@ -1,0 +1,735 @@
+{
+  "purpose": "Solved schematic examples, not initial tasks or unique-solution proof",
+  "logicalCoordinates": "x,y in cell units; z = 0.58 + 0.5*h. Direction tuples (dx,dy,dh) are primitive integer vectors in logical units. World direction is (dx,dy,0.5*dh). Input port outward direction points toward previous node; incoming ray is its negative.",
+  "examples": [
+    {
+      "difficulty": "D1",
+      "boardSize": 5,
+      "solvedRoute": [
+        {
+          "id": "source",
+          "position": {
+            "x": 0,
+            "y": 1,
+            "h": 0
+          },
+          "emitterDirection": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "A",
+          "position": {
+            "x": 2,
+            "y": 1,
+            "h": 0
+          },
+          "cut": "round",
+          "palette": "diamond",
+          "solvedWorldInputOutwardDirection": [
+            -1,
+            0,
+            0
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            0,
+            1,
+            0
+          ],
+          "illustratedMeshYawDeg": 20
+        },
+        {
+          "id": "B",
+          "position": {
+            "x": 2,
+            "y": 3,
+            "h": 0
+          },
+          "cut": "emerald",
+          "palette": "emerald",
+          "solvedWorldInputOutwardDirection": [
+            0,
+            -1,
+            0
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            1,
+            0,
+            0
+          ],
+          "illustratedMeshYawDeg": 110
+        },
+        {
+          "id": "receiver",
+          "position": {
+            "x": 4,
+            "y": 3,
+            "h": 0
+          },
+          "receiverOutwardDirection": [
+            -1,
+            0,
+            0
+          ]
+        }
+      ],
+      "decorativeDistractors": [],
+      "blockers": []
+    },
+    {
+      "difficulty": "D2",
+      "boardSize": 5,
+      "solvedRoute": [
+        {
+          "id": "source",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "h": 0
+          },
+          "emitterDirection": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "A",
+          "position": {
+            "x": 2,
+            "y": 0,
+            "h": 0
+          },
+          "cut": "round",
+          "palette": "diamond",
+          "solvedWorldInputOutwardDirection": [
+            -1,
+            0,
+            0
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            0,
+            2,
+            1
+          ],
+          "illustratedMeshYawDeg": 20
+        },
+        {
+          "id": "B",
+          "position": {
+            "x": 2,
+            "y": 4,
+            "h": 2
+          },
+          "cut": "emerald",
+          "palette": "emerald",
+          "solvedWorldInputOutwardDirection": [
+            0,
+            -2,
+            -1
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            1,
+            0,
+            0
+          ],
+          "illustratedMeshYawDeg": 110
+        },
+        {
+          "id": "C",
+          "position": {
+            "x": 4,
+            "y": 4,
+            "h": 2
+          },
+          "cut": "princess",
+          "palette": "amethyst",
+          "solvedWorldInputOutwardDirection": [
+            -1,
+            0,
+            0
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            0,
+            -1,
+            -2
+          ],
+          "illustratedMeshYawDeg": 200
+        },
+        {
+          "id": "receiver",
+          "position": {
+            "x": 4,
+            "y": 3,
+            "h": 0
+          },
+          "receiverOutwardDirection": [
+            0,
+            1,
+            2
+          ]
+        }
+      ],
+      "decorativeDistractors": [],
+      "blockers": []
+    },
+    {
+      "difficulty": "D3",
+      "boardSize": 6,
+      "solvedRoute": [
+        {
+          "id": "source",
+          "position": {
+            "x": 0,
+            "y": 1,
+            "h": 0
+          },
+          "emitterDirection": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "A",
+          "position": {
+            "x": 2,
+            "y": 1,
+            "h": 0
+          },
+          "cut": "round",
+          "palette": "diamond",
+          "solvedWorldInputOutwardDirection": [
+            -1,
+            0,
+            0
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            0,
+            1,
+            1
+          ],
+          "illustratedMeshYawDeg": 20
+        },
+        {
+          "id": "B",
+          "position": {
+            "x": 2,
+            "y": 3,
+            "h": 2
+          },
+          "cut": "emerald",
+          "palette": "emerald",
+          "solvedWorldInputOutwardDirection": [
+            0,
+            -1,
+            -1
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            1,
+            0,
+            0
+          ],
+          "illustratedMeshYawDeg": 110
+        },
+        {
+          "id": "C",
+          "position": {
+            "x": 4,
+            "y": 3,
+            "h": 2
+          },
+          "cut": "princess",
+          "palette": "amethyst",
+          "solvedWorldInputOutwardDirection": [
+            -1,
+            0,
+            0
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            0,
+            1,
+            -1
+          ],
+          "illustratedMeshYawDeg": 200
+        },
+        {
+          "id": "D",
+          "position": {
+            "x": 4,
+            "y": 5,
+            "h": 0
+          },
+          "cut": "oval",
+          "palette": "sapphire",
+          "solvedWorldInputOutwardDirection": [
+            0,
+            -1,
+            1
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            -1,
+            0,
+            0
+          ],
+          "illustratedMeshYawDeg": 290
+        },
+        {
+          "id": "E",
+          "position": {
+            "x": 1,
+            "y": 5,
+            "h": 0
+          },
+          "cut": "marquise",
+          "palette": "ruby",
+          "solvedWorldInputOutwardDirection": [
+            1,
+            0,
+            0
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            0,
+            -2,
+            1
+          ],
+          "illustratedMeshYawDeg": 20
+        },
+        {
+          "id": "receiver",
+          "position": {
+            "x": 1,
+            "y": 3,
+            "h": 1
+          },
+          "receiverOutwardDirection": [
+            0,
+            2,
+            -1
+          ]
+        }
+      ],
+      "decorativeDistractors": [
+        {
+          "x": 5,
+          "y": 0,
+          "h": 0
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "difficulty": "D4",
+      "boardSize": 7,
+      "solvedRoute": [
+        {
+          "id": "source",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "h": 0
+          },
+          "emitterDirection": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "A",
+          "position": {
+            "x": 0,
+            "y": 2,
+            "h": 0
+          },
+          "cut": "round",
+          "palette": "diamond",
+          "solvedWorldInputOutwardDirection": [
+            0,
+            -1,
+            0
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            2,
+            0,
+            1
+          ],
+          "illustratedMeshYawDeg": 20
+        },
+        {
+          "id": "B",
+          "position": {
+            "x": 2,
+            "y": 2,
+            "h": 1
+          },
+          "cut": "emerald",
+          "palette": "emerald",
+          "solvedWorldInputOutwardDirection": [
+            -2,
+            0,
+            -1
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            0,
+            1,
+            0
+          ],
+          "illustratedMeshYawDeg": 110
+        },
+        {
+          "id": "C",
+          "position": {
+            "x": 2,
+            "y": 4,
+            "h": 1
+          },
+          "cut": "princess",
+          "palette": "amethyst",
+          "solvedWorldInputOutwardDirection": [
+            0,
+            -1,
+            0
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            2,
+            0,
+            -1
+          ],
+          "illustratedMeshYawDeg": 200
+        },
+        {
+          "id": "D",
+          "position": {
+            "x": 4,
+            "y": 4,
+            "h": 0
+          },
+          "cut": "oval",
+          "palette": "sapphire",
+          "solvedWorldInputOutwardDirection": [
+            -2,
+            0,
+            1
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            0,
+            -1,
+            0
+          ],
+          "illustratedMeshYawDeg": 290
+        },
+        {
+          "id": "E",
+          "position": {
+            "x": 4,
+            "y": 1,
+            "h": 0
+          },
+          "cut": "marquise",
+          "palette": "ruby",
+          "solvedWorldInputOutwardDirection": [
+            0,
+            1,
+            0
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            1,
+            0,
+            1
+          ],
+          "illustratedMeshYawDeg": 20
+        },
+        {
+          "id": "F",
+          "position": {
+            "x": 6,
+            "y": 1,
+            "h": 2
+          },
+          "cut": "trillion",
+          "palette": "amber",
+          "solvedWorldInputOutwardDirection": [
+            -1,
+            0,
+            -1
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            0,
+            1,
+            0
+          ],
+          "illustratedMeshYawDeg": 110
+        },
+        {
+          "id": "receiver",
+          "position": {
+            "x": 6,
+            "y": 5,
+            "h": 2
+          },
+          "receiverOutwardDirection": [
+            0,
+            -1,
+            0
+          ]
+        }
+      ],
+      "decorativeDistractors": [
+        {
+          "x": 1,
+          "y": 5,
+          "h": 0
+        },
+        {
+          "x": 5,
+          "y": 5,
+          "h": 1
+        }
+      ],
+      "blockers": [
+        {
+          "x": 3,
+          "y": 1,
+          "h": 0
+        },
+        {
+          "x": 3,
+          "y": 5,
+          "h": 0
+        }
+      ]
+    },
+    {
+      "difficulty": "D5",
+      "boardSize": 8,
+      "solvedRoute": [
+        {
+          "id": "source",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "h": 0
+          },
+          "emitterDirection": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "A",
+          "position": {
+            "x": 3,
+            "y": 0,
+            "h": 0
+          },
+          "cut": "round",
+          "palette": "diamond",
+          "solvedWorldInputOutwardDirection": [
+            -1,
+            0,
+            0
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            0,
+            1,
+            1
+          ],
+          "illustratedMeshYawDeg": 20
+        },
+        {
+          "id": "B",
+          "position": {
+            "x": 3,
+            "y": 2,
+            "h": 2
+          },
+          "cut": "emerald",
+          "palette": "emerald",
+          "solvedWorldInputOutwardDirection": [
+            0,
+            -1,
+            -1
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            1,
+            0,
+            0
+          ],
+          "illustratedMeshYawDeg": 110
+        },
+        {
+          "id": "C",
+          "position": {
+            "x": 6,
+            "y": 2,
+            "h": 2
+          },
+          "cut": "princess",
+          "palette": "amethyst",
+          "solvedWorldInputOutwardDirection": [
+            -1,
+            0,
+            0
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            0,
+            1,
+            -1
+          ],
+          "illustratedMeshYawDeg": 200
+        },
+        {
+          "id": "D",
+          "position": {
+            "x": 6,
+            "y": 4,
+            "h": 0
+          },
+          "cut": "oval",
+          "palette": "sapphire",
+          "solvedWorldInputOutwardDirection": [
+            0,
+            -1,
+            1
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            -1,
+            0,
+            0
+          ],
+          "illustratedMeshYawDeg": 290
+        },
+        {
+          "id": "E",
+          "position": {
+            "x": 3,
+            "y": 4,
+            "h": 0
+          },
+          "cut": "marquise",
+          "palette": "ruby",
+          "solvedWorldInputOutwardDirection": [
+            1,
+            0,
+            0
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            0,
+            2,
+            1
+          ],
+          "illustratedMeshYawDeg": 20
+        },
+        {
+          "id": "F",
+          "position": {
+            "x": 3,
+            "y": 6,
+            "h": 1
+          },
+          "cut": "trillion",
+          "palette": "amber",
+          "solvedWorldInputOutwardDirection": [
+            0,
+            -2,
+            -1
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            -1,
+            0,
+            0
+          ],
+          "illustratedMeshYawDeg": 110
+        },
+        {
+          "id": "G",
+          "position": {
+            "x": 0,
+            "y": 6,
+            "h": 1
+          },
+          "cut": "asscher",
+          "palette": "aquamarine",
+          "solvedWorldInputOutwardDirection": [
+            1,
+            0,
+            0
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            0,
+            -1,
+            1
+          ],
+          "illustratedMeshYawDeg": 200
+        },
+        {
+          "id": "H",
+          "position": {
+            "x": 0,
+            "y": 4,
+            "h": 3
+          },
+          "cut": "hexagon",
+          "palette": "pink_topaz",
+          "solvedWorldInputOutwardDirection": [
+            0,
+            1,
+            -1
+          ],
+          "solvedWorldOutputOutwardDirection": [
+            0,
+            -1,
+            -1
+          ],
+          "illustratedMeshYawDeg": 290
+        },
+        {
+          "id": "receiver",
+          "position": {
+            "x": 0,
+            "y": 2,
+            "h": 1
+          },
+          "receiverOutwardDirection": [
+            0,
+            1,
+            1
+          ]
+        }
+      ],
+      "decorativeDistractors": [
+        {
+          "x": 7,
+          "y": 6,
+          "h": 0
+        },
+        {
+          "x": 1,
+          "y": 7,
+          "h": 0
+        }
+      ],
+      "blockers": [
+        {
+          "x": 4,
+          "y": 1,
+          "h": 0
+        },
+        {
+          "x": 4,
+          "y": 5,
+          "h": 0
+        },
+        {
+          "x": 7,
+          "y": 3,
+          "h": 0
+        }
+      ]
+    }
+  ]
+}

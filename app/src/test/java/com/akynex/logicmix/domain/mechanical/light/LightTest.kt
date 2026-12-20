@@ -1,24 +1,107 @@
 package com.akynex.logicmix.domain.mechanical.light
 
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
+
+/** The five owner schematics (`Light_Path_ML04_V2_Routes.json`) rebuilt as tasks in their solved arrangement. */
+private class Reference(val difficulty: Int, val task: LightTask, val solved: LightState, val route: List<Int>)
+
+private fun dir(a: JSONArray) = Dir3(a.getInt(0), a.getInt(1), a.getInt(2))
+
+private fun references(): List<Reference> {
+    val f = listOf("../docs/img/mechanical_logic/light_path/Light_Path_ML04_V2_Routes.json", "docs/img/mechanical_logic/light_path/Light_Path_ML04_V2_Routes.json", "/root/Logic-Mix/docs/img/mechanical_logic/light_path/Light_Path_ML04_V2_Routes.json")
+        .map { java.io.File(it) }.first { it.exists() }
+    val examples = JSONObject(f.readText()).getJSONArray("examples")
+    return (0 until examples.length()).map { i ->
+        val e = examples.getJSONObject(i)
+        val route = e.getJSONArray("solvedRoute")
+        val peds = ArrayList<Pedestal>(); val gems = ArrayList<LightGem>(); val yaws = ArrayList<Int>()
+        var source: LightSource? = null; var receiver: LightReceiver? = null
+        for (k in 0 until route.length()) {
+            val n = route.getJSONObject(k); val p = n.getJSONObject("position")
+            peds.add(Pedestal(p.getInt("x"), p.getInt("y"), p.getInt("h")))
+            when (n.getString("id")) {
+                "source" -> source = LightSource(k, dir(n.getJSONArray("emitterDirection")))
+                "receiver" -> receiver = LightReceiver(k, dir(n.getJSONArray("receiverOutwardDirection")))
+                else -> {
+                    val step = ((n.getInt("illustratedMeshYawDeg") - 20) / 90)
+                    gems.add(LightGem(gems.size, GemCut.byId(n.getString("cut"))!!, gems.size, false, k, step, dir(n.getJSONArray("solvedWorldInputOutwardDirection")).turned(-step), dir(n.getJSONArray("solvedWorldOutputOutwardDirection")).turned(-step)))
+                    yaws.add(step)
+                }
+            }
+        }
+        val dist = e.getJSONArray("decorativeDistractors")
+        for (k in 0 until dist.length()) dist.getJSONObject(k).let { peds.add(Pedestal(it.getInt("x"), it.getInt("y"), it.getInt("h"))) }
+        val blockers = e.getJSONArray("blockers")
+        val rocks = (0 until blockers.length()).map { blockers.getJSONObject(it).let { b -> Rock(b.getInt("x"), b.getInt("y"), b.getInt("h")) } }
+        val size = e.getInt("boardSize")
+        val levels = peds.maxOf { it.h } + 1
+        val task = LightTask(LightGenerator.ref(e.getString("difficulty").removePrefix("D").toInt(), 0), size, size, levels, peds, rocks, source!!, receiver!!, gems, true)
+        Reference(e.getString("difficulty").removePrefix("D").toInt(), task, LightState(gems.map { it.startSlot }, yaws), gems.map { it.id })
+    }
+}
 
 class LightTest {
     private fun taskOf(d: Int, seed: Long) = LightGenerator.generate(d, seed)
 
-    @Test fun cutRulesAreTablesIndependentOfColour() {
-        assertEquals(Redirect(0, 1), LightOptics.redirect(GemCut.ROUND, 0, 0, 2))
-        assertEquals(Redirect(0, -1), LightOptics.redirect(GemCut.OVAL, 1, 0, 0))
-        assertEquals(Redirect(0, -1), LightOptics.redirect(GemCut.TRILLION, 0, 1, 0))
-        assertNull(LightOptics.redirect(GemCut.PRINCESS, 0, 0, 1))
-        assertEquals(Redirect(0, 0), LightOptics.redirect(GemCut.PRINCESS, 2, 1, 0))
-        assertEquals(Redirect(1, 0), LightOptics.redirect(GemCut.EMERALD, 1, 0, 1))
-        assertEquals(Redirect(3, 0), LightOptics.redirect(GemCut.EMERALD, 2, 0, 1))
-        assertNull(LightOptics.redirect(GemCut.EMERALD, 3, 0, 1))
-        assertEquals(Redirect(1, 1), LightOptics.redirect(GemCut.HEXAGON, 0, 0, 0))
-        assertEquals(Redirect(3, -1), LightOptics.redirect(GemCut.MARQUISE, 1, 0, 0))
-        assertEquals(Redirect(1, 1), LightOptics.redirect(GemCut.HEXAGON, 0, 1, 0)?.copy(dz = 1))
-        GemCut.values().forEach { c -> for (h in 0..3) for (dz in -1..1) for (y in 0..3) LightOptics.redirect(c, h, dz, y)?.let { assertTrue(it.dz in -1..1) } }
+    @Test fun directionsTurnWithTheGemButKeepTheirHeight() {
+        val d = Dir3(2, 0, 1)
+        assertEquals(Dir3(0, 2, 1), d.turned(1)); assertEquals(Dir3(-2, 0, 1), d.turned(2)); assertEquals(Dir3(0, -2, 1), d.turned(3)); assertEquals(d, d.turned(4))
+        assertEquals(Dir3(-2, 0, -1), -d)
+    }
+
+    @Test fun allFiveOwnerSchematicsWorkInTheMathModel() {
+        val refs = references()
+        assertEquals(listOf(1, 2, 3, 4, 5), refs.map { it.difficulty })
+        for (r in refs) {
+            val tr = LightOptics.trace(r.task, r.solved)
+            assertEquals("D${r.difficulty}", TraceEnd.REACHED, tr.end)
+            assertEquals("D${r.difficulty} order", r.route, tr.hits)
+            assertTrue("D${r.difficulty} independent solver", LightSolver.hasSolution(r.task))
+        }
+    }
+
+    @Test fun changingTheHeightOfAnyRouteGemBreaksTheRoute() {
+        for (r in references()) for (g in r.task.gems) {
+            val p = r.task.pedestals[r.solved.slots[g.id]]
+            for (dh in listOf(-1, 1)) {
+                if (p.h + dh < 0) continue
+                val ped = r.task.pedestals.toMutableList().also { it[r.solved.slots[g.id]] = p.copy(h = p.h + dh) }
+                val moved = LightTask(r.task.ref, r.task.width, r.task.depth, r.task.levels + 2, ped, r.task.rocks, r.task.source, r.task.receiver, r.task.gems, true)
+                assertNotEquals("D${r.difficulty} gem ${g.id} dh $dh", TraceEnd.REACHED, LightOptics.trace(moved, r.solved).end)
+            }
+        }
+    }
+
+    @Test fun aWrongTurnOrAWrongPedestalOfAnyRouteGemBreaksTheRoute() {
+        for (r in references()) for (g in r.task.gems) {
+            for (turn in 1..3) {
+                val yaws = r.solved.yaws.toMutableList().also { it[g.id] = (it[g.id] + turn) % 4 }
+                assertNotEquals("D${r.difficulty} gem ${g.id} turn $turn", TraceEnd.REACHED, LightOptics.trace(r.task, LightState(r.solved.slots, yaws)).end)
+            }
+        }
+    }
+
+    @Test fun aBlockerOrAHigherPedestalOnTheLineStopsTheBeam() {
+        val r = references()[0]
+        val rock = LightTask(r.task.ref, 5, 5, 1, r.task.pedestals, listOf(Rock(1, 1, 0)), r.task.source, r.task.receiver, r.task.gems, true)
+        val tr = LightOptics.trace(rock, r.solved)
+        assertEquals(TraceEnd.BLOCKED, tr.end)
+        val high = LightTask(r.task.ref, 5, 5, 3, r.task.pedestals + Pedestal(1, 1, 2), emptyList(), r.task.source, r.task.receiver, r.task.gems, true)
+        assertEquals(TraceEnd.BLOCKED, LightOptics.trace(high, r.solved).end)
+    }
+
+    @Test fun theBeamPassesAboveALowerGemAndIsStoppedByTheNextOne() {
+        val r = references()[1] // D2: A(2,0,h0) -> B(2,4,h2) along (0,2,1); at y=3 the beam is 1.33 high
+        val lowPed = r.task.pedestals + Pedestal(2, 3, 0)
+        val extra = LightGem(r.task.gems.size, GemCut.ROUND, 7, false, lowPed.size - 1, 0, Dir3(1, 0, 0), Dir3(0, 1, 0))
+        val t = LightTask(r.task.ref, 5, 5, 3, lowPed, emptyList(), r.task.source, r.task.receiver, r.task.gems + extra, true)
+        assertEquals("a gem far below the climbing beam is missed", TraceEnd.REACHED, LightOptics.trace(t, LightState(r.solved.slots + (lowPed.size - 1), r.solved.yaws + 0)).end)
+        val atBeam = lowPed.toMutableList().also { it[it.size - 1] = Pedestal(2, 3, 1) }
+        val t2 = LightTask(r.task.ref, 5, 5, 3, atBeam, emptyList(), r.task.source, r.task.receiver, r.task.gems + extra, true)
+        assertNotEquals("a gem on the line absorbs or deflects the beam", TraceEnd.REACHED, LightOptics.trace(t2, LightState(r.solved.slots + (lowPed.size - 1), r.solved.yaws + 0)).end)
     }
 
     @Test fun everyLevelBuildsSolvableTasksFor100Seeds() {
@@ -39,15 +122,6 @@ class LightTest {
         assertEquals(25, all.size)
         assertEquals(25, all.map { LightVerifier.fingerprint(it) }.distinct().size)
         all.forEach { assertTrue(LightVerifier.problems(it).isEmpty() && LightSolver.hasSolution(it)) }
-    }
-
-    @Test fun upperLevelsUseHeightsRocksAndDecoys() {
-        for (s in 1L..30L) {
-            val t3 = taskOf(3, s); assertTrue(t3.pedestals.map { it.h }.distinct().size >= 2)
-            val t4 = taskOf(4, s); assertTrue(t4.rocks.size >= 2 && t4.gems.any { it.fixed } && LightSolver.solve(t4)!!.route.size < t4.gems.size)
-            val t5 = taskOf(5, s); assertTrue(t5.rocks.size >= 3 && t5.gems.size >= 8)
-        }
-        assertFalse(taskOf(1, 1).canMove)
     }
 
     @Test fun anyCorrectArrangementIsAccepted() {
@@ -110,20 +184,44 @@ class LightTest {
         assertNull(LightStateCodec.decode(1, "0;1,2;9,9"))
     }
 
-    @Test fun beamLeavingOrBlockedIsNotCorrect() {
-        val t = taskOf(1, 1)
-        val bad = LightState(t.gems.map { it.startSlot }, t.gems.map { (it.startYaw + 1) % 4 })
-        val tr = LightOptics.trace(t, bad)
-        assertTrue(tr.end != TraceEnd.REACHED || LightOptics.isCorrect(t, bad))
-        assertTrue(tr.points.size >= 2)
+    @Test fun theBeamNeverReachesTheReceiverFromTheStartingArrangement() {
+        for (d in 1..5) for (s in 1L..20L) {
+            val t = taskOf(d, s)
+            val tr = LightOptics.trace(t, LightPuzzle.initialState(t))
+            assertNotEquals(TraceEnd.REACHED, tr.end)
+            assertTrue(tr.points.size >= 2)
+        }
     }
 
-    @Test fun loopsAreDetected() {
-        val peds = listOf(Pedestal(0, 0, 0), Pedestal(1, 0, 0), Pedestal(1, 1, 0), Pedestal(0, 1, 0), Pedestal(3, 3, 0))
-        val gems = listOf(1, 2, 3).map { LightGem(it - 1, GemCut.ASSCHER, 0, false, it, 0) }
-        val t = LightTask(LightGenerator.ref(1, 0), 4, 4, 1, peds, emptyList(), LightSource(0, 0, 0), 4, gems, false)
-        val s = LightState(listOf(1, 2, 3), listOf(0, 2, 0))
-        assertTrue(LightOptics.trace(t, s).end != TraceEnd.REACHED)
+    @Test fun everyLevelKeepsItsSpatialAndMovementRules() {
+        for (s in 1L..40L) {
+            for (d in 2..5) {
+                val t = taskOf(d, s)
+                val sol = LightSolver.solve(t)!!
+                val hs = LightVerifier.routeHeights(t, sol).distinct().size
+                assertTrue("D$d/$s needs a height difference", hs >= 2)
+                if (d >= 4) assertTrue("D$d/$s needs three heights", hs >= 3)
+                assertTrue(t.canMove)
+                val best = LightSolver.solve(t, LightPuzzle.initialState(t))!!
+                if (d >= 3) {
+                    val start = LightPuzzle.initialState(t)
+                    assertTrue("D$d/$s must need a move", best.route.any { start.slots[it] != best.state.slots[it] })
+                    assertTrue("D$d/$s must need a turn", best.route.any { start.yaws[it] != best.state.yaws[it] && !t.gems[it].fixed })
+                }
+            }
+            assertFalse(taskOf(1, s).canMove)
+            assertEquals(1, LightVerifier.routeHeights(taskOf(1, s), LightSolver.solve(taskOf(1, s))!!).distinct().size)
+        }
+    }
+
+    @Test fun routeSizesFollowTheLevelTable() {
+        for (s in 1L..40L) {
+            assertTrue(LightSolver.solve(taskOf(1, s))!!.route.size in 2..3)
+            assertTrue(LightSolver.solve(taskOf(2, s))!!.route.size in 3..4)
+            assertTrue(LightSolver.solve(taskOf(3, s))!!.route.size in 4..6)
+            val t4 = taskOf(4, s); assertTrue(LightSolver.solve(t4)!!.route.size in 6..8 && t4.rocks.size >= 2 && t4.gems.any { it.fixed })
+            val t5 = taskOf(5, s); assertTrue(LightSolver.solve(t5)!!.route.size in 8..10 && t5.gems.size > LightSolver.solve(t5)!!.route.size)
+        }
     }
 }
 
@@ -164,12 +262,22 @@ class LightLayoutTest {
             for ((w, h) in fields) {
                 val f = l.fit(w, h, 8.0)
                 fun check(v: V3) { val p = l.screen(v, f); assertTrue("D$d/$s $p", p.x in 0.0..w && p.y in 0.0..h) }
-                (l.beamPath(tr) + l.beamPath(LightOptics.trace(t, sol.state))).forEach { check(it) }
+                (l.beamSegments(tr) + l.beamSegments(LightOptics.trace(t, sol.state))).forEach { check(it.first); check(it.second) }
                 t.pedestals.forEach { check(V3(it.x.toDouble(), it.y.toDouble(), 0.0)); check(V3(it.x + 1.0, it.y + 1.0, l.top(it.h))) }
+                run {
+                    val sp = t.pedestals[t.source.slot]
+                    l.stub(sp).let { check(it.first); check(it.second) }
+                    val rp = t.pedestals[t.receiver.slot]
+                    l.portArrow(rp, t.receiver.port, true).let { check(it.first); check(it.second) }
+                }
                 t.gems.forEach { g ->
                     val slots = if (g.fixed || !t.canMove) listOf(g.startSlot) else t.freeSlots
                     slots.forEach { sl ->
                         val p = t.pedestals[sl]; val m = lib.mesh(g.cut)
+                        for (yaw in 0..3) {
+                            l.portArrow(p, g.entrance(yaw), true).let { check(it.first); check(it.second) }
+                            l.portArrow(p, g.exit(yaw), false).let { check(it.first); check(it.second) }
+                        }
                         for (dx in listOf(-1, 1)) for (dy in listOf(-1, 1)) for (z in listOf(m.minZ, m.maxZ))
                             check(V3(p.x + 0.5 + dx * l.gemRadius(g.cut), p.y + 0.5 + dy * l.gemRadius(g.cut), l.beamZ(p.h) + z * LightLayout.GEM))
                     }
