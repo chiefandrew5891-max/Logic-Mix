@@ -126,3 +126,55 @@ class LightTest {
         assertTrue(LightOptics.trace(t, s).end != TraceEnd.REACHED)
     }
 }
+
+class LightLayoutTest {
+    private val lib: GemLibrary by lazy {
+        val f = listOf("src/main/assets/light_path/gem_models.json", "app/src/main/assets/light_path/gem_models.json", "/root/Logic-Mix/app/src/main/assets/light_path/gem_models.json")
+            .map { java.io.File(it) }.first { it.exists() }
+        GemLibrary.parse(f.readText())
+    }
+
+    @Test fun libraryHoldsEightCutsAndEightPalettes() {
+        assertEquals(8, lib.meshes.size); assertEquals(8, lib.palettes.size)
+        GemCut.values().forEach { c ->
+            val m = lib.mesh(c)
+            m.faces.forEach { f -> assertTrue(f.vertices.all { it in m.vertices.indices }) }
+        }
+        assertEquals(57, lib.mesh(GemCut.ROUND).vertices.size)
+    }
+
+    @Test fun rotationIsDoneOnCoordinatesNotOnTheFlatPicture() {
+        val m = lib.mesh(GemCut.EMERALD)
+        val a = GemProjection.build(m, lib.palette(0), GemLibrary.yawDegrees(0), 0.0, 0.0, 1.0)
+        val b = GemProjection.build(m, lib.palette(0), GemLibrary.yawDegrees(1), 0.0, 0.0, 1.0)
+        assertNotEquals(a.projectedVertices, b.projectedVertices)
+        assertTrue(a.faces.isNotEmpty() && a.faces.size < m.faces.size)
+        val c = GemProjection.build(m, lib.palette(0), GemLibrary.yawDegrees(4), 0.0, 0.0, 1.0)
+        assertEquals(a.projectedVertices.size, c.projectedVertices.size)
+        a.projectedVertices.zip(c.projectedVertices).forEach { (p, q) -> assertEquals(p.x, q.x, 1e-9); assertEquals(p.y, q.y, 1e-9) }
+    }
+
+    @Test fun everythingStaysInsideTheField() {
+        val fields = listOf(340.0 to 330.0, 300.0 to 360.0, 360.0 to 260.0)
+        for (d in 1..5) for (s in 1L..100L) {
+            val t = LightGenerator.generate(d, s)
+            val l = LightLayout(t, lib)
+            val tr = LightOptics.trace(t, LightPuzzle.initialState(t))
+            val sol = LightSolver.solve(t)!!
+            for ((w, h) in fields) {
+                val f = l.fit(w, h, 8.0)
+                fun check(v: V3) { val p = l.screen(v, f); assertTrue("D$d/$s $p", p.x in 0.0..w && p.y in 0.0..h) }
+                (l.beamPath(tr) + l.beamPath(LightOptics.trace(t, sol.state))).forEach { check(it) }
+                t.pedestals.forEach { check(V3(it.x.toDouble(), it.y.toDouble(), 0.0)); check(V3(it.x + 1.0, it.y + 1.0, l.top(it.h))) }
+                t.gems.forEach { g ->
+                    val slots = if (g.fixed || !t.canMove) listOf(g.startSlot) else t.freeSlots
+                    slots.forEach { sl ->
+                        val p = t.pedestals[sl]; val m = lib.mesh(g.cut)
+                        for (dx in listOf(-1, 1)) for (dy in listOf(-1, 1)) for (z in listOf(m.minZ, m.maxZ))
+                            check(V3(p.x + 0.5 + dx * l.gemRadius(g.cut), p.y + 0.5 + dy * l.gemRadius(g.cut), l.beamZ(p.h) + z * LightLayout.GEM))
+                    }
+                }
+            }
+        }
+    }
+}
