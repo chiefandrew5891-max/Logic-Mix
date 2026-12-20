@@ -28,7 +28,7 @@ class HelpSystemTest {
             WordLogicType.values().map(HelpTopics::wordLegacy) +
             MechanicType.values().map(HelpTopics::wordMech) +
             MatchShapeKind.values().map(HelpTopics::matchShape) +
-            listOf(HelpTopics.matchEquations(), HelpTopics.matchFigures(), "ml.gear_mechanism", "ml.lever_logic", "ml.clockwork") +
+            listOf(HelpTopics.matchEquations(), HelpTopics.matchFigures(), "ml.gear_mechanism", "ml.lever_logic", "ml.clockwork", "ml.mirror_beam") +
             GeoFamily.values().map(HelpTopics::geo) +
             InteractiveFamily.values().map(HelpTopics::interactive) +
             listOf(
@@ -104,6 +104,11 @@ class HelpSystemTest {
     @Test fun clockTopicShowsEveryClockExample() {
         val shown = HelpRegistry.get("ml.clockwork")!!.sections.flatMap { it.examples }.toSet()
         assertEquals(HelpExample.values().filter { it.name.startsWith("CLOCK_") }.toSet(), shown)
+    }
+
+    @Test fun lightTopicShowsEveryLightExample() {
+        val shown = HelpRegistry.get("ml.mirror_beam")!!.sections.flatMap { it.examples }.toSet()
+        assertEquals(HelpExample.values().filter { it.name.startsWith("LIGHT_") }.toSet(), shown)
     }
 
     @Test fun matrixSectorExamplesAreMathematicallyCorrect() {

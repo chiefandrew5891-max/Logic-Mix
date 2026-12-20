@@ -1,0 +1,281 @@
+package com.akynex.logicmix.feature.mechanical.light
+
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.akynex.logicmix.R
+import com.akynex.logicmix.core.audio.LocalUiFeedback
+import com.akynex.logicmix.core.audio.Sfx
+import com.akynex.logicmix.core.audio.SoundEffectsController
+import com.akynex.logicmix.core.designsystem.CategoryScaffold
+import com.akynex.logicmix.core.designsystem.GameHeader
+import com.akynex.logicmix.core.designsystem.GameTool
+import com.akynex.logicmix.core.designsystem.GameToolRow
+import com.akynex.logicmix.core.designsystem.HelpSpec
+import com.akynex.logicmix.core.designsystem.InfoNote
+import com.akynex.logicmix.core.designsystem.LogicMixTokens
+import com.akynex.logicmix.core.designsystem.XpLine
+import com.akynex.logicmix.core.help.currentAppLanguageTag
+import com.akynex.logicmix.domain.help.loc
+import com.akynex.logicmix.domain.hint.HintPolicy
+import com.akynex.logicmix.domain.mechanical.gear.GearTestLedger
+import com.akynex.logicmix.domain.mechanical.light.GemCut
+import com.akynex.logicmix.domain.mechanical.light.GemLibrary
+import com.akynex.logicmix.domain.mechanical.light.LightCatalog
+import com.akynex.logicmix.domain.mechanical.light.LightGame
+import com.akynex.logicmix.domain.mechanical.light.LightGenerator
+import com.akynex.logicmix.domain.mechanical.light.LightHint
+import com.akynex.logicmix.domain.mechanical.light.LightMechanism
+import com.akynex.logicmix.domain.mechanical.light.LightStatus
+import com.akynex.logicmix.domain.mechanical.light.LightTask
+import com.akynex.logicmix.domain.mechanical.light.LightVerdict
+import com.akynex.logicmix.feature.game.ActionButton
+import com.akynex.logicmix.feature.game.Card
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+
+private object LightUi {
+    val title = loc("Light Path", "Шлях світла", "Путь света", "Percorso della luce", "Camino de la luz", "Lichtweg", "Trajet de la lumière")
+    val testNote = loc("Test Mode (debug): progress is not saved", "Тестовий режим (debug): прогрес не зберігається", "Тестовый режим (debug): прогресс не сохраняется", "Modalità test (debug): il progresso non viene salvato", "Modo de prueba (debug): el progreso no se guarda", "Testmodus (Debug): Fortschritt wird nicht gespeichert", "Mode test (debug) : la progression n'est pas enregistrée")
+    val undo = loc("Undo", "Скасувати", "Отменить", "Annulla", "Deshacer", "Zurück", "Annuler")
+    val rotate = loc("Rotate", "Повернути", "Повернуть", "Ruota", "Girar", "Drehen", "Tourner")
+    val hint = loc("Hint", "Підказка", "Подсказка", "Indizio", "Pista", "Tipp", "Indice")
+    val newTask = loc("New", "Нове", "Новое", "Nuovo", "Nuevo", "Neu", "Nouveau")
+    val loading = loc("Generating…", "Генерація…", "Генерация…", "Generazione…", "Generando…", "Erzeugung…", "Génération…")
+    val board = loc("Light Path field with gems on pedestals", "Поле шляху світла із самоцвітами на постаментах", "Поле пути света с самоцветами на постаментах", "Campo del percorso della luce con gemme sui piedistalli", "Campo del camino de la luz con gemas sobre pedestales", "Lichtweg-Feld mit Edelsteinen auf Sockeln", "Terrain du trajet de la lumière avec des gemmes sur des socles")
+    val check = loc("Check", "Перевірити", "Проверить", "Verifica", "Comprobar", "Prüfen", "Vérifier")
+    val wrong = loc("The light does not reach the receiver. Rearrange the gems.", "Світло не досягає приймача. Переставте самоцвіти.", "Свет не доходит до приёмника. Переставьте самоцветы.", "La luce non raggiunge il ricevitore. Riordina le gemme.", "La luz no llega al receptor. Reorganiza las gemas.", "Das Licht erreicht den Empfänger nicht. Ordne die Steine neu.", "La lumière n'atteint pas le récepteur. Réorganisez les gemmes.")
+    val unchanged = loc("Change the gems before checking again.", "Змініть самоцвіти перед повторною перевіркою.", "Измените самоцветы перед повторной проверкой.", "Cambia le gemme prima di verificare di nuovo.", "Cambia las gemas antes de volver a comprobar.", "Ändere die Steine vor der nächsten Prüfung.", "Modifiez les gemmes avant de vérifier à nouveau.")
+    val noHints = loc("No hints left.", "Підказок не залишилось.", "Подсказки закончились.", "Nessun indizio rimasto.", "No quedan pistas.", "Keine Tipps mehr.", "Plus d'indices.")
+    val solved = loc("The light reaches the receiver.", "Світло досягло приймача.", "Свет дошёл до приёмника.", "La luce raggiunge il ricevitore.", "La luz llega al receptor.", "Das Licht erreicht den Empfänger.", "La lumière atteint le récepteur.")
+    val testXp = loc("Test XP — real progress is not changed", "Тестові XP — реальний прогрес не змінюється", "Тестовый XP — реальный прогресс не меняется", "XP di test — il progresso reale non cambia", "XP de prueba — el progreso real no cambia", "Test-XP — der echte Fortschritt bleibt unverändert", "XP de test — la vraie progression n'est pas modifiée")
+    val idleTurn = loc("Tap a gem, tap it again to turn it, then press Check.", "Торкніться самоцвіта, торкніться ще раз, щоб повернути, і натисніть «Перевірити».", "Коснитесь самоцвета, коснитесь ещё раз, чтобы повернуть, и нажмите «Проверить».", "Tocca una gemma, toccala di nuovo per girarla, poi premi Verifica.", "Toca una gema, tócala otra vez para girarla y pulsa Comprobar.", "Tippe einen Stein an, tippe erneut zum Drehen und drücke Prüfen.", "Touchez une gemme, touchez-la encore pour la tourner, puis appuyez sur Vérifier.")
+    val idleMove = loc("Tap a gem to turn it or tap an empty ring to move the chosen gem there, then press Check.", "Торкніться самоцвіта, щоб повернути, або порожнього кільця, щоб перенести туди вибраний самоцвіт, і натисніть «Перевірити».", "Коснитесь самоцвета, чтобы повернуть, или пустого кольца, чтобы перенести туда выбранный самоцвет, и нажмите «Проверить».", "Tocca una gemma per girarla o un anello vuoto per spostarvi la gemma scelta, poi premi Verifica.", "Toca una gema para girarla o un anillo vacío para mover allí la gema elegida y pulsa Comprobar.", "Tippe einen Stein zum Drehen an oder einen leeren Ring, um den gewählten Stein dorthin zu setzen, dann Prüfen.", "Touchez une gemme pour la tourner ou un anneau vide pour y déplacer la gemme choisie, puis Vérifier.")
+    val hPlace = loc("The selected {g} gem belongs on the marked pedestal.", "Вибраний самоцвіт {g} має стояти на позначеному постаменті.", "Выбранный самоцвет {g} должен стоять на отмеченном постаменте.", "La gemma {g} selezionata va sul piedistallo segnato.", "La gema {g} seleccionada va en el pedestal marcado.", "Der gewählte Stein {g} gehört auf den markierten Sockel.", "La gemme {g} sélectionnée va sur le socle marqué.")
+    val hTurn = loc("Turn the selected {g} gem {n} time(s) with Rotate.", "Поверніть вибраний самоцвіт {g} {n} раз(и) кнопкою «Повернути».", "Поверните выбранный самоцвет {g} {n} раз(а) кнопкой «Повернуть».", "Gira la gemma {g} selezionata {n} volta/e con Ruota.", "Gira la gema {g} seleccionada {n} vez/veces con Girar.", "Drehe den gewählten Stein {g} {n}-mal mit Drehen.", "Tournez la gemme {g} sélectionnée {n} fois avec Tourner.")
+    val hBoth = loc("The selected {g} gem goes on the marked pedestal and is turned {n} time(s) with Rotate from now.", "Вибраний самоцвіт {g} іде на позначений постамент і має бути повернутий {n} раз(и) кнопкою «Повернути» від поточного положення.", "Выбранный самоцвет {g} идёт на отмеченный постамент и должен быть повёрнут {n} раз(а) кнопкой «Повернуть» от текущего положения.", "La gemma {g} selezionata va sul piedistallo segnato e si gira {n} volta/e con Ruota dalla posizione attuale.", "La gema {g} seleccionada va en el pedestal marcado y se gira {n} vez/veces con Girar desde ahora.", "Der gewählte Stein {g} kommt auf den markierten Sockel und wird ab jetzt {n}-mal mit Drehen gedreht.", "La gemme {g} sélectionnée va sur le socle marqué et se tourne {n} fois avec Tourner depuis sa position actuelle.")
+    val cutNames = mapOf(
+        GemCut.ROUND to loc("Round", "Круглий", "Круглый", "Tondo", "Redondo", "Rund", "Rond"),
+        GemCut.EMERALD to loc("Emerald", "Смарагд", "Изумруд", "Smeraldo", "Esmeralda", "Smaragd", "Émeraude"),
+        GemCut.PRINCESS to loc("Princess", "Принцеса", "Принцесса", "Principessa", "Princesa", "Prinzess", "Princesse"),
+        GemCut.OVAL to loc("Oval", "Овал", "Овал", "Ovale", "Óvalo", "Oval", "Ovale"),
+        GemCut.MARQUISE to loc("Marquise", "Маркіз", "Маркиз", "Marquise", "Marquesa", "Marquise", "Marquise"),
+        GemCut.TRILLION to loc("Trillion", "Тріліон", "Триллион", "Trillion", "Trillion", "Trillion", "Trillion"),
+        GemCut.ASSCHER to loc("Asscher", "Ашер", "Ашер", "Asscher", "Asscher", "Asscher", "Asscher"),
+        GemCut.HEXAGON to loc("Hexagon", "Шестикутник", "Шестиугольник", "Esagono", "Hexágono", "Hexagon", "Hexagone"),
+    )
+}
+
+private fun fill(template: String, vararg values: Pair<String, String>): String {
+    var out = template
+    for ((k, v) in values) out = out.replace("{$k}", v)
+    return out
+}
+
+private class Saved(val taskId: String, val game: String)
+
+/** Debug Test Mode screen of Light Path: picks D1-D5, one of five curated tasks or a freshly generated local one. */
+@Composable
+fun LightMechanismRoute(onBack: () -> Unit) {
+    val lang = currentAppLanguageTag()
+    val context = LocalContext.current
+    var difficulty by rememberSaveable { mutableStateOf(1) }
+    var index by rememberSaveable { mutableStateOf(0) }
+    var freshSeed by rememberSaveable { mutableStateOf(-1L) }
+    var savedTaskId by rememberSaveable { mutableStateOf("") }
+    var savedGame by rememberSaveable { mutableStateOf("") }
+    var restartNonce by remember { mutableIntStateOf(0) }
+    var task by remember { mutableStateOf<LightTask?>(null) }
+    var library by remember { mutableStateOf<GemLibrary?>(null) }
+
+    // Gem meshes and task generation run off the UI thread.
+    LaunchedEffect(Unit) { library = withContext(Dispatchers.IO) { LightAssets.library(context) } }
+    LaunchedEffect(difficulty, index, freshSeed) {
+        task = null
+        task = withContext(Dispatchers.Default) {
+            if (freshSeed >= 0) LightGenerator.generate(difficulty, freshSeed) else LightCatalog.task(difficulty, index)
+        }
+    }
+
+    CategoryScaffold {
+        val current = task
+        val gems = library
+        GameHeader(
+            title = LightUi.title[lang],
+            onBack = onBack,
+            subtitle = current?.ref?.let { "D${it.difficulty}" },
+            onRestart = { savedTaskId = ""; restartNonce++ },
+            help = HelpSpec(LightMechanism.ID, persist = false),
+        )
+        InfoNote(LightUi.testNote[lang])
+        GameToolRow((1..5).map { d -> GameTool("D$d", { difficulty = d; freshSeed = -1L; index = 0 }, selected = d == difficulty) })
+        GameToolRow(
+            (0 until LightCatalog.PER_LEVEL).map { i -> GameTool("${i + 1}", { index = i; freshSeed = -1L }, selected = freshSeed < 0 && i == index) } +
+                GameTool(LightUi.newTask[lang], { freshSeed = System.nanoTime() and 0xFFFFFFL }, selected = freshSeed >= 0),
+        )
+        if (current == null || gems == null) {
+            InfoNote(LightUi.loading[lang])
+        } else {
+            key(current.ref.taskId, restartNonce) {
+                val restored = if (savedTaskId == current.ref.taskId) Saved(savedTaskId, savedGame) else null
+                LightPlay(
+                    task = current,
+                    library = gems,
+                    restored = restored,
+                    lang = lang,
+                    onSave = { g -> savedTaskId = current.ref.taskId; savedGame = g },
+                    // next task of the same difficulty, generated locally
+                    onNext = { savedTaskId = ""; freshSeed = System.nanoTime() and 0xFFFFFFL },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LightPlay(task: LightTask, library: GemLibrary, restored: Saved?, lang: String, onSave: (String) -> Unit, onNext: () -> Unit) {
+    val game = remember(task) { restored?.let { LightGame.restore(task, it.game) } ?: LightGame(task) }
+    val sfx = LocalUiFeedback.current as? SoundEffectsController
+    var state by remember(game) { mutableStateOf(game.state) }
+    var hintsUsed by remember(game) { mutableIntStateOf(game.hintsUsed) }
+    var attemptsLeft by remember(game) { mutableIntStateOf(game.attemptsLeft) }
+    var status by remember(game) { mutableStateOf(game.status) }
+    var message by remember(game) { mutableStateOf<String?>(null) }
+    var selected by remember(game) { mutableStateOf<Int?>(null) }
+    var hintSlot by remember(game) { mutableStateOf<Int?>(null) }
+    var xp by remember(game) { mutableIntStateOf(GearTestLedger.amount(task.ref.taskId)) }
+
+    fun sync() {
+        state = game.state
+        hintsUsed = game.hintsUsed
+        attemptsLeft = game.attemptsLeft
+        status = game.status
+        onSave(game.save())
+    }
+
+    // Moving and turning gems is silent and free: nothing tells the player whether it is right.
+    fun changed(ok: Boolean) { if (ok) { message = null; hintSlot = null }; sync() }
+
+    fun onGem(g: Int) {
+        if (game.locked) return
+        if (selected == g) { if (!task.gems[g].fixed) changed(game.rotate(g)) } else selected = g
+    }
+
+    fun onSlot(slot: Int) {
+        val g = selected ?: return
+        if (game.locked || !task.canMove || task.gems[g].fixed) return
+        changed(game.move(g, slot))
+    }
+
+    fun requestHint() {
+        if (game.locked) return
+        if (HintPolicy.left(game.hintsUsed) <= 0) { message = LightUi.noHints[lang]; return }
+        val h = game.hint() ?: return
+        val g = when (h) { is LightHint.Place -> h.gem; is LightHint.Turn -> h.gem }
+        val slot = when (h) { is LightHint.Place -> h.slot; is LightHint.Turn -> h.slot }
+        val name = LightUi.cutNames.getValue(task.gems[g].cut)[lang]
+        selected = g
+        hintSlot = if (state.slots[g] != slot) slot else null
+        message = when (h) {
+            is LightHint.Place -> fill(LightUi.hPlace[lang], "g" to name)
+            is LightHint.Turn -> if (state.slots[g] != slot) fill(LightUi.hBoth[lang], "g" to name, "n" to h.steps.toString()) else fill(LightUi.hTurn[lang], "g" to name, "n" to h.steps.toString())
+        }
+        sync()
+    }
+
+    fun check() {
+        when (game.check()) {
+            LightVerdict.SOLVED -> { message = null; hintSlot = null }
+            LightVerdict.WRONG -> { sfx?.play(Sfx.WRONG); message = LightUi.wrong[lang] }
+            LightVerdict.LOST -> { sfx?.play(Sfx.WRONG); message = null }
+            LightVerdict.UNCHANGED -> { sfx?.play(Sfx.WRONG); message = LightUi.unchanged[lang] }
+            LightVerdict.LOCKED -> Unit
+        }
+        sync()
+    }
+
+    val locked = status != LightStatus.PLAYING
+
+    // Paid once per task id by the ledger, so a recreated screen cannot repeat it.
+    LaunchedEffect(status) {
+        when (status) {
+            LightStatus.SOLVED -> {
+                val earned = GearTestLedger.award(task.ref.taskId, task.ref.difficulty, game.hintsUsed)
+                xp = GearTestLedger.amount(task.ref.taskId)
+                if (earned > 0) {
+                    sfx?.play(Sfx.CORRECT)
+                    delay(350)
+                    sfx?.play(Sfx.XP_GAIN)
+                    delay(350)
+                    sfx?.play(Sfx.LEVEL_COMPLETE)
+                }
+            }
+            LightStatus.LOST -> { delay(1400); onNext() }
+            LightStatus.PLAYING -> Unit
+        }
+    }
+
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        val ink = MaterialTheme.colorScheme.onBackground
+        for (i in 0 until LightGame.MAX_ATTEMPTS) Text("\u2665", fontSize = 20.sp, color = if (i < attemptsLeft) MaterialTheme.colorScheme.error else ink.copy(alpha = 0.25f), modifier = Modifier.padding(horizontal = 2.dp))
+        Text(stringResource(R.string.k3_tries), style = MaterialTheme.typography.bodySmall, color = ink.copy(alpha = 0.75f), modifier = Modifier.padding(start = 6.dp))
+    }
+    if (status == LightStatus.LOST) {
+        Text(stringResource(R.string.k3_lost), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    }
+    LightBoard(
+        task = task,
+        library = library,
+        state = state,
+        selected = selected,
+        hintSlot = hintSlot,
+        solved = status == LightStatus.SOLVED,
+        description = LightUi.board[lang],
+        onGem = { onGem(it) },
+        onSlot = { onSlot(it) },
+    )
+    if (status == LightStatus.SOLVED) {
+        Card {
+            Text(stringResource(R.string.game_correct), style = LogicMixTokens.typography.headlineMedium, color = LogicMixTokens.colors.success, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text(LightUi.solved[lang], style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            XpLine(xp)
+            Text(LightUi.testXp[lang], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        }
+        ActionButton(stringResource(R.string.ws_next_level), { onNext() }, filled = true)
+    } else {
+        val hintsLeft = HintPolicy.left(hintsUsed)
+        val canTurn = !locked && selected?.let { !task.gems[it].fixed } == true
+        GameToolRow(
+            listOf(
+                GameTool(LightUi.undo[lang], { changed(game.undo()) }, enabled = !locked),
+                GameTool(LightUi.rotate[lang], { selected?.let { g -> changed(game.rotate(g)) } }, enabled = canTurn),
+                GameTool("${LightUi.hint[lang]} $hintsLeft", { requestHint() }, enabled = !locked),
+            ),
+        )
+        ActionButton(LightUi.check[lang], { check() }, filled = false, enabled = !locked)
+        InfoNote(message ?: (if (task.canMove) LightUi.idleMove else LightUi.idleTurn)[lang])
+    }
+    InfoNote("${task.ref.taskId} · seed ${task.ref.seed} · gen v${task.ref.generatorVersion}")
+}

@@ -106,6 +106,7 @@ internal fun LightBoard(
     library: GemLibrary,
     state: LightState,
     selected: Int?,
+    hintSlot: Int?,
     solved: Boolean,
     description: String,
     onGem: (Int) -> Unit,
@@ -153,6 +154,7 @@ internal fun LightBoard(
     }
 
     val sel by rememberUpdatedState(selected)
+    val hintAt by rememberUpdatedState(hintSlot)
     val onGemNow by rememberUpdatedState(onGem)
     val onSlotNow by rememberUpdatedState(onSlot)
     val stateNow by rememberUpdatedState(state)
@@ -245,6 +247,7 @@ internal fun LightBoard(
                     val cx = p.x + 0.5; val cy = p.y + 0.5
                     val isSource = i == task.source.slot
                     val isReceiver = i == task.receiverSlot
+                    if (i == hintAt) drawPath(ringPath(cx, cy, top, 0.47), LightLooks.beam, style = Stroke(width = 3.4f * px))
                     if (i in task.freeSlots) drawPath(ringPath(cx, cy, top, 0.3), Color(if (dark) 0x66FFFFFF else 0x55000000), style = Stroke(width = 1.4f * px))
                     if (isReceiver) {
                         val glow = if (solved) progress.value else 0f

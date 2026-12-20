@@ -204,10 +204,71 @@ internal object HelpContentMechanical {
         ),
     )
 
+    private val light = HelpTopic(
+        "ml.mirror_beam", 1,
+        loc("Light Path", "Шлях світла", "Путь света", "Percorso della luce", "Camino de la luz", "Lichtweg", "Trajet de la lumière"),
+        listOf(
+            sec(
+                HelpTitles.GOAL,
+                loc("Guide the light beam from the source to the receiver ring. Gems stand on pedestals of different heights, and each gem bends or lifts the beam in its own way. The beam runs in three dimensions: along the floor and also up and down.",
+                    "Спрямуйте промінь світла від джерела до приймача-кільця. Самоцвіти стоять на постаментах різної висоти, і кожен по-своєму повертає або піднімає промінь. Промінь іде в трьох вимірах: по підлозі, а також угору й униз.",
+                    "Направьте луч света от источника к приёмнику-кольцу. Самоцветы стоят на постаментах разной высоты, и каждый по-своему поворачивает или поднимает луч. Луч идёт в трёх измерениях: по полу, а также вверх и вниз.",
+                    "Guida il raggio di luce dalla sorgente all'anello ricevitore. Le gemme stanno su piedistalli di altezze diverse e ognuna piega o solleva il raggio a modo suo. Il raggio corre in tre dimensioni: sul pavimento e anche in su e in giù.",
+                    "Guía el haz de luz desde la fuente hasta el anillo receptor. Las gemas están sobre pedestales de distintas alturas y cada una desvía o eleva el haz a su manera. El haz avanza en tres dimensiones: por el suelo y también hacia arriba y abajo.",
+                    "Lenke den Lichtstrahl von der Quelle zum Empfängerring. Edelsteine stehen auf Sockeln verschiedener Höhe, und jeder lenkt oder hebt den Strahl auf seine Art. Der Strahl läuft in drei Dimensionen: über den Boden sowie nach oben und unten.",
+                    "Guidez le rayon de lumière de la source à l'anneau récepteur. Les gemmes reposent sur des socles de hauteurs différentes et chacune dévie ou soulève le rayon à sa façon. Le rayon se déplace en trois dimensions : sur le sol, mais aussi vers le haut et vers le bas."),
+                HelpExample.LIGHT_BEAM,
+            ),
+            sec(
+                loc("The gems", "Самоцвіти", "Самоцветы", "Le gemme", "Las gemas", "Die Edelsteine", "Les gemmes"),
+                loc("Emerald and Asscher are mirrors: they turn the beam a quarter turn. Hexagon and Marquise are mirrors that also lift or lower it one level. Round lifts the beam, Oval lowers it, Trillion flips its slope, and Princess lets the beam through only along its axis and levels it. Colour is only decoration. Tap a gem to see, as gold lines, where light may enter it and where it leaves.",
+                    "Смарагд і Ашер — дзеркала: вони повертають промінь на чверть оберту. Шестикутник і Маркіз — дзеркала, що ще й піднімають чи опускають промінь на рівень. Круглий піднімає промінь, Овал опускає, Тріліон змінює нахил на протилежний, а Принцеса пропускає промінь лише вздовж своєї осі й вирівнює його. Колір — лише прикраса. Торкніться самоцвіту, щоб побачити золотими лініями, звідки в нього може входити світло і куди виходить.",
+                    "Изумруд и Ашер — зеркала: они поворачивают луч на четверть оборота. Шестиугольник и Маркиз — зеркала, которые ещё и поднимают или опускают луч на уровень. Круглый поднимает луч, Овал опускает, Триллион меняет наклон на противоположный, а Принцесса пропускает луч только вдоль своей оси и выравнивает его. Цвет — лишь украшение. Коснитесь самоцвета, чтобы увидеть золотыми линиями, откуда в него может входить свет и куда он выходит.",
+                    "Smeraldo e Asscher sono specchi: girano il raggio di un quarto di giro. Esagono e Marquise sono specchi che inoltre alzano o abbassano il raggio di un livello. Il Tondo alza il raggio, l'Ovale lo abbassa, il Trillion ne inverte la pendenza e la Principessa lascia passare il raggio solo lungo il suo asse e lo livella. Il colore è solo decorazione. Tocca una gemma per vedere con linee dorate da dove la luce può entrare e dove esce.",
+                    "Esmeralda y Asscher son espejos: giran el haz un cuarto de vuelta. Hexágono y Marquesa son espejos que además suben o bajan el haz un nivel. Redondo sube el haz, Óvalo lo baja, Trillion invierte su pendiente y Princesa deja pasar el haz solo a lo largo de su eje y lo nivela. El color es solo decoración. Toca una gema para ver con líneas doradas por dónde puede entrar la luz y por dónde sale.",
+                    "Smaragd und Asscher sind Spiegel: Sie drehen den Strahl um eine Vierteldrehung. Hexagon und Marquise sind Spiegel, die den Strahl zusätzlich um eine Ebene heben oder senken. Rund hebt den Strahl, Oval senkt ihn, Trillion kehrt sein Gefälle um, und Prinzess lässt den Strahl nur entlang ihrer Achse durch und macht ihn waagerecht. Die Farbe ist nur Dekoration. Tippe einen Stein an, um mit goldenen Linien zu sehen, woher Licht eintreten kann und wohin es austritt.",
+                    "Émeraude et Asscher sont des miroirs : ils tournent le rayon d'un quart de tour. Hexagone et Marquise sont des miroirs qui le montent ou le descendent en plus d'un niveau. Le rond monte le rayon, l'ovale le descend, le trillion inverse sa pente et la princesse ne laisse passer le rayon que le long de son axe et le met à plat. La couleur n'est qu'un décor. Touchez une gemme pour voir en lignes dorées par où la lumière peut entrer et par où elle sort."),
+                HelpExample.LIGHT_CUTS,
+            ),
+            sec(
+                loc("Heights and obstacles", "Висота та перешкоди", "Высота и препятствия", "Altezze e ostacoli", "Alturas y obstáculos", "Höhen und Hindernisse", "Hauteurs et obstacles"),
+                loc("A beam passes over lower pedestals but is stopped by taller pedestals and by rocks. A beam that leaves the field or meets a gem from a side that cannot take it is lost. Some gems are fixed (gold ring): they cannot be moved or turned. Some gems are spare and not needed.",
+                    "Промінь проходить над нижчими постаментами, але його зупиняють вищі постаменти та скелі. Промінь, що залишив поле або потрапив на самоцвіт із боку, який той не приймає, пропадає. Деякі самоцвіти закріплені (золоте кільце): їх не можна ні пересувати, ні повертати. Деякі самоцвіти зайві.",
+                    "Луч проходит над более низкими постаментами, но его останавливают более высокие постаменты и скалы. Луч, покинувший поле или попавший на самоцвет с неподходящей стороны, пропадает. Некоторые самоцветы закреплены (золотое кольцо): их нельзя ни двигать, ни поворачивать. Некоторые самоцветы лишние.",
+                    "Il raggio passa sopra i piedistalli più bassi, ma è fermato da quelli più alti e dalle rocce. Un raggio che esce dal campo o incontra una gemma da un lato che non lo accetta si perde. Alcune gemme sono fisse (anello dorato): non si possono spostare né girare. Alcune gemme sono di troppo.",
+                    "El haz pasa por encima de pedestales más bajos, pero lo detienen los pedestales más altos y las rocas. Un haz que sale del campo o toca una gema por un lado que no lo admite se pierde. Algunas gemas son fijas (anillo dorado): no se pueden mover ni girar. Algunas gemas sobran.",
+                    "Der Strahl geht über niedrigere Sockel hinweg, wird aber von höheren Sockeln und Felsen gestoppt. Ein Strahl, der das Feld verlässt oder von einer Seite auf einen Stein trifft, die er nicht aufnimmt, geht verloren. Manche Steine sind fest (goldener Ring): Sie lassen sich weder verschieben noch drehen. Manche Steine sind überzählig.",
+                    "Le rayon passe au-dessus des socles plus bas, mais il est arrêté par les socles plus hauts et par les rochers. Un rayon qui quitte le terrain ou touche une gemme par un côté qu'elle n'accepte pas est perdu. Certaines gemmes sont fixes (anneau doré) : on ne peut ni les déplacer ni les tourner. Certaines gemmes sont en trop."),
+                HelpExample.LIGHT_HEIGHT,
+            ),
+            sec(
+                loc("Playing", "Гра", "Игра", "Giocare", "Jugar", "Spielen", "Jouer"),
+                loc("Tap a gem, then tap it again (or press Rotate) to turn it a quarter turn. If the task allows, tap an empty ring on a pedestal to move the chosen gem there. The beam is not shown while you build, and nothing says whether a gem is right. Press Check: only then does the light run, and a wrong check costs one of two attempts. Moving and turning are free.",
+                    "Торкніться самоцвіту, потім торкніться його ще раз (або натисніть «Повернути»), щоб повернути на чверть оберту. Якщо завдання дозволяє, торкніться порожнього кільця на постаменті, щоб перенести туди вибраний самоцвіт. Під час збирання промінь не показується, і ніщо не підказує, чи самоцвіт стоїть правильно. Натисніть «Перевірити»: лише тоді світло побіжить, а хибна перевірка коштує одну з двох спроб. Пересування й повороти безкоштовні.",
+                    "Коснитесь самоцвета, затем коснитесь его ещё раз (или нажмите «Повернуть»), чтобы повернуть на четверть оборота. Если задание позволяет, коснитесь пустого кольца на постаменте, чтобы перенести туда выбранный самоцвет. Пока вы собираете, луч не показывается, и ничто не подсказывает, верно ли стоит самоцвет. Нажмите «Проверить»: только тогда свет побежит, а неверная проверка стоит одну из двух попыток. Перемещения и повороты бесплатны.",
+                    "Tocca una gemma, poi toccala di nuovo (o premi Ruota) per girarla di un quarto di giro. Se il compito lo consente, tocca un anello vuoto su un piedistallo per spostarvi la gemma scelta. Durante la costruzione il raggio non si vede e nulla dice se una gemma è giusta. Premi Verifica: solo allora la luce corre, e una verifica errata costa uno dei due tentativi. Spostare e girare è gratis.",
+                    "Toca una gema y vuelve a tocarla (o pulsa Girar) para girarla un cuarto de vuelta. Si la tarea lo permite, toca un anillo vacío de un pedestal para mover allí la gema elegida. Mientras montas, el haz no se muestra y nada dice si una gema está bien. Pulsa Comprobar: solo entonces corre la luz, y una comprobación errónea cuesta uno de los dos intentos. Mover y girar es gratis.",
+                    "Tippe einen Stein an, dann noch einmal (oder drücke Drehen), um ihn eine Vierteldrehung zu drehen. Wenn die Aufgabe es erlaubt, tippe einen leeren Ring auf einem Sockel an, um den gewählten Stein dorthin zu setzen. Beim Aufbau wird der Strahl nicht gezeigt, und nichts verrät, ob ein Stein richtig steht. Drücke Prüfen: erst dann läuft das Licht, und eine falsche Prüfung kostet einen von zwei Versuchen. Verschieben und Drehen ist kostenlos.",
+                    "Touchez une gemme, puis touchez-la encore (ou appuyez sur Tourner) pour la tourner d'un quart de tour. Si la tâche le permet, touchez un anneau vide sur un socle pour y déplacer la gemme choisie. Pendant la construction, le rayon n'est pas affiché et rien ne dit si une gemme est bien placée. Appuyez sur Vérifier : alors seulement la lumière court, et une vérification fausse coûte l'une des deux tentatives. Déplacer et tourner est gratuit."),
+            ),
+            HelpSection(
+                HelpTitles.TIPS,
+                loc("Work backwards from the receiver and forwards from the source, and meet in the middle. A hint is a separate, limited help for the current task; this instruction is always free.",
+                    "Рухайтеся від приймача назад і від джерела вперед та зустріньтеся посередині. Підказка — окрема обмежена допомога для поточного завдання; ця інструкція завжди безкоштовна.",
+                    "Двигайтесь от приёмника назад и от источника вперёд и встретьтесь посередине. Подсказка — отдельная ограниченная помощь для текущего задания; эта инструкция всегда бесплатна.",
+                    "Procedi a ritroso dal ricevitore e in avanti dalla sorgente e incontrati a metà. Il suggerimento è un aiuto separato e limitato per il compito attuale; questa guida è sempre gratuita.",
+                    "Avanza hacia atrás desde el receptor y hacia delante desde la fuente y encuéntrate a medio camino. La pista es una ayuda aparte y limitada para la tarea actual; estas instrucciones son siempre gratis.",
+                    "Arbeite vom Empfänger rückwärts und von der Quelle vorwärts und triff dich in der Mitte. Ein Tipp ist eine eigene, begrenzte Hilfe für die aktuelle Aufgabe; diese Anleitung ist immer kostenlos.",
+                    "Travaillez à reculons depuis le récepteur et en avant depuis la source, et retrouvez-vous au milieu. Un indice est une aide distincte et limitée pour la tâche en cours ; cette notice est toujours gratuite."),
+            ),
+        ),
+    )
+
     val topics: List<HelpTopic> = listOf(
         gear,
         lever,
         clock,
+        light,
         topic(
             HelpTopics.MECHANICAL_CATEGORY,
             loc("Mechanical Logic", "Механічна логіка", "Механическая логика", "Logica meccanica", "Lógica mecánica", "Mechanische Logik", "Logique mécanique"),
