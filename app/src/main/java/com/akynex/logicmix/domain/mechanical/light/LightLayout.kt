@@ -6,8 +6,10 @@ package com.akynex.logicmix.domain.mechanical.light
  * [GemProjection], so the whole picture has one projection. The bounds come from the task alone and cover the
  * worst case of every gem (any rotation) and the beam, so nothing can leave the field.
  */
-class LightLayout(val task: LightTask, val library: GemLibrary) {
+class LightLayout(val task: LightTask, val library: GemLibrary, private val extraBounds: List<V3> = emptyList()) {
     companion object {
+        /** Height of the top of a pedestal at level [h]. */
+        fun capTop(h: Int) = h * HS + PLINTH
         const val HS = 0.8
         const val PLINTH = 0.18
         const val FLOOR = 0.3
@@ -21,7 +23,7 @@ class LightLayout(val task: LightTask, val library: GemLibrary) {
     }
 
     /** Height of the top of a pedestal at level [h]. */
-    fun top(h: Int) = h * HS + PLINTH
+    fun top(h: Int) = capTop(h)
 
     /** Height of the beam / gem centre for height level [z]. */
     fun beamZ(z: Int) = top(z) + 0.96 * GEM
@@ -100,6 +102,8 @@ class LightLayout(val task: LightTask, val library: GemLibrary) {
         }
         val lo = beamZ(0) - HS / 2 - GLOW; val hi = beamZ(task.levels - 1) + HS / 2 + GLOW
         cube(0.0 - GLOW, 0.0 - GLOW, task.width + GLOW, task.depth + GLOW, lo, hi)
+        // the island is drawn from every side: keep the whole turn inside the field
+        for (v in extraBounds) for (yaw in 0 until 360 step 15) pts.add(unit(view(v, yaw.toDouble())))
         doubleArrayOf(pts.minOf { it.x }, pts.minOf { it.y }, pts.maxOf { it.x }, pts.maxOf { it.y })
     }
 

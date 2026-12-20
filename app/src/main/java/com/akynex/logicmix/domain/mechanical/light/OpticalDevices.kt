@@ -94,6 +94,12 @@ object DeviceProjection {
         return Triple(f, right, cross(f, right))
     }
 
+    /** The lowest world Z of [model] facing [forward], relative to its optical centre. */
+    fun minZ(model: DeviceModel, forward: V3): Double {
+        val (f, r, u) = frame(forward)
+        return model.meshes.flatMap { it.vertices }.minOf { (it.x * f.z + it.y * r.z + it.z * u.z) * model.scale }
+    }
+
     fun glowStep(glow: Double, steps: Int = 16) = (glow.coerceIn(0.0, 1.0) * steps).roundToInt()
 
     /**
@@ -130,7 +136,7 @@ object DeviceProjection {
 
     private fun mix(a: Double, b: Double, t: Double) = a * (1 - t) + b * t
 
-    private fun mixColor(a: Int, b: Int, t: Double): Int {
+    internal fun mixColor(a: Int, b: Int, t: Double): Int {
         fun channel(shift: Int): Int {
             val x = (a ushr shift) and 255
             val y = (b ushr shift) and 255

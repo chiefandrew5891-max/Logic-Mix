@@ -23,6 +23,11 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
 import com.akynex.logicmix.domain.mechanical.light.DeviceModel
+import com.akynex.logicmix.domain.mechanical.light.EmeraldModel
+import com.akynex.logicmix.domain.mechanical.light.EmeraldScene
+import com.akynex.logicmix.domain.mechanical.light.IslandPiece
+import com.akynex.logicmix.domain.mechanical.light.IslandProjection
+import com.akynex.logicmix.domain.mechanical.light.ProjectedFace
 import com.akynex.logicmix.domain.mechanical.light.DeviceProjection
 import com.akynex.logicmix.domain.mechanical.light.LightCamera
 import com.akynex.logicmix.domain.mechanical.light.V2
@@ -118,6 +123,50 @@ private fun buildSprite(library: GemLibrary, cut: GemCut, palette: Int, deg: Dou
     )
 }
 
+private fun spriteOf(faces: List<ProjectedFace>) = GemSprite(
+    faces.map { f ->
+        val path = Path()
+        f.points.forEachIndexed { i, p -> if (i == 0) path.moveTo(p.x.toFloat(), p.y.toFloat()) else path.lineTo(p.x.toFloat(), p.y.toFloat()) }
+        path.close()
+        path to Color(f.argb)
+    },
+)
+
+/**
+ * The static Emerald Island geometry seen from one camera angle (half-degree steps). It is projected only when the angle
+ * changes; panning and zooming merely move the finished paths.
+ */
+private class IslandFrames(private val model: EmeraldModel, private val scene: EmeraldScene) {
+    class Frame(val terrain: GemSprite, val decor: GemSprite, val stacks: List<GemSprite>)
+
+    private val cx = scene.task.width / 2.0
+    private val cy = scene.task.depth / 2.0
+    private var step = Int.MIN_VALUE
+    private var frame: Frame? = null
+    private val extras = HashMap<Long, GemSprite>()
+
+    private fun project(pieces: List<IslandPiece>, yaw: Double) = spriteOf(IslandProjection.project(model, pieces, yaw, cx, cy))
+
+    fun at(yaw: Double): Frame {
+        val s = Math.round(yaw * 2).toInt()
+        frame?.let { if (s == step) return it }
+        val y = s / 2.0
+        extras.clear()
+        step = s
+        return Frame(project(listOf(scene.terrain), y), project(scene.decorations, y), scene.stacks.map { project(it, y) }).also { frame = it }
+    }
+
+    /** The narrow holder under an object that sits above the cap of pedestal [p]; null when it sits right on the cap. */
+    fun holder(p: Int, seatZ: Double, yaw: Double): GemSprite? {
+        if (seatZ <= LightLayout.capTop(scene.task.pedestals[p].h) + 1e-6) return null
+        val key = (p.toLong() shl 32) or (Math.round(seatZ * 1000).toLong() + 1_000_000L)
+        return extras.getOrPut(key) { project(scene.holder(p, seatZ), Math.round(yaw * 2) / 2.0) }
+    }
+
+    /** The outline of the free landing socket of pedestal [p]. */
+    fun socket(p: Int, yaw: Double): GemSprite = extras.getOrPut(-1L - p) { project(scene.socket(p), Math.round(yaw * 2) / 2.0) }
+}
+
 private data class DeviceKey(val receiver: Boolean, val fx: Int, val fy: Int, val fz: Int, val yaw: Int, val glow: Int)
 
 private fun buildDeviceSprite(model: DeviceModel, forward: V3, yaw: Double, glow: Double): GemSprite {
@@ -156,8 +205,11 @@ internal fun LightBoard(
     val shape = RoundedCornerShape(16.dp)
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val gold = colors.gold
-    val layout = remember(task, library) { LightLayout(task, library) }
     val devices = LightAssets.devices(LocalContext.current)
+    val island = LightAssets.island(LocalContext.current)
+    val scene = remember(task, island) { EmeraldScene(island, task) }
+    val layout = remember(task, library, scene) { LightLayout(task, library, scene.bounds) }
+    val frames = remember(scene) { IslandFrames(island, scene) }
     val deviceSprites = remember(devices) { HashMap<DeviceKey, GemSprite>() }
     val sprites = remember(library) { HashMap<Long, GemSprite>() }
     // Continuous drawn yaw per gem, so turning is a smooth rotation of the mesh itself.
@@ -264,8 +316,6 @@ internal fun LightBoard(
                 },
         ) {
             Canvas(Modifier.fillMaxSize().padding(0.dp)) {
-                val ground = LightLooks.ground(task.ref.seed, dark)
-                val ped = LightLooks.pedestal(task.ref.seed, dark)
                 val rockStone = LightLooks.rock(dark)
 
                 fun poly(stone: Color, pts: List<Offset>) {
@@ -355,16 +405,19 @@ internal fun LightBoard(
                     }
                 }
 
-                // floor slab with a faint cell grid
-                box(0.0, 0.0, task.width.toDouble(), task.depth.toDouble(), -LightLayout.FLOOR, 0.0, ground)
-                for (x in 0 until task.width) for (y in 0 until task.depth) {
-                    if ((x + y) % 2 == 0) continue
-                    val p = Path()
-                    p.moveTo(at(x.toDouble(), y.toDouble(), 0.0).x, at(x.toDouble(), y.toDouble(), 0.0).y)
-                    for ((dx, dy) in listOf(1 to 0, 1 to 1, 0 to 1)) at(x + dx.toDouble(), y + dy.toDouble(), 0.0).let { p.lineTo(it.x, it.y) }
-                    p.close()
-                    drawPath(p, Color(if (dark) 0x14FFFFFF else 0x14000000))
+                // the island is drawn first; its sprites are in projection units, so one transform moves them with pan and zoom
+                val frame = frames.at(cam.yaw)
+                fun drawSprite(sprite: GemSprite) {
+                    val k = zsc.toFloat()
+                    withTransform({ translate((cam.tx + cam.zoom * fit.ox).toFloat(), (cam.ty + cam.zoom * fit.oy).toFloat()); scale(k, k, Offset.Zero) }) {
+                        for ((path, color) in sprite.faces) {
+                            drawPath(path, color)
+                            drawPath(path, color, style = Stroke(width = 0.55f * px / k))
+                        }
+                    }
                 }
+                drawSprite(frame.terrain)
+                drawSprite(frame.decor)
 
                 // the receiver lights up as the beam arrives, smoothly over the last part of the run
                 val glow = if (solved) ((progress.value - 0.7f) / 0.3f).coerceIn(0f, 1f).let { it * it * (3f - 2f * it) } else 0f
@@ -381,16 +434,16 @@ internal fun LightBoard(
                     }
                     val p = task.pedestals[i]
                     val top = layout.top(p.h)
-                    if (p.h > 0) box(p.x + 0.12, p.y + 0.12, p.x + 0.88, p.y + 0.88, 0.0, top - 0.08, ped)
-                    box(p.x + 0.05, p.y + 0.05, p.x + 0.95, p.y + 0.95, if (p.h > 0) top - 0.08 else 0.0, top, ped)
+                    drawSprite(frame.stacks[i])
                     val cx = p.x + 0.5; val cy = p.y + 0.5
                     if (i == hintAt) drawPath(ringPath(cx, cy, top, 0.47), LightLooks.beam, style = Stroke(width = 2.4f * px))
-                    if (i in task.freeSlots && i !in gemAt) drawPath(ringPath(cx, cy, top, 0.3), Color(if (dark) 0x55FFFFFF else 0x44000000), style = Stroke(width = 1.2f * px))
+                    if (i in task.freeSlots && i !in gemAt) drawSprite(frames.socket(i, cam.yaw))
                     if (i == task.source.slot) {
                         // Sunstar emitter: its lens shoots along the source direction; the halo is always on
                         val c = LightWorld.centre(p.x, p.y, p.h)
                         val fwd = layout.drawnDir(c, task.source.dir)
                         val o = layout.centre(p).let { at(it.x, it.y, it.z) }
+                        frames.holder(i, layout.centre(p).z + DeviceProjection.minZ(devices.emitter, fwd), cam.yaw)?.let { drawSprite(it) }
                         val anchor = (layout.centre(p) + fwd * LightLayout.SUN_ANCHOR).let { at(it.x, it.y, it.z) }
                         val (s0, s1) = layout.stub(p)
                         val facing = GemProjection.rotateYaw(fwd, cam.yaw).dot(devices.emitter.cameraToward) > 0
@@ -404,6 +457,7 @@ internal fun LightBoard(
                         val c = LightWorld.centre(p.x, p.y, p.h)
                         val fwd = layout.drawnDir(c, task.receiver.port)
                         val o = layout.centre(p).let { at(it.x, it.y, it.z) }
+                        frames.holder(i, layout.centre(p).z + DeviceProjection.minZ(devices.receiver, fwd), cam.yaw)?.let { drawSprite(it) }
                         val anchor = (layout.centre(p) + fwd * LightLayout.ORB_ANCHOR).let { at(it.x, it.y, it.z) }
                         if (glow > 0f) drawHalo(devices.receiver, anchor, glow)
                         drawDevice(devices.receiver, true, fwd, o, glow)
@@ -411,6 +465,7 @@ internal fun LightBoard(
                     val g = gemAt[i]
                     if (g != null) {
                         val gem = task.gems[g]
+                        frames.holder(i, layout.centre(p).z + library.mesh(gem.cut).minZ * LightLayout.GEM, cam.yaw)?.let { drawSprite(it) }
                         drawPath(ringPath(cx, cy, top, 0.34), Color(0x44000000))
                         if (gem.fixed) drawPath(ringPath(cx, cy, top, 0.38), gold.copy(alpha = 0.8f), style = Stroke(width = 1.4f * px))
                         if (g != dragGem) drawGem(g, layout.centre(p).let { at(it.x, it.y, it.z) })

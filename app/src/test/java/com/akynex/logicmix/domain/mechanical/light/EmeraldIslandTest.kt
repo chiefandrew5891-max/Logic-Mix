@@ -1,0 +1,92 @@
+package com.akynex.logicmix.domain.mechanical.light
+
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+
+class EmeraldIslandTest {
+    private fun first(vararg c: String) = c.map { File(it) }.first { it.exists() }
+    private val asset = first("src/main/assets/light_path/emerald_island.json", "app/src/main/assets/light_path/emerald_island.json", "/root/Logic-Mix/app/src/main/assets/light_path/emerald_island.json")
+    private val docs = first("docs/img/mechanical_logic/light_path/terrain/emerald", "../docs/img/mechanical_logic/light_path/terrain/emerald", "/root/Logic-Mix/docs/img/mechanical_logic/light_path/terrain/emerald")
+    private val model by lazy { EmeraldModel.parse(asset.readText()) }
+    private fun scene(d: Int, s: Long) = EmeraldScene(model, LightGenerator.generate(d, s))
+
+    @Test fun assetIsTheSuppliedSource() {
+        assertEquals(File(docs, "Light_Path_Emerald_Island.json").readText(), asset.readText())
+        assertEquals(10, model.meshes.size)
+        assertEquals(288, model.meshes.getValue("emerald_island_base").faces.size)
+    }
+
+    @Test fun terrainReproducesTheReferenceColours() {
+        val t = LightGenerator.generate(3, 1L).let { LightTask(it.ref, 6, 6, it.levels, it.pedestals, it.rocks, it.source, it.receiver, it.gems, it.canMove) }
+        val sc = EmeraldScene(model, t)
+        val faces = IslandProjection.project(model, listOf(sc.terrain), 0.0, 3.0, 3.0)
+        val svg = Regex("<polygon[^>]*fill=\"(#\\w+)\"").findAll(File(docs, "Light_Path_Emerald_Island_Terrain.svg").readText()).map { it.groupValues[1] }.groupingBy { it }.eachCount()
+        val mine = faces.map { "#%06x".format(it.argb and 0xFFFFFF) }.groupingBy { it }.eachCount()
+        val matched = mine.entries.sumOf { minOf(it.value, svg[it.key] ?: 0) }
+        // rounding of channels may differ by one step on a few faces
+        assertTrue("$matched of ${faces.size}", matched >= faces.size * 0.97)
+    }
+
+    @Test fun capTopsMatchThePedestalsAndStonesStayInside() {
+        for (d in 1..5) for (s in 1L..10L) {
+            val sc = scene(d, s)
+            sc.task.pedestals.forEachIndexed { i, p ->
+                val top = LightLayout.capTop(p.h)
+                val cap = sc.stacks[i].last()
+                assertEquals("cap", "stone_cap", cap.meshId)
+                assertEquals(top, cap.vertices.maxOf { it.z }, 1e-9)
+                assertEquals(0.0, sc.stacks[i].first().vertices.minOf { it.z }, 1e-9)
+                for (piece in sc.stacks[i]) for (v in piece.vertices) {
+                    assertTrue(Math.hypot(v.x - (p.x + 0.5), v.y - (p.y + 0.5)) <= 0.5)
+                }
+            }
+        }
+    }
+
+    @Test fun compositionIsDeterministicByTask() {
+        val a = scene(4, 5L); val b = scene(4, 5L)
+        assertEquals(a.stacks.flatten().map { it.meshId }, b.stacks.flatten().map { it.meshId })
+        assertEquals(a.stacks.flatten().flatMap { it.vertices.asList() }, b.stacks.flatten().flatMap { it.vertices.asList() })
+        assertEquals(a.decorations.flatMap { it.vertices.asList() }, b.decorations.flatMap { it.vertices.asList() })
+    }
+
+    @Test fun decorationsStayOutsideThePlayArea() {
+        for (d in 1..5) {
+            val sc = scene(d, 2L)
+            assertTrue(sc.decorations.size <= 24)
+            for (p in sc.decorations) {
+                val x = p.vertices.map { it.x }.average(); val y = p.vertices.map { it.y }.average()
+                assertTrue("$x $y", x < 0 || x > sc.task.width || y < 0 || y > sc.task.depth)
+            }
+        }
+    }
+
+    @Test fun holderAndSocketSitOnTheCap() {
+        val sc = scene(3, 3L)
+        val top = LightLayout.capTop(sc.task.pedestals[0].h)
+        assertTrue(sc.holder(0, top).isEmpty())
+        val h = sc.holder(0, top + 0.2)
+        assertEquals(top + 0.2, h.single().vertices.maxOf { it.z }, 1e-9)
+        assertEquals(top, h.single().vertices.minOf { it.z }, 1e-9)
+        assertEquals(top, sc.socket(0).single().vertices.minOf { it.z }, 0.01)
+    }
+
+    @Test fun wholeIslandFitsTheFieldAtEveryAngle() {
+        val lib = GemLibrary.parse(first("src/main/assets/light_path/gem_models.json", "app/src/main/assets/light_path/gem_models.json", "/root/Logic-Mix/app/src/main/assets/light_path/gem_models.json").readText())
+        for (d in 1..5) {
+            val sc = scene(d, 4L)
+            val l = LightLayout(sc.task, lib, sc.bounds)
+            val f = l.fit(400.0, 400.0, 10.0)
+            for (yaw in 0 until 360 step 7) for (v in sc.bounds) {
+                val p = l.screen(v, f, yaw.toDouble())
+                assertTrue("d$d yaw$yaw ${p.x} ${p.y}", p.x >= 9.9 && p.x <= 390.1 && p.y >= 9.9 && p.y <= 390.1)
+            }
+        }
+    }
+
+    @Test fun deviceSeatIsBelowItsCentre() {
+        val dev = DeviceModel.parse(first("src/main/assets/light_path/sunstar_emitter.json", "app/src/main/assets/light_path/sunstar_emitter.json", "/root/Logic-Mix/app/src/main/assets/light_path/sunstar_emitter.json").readText())
+        assertTrue(DeviceProjection.minZ(dev, V3(1.0, 0.0, 0.0)) < 0)
+    }
+}
