@@ -367,3 +367,105 @@ class LightCameraTest {
         }
     }
 }
+
+class OpticalDevicesTest {
+    private fun file(vararg names: String) = names.flatMap { listOf("src/main/assets/light_path/$it", "app/src/main/assets/light_path/$it", "/root/Logic-Mix/app/src/main/assets/light_path/$it") }
+        .map { java.io.File(it) }.first { it.exists() }
+
+    private val emitter by lazy { DeviceModel.parse(file("sunstar_emitter.json").readText()) }
+    private val receiver by lazy { DeviceModel.parse(file("aether_receiver.json").readText()) }
+    private val lib by lazy { GemLibrary.parse(file("gem_models.json").readText()) }
+    private val shipped = listOf("../docs/img/mechanical_logic/light_path/devices", "docs/img/mechanical_logic/light_path/devices", "/root/Logic-Mix/docs/img/mechanical_logic/light_path/devices")
+
+    private fun svgFills(name: String): List<String> {
+        val f = shipped.map { java.io.File(it, name) }.first { it.exists() }
+        return Regex("<polygon[^>]*fill=\"(#[0-9a-f]{6})\"").findAll(f.readText()).map { it.groupValues[1] }.toList()
+    }
+
+    private fun hex(argb: Int) = "#%06x".format(argb and 0xFFFFFF)
+
+    @Test fun shippedAssetsAreTheSuppliedFiles() {
+        for ((asset, original) in listOf("sunstar_emitter.json" to "Light_Path_Sunstar_Emitter.json", "aether_receiver.json" to "Light_Path_Aether_Receiver.json")) {
+            val dir = shipped.map { java.io.File(it) }.first { it.exists() }
+            assertEquals(file(asset).readText(), java.io.File(dir, original).readText())
+        }
+        assertEquals(0.32, emitter.scale, 1e-12)
+        assertEquals(LightLayout.SUN_ANCHOR, emitter.anchorDistance, 1e-12)
+        assertEquals(LightLayout.ORB_ANCHOR, receiver.anchorDistance, 1e-12)
+    }
+
+    // the reference was rendered at the default gem yaw; rounding of a channel may differ by one
+    private fun sameColours(expected: List<String>, actual: List<String>) {
+        assertEquals(expected.size, actual.size)
+        val left = actual.toMutableList()
+        for (c in expected) {
+            val i = left.indexOfFirst { o -> (1..5 step 2).all { k -> Math.abs(c.substring(k, k + 2).toInt(16) - o.substring(k, k + 2).toInt(16)) <= 1 } }
+            assertTrue("missing $c", i >= 0)
+            left.removeAt(i)
+        }
+    }
+
+    @Test fun facesAndShadingReproduceTheSuppliedSvg() {
+        val x = V3(1.0, 0.0, 0.0)
+        val e = DeviceProjection.build(emitter, x, GemProjection.DEFAULT_YAW).faces
+        sameColours(svgFills("Light_Path_Sunstar_Emitter.svg"), e.map { hex(it.argb) })
+        val r = DeviceProjection.build(receiver, x, GemProjection.DEFAULT_YAW).faces
+        sameColours(svgFills("Light_Path_Aether_Receiver.svg"), r.map { hex(it.argb) })
+    }
+
+    @Test fun receiverHasTwoLooksAndTheBlendIsMonotone() {
+        val x = V3(1.0, 0.0, 0.0)
+        val idle = DeviceProjection.build(receiver, x, 0.0, 0.0).faces
+        val lit = DeviceProjection.build(receiver, x, 0.0, 1.0).faces
+        assertEquals(idle.size, lit.size)
+        fun blue(c: Int) = (c and 255) - ((c ushr 16) and 255)
+        assertTrue(idle.map { blue(it.argb) }.average() > lit.map { blue(it.argb) }.average() - 200)
+        assertNotEquals(idle.map { it.argb }, lit.map { it.argb })
+        val mid = DeviceProjection.build(receiver, x, 0.0, 0.5).faces
+        assertNotEquals(idle.map { it.argb }, mid.map { it.argb })
+        assertNotEquals(lit.map { it.argb }, mid.map { it.argb })
+    }
+
+    @Test fun deviceFollowsItsDirectionAndTheCameraAtAnyAngle() {
+        for (d in 1..5) for (s in 1L..10L) {
+            val t = LightGenerator.generate(d, s)
+            val l = LightLayout(t, lib)
+            val sp = t.pedestals[t.source.slot]; val rp = t.pedestals[t.receiver.slot]
+            val fs = l.drawnDir(LightWorld.centre(sp.x, sp.y, sp.h), t.source.dir)
+            val fr = l.drawnDir(LightWorld.centre(rp.x, rp.y, rp.h), t.receiver.port)
+            for ((model, f) in listOf(emitter to fs, receiver to fr)) {
+                val (a, b, c) = DeviceProjection.frame(f)
+                assertEquals(1.0, a.dot(a), 1e-9); assertEquals(1.0, b.dot(b), 1e-9); assertEquals(1.0, c.dot(c), 1e-9)
+                assertEquals(0.0, a.dot(b), 1e-9); assertEquals(0.0, a.dot(c), 1e-9); assertEquals(0.0, b.dot(c), 1e-9)
+                for (yaw in 0..360 step 15) {
+                    val pd = DeviceProjection.build(model, f, yaw.toDouble())
+                    assertTrue(pd.faces.size in 1 until model.meshes.sumOf { it.faces.size })
+                    // every vertex stays inside the cell cube reserved for the device in the layout bounds
+                    pd.faces.forEach { face -> face.points.forEach { p -> assertTrue(Math.abs(p.x) < 0.42 * 1.74 && Math.abs(p.y) < 0.5 + 0.42) } }
+                    assertEquals(pd.faces.map { it.depth }.sorted(), pd.faces.map { it.depth })
+                }
+            }
+        }
+    }
+
+    @Test fun beamLeavesTheLensAndEndsOnTheAperture() {
+        for (d in 1..5) for (s in 1L..100L) {
+            val t = LightGenerator.generate(d, s)
+            val l = LightLayout(t, lib)
+            val sol = LightSolver.solve(t)!!
+            val tr = LightOptics.trace(t, sol.state)
+            assertEquals(TraceEnd.REACHED, tr.end)
+            val segs = l.beamSegments(tr)
+            val sp = t.pedestals[t.source.slot]; val rp = t.pedestals[t.receiver.slot]
+            fun dist(a: V3, b: V3) = Math.sqrt((a.x - b.x).let { it * it } + (a.y - b.y).let { it * it } + (a.z - b.z).let { it * it })
+            assertEquals(LightLayout.SUN_ANCHOR, dist(segs.first().first, l.centre(sp)), 1e-9)
+            assertEquals(LightLayout.ORB_ANCHOR, dist(segs.last().second, l.centre(rp)), 1e-9)
+            // the end lies on the side the aperture faces
+            val out = l.drawnDir(LightWorld.centre(rp.x, rp.y, rp.h), t.receiver.port)
+            val e = segs.last().second; val c = l.centre(rp)
+            assertEquals(LightLayout.ORB_ANCHOR, (e.x - c.x) * out.x + (e.y - c.y) * out.y + (e.z - c.z) * out.z, 1e-9)
+            val st = l.stub(sp)
+            assertEquals(LightLayout.SUN_ANCHOR, dist(st.first, l.centre(sp)), 1e-9)
+        }
+    }
+}

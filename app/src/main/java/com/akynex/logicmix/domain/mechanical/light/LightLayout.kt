@@ -13,6 +13,11 @@ class LightLayout(val task: LightTask, val library: GemLibrary) {
         const val FLOOR = 0.3
         const val GEM = 0.34
         const val GLOW = 0.12
+
+        /** World scale of the supplied device models and the distance from the optical centre to their beam anchors. */
+        const val DEVICE_SCALE = 0.32
+        const val SUN_ANCHOR = 0.475 * DEVICE_SCALE
+        const val ORB_ANCHOR = 0.7 * DEVICE_SCALE
     }
 
     /** Height of the top of a pedestal at level [h]. */
@@ -40,10 +45,17 @@ class LightLayout(val task: LightTask, val library: GemLibrary) {
         return P3(c.x + v.x / l * r, c.y + v.y / l * r, c.z + v.z / l * r)
     }
 
-    /** The short static stub of the source: from the lens a little way along its direction. */
+    /** Drawn direction of [d] as a unit world vector (the height part is stretched like everything else in the picture). */
+    fun drawnDir(c: P3, d: Dir3): V3 {
+        val a = point(c); val b = point(along(c, d, 1.0))
+        val v = V3(b.x - a.x, b.y - a.y, b.z - a.z)
+        return v * (1.0 / Math.sqrt(v.dot(v)))
+    }
+
+    /** The short static stub of the source: from the surface of its lens a little way along its direction. */
     fun stub(p: Pedestal): Pair<V3, V3> {
         val c = LightWorld.centre(p.x, p.y, p.h)
-        return point(along(c, task.source.dir, STUB_FROM)) to point(along(c, task.source.dir, STUB_TO))
+        return centre(p) + drawnDir(c, task.source.dir) * SUN_ANCHOR to point(along(c, task.source.dir, STUB_TO))
     }
 
     /** The marker of a port on pedestal [p]: an arrow from [from] to [to]; an entrance points into the gem, an exit away from it. */
@@ -113,10 +125,13 @@ class LightLayout(val task: LightTask, val library: GemLibrary) {
             val l = Math.sqrt(dx * dx + dy * dy + dz * dz)
             if (l < 1e-9) continue
             val endsOnCentre = i + 1 < pts.size - 1 || trace.end == TraceEnd.REACHED
-            val cutA = if (i == 0) 0.22 else 0.3
-            val cutB = if (endsOnCentre) (if (trace.end == TraceEnd.REACHED && i + 1 == pts.size - 1) 0.2 else 0.3) else 0.0
-            if (l <= cutA + cutB) continue
-            val s = cutA / l; val e = 1 - cutB / l
+            val a3 = point(a); val b3 = point(b)
+            val drawn = Math.sqrt((b3.x - a3.x).let { it * it } + (b3.y - a3.y).let { it * it } + (b3.z - a3.z).let { it * it })
+            val last = i + 1 == pts.size - 1
+            // the first piece starts on the lens of the emitter, the last one ends on the aperture of the receiver
+            val s = if (i == 0) SUN_ANCHOR / drawn else 0.3 / l
+            val e = if (!endsOnCentre) 1.0 else if (trace.end == TraceEnd.REACHED && last) 1 - ORB_ANCHOR / drawn else 1 - 0.3 / l
+            if (s >= e) continue
             out.add(point(P3(a.x + dx * s, a.y + dy * s, a.z + dz * s)) to point(P3(a.x + dx * e, a.y + dy * e, a.z + dz * e)))
         }
         return out

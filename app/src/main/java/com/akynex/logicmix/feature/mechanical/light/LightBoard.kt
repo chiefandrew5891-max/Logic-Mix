@@ -20,7 +20,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
+import com.akynex.logicmix.domain.mechanical.light.DeviceModel
+import com.akynex.logicmix.domain.mechanical.light.DeviceProjection
 import com.akynex.logicmix.domain.mechanical.light.LightCamera
 import com.akynex.logicmix.domain.mechanical.light.V2
 import androidx.compose.foundation.layout.Box
@@ -71,6 +74,7 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.round
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** Three shades of one stone: lit top, the +X side and the darker +Y side. */
@@ -114,6 +118,20 @@ private fun buildSprite(library: GemLibrary, cut: GemCut, palette: Int, deg: Dou
     )
 }
 
+private data class DeviceKey(val receiver: Boolean, val fx: Int, val fy: Int, val fz: Int, val yaw: Int, val glow: Int)
+
+private fun buildDeviceSprite(model: DeviceModel, forward: V3, yaw: Double, glow: Double): GemSprite {
+    val pm = DeviceProjection.build(model, forward, yaw, glow)
+    return GemSprite(
+        pm.faces.map { f ->
+            val path = Path()
+            f.points.forEachIndexed { i, p -> if (i == 0) path.moveTo(p.x.toFloat(), p.y.toFloat()) else path.lineTo(p.x.toFloat(), p.y.toFloat()) }
+            path.close()
+            path to Color(f.argb)
+        },
+    )
+}
+
 /**
  * The Light Path field: stone floor, pedestals, rocks and gems in one axonometric view. Gems are the supplied meshes,
  * rotated in space and projected by [GemProjection]; nothing here judges the arrangement. The beam appears only
@@ -139,6 +157,8 @@ internal fun LightBoard(
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val gold = colors.gold
     val layout = remember(task, library) { LightLayout(task, library) }
+    val devices = LightAssets.devices(LocalContext.current)
+    val deviceSprites = remember(devices) { HashMap<DeviceKey, GemSprite>() }
     val sprites = remember(library) { HashMap<Long, GemSprite>() }
     // Continuous drawn yaw per gem, so turning is a smooth rotation of the mesh itself.
     var shown by remember(task) { mutableStateOf(state.yaws.map { GemLibrary.yawDegrees(it).toFloat() }) }
@@ -304,6 +324,37 @@ internal fun LightBoard(
                     ),
                 )
 
+                val style = devices.emitter.beam
+                val cellPx = (zsc * 1.732).toFloat()
+                // three layers: soft golden aura, translucent glow and a thin white-gold core
+                fun glowPath(path: Path) {
+                    val layers = listOf(style.outer, style.middle, style.core)
+                    for (k in 0..2) {
+                        val w = max(style.widths[k].toFloat() * cellPx, if (k == 0) 3f * px else if (k == 1) 1.8f * px else 1f * px)
+                        drawPath(path, Color(layers[k]).copy(alpha = style.opacities[k].toFloat()), style = Stroke(width = w, cap = StrokeCap.Round))
+                    }
+                }
+                fun glowLine(a: Offset, b: Offset) = glowPath(Path().apply { moveTo(a.x, a.y); lineTo(b.x, b.y) })
+                fun drawHalo(model: DeviceModel, centre: Offset, strength: Float) {
+                    for (k in model.halo.opacities.indices) {
+                        drawCircle(Color(model.halo.color).copy(alpha = (model.halo.opacities[k] * strength).toFloat()), radius = (zsc * model.halo.radius * model.scale * model.halo.multipliers[k]).toFloat(), center = centre)
+                    }
+                }
+                fun drawDevice(model: DeviceModel, receiver: Boolean, fwd: V3, o: Offset, glow: Float) {
+                    val step = DeviceProjection.glowStep(glow.toDouble())
+                    val deg = round(cam.yaw * 2) / 2.0
+                    val key = DeviceKey(receiver, (fwd.x * 1000).roundToInt(), (fwd.y * 1000).roundToInt(), (fwd.z * 1000).roundToInt(), (deg * 2).roundToInt(), step)
+                    if (deviceSprites.size > 400) deviceSprites.clear()
+                    val sprite = deviceSprites.getOrPut(key) { buildDeviceSprite(model, fwd, deg, step / 16.0) }
+                    val s = zsc.toFloat()
+                    withTransform({ translate(o.x, o.y); scale(s, s, Offset.Zero) }) {
+                        for ((path, color) in sprite.faces) {
+                            drawPath(path, color)
+                            drawPath(path, color, style = Stroke(width = 0.6f * px / s))
+                        }
+                    }
+                }
+
                 // floor slab with a faint cell grid
                 box(0.0, 0.0, task.width.toDouble(), task.depth.toDouble(), -LightLayout.FLOOR, 0.0, ground)
                 for (x in 0 until task.width) for (y in 0 until task.depth) {
@@ -315,6 +366,8 @@ internal fun LightBoard(
                     drawPath(p, Color(if (dark) 0x14FFFFFF else 0x14000000))
                 }
 
+                // the receiver lights up as the beam arrives, smoothly over the last part of the run
+                val glow = if (solved) ((progress.value - 0.7f) / 0.3f).coerceIn(0f, 1f).let { it * it * (3f - 2f * it) } else 0f
                 val gemAt = HashMap<Int, Int>()
                 state.slots.forEachIndexed { g, s -> gemAt[s] = g }
 
@@ -334,29 +387,26 @@ internal fun LightBoard(
                     if (i == hintAt) drawPath(ringPath(cx, cy, top, 0.47), LightLooks.beam, style = Stroke(width = 2.4f * px))
                     if (i in task.freeSlots && i !in gemAt) drawPath(ringPath(cx, cy, top, 0.3), Color(if (dark) 0x55FFFFFF else 0x44000000), style = Stroke(width = 1.2f * px))
                     if (i == task.source.slot) {
-                        // directional emitter: metal housing, glowing lens on the side it shoots, and a short static stub
+                        // Sunstar emitter: its lens shoots along the source direction; the halo is always on
                         val c = LightWorld.centre(p.x, p.y, p.h)
-                        box(cx - 0.2, cy - 0.2, cx + 0.2, cy + 0.2, top, top + 0.2, LightLooks.metal)
-                        val lens = layout.point(layout.along(c, task.source.dir, 0.3)).let { at(it.x, it.y, it.z) }
+                        val fwd = layout.drawnDir(c, task.source.dir)
+                        val o = layout.centre(p).let { at(it.x, it.y, it.z) }
+                        val anchor = (layout.centre(p) + fwd * LightLayout.SUN_ANCHOR).let { at(it.x, it.y, it.z) }
                         val (s0, s1) = layout.stub(p)
-                        drawLine(LightLooks.beam.copy(alpha = 0.35f), at(s0.x, s0.y, s0.z), at(s1.x, s1.y, s1.z), strokeWidth = 6f * px, cap = StrokeCap.Round)
-                        drawLine(LightLooks.beamCore, at(s0.x, s0.y, s0.z), at(s1.x, s1.y, s1.z), strokeWidth = 2f * px, cap = StrokeCap.Round)
-                        drawCircle(LightLooks.beam.copy(alpha = 0.16f), radius = (zsc * 0.24).toFloat(), center = lens)
-                        drawCircle(LightLooks.beam.copy(alpha = 0.4f), radius = (zsc * 0.13).toFloat(), center = lens)
-                        drawCircle(LightLooks.beam, radius = (zsc * 0.075).toFloat(), center = lens)
-                        drawCircle(LightLooks.beamCore, radius = (zsc * 0.035).toFloat(), center = lens)
+                        val facing = GemProjection.rotateYaw(fwd, cam.yaw).dot(devices.emitter.cameraToward) > 0
+                        if (!facing) glowLine(at(s0.x, s0.y, s0.z), at(s1.x, s1.y, s1.z))
+                        drawHalo(devices.emitter, anchor, 1f)
+                        drawDevice(devices.emitter, false, fwd, o, 0f)
+                        if (facing) glowLine(at(s0.x, s0.y, s0.z), at(s1.x, s1.y, s1.z))
                     }
                     if (i == task.receiver.slot) {
-                        // receiver: a taller drum with a round aperture facing the direction it accepts light from
+                        // Aether Orb receiver: its aperture faces the direction light arrives from and lights up on success
                         val c = LightWorld.centre(p.x, p.y, p.h)
-                        val glow = if (solved) progress.value else 0f
-                        box(cx - 0.24, cy - 0.24, cx + 0.24, cy + 0.24, top, top + 0.1, LightLooks.metal)
-                        box(cx - 0.16, cy - 0.16, cx + 0.16, cy + 0.16, top + 0.1, top + 0.36, LightLooks.metal)
-                        val ap = layout.point(layout.along(c, task.receiver.port, 0.26)).let { at(it.x, it.y, it.z) }
-                        val r = (zsc * 0.11).toFloat()
-                        drawCircle(Color(0xFF1B2330), radius = r * 1.25f, center = ap)
-                        drawCircle(gold, radius = r * 1.25f, center = ap, style = Stroke(width = 1.8f * px))
-                        drawCircle(LightLooks.beam.copy(alpha = 0.25f + 0.75f * glow), radius = r * 0.7f, center = ap)
+                        val fwd = layout.drawnDir(c, task.receiver.port)
+                        val o = layout.centre(p).let { at(it.x, it.y, it.z) }
+                        val anchor = (layout.centre(p) + fwd * LightLayout.ORB_ANCHOR).let { at(it.x, it.y, it.z) }
+                        if (glow > 0f) drawHalo(devices.receiver, anchor, glow)
+                        drawDevice(devices.receiver, true, fwd, o, glow)
                     }
                     val g = gemAt[i]
                     if (g != null) {
@@ -445,9 +495,7 @@ internal fun LightBoard(
                             path.lineTo(end.x, end.y)
                             left -= lens[k]
                         }
-                        drawPath(path, LightLooks.beam.copy(alpha = 0.18f), style = Stroke(width = 14f * px, cap = StrokeCap.Round))
-                        drawPath(path, LightLooks.beam.copy(alpha = 0.45f), style = Stroke(width = 7f * px, cap = StrokeCap.Round))
-                        drawPath(path, LightLooks.beamCore, style = Stroke(width = 2.4f * px, cap = StrokeCap.Round))
+                        glowPath(path)
                     }
                 }
             }
