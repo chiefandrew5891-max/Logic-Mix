@@ -240,12 +240,13 @@ internal fun ClockBoard(
     val colors = LogicMixTokens.colors
     val ink = MaterialTheme.colorScheme.onBackground
     BoxWithConstraints(modifier.fillMaxWidth().semantics { contentDescription = texts.boardDescription }) {
+        val boardWidth = maxWidth
         val gap = 8.dp
         val fieldClocks = remember(task) { ClockLayout.fieldClocks(task) }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (fieldClocks.isNotEmpty()) {
                 val shape = RoundedCornerShape(16.dp)
-                val inner = maxWidth - 20.dp
+                val inner = boardWidth - 20.dp
                 val size = ClockLayout.dialSize(fieldClocks.size, inner.value.toDouble(), gap.value.toDouble()).dp
                 Row(
                     Modifier.fillMaxWidth().clip(shape).background(colors.cardBrush).border(1.dp, colors.cardBorder, shape).padding(10.dp),
@@ -289,7 +290,7 @@ internal fun ClockBoard(
                 }
                 ClockMode.CHOICE -> {
                     val cols = if (task.options.any { it is ClockOption.Dial }) 3 else 2
-                    val cardW = (maxWidth - gap * (cols - 1)) / cols
+                    val cardW = (boardWidth - gap * (cols - 1)) / cols
                     task.options.withIndex().toList().chunked(cols).forEach { row ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
                             for ((i, option) in row) {
