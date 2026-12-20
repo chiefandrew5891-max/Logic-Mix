@@ -10,7 +10,7 @@
 | 14 | `ml.gear_mechanism` | Gear Mechanism | Шестерёнки | A. Механические устройства | DEBUG_READY |
 | 18 | `ml.lever_logic` | Lever Logic | Система рычагов | A | DEBUG_READY (ML-02) |
 | 20 | `ml.clockwork` | Clockwork | Часовая логика | A | DEBUG_READY (ML-03, только Test Mode) |
-| 7 | `ml.mirror_beam` | Mirror Beam | Путь света | B. Оптика и свет | PLANNED |
+| 7 | `ml.mirror_beam` | Light Path | Путь света | B. Оптика и свет | DEBUG_READY (ML-04, только Test Mode; не в Career/Endless/Arcade/Trainer, без ограничений по уровню) |
 | 8 | `ml.beam_splitter` | Beam Splitter | Разделение луча | B | PLANNED |
 | 9 | `ml.color_optics` | Color Optics | Цветные лучи | B | PLANNED |
 | 11 | `ml.sun_dial` | Sun Dial | Солнечные часы | B | PLANNED |
