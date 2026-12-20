@@ -32,6 +32,8 @@
 
 Источник данных в коде: `domain/mechanical/MechanicalCatalog.kt`.
 
+Статус: ML-01 Gear Mechanism, ML-02 Lever Logic и ML-03 Clockwork проверены и утверждены владельцем. Будущие планы (разблокировка категорий по уровню/XP, балансировка, расширение Gear Mechanism): [FUTURE_DEVELOPMENT_PLANS.md](FUTURE_DEVELOPMENT_PLANS.md).
+
 ## Lever Logic (ML-02) — решение владельца для будущей балансировки
 
 В смешанном Arcade механика рычагов должна появляться не ранее глобального D3. В самостоятельной категории доступны все пять внутренних уровней D1–D5. Сейчас механика не включена ни в Career, Endless, Arcade, ни в Trainer (только Test Mode, DEBUG_READY).
