@@ -35,7 +35,7 @@ class LightLayout(val task: LightTask, val library: GemLibrary) {
             for (x in listOf(x0, x1)) for (y in listOf(y0, y1)) for (z in listOf(z0, z1)) add(x, y, z)
         }
         cube(0.0, 0.0, task.width.toDouble(), task.depth.toDouble(), -FLOOR, 0.0)
-        task.pedestals.forEach { cube(it.x + 0.1, it.y + 0.1, it.x + 0.9, it.y + 0.9, 0.0, top(it.h)) }
+        task.pedestals.forEach { cube(it.x + 0.05, it.y + 0.05, it.x + 0.95, it.y + 0.95, 0.0, top(it.h)) }
         task.rocks.forEach { cube(it.x + 0.05, it.y + 0.05, it.x + 0.95, it.y + 0.95, 0.0, top(it.h + 1)) }
         task.gems.forEach { g ->
             val slots = if (g.fixed || !task.canMove) listOf(g.startSlot) else task.freeSlots
