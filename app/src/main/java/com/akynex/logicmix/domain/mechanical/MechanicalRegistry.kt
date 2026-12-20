@@ -5,6 +5,9 @@ import com.akynex.logicmix.domain.mechanical.gear.GearMechanism
 import com.akynex.logicmix.domain.mechanical.clock.ClockGenerator
 import com.akynex.logicmix.domain.mechanical.clock.ClockMechanism
 import com.akynex.logicmix.domain.mechanical.clock.ClockVerifier
+import com.akynex.logicmix.domain.mechanical.light.LightGenerator
+import com.akynex.logicmix.domain.mechanical.light.LightMechanism
+import com.akynex.logicmix.domain.mechanical.light.LightVerifier
 import com.akynex.logicmix.domain.mechanical.lever.LeverGenerator
 import com.akynex.logicmix.domain.mechanical.lever.LeverMechanism
 import com.akynex.logicmix.domain.mechanical.lever.LeverVerifier
@@ -40,6 +43,10 @@ object MechanicalRegistry {
         ClockMechanism.ID to MechanicalModule(
             ClockMechanism.ID, MechanicalDifficulty.LEVELS.toSet(), ClockGenerator, ClockVerifier,
             helpTopicId = ClockMechanism.ID, hasTestMode = true,
+        ),
+        LightMechanism.ID to MechanicalModule(
+            LightMechanism.ID, MechanicalDifficulty.LEVELS.toSet(), LightGenerator, LightVerifier,
+            helpTopicId = LightMechanism.ID, hasTestMode = true,
         ),
     )
 

@@ -10,7 +10,7 @@ import com.akynex.logicmix.domain.mechanical.MechanicalGroup.SPATIAL
 
 /**
  * The 18 planned mechanics (owner's recovered catalog). Summaries are preliminary one-line principles; the real rules,
- * mathematics and difficulty parameters are approved per mechanic in later tasks. Every status is PLANNED except Gear Mechanism (DEBUG_READY since ML-01) Lever Logic (DEBUG_READY since ML-02) and Clockwork (DEBUG_READY since ML-03).
+ * mathematics and difficulty parameters are approved per mechanic in later tasks. Every status is PLANNED except Gear Mechanism (DEBUG_READY since ML-01) Lever Logic (DEBUG_READY since ML-02), Clockwork (DEBUG_READY since ML-03) and Light Path (DEBUG_READY since ML-04).
  */
 internal object MechanicalCatalog {
     val all: List<MechanicalMechanic> = listOf(
@@ -34,8 +34,9 @@ internal object MechanicalCatalog {
         ),
         MechanicalMechanic(
             "ml.mirror_beam", 7, OPTICS,
-            loc("Mirror Beam", "Шлях світла", "Путь света", "Percorso della luce", "Camino de la luz", "Lichtweg", "Trajet de la lumière"),
+            loc("Light Path", "Шлях світла", "Путь света", "Percorso della luce", "Camino de la luz", "Lichtweg", "Trajet de la lumière"),
             loc("Direct a beam of light with mirrors.", "Спрямуйте промінь світла за допомогою дзеркал.", "Направьте луч света с помощью зеркал.", "Dirigi un raggio di luce con gli specchi.", "Dirige un haz de luz con espejos.", "Lenke einen Lichtstrahl mit Spiegeln.", "Dirigez un rayon de lumière avec des miroirs."),
+            MechanicalStatus.DEBUG_READY,
         ),
         MechanicalMechanic(
             "ml.beam_splitter", 8, OPTICS,

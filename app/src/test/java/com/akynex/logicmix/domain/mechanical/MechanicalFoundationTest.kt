@@ -55,7 +55,7 @@ class MechanicalFoundationTest {
     }
 
     @Test fun onlyGearLeverAndClockworkAreDebugReadyAndNothingIsInGameModes() {
-        val ready = setOf("ml.gear_mechanism", "ml.lever_logic", "ml.clockwork")
+        val ready = setOf("ml.gear_mechanism", "ml.lever_logic", "ml.clockwork", "ml.mirror_beam")
         assertTrue(all.filter { it.id in ready }.all { it.status == MechanicalStatus.DEBUG_READY })
         assertTrue(all.filter { it.id !in ready }.all { it.status == MechanicalStatus.PLANNED })
         assertTrue(MechanicalRegistry.forGameModes().isEmpty())
@@ -85,7 +85,8 @@ class MechanicalFoundationTest {
 
     @Test fun plannedMechanicCannotBeSelectedForTesting() {
         assertTrue(MechanicalTestSelection("ml.clockwork", 1, 0).isValid())
-        assertFalse(MechanicalTestSelection("ml.mirror_beam", 1, 0).isValid())
+        assertTrue(MechanicalTestSelection("ml.mirror_beam", 1, 0).isValid())
+        assertFalse(MechanicalTestSelection("ml.beam_splitter", 1, 0).isValid())
         assertTrue(MechanicalTestSelection("ml.lever_logic", 1, 0).isValid())
         assertTrue(MechanicalTestSelection("ml.gear_mechanism", 1, 0).isValid())
         assertFalse(MechanicalTestSelection("unknown", 1, 0).isValid())
