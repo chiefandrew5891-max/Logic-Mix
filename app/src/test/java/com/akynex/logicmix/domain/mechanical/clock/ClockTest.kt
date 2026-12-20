@@ -225,3 +225,50 @@ class ClockTest {
         assertNull(ClockStateCodec.decode(1, "0;900;0;-1"))
     }
 }
+
+class ClockLayoutTest {
+    private fun t(h: Int, m: Int) = ClockMath.norm(h * 60 + m)
+
+    @Test fun dialsFitTheFieldWidthForEveryCountAndScreen() {
+        for (width in listOf(300.0, 328.0, 360.0, 412.0)) for (count in 1..3) {
+            val size = ClockLayout.dialSize(count, width, 8.0)
+            assertTrue(size > 60.0)
+            assertTrue("n=$count w=$width", ClockLayout.rowWidth(count, size, 8.0) <= width + 1e-9)
+        }
+    }
+
+    @Test fun everyDrawnPartStaysInsideTheDialSquare() {
+        val size = 100.0
+        assertTrue(ClockLayout.maxReach() <= 1.0) // fractions of half the square
+        for (m in 0 until ClockMath.CYCLE step 7) {
+            for ((frac, deg) in listOf(ClockLayout.MINUTE_HAND to ClockLayout.minuteDeg(m), ClockLayout.HOUR_HAND to ClockLayout.hourDeg(m), -ClockLayout.TAIL to ClockLayout.minuteDeg(m))) {
+                val (x, y) = ClockLayout.tip(size, frac, deg)
+                assertTrue(Math.abs(x) <= size / 2 && Math.abs(y) <= size / 2)
+                assertTrue(Math.hypot(x, y) <= ClockLayout.faceRadius(size) * ClockLayout.TICK_OUTER)
+            }
+        }
+        assertTrue(ClockLayout.HOUR_HAND < ClockLayout.MINUTE_HAND)
+    }
+
+    @Test fun handsPointWhereTheyShould() {
+        val (x, y) = ClockLayout.tip(100.0, 1.0, ClockLayout.minuteDeg(t(12, 15)))
+        assertTrue(x > 0 && Math.abs(y) < 1e-9) // 3 o'clock direction
+        assertEquals(97.5, ClockLayout.hourDeg(t(3, 15)), 1e-9)
+        assertEquals(90.0, ClockLayout.minuteDeg(t(3, 15)), 1e-9)
+    }
+
+    @Test fun angleSectorIsTheSmallerOne() {
+        val (s, w) = ClockLayout.sector(t(9, 0))
+        assertEquals(90.0, w, 1e-9)
+        assertEquals(270.0, s, 1e-9)
+        for (m in 0 until ClockMath.CYCLE) assertEquals(ClockMath.angleHalf(m) / 2.0, ClockLayout.sector(m).second, 1e-9)
+    }
+
+    @Test fun draggingKeepsHandsLinkedAcrossTwelve() {
+        assertEquals(t(2, 10), ClockLayout.dragTo(t(2, 5), 60.0)) // 10 minutes
+        assertEquals(t(3, 2), ClockLayout.dragTo(t(2, 58), 12.0)) // forwards over 12: hour grows
+        assertEquals(t(1, 57), ClockLayout.dragTo(t(2, 2), 342.0)) // backwards over 12: hour shrinks
+        assertEquals(t(0, 5), ClockLayout.dragTo(t(11, 55), 30.0)) // 11:55 -> 12:05 wraps the cycle
+        assertEquals(t(5, 30), ClockLayout.dragTo(t(5, 30), 180.0))
+    }
+}
