@@ -143,9 +143,71 @@ internal object HelpContentMechanical {
         ),
     )
 
+    private val clock = HelpTopic(
+        "ml.clockwork", 1,
+        loc("Clockwork", "Годинникова логіка", "Часовая логика", "Logica dell'orologio", "Lógica del reloj", "Uhrwerk-Logik", "Logique d'horlogerie"),
+        listOf(
+            sec(
+                HelpTitles.GOAL,
+                loc("Solve puzzles about time on analog clocks: intervals, angles between the hands, clocks that run fast or slow, and clocks that start together. The face has 12 hours, so every time is unambiguous.",
+                    "Розв'язуйте задачі про час на аналогових годинниках: інтервали, кути між стрілками, годинники, що поспішають чи відстають, і годинники зі спільним стартом. Циферблат має 12 годин, тож кожен час однозначний.",
+                    "Решайте задачи о времени на аналоговых часах: интервалы, углы между стрелками, часы, которые спешат или отстают, и часы с общим стартом. Циферблат имеет 12 часов, поэтому любое время однозначно.",
+                    "Risolvi enigmi sul tempo con orologi analogici: intervalli, angoli tra le lancette, orologi che corrono o rallentano e orologi che partono insieme. Il quadrante ha 12 ore, quindi ogni ora è univoca.",
+                    "Resuelve acertijos de tiempo con relojes analógicos: intervalos, ángulos entre las agujas, relojes que adelantan o atrasan y relojes que parten juntos. La esfera tiene 12 horas, así que cada hora es inequívoca.",
+                    "Löse Zeiträtsel an Analoguhren: Zeitspannen, Winkel zwischen den Zeigern, vor- oder nachgehende Uhren und gemeinsam startende Uhren. Das Zifferblatt hat 12 Stunden, jede Zeit ist also eindeutig.",
+                    "Résolvez des énigmes de temps sur des horloges analogiques : intervalles, angles entre les aiguilles, horloges qui avancent ou retardent et horloges qui partent ensemble. Le cadran a 12 heures, chaque heure est donc sans ambiguïté."),
+                HelpExample.CLOCK_INTERVAL,
+            ),
+            sec(
+                loc("Hands and angles", "Стрілки та кути", "Стрелки и углы", "Lancette e angoli", "Agujas y ángulos", "Zeiger und Winkel", "Aiguilles et angles"),
+                loc("The minute hand turns 6° every minute, a full circle in 60 minutes. The hour hand turns 0.5° every minute, 30° per hour, and creeps forward together with the minute hand. The angle between the hands is the smaller one, never more than 180°. Times wrap around after 12:00.",
+                    "Хвилинна стрілка повертається на 6° за хвилину, повне коло за 60 хвилин. Годинна — на 0,5° за хвилину, 30° за годину, і повзе вперед разом із хвилинною. Кут між стрілками — менший, не більше 180°. Після 12:00 час іде по колу.",
+                    "Минутная стрелка поворачивается на 6° за минуту, полный круг за 60 минут. Часовая — на 0,5° за минуту, 30° за час, и ползёт вперёд вместе с минутной. Угол между стрелками — меньший, не больше 180°. После 12:00 время идёт по кругу.",
+                    "La lancetta dei minuti ruota di 6° al minuto, un giro in 60 minuti. Quella delle ore di 0,5° al minuto, 30° all'ora, e avanza insieme a quella dei minuti. L'angolo tra le lancette è il minore, mai oltre 180°. Dopo le 12:00 il tempo ricomincia.",
+                    "La aguja de los minutos gira 6° por minuto, una vuelta en 60 minutos. La de las horas gira 0,5° por minuto, 30° por hora, y avanza junto con la de los minutos. El ángulo entre las agujas es el menor, nunca más de 180°. Tras las 12:00 el tiempo vuelve a empezar.",
+                    "Der Minutenzeiger dreht sich 6° pro Minute, eine volle Runde in 60 Minuten. Der Stundenzeiger dreht sich 0,5° pro Minute, 30° pro Stunde, und wandert mit dem Minutenzeiger mit. Der Winkel zwischen den Zeigern ist der kleinere, höchstens 180°. Nach 12:00 beginnt die Zeit von vorn.",
+                    "L'aiguille des minutes tourne de 6° par minute, un tour en 60 minutes. Celle des heures tourne de 0,5° par minute, 30° par heure, et avance avec celle des minutes. L'angle entre les aiguilles est le plus petit, jamais plus de 180°. Après 12:00 le temps repart."),
+                HelpExample.CLOCK_ANGLE,
+            ),
+            sec(
+                loc("Speed and synchronization", "Швидкість і синхронізація", "Скорость и синхронизация", "Velocità e sincronizzazione", "Velocidad y sincronización", "Tempo und Synchronisation", "Vitesse et synchronisation"),
+                loc("A label like ×2 means the clock runs twice as fast as real time, ×1/2 half as fast, and ↺ means it runs backwards. Geared clocks are driven by another clock with the stated ratio. Always count in real minutes, and when asked for the first moment, look for the earliest whole minute.",
+                    "Позначка на кшталт ×2 означає, що годинник іде вдвічі швидше за реальний час, ×1/2 — вдвічі повільніше, а ↺ — що він іде назад. Годинники з передачею приводяться іншим годинником із вказаним відношенням. Завжди рахуйте в реальних хвилинах, а коли питають про перший момент, шукайте найраніше ціле значення.",
+                    "Пометка вроде ×2 означает, что часы идут вдвое быстрее реального времени, ×1/2 — вдвое медленнее, а ↺ — что они идут назад. Часы с передачей приводятся другими часами с указанным отношением. Всегда считайте в реальных минутах, а когда спрашивают о первом моменте, ищите самое раннее целое значение.",
+                    "Un'etichetta come ×2 significa che l'orologio va il doppio più veloce del tempo reale, ×1/2 la metà, e ↺ che va all'indietro. Gli orologi con ingranaggi sono mossi da un altro orologio con il rapporto indicato. Conta sempre in minuti reali e, se si chiede il primo momento, cerca il primo minuto intero.",
+                    "Una etiqueta como ×2 significa que el reloj va el doble de rápido que el tiempo real, ×1/2 la mitad, y ↺ que va hacia atrás. Los relojes con engranajes los mueve otro reloj con la relación indicada. Cuenta siempre en minutos reales y, si piden el primer momento, busca el primer minuto entero.",
+                    "Eine Angabe wie ×2 heißt, die Uhr läuft doppelt so schnell wie die Realzeit, ×1/2 halb so schnell, und ↺ bedeutet Rückwärtslauf. Gekoppelte Uhren werden von einer anderen Uhr mit dem genannten Verhältnis angetrieben. Zähle immer in echten Minuten; wird der erste Zeitpunkt gefragt, suche die früheste ganze Minute.",
+                    "Une indication comme ×2 signifie que l'horloge va deux fois plus vite que le temps réel, ×1/2 deux fois moins vite, et ↺ qu'elle tourne à l'envers. Les horloges à engrenages sont entraînées par une autre horloge selon le rapport indiqué. Comptez toujours en minutes réelles et, pour le premier moment, cherchez la première minute entière."),
+                HelpExample.CLOCK_SPEED,
+                HelpExample.CLOCK_SYNC,
+            ),
+            sec(
+                loc("Answering", "Відповідь", "Ответ", "Rispondere", "Responder", "Antworten", "Répondre"),
+                loc("Depending on the task, drag the minute hand (the hour hand follows it), use the step buttons, set a number, or pick a card A, B, C. Nothing tells you whether you are right until you press Check, and changing your answer costs nothing.",
+                    "Залежно від завдання перетягніть хвилинну стрілку (годинна рухається за нею), скористайтеся кнопками кроку, виставте число або виберіть картку A, B, C. Ніщо не підкаже, чи ви праві, доки ви не натиснете «Перевірити», а зміна відповіді безкоштовна.",
+                    "В зависимости от задания перетащите минутную стрелку (часовая следует за ней), используйте кнопки шага, выставьте число или выберите карточку A, B, C. Ничто не подскажет, правы ли вы, пока вы не нажмёте «Проверить», а изменение ответа бесплатно.",
+                    "A seconda del compito, trascina la lancetta dei minuti (quella delle ore la segue), usa i pulsanti di passo, imposta un numero o scegli una carta A, B, C. Nulla ti dice se hai ragione finché non premi Verifica, e cambiare risposta è gratis.",
+                    "Según la tarea, arrastra la aguja de los minutos (la de las horas la sigue), usa los botones de paso, fija un número o elige una tarjeta A, B, C. Nada te dice si aciertas hasta pulsar Comprobar, y cambiar la respuesta es gratis.",
+                    "Je nach Aufgabe ziehe den Minutenzeiger (der Stundenzeiger folgt), nutze die Schritttasten, stelle eine Zahl ein oder wähle eine Karte A, B, C. Nichts verrät, ob du richtig liegst, bis du Prüfen drückst; die Antwort zu ändern kostet nichts.",
+                    "Selon la tâche, faites glisser l'aiguille des minutes (celle des heures la suit), utilisez les boutons de pas, réglez un nombre ou choisissez une carte A, B, C. Rien ne dit si vous avez juste avant d'appuyer sur Vérifier, et changer sa réponse est gratuit."),
+            ),
+            HelpSection(
+                HelpTitles.TIPS,
+                loc("Work out the minute hand first, then the hour hand. A hint is a separate, limited help for the current task; this instruction is always free.",
+                    "Спершу визначте хвилинну стрілку, потім годинну. Підказка — окрема обмежена допомога для поточного завдання; ця інструкція завжди безкоштовна.",
+                    "Сначала определите минутную стрелку, затем часовую. Подсказка — отдельная ограниченная помощь для текущего задания; эта инструкция всегда бесплатна.",
+                    "Ricava prima la lancetta dei minuti, poi quella delle ore. Il suggerimento è un aiuto separato e limitato per il compito attuale; questa guida è sempre gratuita.",
+                    "Calcula primero la aguja de los minutos y luego la de las horas. La pista es una ayuda aparte y limitada para la tarea actual; estas instrucciones son siempre gratis.",
+                    "Bestimme zuerst den Minutenzeiger, dann den Stundenzeiger. Ein Tipp ist eine eigene, begrenzte Hilfe für die aktuelle Aufgabe; diese Anleitung ist immer kostenlos.",
+                    "Déterminez d'abord l'aiguille des minutes, puis celle des heures. Un indice est une aide distincte et limitée pour la tâche en cours ; cette notice est toujours gratuite."),
+            ),
+        ),
+    )
+
     val topics: List<HelpTopic> = listOf(
         gear,
         lever,
+        clock,
         topic(
             HelpTopics.MECHANICAL_CATEGORY,
             loc("Mechanical Logic", "Механічна логіка", "Механическая логика", "Logica meccanica", "Lógica mecánica", "Mechanische Logik", "Logique mécanique"),

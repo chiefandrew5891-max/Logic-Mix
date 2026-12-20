@@ -54,13 +54,13 @@ class MechanicalFoundationTest {
         MechanicalStatus.values().forEach { sevenLanguages(it.name, it.title) }
     }
 
-    @Test fun onlyGearAndLeverAreDebugReadyAndNothingIsInGameModes() {
-        val ready = setOf("ml.gear_mechanism", "ml.lever_logic")
+    @Test fun onlyGearLeverAndClockworkAreDebugReadyAndNothingIsInGameModes() {
+        val ready = setOf("ml.gear_mechanism", "ml.lever_logic", "ml.clockwork")
         assertTrue(all.filter { it.id in ready }.all { it.status == MechanicalStatus.DEBUG_READY })
         assertTrue(all.filter { it.id !in ready }.all { it.status == MechanicalStatus.PLANNED })
         assertTrue(MechanicalRegistry.forGameModes().isEmpty())
         assertEquals(ready, MechanicalRegistry.forTestMode().map { it.id }.toSet())
-        assertEquals(ready + "ml.clockwork", MechanicalRegistry.modules.keys)
+        assertEquals(ready, MechanicalRegistry.modules.keys)
         assertTrue(MechanicalRegistry.problems().isEmpty())
     }
 
@@ -84,7 +84,8 @@ class MechanicalFoundationTest {
     }
 
     @Test fun plannedMechanicCannotBeSelectedForTesting() {
-        assertFalse(MechanicalTestSelection("ml.clockwork", 1, 0).isValid())
+        assertTrue(MechanicalTestSelection("ml.clockwork", 1, 0).isValid())
+        assertFalse(MechanicalTestSelection("ml.mirror_beam", 1, 0).isValid())
         assertTrue(MechanicalTestSelection("ml.lever_logic", 1, 0).isValid())
         assertTrue(MechanicalTestSelection("ml.gear_mechanism", 1, 0).isValid())
         assertFalse(MechanicalTestSelection("unknown", 1, 0).isValid())
@@ -94,6 +95,6 @@ class MechanicalFoundationTest {
         assertNotNull(HelpRegistry.get(HelpTopics.MECHANICAL_CATEGORY))
         assertNotNull(HelpRegistry.get("ml.gear_mechanism"))
         assertNotNull(HelpRegistry.get("ml.lever_logic"))
-        assertNull(HelpRegistry.get("ml.clockwork"))
+        assertNotNull(HelpRegistry.get("ml.clockwork"))
     }
 }

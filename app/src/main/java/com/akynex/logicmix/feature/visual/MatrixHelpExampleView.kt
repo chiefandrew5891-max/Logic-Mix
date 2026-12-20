@@ -40,6 +40,7 @@ fun MatrixHelpExampleView(example: HelpExample, modifier: Modifier = Modifier) {
 
 val helpExampleRenderer: com.akynex.logicmix.core.help.HelpExampleRenderer = { example, modifier ->
     if (example.name.startsWith("GEAR_")) com.akynex.logicmix.feature.mechanical.gear.GearHelpExampleView(example, modifier)
+    else if (example.name.startsWith("CLOCK_")) com.akynex.logicmix.feature.mechanical.clock.ClockHelpExampleView(example, modifier)
     else if (example.name.startsWith("LEVER_")) com.akynex.logicmix.feature.mechanical.lever.LeverHelpExampleView(example, modifier)
     else MatrixHelpExampleView(example, modifier)
 }

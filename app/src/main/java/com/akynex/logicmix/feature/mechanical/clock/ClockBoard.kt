@@ -76,7 +76,7 @@ internal object ClockLooks {
 }
 
 /** Texts the board needs; they live in the screen, which owns the localisation. */
-internal class ClockBoardTexts(val dialWord: String, val minWord: String, val boardDescription: String)
+internal class ClockBoardTexts(val dialWord: String, val minWord: String, val numberUnit: String, val boardDescription: String)
 
 internal fun rateLabel(rate: Rate): String {
     val n = abs(rate.num)
@@ -282,7 +282,7 @@ internal fun ClockBoard(
                     GameToolRow(listOf(GameTool("+0:01", step(1), !locked), GameTool("+0:05", step(5), !locked), GameTool("+1:00", step(60), !locked)))
                 }
                 ClockMode.NUMBER -> {
-                    BigText("${state.number} ${texts.minWord}")
+                    BigText("${state.number} ${texts.numberUnit}")
                     val step = { d: Int -> { onNumber((state.number + d).coerceIn(0, ClockSolver.MAX_NUMBER)) } }
                     GameToolRow(listOf(GameTool("\u221210", step(-10), !locked), GameTool("\u22125", step(-5), !locked), GameTool("\u22121", step(-1), !locked)))
                     GameToolRow(listOf(GameTool("+1", step(1), !locked), GameTool("+5", step(5), !locked), GameTool("+10", step(10), !locked)))
