@@ -286,3 +286,84 @@ class LightLayoutTest {
         }
     }
 }
+
+class LightCameraTest {
+    private val lib: GemLibrary by lazy {
+        val f = listOf("src/main/assets/light_path/gem_models.json", "app/src/main/assets/light_path/gem_models.json", "/root/Logic-Mix/app/src/main/assets/light_path/gem_models.json")
+            .map { java.io.File(it) }.first { it.exists() }
+        GemLibrary.parse(f.readText())
+    }
+
+    @Test fun zoomIsClampedAndKeepsTheCentroidFixed() {
+        val anchor = V2(150.0, 150.0)
+        var c = LightCamera()
+        val at = V2(80.0, 200.0)
+        val world = V2(80.0, 200.0)
+        c = c.gesture(at, 1.5, 0.0, V2(0.0, 0.0), anchor, 300.0, 300.0)
+        assertEquals(1.5, c.zoom, 1e-9)
+        c.map(world).let { assertEquals(80.0, it.x, 1e-9); assertEquals(200.0, it.y, 1e-9) }
+        repeat(10) { c = c.gesture(at, 2.0, 0.0, V2(0.0, 0.0), anchor, 300.0, 300.0) }
+        assertEquals(LightCamera.MAX_ZOOM, c.zoom, 1e-9)
+        repeat(10) { c = c.gesture(at, 0.1, 0.0, V2(0.0, 0.0), anchor, 300.0, 300.0) }
+        assertEquals(LightCamera.MIN_ZOOM, c.zoom, 1e-9)
+    }
+
+    @Test fun theSceneCannotBeDraggedOutOfTheFrame() {
+        val anchor = V2(150.0, 150.0)
+        val c = LightCamera().gesture(V2(0.0, 0.0), 2.0, 0.0, V2(5000.0, -5000.0), anchor, 300.0, 300.0)
+        val s = c.map(anchor)
+        assertTrue(s.x in 0.0..300.0 && s.y in 0.0..300.0)
+    }
+
+    @Test fun rotationWrapsAndResetReturnsTheDefaultView() {
+        val anchor = V2(150.0, 150.0)
+        var c = LightCamera()
+        c = c.gesture(V2(150.0, 150.0), 1.0, 350.0, V2(0.0, 0.0), anchor, 300.0, 300.0)
+        c = c.gesture(V2(150.0, 150.0), 1.0, 20.0, V2(0.0, 0.0), anchor, 300.0, 300.0)
+        assertEquals(10.0, c.yaw, 1e-9)
+        assertFalse(c.isDefault)
+        assertTrue(c.towardsDefault(1.0).isDefault)
+        assertEquals(10.0, c.towardsDefault(0.0).yaw, 1e-9)
+    }
+
+    @Test fun turningTheCameraKeepsTheFieldCentreAndNeverChangesThePuzzle() {
+        for (d in 1..5) {
+            val t = LightGenerator.generate(d, 3L)
+            val before = LightVerifier.fingerprint(t)
+            val l = LightLayout(t, lib)
+            val f = l.fit(340.0, 330.0, 8.0)
+            val a = l.anchor(f)
+            for (yaw in listOf(0.0, 33.0, 90.0, 181.0, 359.0)) {
+                val s = l.screen(V3(t.width / 2.0, t.depth / 2.0, 0.0), f, yaw)
+                assertEquals(a.x, s.x, 1e-6); assertEquals(a.y, s.y, 1e-6)
+            }
+            assertEquals(before, LightVerifier.fingerprint(t))
+            assertEquals(l.screen(V3(1.0, 2.0, 0.5), f).x, l.screen(V3(1.0, 2.0, 0.5), f, 360.0).x, 1e-6)
+        }
+    }
+
+    @Test fun everyPedestalIsPickedAtAnyViewpointAndZoom() {
+        for (d in 1..5) {
+            val t = LightGenerator.generate(d, 7L)
+            val l = LightLayout(t, lib)
+            val f = l.fit(340.0, 330.0, 8.0)
+            for (yaw in listOf(0.0, 45.0, 120.0, 200.0, 300.0)) for (zoom in listOf(1.0, 2.0, 3.0)) {
+                val cam = LightCamera(yaw, zoom, -40.0 * (zoom - 1), 25.0 * (zoom - 1))
+                t.pedestals.forEachIndexed { i, p ->
+                    val c = cam.map(l.screen(l.centre(p), f, yaw))
+                    assertEquals("D$d yaw $yaw zoom $zoom", i, l.pick(c, f, cam, f.scale * 0.2))
+                }
+            }
+        }
+    }
+
+    @Test fun nearerObjectsAreDrawnLaterAtEveryAngle() {
+        val t = LightGenerator.generate(3, 4L)
+        val l = LightLayout(t, lib)
+        for (yaw in listOf(0.0, 90.0, 180.0, 270.0)) {
+            val (a, b) = Pedestal(0, 0, 0) to Pedestal(1, 1, 0)
+            val ka = l.depth(a.x, a.y, yaw); val kb = l.depth(b.x, b.y, yaw)
+            when (yaw) { 0.0 -> assertTrue(ka < kb); 180.0 -> assertTrue(ka > kb); else -> assertEquals(ka, kb, 1.0) }
+        }
+    }
+}

@@ -7,8 +7,22 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateRotation
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.unit.sp
+import com.akynex.logicmix.domain.mechanical.light.LightCamera
+import com.akynex.logicmix.domain.mechanical.light.V2
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -114,6 +128,7 @@ internal fun LightBoard(
     hintSlot: Int?,
     solved: Boolean,
     description: String,
+    resetDescription: String,
     onGem: (Int) -> Unit,
     onSlot: (Int) -> Unit,
     onMove: (Int, Int) -> Unit,
@@ -124,13 +139,7 @@ internal fun LightBoard(
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val gold = colors.gold
     val layout = remember(task, library) { LightLayout(task, library) }
-    val sprites = remember(library) { HashMap<Int, GemSprite>() }
-    val order = remember(task) {
-        // painter's order: the farther the cell (smaller x + y) the earlier it is drawn
-        task.pedestals.indices.map { false to it }.plus(task.rocks.indices.map { true to it })
-            .sortedWith(compareBy({ (rock, i) -> if (rock) task.rocks[i].x + task.rocks[i].y else task.pedestals[i].x + task.pedestals[i].y }, { (rock, i) -> if (rock) task.rocks[i].h else task.pedestals[i].h }))
-    }
-
+    val sprites = remember(library) { HashMap<Long, GemSprite>() }
     // Continuous drawn yaw per gem, so turning is a smooth rotation of the mesh itself.
     var shown by remember(task) { mutableStateOf(state.yaws.map { GemLibrary.yawDegrees(it).toFloat() }) }
     val targets = remember(task) { state.yaws.map { GemLibrary.yawDegrees(it).toFloat() }.toMutableList() }
@@ -164,6 +173,9 @@ internal fun LightBoard(
     val onGemNow by rememberUpdatedState(onGem)
     val onSlotNow by rememberUpdatedState(onSlot)
     val onMoveNow by rememberUpdatedState(onMove)
+    var cam by remember(task) { mutableStateOf(LightCamera()) }
+    val camNow by rememberUpdatedState(cam)
+    val scope = rememberCoroutineScope()
     var dragGem by remember(task) { mutableStateOf<Int?>(null) }
     var dragPos by remember(task) { mutableStateOf(Offset.Zero) }
     val stateNow by rememberUpdatedState(state)
@@ -178,49 +190,57 @@ internal fun LightBoard(
         val fit = remember(layout, widthPx, heightPx, padPx) { layout.fit(widthPx, heightPx, padPx) }
         val px = with(density) { 1.dp.toPx() }
 
-        fun at(x: Double, y: Double, z: Double): Offset = layout.screen(V3(x, y, z), fit).let { Offset(it.x.toFloat(), it.y.toFloat()) }
+        fun at(x: Double, y: Double, z: Double): Offset = cam.map(layout.screen(V3(x, y, z), fit, cam.yaw)).let { Offset(it.x.toFloat(), it.y.toFloat()) }
 
-        fun slotAt(p: Offset, reach: Float): Int {
-            var best = -1
-            var bestD = Float.MAX_VALUE
-            for (slot in task.pedestals.indices) {
-                val c = layout.centre(task.pedestals[slot]).let { at(it.x, it.y, it.z) }
-                val d = (c - p).getDistance()
-                if (d <= reach && d <= bestD) { best = slot; bestD = d }
-            }
-            return best
-        }
+        fun slotAt(p: Offset, reach: Float): Int = layout.pick(V2(p.x.toDouble(), p.y.toDouble()), fit, camNow, reach.toDouble())
 
         Box(
             Modifier.fillMaxWidth().height(fieldHeight).clip(shape).background(colors.cardBrush).border(1.dp, colors.cardBorder, shape)
                 .semantics { contentDescription = description }
-                .pointerInput(fit, task) {
-                    detectTapGestures { tap ->
-                        val best = slotAt(tap, (fit.scale * 0.5).toFloat())
-                        if (best < 0) return@detectTapGestures
-                        val gem = stateNow.slots.indexOf(best)
-                        if (gem >= 0) onGemNow(gem) else if (best in task.freeSlots) onSlotNow(best)
-                    }
-                }
-                .pointerInput(fit, task) {
-                    // drag a gem onto any free pedestal; where it lands is the player's own decision
-                    detectDragGestures(
-                        onDragStart = { start ->
-                            val at0 = slotAt(start, (fit.scale * 0.5).toFloat())
-                            val gem = if (at0 < 0) -1 else stateNow.slots.indexOf(at0)
-                            if (gem >= 0 && task.canMove && !task.gems[gem].fixed) { dragGem = gem; dragPos = start }
-                        },
-                        onDrag = { change, delta -> if (dragGem != null) { change.consume(); dragPos += delta } },
-                        onDragEnd = {
-                            val g = dragGem
-                            if (g != null) {
+                .pointerInput(fit, task, widthPx, heightPx) {
+                    val anchor = layout.anchor(fit)
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        val startSlot = slotAt(down.position, (fit.scale * 0.5).toFloat())
+                        val startGem = if (startSlot < 0) -1 else stateNow.slots.indexOf(startSlot)
+                        var multi = false
+                        var moved = false
+                        var dragging = false
+                        do {
+                            val event = awaitPointerEvent()
+                            if (event.changes.count { it.pressed } >= 2) {
+                                // two fingers drive only the camera: never a gem
+                                if (!multi) { multi = true; dragging = false; dragGem = null }
+                                val c = event.calculateCentroid()
+                                val pan = event.calculatePan()
+                                camNow.gesture(
+                                    V2(c.x.toDouble(), c.y.toDouble()), event.calculateZoom().toDouble(), event.calculateRotation().toDouble(),
+                                    V2(pan.x.toDouble(), pan.y.toDouble()), anchor, widthPx, heightPx,
+                                ).let { cam = it }
+                                event.changes.forEach { if (it.positionChanged()) it.consume() }
+                            } else if (!multi) {
+                                val ch = event.changes.first()
+                                if (!moved && (ch.position - down.position).getDistance() > viewConfiguration.touchSlop) {
+                                    moved = true
+                                    if (startGem >= 0 && task.canMove && !task.gems[startGem].fixed) { dragging = true; dragGem = startGem; dragPos = ch.position }
+                                } else if (moved) {
+                                    if (dragging) dragPos = ch.position
+                                    else ch.positionChange().let { d -> cam = camNow.panned(d.x.toDouble(), d.y.toDouble(), anchor, widthPx, heightPx) }
+                                }
+                                if (moved) ch.consume()
+                            }
+                        } while (event.changes.any { it.pressed })
+                        val g = dragGem
+                        if (!multi) {
+                            if (dragging && g != null) {
                                 val slot = slotAt(dragPos, (fit.scale * 0.6).toFloat())
                                 if (slot >= 0 && slot != stateNow.slots[g] && slot in task.freeSlots && stateNow.slots.indexOf(slot) < 0) onMoveNow(g, slot)
+                            } else if (!moved && startSlot >= 0) {
+                                if (startGem >= 0) onGemNow(startGem) else if (startSlot in task.freeSlots) onSlotNow(startSlot)
                             }
-                            dragGem = null
-                        },
-                        onDragCancel = { dragGem = null },
-                    )
+                        }
+                        dragGem = null
+                    }
                 },
         ) {
             Canvas(Modifier.fillMaxSize().padding(0.dp)) {
@@ -236,8 +256,16 @@ internal fun LightBoard(
                     drawPath(p, Color(0x33000000), style = Stroke(width = 0.8f * px))
                 }
                 fun box(x0: Double, y0: Double, x1: Double, y1: Double, z0: Double, z1: Double, s: Stone) {
-                    poly(s.sideX, listOf(at(x1, y0, z0), at(x1, y1, z0), at(x1, y1, z1), at(x1, y0, z1)))
-                    poly(s.sideY, listOf(at(x0, y1, z0), at(x1, y1, z0), at(x1, y1, z1), at(x0, y1, z1)))
+                    // a side is drawn only when its normal, turned by the camera, faces the viewer
+                    fun side(nx: Int, ny: Int, pts: List<Offset>) {
+                        val n = GemProjection.rotateYaw(V3(nx.toDouble(), ny.toDouble(), 0.0), cam.yaw)
+                        if (n.x + n.y <= 1e-9) return
+                        poly(if (n.x - n.y >= 0) s.sideX else s.sideY, pts)
+                    }
+                    side(1, 0, listOf(at(x1, y0, z0), at(x1, y1, z0), at(x1, y1, z1), at(x1, y0, z1)))
+                    side(-1, 0, listOf(at(x0, y0, z0), at(x0, y1, z0), at(x0, y1, z1), at(x0, y0, z1)))
+                    side(0, 1, listOf(at(x0, y1, z0), at(x1, y1, z0), at(x1, y1, z1), at(x0, y1, z1)))
+                    side(0, -1, listOf(at(x0, y0, z0), at(x1, y0, z0), at(x1, y0, z1), at(x0, y0, z1)))
                     poly(s.top, listOf(at(x0, y0, z1), at(x1, y0, z1), at(x1, y1, z1), at(x0, y1, z1)))
                 }
                 fun ringPath(cx: Double, cy: Double, z: Double, r: Double): Path {
@@ -251,15 +279,15 @@ internal fun LightBoard(
                     return p
                 }
 
+                val zsc = fit.scale * cam.zoom
                 fun drawGem(g: Int, o: Offset) {
                     val gem = task.gems[g]
-                    val deg = shown[g].toDouble()
-                    val k = (deg - GemProjection.DEFAULT_YAW) / GemLibrary.STEP_DEG
-                    val sprite = if (abs(k - round(k)) < 1e-3) {
-                        val step = Math.floorMod(round(k).toInt(), 4)
-                        sprites.getOrPut((gem.cut.ordinal * 8 + gem.palette) * 4 + step) { buildSprite(library, gem.cut, gem.palette, GemLibrary.yawDegrees(step)) }
-                    } else buildSprite(library, gem.cut, gem.palette, deg)
-                    val s = (fit.scale * LightLayout.GEM).toFloat()
+                    // the mesh itself is rotated by its own turn plus the camera angle; nothing flat is spun
+                    val deg = shown[g].toDouble() + cam.yaw
+                    val key = ((gem.cut.ordinal * 8 + gem.palette).toLong() shl 20) or (Math.floorMod(round(deg * 2).toInt(), 720)).toLong()
+                    if (sprites.size > 700) sprites.clear()
+                    val sprite = sprites.getOrPut(key) { buildSprite(library, gem.cut, gem.palette, round(deg * 2) / 2.0) }
+                    val s = (zsc * LightLayout.GEM).toFloat()
                     withTransform({ translate(o.x, o.y); scale(s, s, Offset.Zero) }) {
                         for ((path, color) in sprite.faces) {
                             drawPath(path, color)
@@ -267,6 +295,14 @@ internal fun LightBoard(
                         }
                     }
                 }
+
+                // painter's order for the current camera: the farther from the viewer, the earlier
+                val order = (task.pedestals.indices.map { false to it } + task.rocks.indices.map { true to it }).sortedWith(
+                    compareBy(
+                        { (rock, i) -> if (rock) layout.depth(task.rocks[i].x, task.rocks[i].y, cam.yaw) else layout.depth(task.pedestals[i].x, task.pedestals[i].y, cam.yaw) },
+                        { (rock, i) -> if (rock) task.rocks[i].h else task.pedestals[i].h },
+                    ),
+                )
 
                 // floor slab with a faint cell grid
                 box(0.0, 0.0, task.width.toDouble(), task.depth.toDouble(), -LightLayout.FLOOR, 0.0, ground)
@@ -305,9 +341,10 @@ internal fun LightBoard(
                         val (s0, s1) = layout.stub(p)
                         drawLine(LightLooks.beam.copy(alpha = 0.35f), at(s0.x, s0.y, s0.z), at(s1.x, s1.y, s1.z), strokeWidth = 6f * px, cap = StrokeCap.Round)
                         drawLine(LightLooks.beamCore, at(s0.x, s0.y, s0.z), at(s1.x, s1.y, s1.z), strokeWidth = 2f * px, cap = StrokeCap.Round)
-                        drawCircle(LightLooks.beam.copy(alpha = 0.4f), radius = (fit.scale * 0.13).toFloat(), center = lens)
-                        drawCircle(LightLooks.beam, radius = (fit.scale * 0.075).toFloat(), center = lens)
-                        drawCircle(LightLooks.beamCore, radius = (fit.scale * 0.035).toFloat(), center = lens)
+                        drawCircle(LightLooks.beam.copy(alpha = 0.16f), radius = (zsc * 0.24).toFloat(), center = lens)
+                        drawCircle(LightLooks.beam.copy(alpha = 0.4f), radius = (zsc * 0.13).toFloat(), center = lens)
+                        drawCircle(LightLooks.beam, radius = (zsc * 0.075).toFloat(), center = lens)
+                        drawCircle(LightLooks.beamCore, radius = (zsc * 0.035).toFloat(), center = lens)
                     }
                     if (i == task.receiver.slot) {
                         // receiver: a taller drum with a round aperture facing the direction it accepts light from
@@ -316,7 +353,7 @@ internal fun LightBoard(
                         box(cx - 0.24, cy - 0.24, cx + 0.24, cy + 0.24, top, top + 0.1, LightLooks.metal)
                         box(cx - 0.16, cy - 0.16, cx + 0.16, cy + 0.16, top + 0.1, top + 0.36, LightLooks.metal)
                         val ap = layout.point(layout.along(c, task.receiver.port, 0.26)).let { at(it.x, it.y, it.z) }
-                        val r = (fit.scale * 0.11).toFloat()
+                        val r = (zsc * 0.11).toFloat()
                         drawCircle(Color(0xFF1B2330), radius = r * 1.25f, center = ap)
                         drawCircle(gold, radius = r * 1.25f, center = ap, style = Stroke(width = 1.8f * px))
                         drawCircle(LightLooks.beam.copy(alpha = 0.25f + 0.75f * glow), radius = r * 0.7f, center = ap)
@@ -372,11 +409,14 @@ internal fun LightBoard(
                     drawCircle(Color(0x66FFFFFF), radius = 3f * px, center = plan)
                     drawCircle(Color(0x66FFFFFF), radius = 3f * px, center = side)
                     fun drawPorts(d: Dir3, entrance: Boolean) {
+                        // seen as the camera sees it: the horizontal part is turned by the camera angle
+                        val r = GemProjection.rotateYaw(V3(d.x.toDouble(), d.y.toDouble(), 0.0), cam.yaw)
                         val color = if (entrance) LightLooks.entrance else LightLooks.exit
-                        val pv = Offset((d.x - d.y).toFloat(), (d.x + d.y) * 0.5f)
-                        val sv = Offset(((d.x - d.y).toFloat()).let { if (it == 0f) 0f else if (it > 0) (Math.abs(d.x) + Math.abs(d.y)).toFloat() else -(Math.abs(d.x) + Math.abs(d.y)).toFloat() }, -0.5f * d.h)
+                        val pv = Offset((r.x - r.y).toFloat(), ((r.x + r.y) * 0.5).toFloat())
+                        val sv = Offset((r.x - r.y).toFloat(), -0.5f * d.h)
                         for ((o, v) in listOf(plan to pv, side to sv)) {
-                            val l = v.getDistance().coerceAtLeast(0.001f)
+                            val l = v.getDistance()
+                            if (l < 0.001f) continue
                             val u = Offset(v.x / l, v.y / l)
                             val near = o + u * (7f * px); val far = o + u * (cell * 0.42f)
                             if (entrance) arrow(far, near, color) else arrow(near, far, color)
@@ -410,6 +450,18 @@ internal fun LightBoard(
                         drawPath(path, LightLooks.beamCore, style = Stroke(width = 2.4f * px, cap = StrokeCap.Round))
                     }
                 }
+            }
+            if (!cam.isDefault) {
+                val resetShape = RoundedCornerShape(12.dp)
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(6.dp).size(40.dp).clip(resetShape).background(colors.cardBrush).border(1.dp, colors.cardBorder, resetShape)
+                        .semantics { contentDescription = resetDescription }
+                        .clickable {
+                            val start = camNow
+                            scope.launch { animate(0f, 1f, animationSpec = tween(250)) { f, _ -> cam = start.towardsDefault(f.toDouble()) } }
+                        },
+                    contentAlignment = Alignment.Center,
+                ) { Text("\u27F2", fontSize = 20.sp, color = MaterialTheme.colorScheme.onBackground) }
             }
         }
     }

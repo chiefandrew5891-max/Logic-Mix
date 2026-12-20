@@ -65,6 +65,7 @@ private object LightUi {
     val newTask = loc("New", "Нове", "Новое", "Nuovo", "Nuevo", "Neu", "Nouveau")
     val loading = loc("Generating…", "Генерація…", "Генерация…", "Generazione…", "Generando…", "Erzeugung…", "Génération…")
     val board = loc("Light Path field with gems on pedestals", "Поле шляху світла із самоцвітами на постаментах", "Поле пути света с самоцветами на постаментах", "Campo del percorso della luce con gemme sui piedistalli", "Campo del camino de la luz con gemas sobre pedestales", "Lichtweg-Feld mit Edelsteinen auf Sockeln", "Terrain du trajet de la lumière avec des gemmes sur des socles")
+    val resetView = loc("Reset view", "Скинути вигляд", "Сбросить вид", "Ripristina la vista", "Restablecer vista", "Ansicht zurücksetzen", "Réinitialiser la vue")
     val check = loc("Check", "Перевірити", "Проверить", "Verifica", "Comprobar", "Prüfen", "Vérifier")
     val wrong = loc("The light does not reach the receiver. Rearrange the gems.", "Світло не досягає приймача. Переставте самоцвіти.", "Свет не доходит до приёмника. Переставьте самоцветы.", "La luce non raggiunge il ricevitore. Riordina le gemme.", "La luz no llega al receptor. Reorganiza las gemas.", "Das Licht erreicht den Empfänger nicht. Ordne die Steine neu.", "La lumière n'atteint pas le récepteur. Réorganisez les gemmes.")
     val unchanged = loc("Change the gems before checking again.", "Змініть самоцвіти перед повторною перевіркою.", "Измените самоцветы перед повторной проверкой.", "Cambia le gemme prima di verificare di nuovo.", "Cambia las gemas antes de volver a comprobar.", "Ändere die Steine vor der nächsten Prüfung.", "Modifiez les gemmes avant de vérifier à nouveau.")
@@ -259,6 +260,7 @@ private fun LightPlay(task: LightTask, library: GemLibrary, restored: Saved?, la
         hintSlot = hintSlot,
         solved = status == LightStatus.SOLVED,
         description = LightUi.board[lang],
+        resetDescription = LightUi.resetView[lang],
         onGem = { onGem(it) },
         onSlot = { onSlot(it) },
         onMove = { g, slot -> onMove(g, slot) },

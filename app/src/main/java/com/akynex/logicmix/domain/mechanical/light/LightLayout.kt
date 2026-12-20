@@ -122,5 +122,31 @@ class LightLayout(val task: LightTask, val library: GemLibrary) {
         return out
     }
 
-    fun screen(v: V3, f: Fit): V2 = unit(v).let { V2(f.ox + it.x * f.scale, f.oy + it.y * f.scale) }
+    /** The point [v] as the camera that has turned by [yaw] degrees around the vertical axis through the field centre sees it. */
+    fun view(v: V3, yaw: Double): V3 {
+        if (yaw == 0.0) return v
+        val cx = task.width / 2.0; val cy = task.depth / 2.0
+        val r = GemProjection.rotateYaw(V3(v.x - cx, v.y - cy, v.z), yaw)
+        return V3(r.x + cx, r.y + cy, r.z)
+    }
+
+    /** Fixed axonometric projection of the (possibly turned) world; [yaw] is the camera angle. */
+    fun screen(v: V3, f: Fit, yaw: Double = 0.0): V2 = unit(view(v, yaw)).let { V2(f.ox + it.x * f.scale, f.oy + it.y * f.scale) }
+
+    /** The screen point of the field centre: it does not move when the camera turns. */
+    fun anchor(f: Fit): V2 = screen(V3(task.width / 2.0, task.depth / 2.0, 0.0), f)
+
+    /** Drawing order key of an object standing on cell ([x], [y]): the farther from the viewer, the smaller. */
+    fun depth(x: Int, y: Int, yaw: Double): Double = view(V3(x + 0.5, y + 0.5, 0.0), yaw).let { it.x + it.y }
+
+    /** The pedestal whose centre, seen by [cam], is nearest to [at] within [reach] pixels; -1 if none. */
+    fun pick(at: V2, f: Fit, cam: LightCamera, reach: Double): Int {
+        var best = -1; var bestD = Double.MAX_VALUE
+        task.pedestals.forEachIndexed { i, p ->
+            val c = cam.map(screen(centre(p), f, cam.yaw))
+            val d = Math.hypot(c.x - at.x, c.y - at.y)
+            if (d <= reach * cam.zoom.coerceAtLeast(1.0) && d <= bestD) { best = i; bestD = d }
+        }
+        return best
+    }
 }
