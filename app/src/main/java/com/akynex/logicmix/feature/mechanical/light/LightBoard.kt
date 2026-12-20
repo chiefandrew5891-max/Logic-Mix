@@ -195,7 +195,7 @@ internal fun LightBoard(
                 val ped = LightLooks.pedestal(task.ref.seed, dark)
                 val rockStone = LightLooks.rock(dark)
 
-                fun poly(stone: Color, vararg pts: Offset) {
+                fun poly(stone: Color, pts: List<Offset>) {
                     val p = Path()
                     pts.forEachIndexed { i, o -> if (i == 0) p.moveTo(o.x, o.y) else p.lineTo(o.x, o.y) }
                     p.close()
@@ -203,9 +203,9 @@ internal fun LightBoard(
                     drawPath(p, Color(0x33000000), style = Stroke(width = 0.8f * px))
                 }
                 fun box(x0: Double, y0: Double, x1: Double, y1: Double, z0: Double, z1: Double, s: Stone) {
-                    poly(s.sideX, at(x1, y0, z0), at(x1, y1, z0), at(x1, y1, z1), at(x1, y0, z1))
-                    poly(s.sideY, at(x0, y1, z0), at(x1, y1, z0), at(x1, y1, z1), at(x0, y1, z1))
-                    poly(s.top, at(x0, y0, z1), at(x1, y0, z1), at(x1, y1, z1), at(x0, y1, z1))
+                    poly(s.sideX, listOf(at(x1, y0, z0), at(x1, y1, z0), at(x1, y1, z1), at(x1, y0, z1)))
+                    poly(s.sideY, listOf(at(x0, y1, z0), at(x1, y1, z0), at(x1, y1, z1), at(x0, y1, z1)))
+                    poly(s.top, listOf(at(x0, y0, z1), at(x1, y0, z1), at(x1, y1, z1), at(x0, y1, z1)))
                 }
                 fun ringPath(cx: Double, cy: Double, z: Double, r: Double): Path {
                     val p = Path()
