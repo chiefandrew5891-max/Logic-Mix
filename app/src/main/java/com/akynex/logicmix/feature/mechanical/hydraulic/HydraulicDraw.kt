@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.sp
@@ -139,9 +140,23 @@ internal fun DrawScope.weight(cx: Float, bottom: Float, w: Float, h: Float, labe
     label(m, label, cx, bottom - h / 2, Color.White, textSize)
 }
 
-internal fun DrawScope.label(m: TextMeasurer, text: String, cx: Float, cy: Float, color: Color, sizeSp: Float) {
-    val r = m.measure(text, TextStyle(color = color, fontSize = sizeSp.sp))
-    drawText(r, topLeft = Offset(cx - r.size.width / 2f, cy - r.size.height / 2f))
+internal fun DrawScope.label(m: TextMeasurer, text: String, cx: Float, cy: Float, color: Color, sizeSp: Float, bold: Boolean = false) {
+    val r = m.measure(text, TextStyle(color = color, fontSize = sizeSp.sp, fontWeight = if (bold) FontWeight.Bold else null))
+    // the text box is kept inside the board frame so nothing is cut off
+    val x = (cx - r.size.width / 2f).coerceIn(0f, (size.width - r.size.width).coerceAtLeast(0f))
+    val y = (cy - r.size.height / 2f).coerceIn(0f, (size.height - r.size.height).coerceAtLeast(0f))
+    drawText(r, topLeft = Offset(x, y))
+}
+
+/** Text on a dark rounded plate: readable on liquid and glass in both themes. */
+internal fun DrawScope.plateLabel(m: TextMeasurer, lines: List<String>, cx: Float, cy: Float, color: Color, sizeSp: Float) {
+    val rs = lines.map { m.measure(it, TextStyle(color = color, fontSize = sizeSp.sp)) }
+    val wMax = rs.maxOf { it.size.width }
+    val hSum = rs.sumOf { it.size.height }
+    val pad = sizeSp.sp.toPx() * 0.3f
+    drawRoundRect(Color.Black.copy(alpha = 0.55f), Offset(cx - wMax / 2f - pad, cy - hSum / 2f - pad), Size(wMax + pad * 2, hSum + pad * 2), CornerRadius(pad, pad))
+    var y = cy - hSum / 2f
+    for (r in rs) { drawText(r, topLeft = Offset(cx - r.size.width / 2f, y)); y += r.size.height }
 }
 
 /**

@@ -66,6 +66,7 @@ class HydUnits(lang: String) {
     val perStroke = PER_STROKE[lang]
     val supply = SUPPLY[lang]
     val capacity = CAPACITY[lang]
+    val supplyTitle = supply.replaceFirstChar { it.uppercase() } + ":"
 
     private companion object {
         val CM = loc("cm", "см", "см", "cm", "cm", "cm", "cm")
@@ -204,6 +205,13 @@ fun HydraulicBoard(
     }
 }
 
+/** Capacity above the tank (large, bold) and the supply on a plate inside it. */
+private fun DrawScope.tankLabels(m: TextMeasurer, c: Float, top: Float, h: Float, cap: Rat, supply: Rat, un: HydUnits, ink: Color, ts: Float) {
+    val tpx = ts.sp.toPx()
+    label(m, "${cap.label()} ${un.cm3}", c, top - tpx * 1.5f, ink, ts * 1.5f, bold = true)
+    plateLabel(m, listOf(un.supplyTitle, "${supply.label()} ${un.cm3}"), c, top + h * 0.5f, HydLooks.gold, ts)
+}
+
 private fun Rat.f(): Float = toDouble().toFloat()
 
 private fun DrawScope.drawFill(task: HydTask, levels: List<List<Float>>, strokes: Int, t: Float, m: TextMeasurer, ink: Color, ts: Float, un: HydUnits, dark: Boolean) {
@@ -221,18 +229,19 @@ private fun DrawScope.drawFill(task: HydTask, levels: List<List<Float>>, strokes
     // all vessels and the tank share one volume scale: heights follow capacities, widths the common diameter
     val supply = HydraulicGeometry.supply(task)
     val cap = HydraulicGeometry.tankCapacity(supply)
-    val firstX = w * 0.34f
-    val colW = (w * 0.64f) / n
+    val tpx = ts.sp.toPx()
+    val firstX = w * 0.38f
+    val colW = (w * 0.60f) / n
     val geo = HydraulicGeometry.fill(
         task.vessels.map { it.capacity.toDouble() }, cap.toDouble(),
-        tankWidth = (w * 0.17f).toDouble(), tankMaxHeight = (h * 0.50f).toDouble(), vesselMaxHeight = (h * 0.38f).toDouble(),
+        tankWidth = (w * 0.21f).toDouble(), tankMaxHeight = (h * 0.50f).toDouble(), vesselMaxHeight = (h * 0.38f).toDouble(),
         minWidth = (colW * 0.30f).toDouble(), maxWidth = (colW * 0.62f).toDouble(),
     )
     val tankW = geo.tank.width.toFloat()
     val tankH = geo.tank.height.toFloat()
-    val tankX = w * 0.03f
+    val tankX = w * 0.02f
     val tankC = tankX + tankW / 2
-    val pumpC = Offset(w * 0.27f, manifoldY)
+    val pumpC = Offset(w * 0.30f, manifoldY)
     val net = PipeNet(h * 0.03f).add(Offset(tankC, bottomY), Offset(tankC, manifoldY), Offset(firstX + colW * (n - 0.5f), manifoldY))
     task.vessels.forEachIndexed { i, _ -> net.add(Offset(firstX + colW * (i + 0.5f), manifoldY), Offset(firstX + colW * (i + 0.5f), bottomY)) }
     val open = HydraulicPhysics.openAt(task, (k + 1).coerceAtLeast(1))
@@ -241,14 +250,13 @@ private fun DrawScope.drawFill(task: HydTask, levels: List<List<Float>>, strokes
     // tank with a bottom outlet: its level falls by what the pump has delivered; the pump is the only source of pressure on the line
     val tankFill = if (t > 0f) ((supply.f() - task.pump.f() * pos) / cap.f()).coerceIn(0f, 1f) else HydraulicGeometry.fillFraction(supply, cap).toFloat()
     cylinder(tankX, bottomY - tankH, tankW, tankH, tankFill)
-    label(m, "${un.capacity} ${cap.label()} ${un.cm3}", tankC, bottomY - tankH - ts * 2.5f, ink, ts)
-    label(m, "${un.supply} ${supply.label()} ${un.cm3}", tankC, bottomY - tankH - ts * 1.2f, HydLooks.gold, ts)
+    tankLabels(m, tankC, bottomY - tankH, tankH, cap, supply, un, ink, ts)
     val pr = u * (12f + 2f * (if (running) 1f - frac else 0f))
     drawCircle(Brush.radialGradient(HydLooks.brass, pumpC - Offset(u * 4f, u * 4f), u * 20f), pr, pumpC)
     drawCircle(HydLooks.pipeEdge, pr, pumpC, style = Stroke(2f))
     label(m, "P", pumpC.x, pumpC.y, HydLooks.pipeEdge, ts * 1.1f)
-    label(m, "${task.pump.label()} ${un.cm3}", pumpC.x, pumpC.y + u * 24f, ink, ts)
-    label(m, un.perStroke, pumpC.x, pumpC.y + u * 24f + ts * 1.1f, ink.copy(alpha = 0.8f), ts * 0.9f)
+    label(m, "${task.pump.label()} ${un.cm3}", pumpC.x, pumpC.y + u * 14f + tpx * 1.2f, ink, ts)
+    label(m, un.perStroke, pumpC.x, pumpC.y + u * 14f + tpx * 2.7f, ink.copy(alpha = 0.8f), ts * 0.9f)
     task.vessels.forEachIndexed { i, v ->
         val cx = firstX + colW * (i + 0.5f)
         val box = geo.vessels[i]
@@ -260,8 +268,8 @@ private fun DrawScope.drawFill(task: HydTask, levels: List<List<Float>>, strokes
         val isOpen = v.id in open
         ballValve(Offset(cx, h * 0.775f), u * 10f, Offset(0f, -1f), Offset(-1f, 0f), if (isOpen) 0f else 1f)
         label(m, "+${v.rate.label()}", cx + u * 30f, h * 0.775f, ink, ts)
-        label(m, "${v.capacity.label()} ${un.cm3}", cx, vTop - ts * 1.2f, ink, ts)
-        label(m, v.initial.label(), cx, bottomY - ts * 1.1f, Color.White, ts)
+        label(m, "${v.capacity.label()} ${un.cm3}", cx, vTop - tpx * 1.5f, ink, ts * 1.25f, bold = true)
+        label(m, v.initial.label(), cx, bottomY - minOf(tpx * 2.2f, vh / 2f), Color.White, ts * 1.1f, bold = true)
         label(m, ('A' + i).toString(), cx, h * 0.95f, HydLooks.gold, ts * 1.2f)
     }
 }
@@ -282,8 +290,8 @@ private fun DrawScope.drawPiston(task: HydTask, state: HydState, t: Float, m: Te
     val bottom = top + ch
     val manifoldY = h * 0.85f
     // source tank with a bottom intake, a pump and a pipe to the lower pressure chamber
-    val tankX = w * 0.05f
-    val tankW = w * 0.16f
+    val tankX = w * 0.02f
+    val tankW = w * 0.20f
     val tankTop = h * 0.40f
     val tankH = h * 0.38f
     val tankC = tankX + tankW / 2
@@ -298,8 +306,7 @@ private fun DrawScope.drawPiston(task: HydTask, state: HydState, t: Float, m: Te
     val supply = task.supply.f()
     val cap = HydraulicGeometry.tankCapacity(task.supply).f()
     cylinder(tankX, tankTop, tankW, tankH, ((supply - used) / cap).coerceIn(0f, 1f))
-    label(m, "${un.capacity} ${HydraulicGeometry.tankCapacity(task.supply).label()} ${un.cm3}", tankC, tankTop - ts * 2.5f, ink, ts)
-    label(m, "${un.supply} ${task.supply.label()} ${un.cm3}", tankC, tankTop - ts * 1.2f, HydLooks.gold, ts)
+    tankLabels(m, tankC, tankTop, tankH, HydraulicGeometry.tankCapacity(task.supply), task.supply, un, ink, ts)
     drawCircle(Brush.radialGradient(HydLooks.brass, Offset(w * 0.3f, manifoldY - u * 4f), u * 20f), u * 13f, Offset(w * 0.33f, manifoldY))
     drawCircle(HydLooks.pipeEdge, u * 13f, Offset(w * 0.33f, manifoldY), style = Stroke(2f))
     label(m, "P", w * 0.33f, manifoldY, HydLooks.pipeEdge, ts * 1.1f)
@@ -328,8 +335,8 @@ private fun DrawScope.drawDrives(task: HydTask, state: HydState, t: Float, close
     val top = h * 0.40f
     val ch = h * 0.30f
     val bottom = top + ch
-    val tankX = w * 0.04f
-    val tankW = w * 0.13f
+    val tankX = w * 0.02f
+    val tankW = w * 0.19f
     val tankTop = h * 0.40f
     val tankH = h * 0.38f
     val tankC = tankX + tankW / 2
@@ -340,9 +347,8 @@ private fun DrawScope.drawDrives(task: HydTask, state: HydState, t: Float, close
     drawPipeNet(net, flowing, t * 2f, dark)
     val cap = HydraulicGeometry.tankCapacity(task.supply).f()
     cylinder(tankX, tankTop, tankW, tankH, ((supply - used * t) / cap).coerceIn(0f, 1f))
-    label(m, "${un.capacity} ${HydraulicGeometry.tankCapacity(task.supply).label()} ${un.cm3}", tankC, tankTop - ts * 2.5f, ink, ts)
-    label(m, "${un.supply} ${task.supply.label()} ${un.cm3}", tankC, tankTop - ts * 1.2f, HydLooks.gold, ts)
-    val pumpC = Offset(w * 0.215f, lay.manifoldY)
+    tankLabels(m, tankC, tankTop, tankH, HydraulicGeometry.tankCapacity(task.supply), task.supply, un, ink, ts)
+    val pumpC = Offset(w * 0.245f, lay.manifoldY)
     drawCircle(Brush.radialGradient(HydLooks.brass, pumpC - Offset(u * 4f, u * 4f), u * 20f), u * 12f, pumpC)
     drawCircle(HydLooks.pipeEdge, u * 12f, pumpC, style = Stroke(2f))
     label(m, "P", pumpC.x, pumpC.y, HydLooks.pipeEdge, ts * 1.1f)
