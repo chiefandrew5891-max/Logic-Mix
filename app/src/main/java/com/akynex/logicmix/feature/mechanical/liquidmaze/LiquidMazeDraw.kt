@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
@@ -14,6 +15,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextMeasurer
@@ -198,6 +200,7 @@ internal fun DrawScope.drawLiquidMaze(
         }
         canvas.restore()
     }
+    drawStreams(task, layout, frame, tau, mp, look, s, line)
     run {
         for (pipe in layout.pipes) if (pipe.kind == LmPipeKind.FEED) {
             val p = mp.pt(pipe.pts[0])
@@ -234,4 +237,57 @@ private inline fun DrawScope.withoutRects(rects: List<Rect>, block: DrawScope.()
     }
     val hole = Path().apply { rects.forEach { addRect(it) } }
     clipPath(hole, ClipOp.Difference) { block() }
+}
+
+/**
+ * Free-falling jets: every active tube that ends above a vessel pours a jet from its mouth down to the current water surface
+ * (or the bottom of an empty vessel). Which tubes pour and how long the jets are comes only from the replayed state; the jet
+ * is clipped to the vessel interior and vanishes as soon as the tube stops delivering or the mouth is submerged.
+ */
+private fun DrawScope.drawStreams(task: LmTask, layout: LmLayout, frame: LmPlayback.Frame, tau: Double, mp: Mapper, look: LmLook, s: Float, line: Float) {
+    if (tau <= 0.0 || !frame.feeding) return
+    val ramp = (tau / 0.3).coerceIn(0.0, 1.0).toFloat()
+    for (pipe in layout.pipes) {
+        if (pipe.to < 0) continue
+        val pouring = when (pipe.kind) {
+            LmPipeKind.FEED -> frame.supply > 1e-9
+            else -> frame.out.getOrElse(pipe.from) { 0.0 } > 1e-9
+        }
+        if (!pouring) continue
+        val v = task.vessels[pipe.to]
+        val end = mp.pt(pipe.pts.last())
+        val vx = mp.x(layout.vesselX[pipe.to])
+        val vw = (LiquidMazeLayout.VESSEL_W * s).toFloat()
+        val top = mp.y(v.rim.toDouble())
+        val bottom = mp.y(v.base.toDouble())
+        val level = frame.vol[pipe.to].coerceIn(0.0, v.capacity.toDouble())
+        val surface = bottom - (level / v.capacity * (bottom - top)).toFloat()
+        val fall = surface - end.y
+        if (fall <= line) continue
+        val reach = end.y + fall * ramp
+        val hw = s * 0.115f
+        val hw2 = s * 0.09f
+        clipRect(vx + line / 2, top - line * 2, vx + vw - line / 2, bottom - line / 2) {
+            val jet = Path().apply {
+                moveTo(end.x - hw, end.y - line)
+                lineTo(end.x + hw, end.y - line)
+                lineTo(end.x + hw2, reach)
+                lineTo(end.x - hw2, reach)
+                close()
+            }
+            drawPath(jet, Brush.horizontalGradient(listOf(look.waterDeep, look.water, look.waterDeep), startX = end.x - hw, endX = end.x + hw))
+            val dash = PathEffect.dashPathEffect(floatArrayOf(s * 0.35f, s * 0.55f), (-(tau * s * 3.0)).toFloat())
+            val glint = Path().apply { moveTo(end.x - hw * 0.35f, end.y); lineTo(end.x - hw2 * 0.35f, reach) }
+            drawPath(glint, look.shine, style = Stroke(s * 0.04f, cap = StrokeCap.Round, pathEffect = dash))
+            if (ramp >= 1f) {
+                // two soft rings spreading from the point of impact
+                for (k in 0..1) {
+                    val phase = ((tau * 1.6 + k * 0.5) % 1.0).toFloat()
+                    val rx = s * (0.12f + 0.3f * phase)
+                    val ry = rx * 0.3f
+                    drawOval(look.shine.copy(alpha = look.shine.alpha * (1f - phase) * 0.8f), Offset(end.x - rx, surface - ry), Size(rx * 2, ry * 2), style = Stroke(line * 0.6f))
+                }
+            }
+        }
+    }
 }
