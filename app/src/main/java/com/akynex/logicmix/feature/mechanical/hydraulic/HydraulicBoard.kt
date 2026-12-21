@@ -51,6 +51,7 @@ import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.domain.mechanical.hydraulic.HydKind
 import com.akynex.logicmix.domain.mechanical.hydraulic.HydState
 import com.akynex.logicmix.domain.mechanical.hydraulic.HydTask
+import com.akynex.logicmix.domain.mechanical.hydraulic.HydraulicGeometry
 import com.akynex.logicmix.domain.mechanical.hydraulic.HydraulicPhysics
 import com.akynex.logicmix.domain.mechanical.hydraulic.Rat
 import kotlin.math.floor
@@ -62,9 +63,15 @@ class HydUnits(lang: String) {
     val cm3 = "$cm³"
     val n = N[lang]
     val work = "$n·$cm"
+    val perStroke = PER_STROKE[lang]
+    val supply = SUPPLY[lang]
+    val capacity = CAPACITY[lang]
 
     private companion object {
         val CM = loc("cm", "см", "см", "cm", "cm", "cm", "cm")
+        val PER_STROKE = loc("per stroke", "за хід", "за ход", "a colpo", "por carrera", "pro Hub", "par course")
+        val SUPPLY = loc("supply", "запас", "запас", "scorta", "reserva", "Vorrat", "réserve")
+        val CAPACITY = loc("capacity", "місткість", "ёмкость", "capacità", "capacidad", "Fassung", "capacité")
         val N = loc("N", "Н", "Н", "N", "N", "N", "N")
     }
 }
@@ -209,35 +216,52 @@ private fun DrawScope.drawFill(task: HydTask, levels: List<List<Float>>, strokes
     val frac = if (k >= strokes) 0f else pos - k
     val nextK = (k + 1).coerceAtMost(strokes)
     val manifoldY = h * 0.85f
-    val pumpX = w * 0.04f
-    val pumpW = w * 0.16f
-    val pumpTop = h * 0.12f
-    val pumpH = h * 0.28f
-    val firstX = w * 0.30f
-    val colW = (w * 0.68f) / n
+    val bottomY = h * 0.66f
     val running = t > 0f && t < 1f
-    val pumpC = pumpX + pumpW / 2
-    val net = PipeNet(h * 0.03f).add(Offset(pumpC, pumpTop + pumpH), Offset(pumpC, manifoldY), Offset(firstX + colW * (n - 0.5f), manifoldY))
-    val vesselTop = h * 0.20f
-    val vesselH = h * 0.46f
-    task.vessels.forEachIndexed { i, _ -> net.add(Offset(firstX + colW * (i + 0.5f), manifoldY), Offset(firstX + colW * (i + 0.5f), vesselTop + vesselH)) }
+    // all vessels and the tank share one volume scale: heights follow capacities, widths the common diameter
+    val supply = HydraulicGeometry.supply(task)
+    val cap = HydraulicGeometry.tankCapacity(supply)
+    val firstX = w * 0.34f
+    val colW = (w * 0.64f) / n
+    val geo = HydraulicGeometry.fill(
+        task.vessels.map { it.capacity.toDouble() }, cap.toDouble(),
+        tankWidth = (w * 0.17f).toDouble(), tankMaxHeight = (h * 0.50f).toDouble(), vesselMaxHeight = (h * 0.38f).toDouble(),
+        minWidth = (colW * 0.30f).toDouble(), maxWidth = (colW * 0.62f).toDouble(),
+    )
+    val tankW = geo.tank.width.toFloat()
+    val tankH = geo.tank.height.toFloat()
+    val tankX = w * 0.03f
+    val tankC = tankX + tankW / 2
+    val pumpC = Offset(w * 0.27f, manifoldY)
+    val net = PipeNet(h * 0.03f).add(Offset(tankC, bottomY), Offset(tankC, manifoldY), Offset(firstX + colW * (n - 0.5f), manifoldY))
+    task.vessels.forEachIndexed { i, _ -> net.add(Offset(firstX + colW * (i + 0.5f), manifoldY), Offset(firstX + colW * (i + 0.5f), bottomY)) }
     val open = HydraulicPhysics.openAt(task, (k + 1).coerceAtLeast(1))
     val flowing = if (running) buildSet { add(0); task.vessels.forEachIndexed { i, v -> if (v.id in open) add(i + 1) } } else emptySet()
     drawPipeNet(net, flowing, t * strokes * 2f, dark)
-    // pump: its piston goes down during every stroke
-    cylinder(pumpX, pumpTop, pumpW, pumpH, 0.62f)
-    piston(pumpC, pumpTop + pumpH * (0.25f + 0.4f * (if (running) frac else 0f)), pumpW * 0.8f, pumpH * 0.22f)
-    label(m, "${task.pump.label()} ${un.cm3}", pumpC, pumpTop - ts * 1.2f, ink, ts)
+    // tank with a bottom outlet: its level falls by what the pump has delivered; the pump is the only source of pressure on the line
+    val tankFill = if (t > 0f) ((supply.f() - task.pump.f() * pos) / cap.f()).coerceIn(0f, 1f) else HydraulicGeometry.fillFraction(supply, cap).toFloat()
+    cylinder(tankX, bottomY - tankH, tankW, tankH, tankFill)
+    label(m, "${un.capacity} ${cap.label()} ${un.cm3}", tankC, bottomY - tankH - ts * 2.5f, ink, ts)
+    label(m, "${un.supply} ${supply.label()} ${un.cm3}", tankC, bottomY - tankH - ts * 1.2f, HydLooks.gold, ts)
+    val pr = u * (12f + 2f * (if (running) 1f - frac else 0f))
+    drawCircle(Brush.radialGradient(HydLooks.brass, pumpC - Offset(u * 4f, u * 4f), u * 20f), pr, pumpC)
+    drawCircle(HydLooks.pipeEdge, pr, pumpC, style = Stroke(2f))
+    label(m, "P", pumpC.x, pumpC.y, HydLooks.pipeEdge, ts * 1.1f)
+    label(m, "${task.pump.label()} ${un.cm3}", pumpC.x, pumpC.y + u * 24f, ink, ts)
+    label(m, un.perStroke, pumpC.x, pumpC.y + u * 24f + ts * 1.1f, ink.copy(alpha = 0.8f), ts * 0.9f)
     task.vessels.forEachIndexed { i, v ->
         val cx = firstX + colW * (i + 0.5f)
-        val cw = colW * 0.55f
+        val box = geo.vessels[i]
+        val cw = box.width.toFloat()
+        val vh = box.height.toFloat()
+        val vTop = bottomY - vh
         val level = levels[k][i] + (levels[nextK][i] - levels[k][i]) * frac
-        cylinder(cx - cw / 2, vesselTop, cw, vesselH, if (t > 0f) level else levels[0][i])
+        cylinder(cx - cw / 2, vTop, cw, vh, if (t > 0f) level else levels[0][i])
         val isOpen = v.id in open
         ballValve(Offset(cx, h * 0.775f), u * 10f, Offset(0f, -1f), Offset(-1f, 0f), if (isOpen) 0f else 1f)
         label(m, "+${v.rate.label()}", cx + u * 30f, h * 0.775f, ink, ts)
-        label(m, "${v.capacity.label()} ${un.cm3}", cx, vesselTop - ts * 1.2f, ink, ts)
-        label(m, v.initial.label(), cx, vesselTop + vesselH - ts * 1.1f, Color.White, ts)
+        label(m, "${v.capacity.label()} ${un.cm3}", cx, vTop - ts * 1.2f, ink, ts)
+        label(m, v.initial.label(), cx, bottomY - ts * 1.1f, Color.White, ts)
         label(m, ('A' + i).toString(), cx, h * 0.95f, HydLooks.gold, ts * 1.2f)
     }
 }
@@ -251,7 +275,7 @@ private fun DrawScope.drawPiston(task: HydTask, state: HydState, t: Float, m: Te
     val maxArea = task.areas.maxOrNull() ?: Rat.ONE
     val area = task.areas.getOrNull(state.choice)
     val shown = area ?: task.areas.minOrNull() ?: Rat.ONE
-    val cw = w * 0.14f + w * 0.24f * (shown / maxArea).f()
+    val cw = HydraulicGeometry.pistonWidth(shown, maxArea, w * 0.38).toFloat()
     val cx = w * 0.66f
     val top = h * 0.40f
     val ch = h * 0.30f
@@ -272,8 +296,10 @@ private fun DrawScope.drawPiston(task: HydTask, state: HydState, t: Float, m: Te
     drawPipeNet(net, if (t > 0f && t < 1f && lift > 0f) setOf(0) else emptySet(), t * 2f, dark)
     val used = if (area != null && t > 0f) (reach.f() * area.f() * t) else 0f
     val supply = task.supply.f()
-    cylinder(tankX, tankTop, tankW, tankH, ((supply - used) / supply).coerceIn(0f, 1f))
-    label(m, "${task.supply.label()} ${un.cm3}", tankC, tankTop - ts * 1.2f, ink, ts)
+    val cap = HydraulicGeometry.tankCapacity(task.supply).f()
+    cylinder(tankX, tankTop, tankW, tankH, ((supply - used) / cap).coerceIn(0f, 1f))
+    label(m, "${un.capacity} ${HydraulicGeometry.tankCapacity(task.supply).label()} ${un.cm3}", tankC, tankTop - ts * 2.5f, ink, ts)
+    label(m, "${un.supply} ${task.supply.label()} ${un.cm3}", tankC, tankTop - ts * 1.2f, HydLooks.gold, ts)
     drawCircle(Brush.radialGradient(HydLooks.brass, Offset(w * 0.3f, manifoldY - u * 4f), u * 20f), u * 13f, Offset(w * 0.33f, manifoldY))
     drawCircle(HydLooks.pipeEdge, u * 13f, Offset(w * 0.33f, manifoldY), style = Stroke(2f))
     label(m, "P", w * 0.33f, manifoldY, HydLooks.pipeEdge, ts * 1.1f)
@@ -312,17 +338,20 @@ private fun DrawScope.drawDrives(task: HydTask, state: HydState, t: Float, close
     for (i in 0 until n) net.add(Offset(lay.cx(i), lay.manifoldY), Offset(lay.cx(i), bottom))
     val flowing = if (running) buildSet { if (report.moved.any { it }) add(0); report.moved.forEachIndexed { i, mv -> if (mv) add(i + 1) } } else emptySet()
     drawPipeNet(net, flowing, t * 2f, dark)
-    cylinder(tankX, tankTop, tankW, tankH, ((supply - used * t) / supply).coerceIn(0f, 1f))
-    label(m, "${task.supply.label()} ${un.cm3}", tankC, tankTop - ts * 1.2f, ink, ts)
+    val cap = HydraulicGeometry.tankCapacity(task.supply).f()
+    cylinder(tankX, tankTop, tankW, tankH, ((supply - used * t) / cap).coerceIn(0f, 1f))
+    label(m, "${un.capacity} ${HydraulicGeometry.tankCapacity(task.supply).label()} ${un.cm3}", tankC, tankTop - ts * 2.5f, ink, ts)
+    label(m, "${un.supply} ${task.supply.label()} ${un.cm3}", tankC, tankTop - ts * 1.2f, HydLooks.gold, ts)
     val pumpC = Offset(w * 0.215f, lay.manifoldY)
     drawCircle(Brush.radialGradient(HydLooks.brass, pumpC - Offset(u * 4f, u * 4f), u * 20f), u * 12f, pumpC)
     drawCircle(HydLooks.pipeEdge, u * 12f, pumpC, style = Stroke(2f))
     label(m, "P", pumpC.x, pumpC.y, HydLooks.pipeEdge, ts * 1.1f)
+    val maxArea = task.drives.maxOf { it.area }
     val maxStroke = task.drives.maxOf { it.stroke.f() }.coerceAtLeast(1f)
     val scale = ch * 0.75f / maxStroke
     task.drives.forEachIndexed { i, d ->
         val cx = lay.cx(i)
-        val cw = lay.colW * (0.36f + 0.1f * d.area.f() / 5f)
+        val cw = HydraulicGeometry.pistonWidth(d.area, maxArea, lay.colW * 0.62).toFloat()
         val mode = state.modes.getOrElse(i) { 0 }
         val stroke = d.stroke.f()
         val lift = if (report.moved[i]) stroke * scale * t else 0f

@@ -163,4 +163,60 @@ class HydraulicTest {
         g.setDrive(0, 1); g.setDrive(1, 2); g.setDrive(2, 2)
         assertEquals(HydVerdict.SOLVED, g.check())
     }
+
+    @Test fun equalWidthHeightsFollowCapacities() {
+        val g = HydraulicGeometry.fill(listOf(5.0, 7.0), 12.0, 60.0, 200.0, 150.0, 20.0, 60.0)
+        assertEquals(5.0 / 7.0, g.vessels[0].height / g.vessels[1].height, 1e-9)
+        assertEquals(g.vessels[0].width, g.vessels[1].width, 0.0)
+        assertTrue(g.tank.height * g.tank.width > g.vessels[1].height * g.vessels[1].width)
+    }
+
+    @Test fun equalHeightWidthFollowsRootOfVolume() {
+        val k = 3.0
+        val w5 = HydraulicGeometry.widthFor(5.0, 100.0, k)
+        val w20 = HydraulicGeometry.widthFor(20.0, 100.0, k)
+        assertEquals(2.0, w20 / w5, 1e-9)
+    }
+
+    @Test fun fillFractionIsExact() {
+        assertEquals(0.2, HydraulicGeometry.fillFraction(Rat.of(1, 5), Rat.ONE), 1e-12)
+        assertEquals(1.0 / 7, HydraulicGeometry.fillFraction(Rat.of(1, 7), Rat.ONE), 1e-12)
+        assertEquals(0.75, HydraulicGeometry.fillFraction(Rat.of(3), Rat.of(4)), 1e-12)
+        assertEquals(1.0, HydraulicGeometry.fillFraction(Rat.of(9), Rat.of(4)), 0.0)
+    }
+
+    @Test fun pistonDiameterFollowsRootOfArea() {
+        val d2 = HydraulicGeometry.pistonWidth(Rat.of(2), Rat.of(8), 100.0)
+        val d8 = HydraulicGeometry.pistonWidth(Rat.of(8), Rat.of(8), 100.0)
+        assertEquals(100.0, d8, 1e-9)
+        assertEquals(50.0, d2, 1e-9)
+    }
+
+    @Test fun geometryIsSaneForCatalogAndGeneratedTasks() {
+        val tasks = HydraulicCatalog.all() + (1..5).flatMap { d -> (1L..100L).map { HydraulicGenerator.generate(d, it) } }
+        for (t in tasks) {
+            val supply = HydraulicGeometry.supply(t)
+            val cap = HydraulicGeometry.tankCapacity(supply)
+            assertTrue(cap > supply)
+            assertTrue(supply > Rat.ZERO)
+            if (t.vessels.isNotEmpty()) {
+                val g = HydraulicGeometry.fill(t.vessels.map { it.capacity.toDouble() }, cap.toDouble(), 60.0, 200.0, 150.0, 20.0, 60.0)
+                assertTrue(g.tank.height > 0 && g.tank.height.isFinite())
+                t.vessels.forEachIndexed { i, a ->
+                    t.vessels.forEachIndexed { j, b ->
+                        if (a.capacity < b.capacity) assertTrue(g.vessels[i].height < g.vessels[j].height)
+                        assertTrue(HydraulicGeometry.fillFraction(a.initial, a.capacity) in 0.0..1.0)
+                    }
+                }
+                // everything the pump delivers is covered by the displayed supply
+                assertTrue(supply >= t.pump * HydraulicPhysics.showStrokes(t))
+            } else if (t.drives.isNotEmpty() && t.kind != HydKind.PISTON_AREA) {
+                val max = t.drives.maxOf { it.area }
+                for (d in t.drives) {
+                    val w = HydraulicGeometry.pistonWidth(d.area, max, 100.0)
+                    assertTrue(w > 0 && w <= 100.0)
+                }
+            }
+        }
+    }
 }

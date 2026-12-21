@@ -26,7 +26,7 @@ fun HydraulicHelpExampleView(example: HelpExample, modifier: Modifier = Modifier
         when (example) {
             HelpExample.HYD_FORCE -> {
                 // the same pressure on a narrow and on a wide piston: the wide one lifts more but needs more liquid per cm
-                val widths = listOf(0.2f, 0.4f)
+                val widths = listOf(0.283f, 0.4f)
                 val loads = listOf("F = 2 × 3 = 6 N", "F = 4 × 3 = 12 N")
                 for (i in 0..1) {
                     val cx = w * (0.25f + 0.5f * i)
