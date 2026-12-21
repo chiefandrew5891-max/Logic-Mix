@@ -7,24 +7,25 @@ import java.io.File
 class EnvironmentTest {
     private fun first(vararg c: String) = c.map { File(it) }.first { it.exists() }
     private fun asset(e: LightEnvironment) = first("src/main/assets/light_path/${e.asset}", "app/src/main/assets/light_path/${e.asset}", "/root/Logic-Mix/app/src/main/assets/light_path/${e.asset}")
-    private fun docs(e: LightEnvironment) = if (e == LightEnvironment.EMERALD) first("docs/img/mechanical_logic/light_path/terrain/emerald", "../docs/img/mechanical_logic/light_path/terrain/emerald", "/root/Logic-Mix/docs/img/mechanical_logic/light_path/terrain/emerald")
-        else first("docs/img/mechanical_logic/light_path/amber_desert", "../docs/img/mechanical_logic/light_path/amber_desert", "/root/Logic-Mix/docs/img/mechanical_logic/light_path/amber_desert")
+    private fun dir(e: LightEnvironment) = when (e) { LightEnvironment.EMERALD -> "terrain/emerald"; LightEnvironment.AMBER -> "amber_desert"; LightEnvironment.SANCTUARY -> "ancient_sanctuary" }
+    private fun docs(e: LightEnvironment) = first("docs/img/mechanical_logic/light_path/${dir(e)}", "../docs/img/mechanical_logic/light_path/${dir(e)}", "/root/Logic-Mix/docs/img/mechanical_logic/light_path/${dir(e)}")
+    private fun stem(e: LightEnvironment) = when (e) { LightEnvironment.EMERALD -> "Emerald_Island"; LightEnvironment.AMBER -> "Amber_Desert"; LightEnvironment.SANCTUARY -> "Ancient_Sanctuary" }
     private val models = HashMap<LightEnvironment, EnvironmentModel>()
     private fun model(e: LightEnvironment) = models.getOrPut(e) { EnvironmentModel.parse(asset(e).readText()) }
     private fun scene(e: LightEnvironment, d: Int, s: Long) = EnvironmentScene(model(e), LightGenerator.generate(d, s), e.layout)
     private fun each(body: (LightEnvironment) -> Unit) = LightEnvironment.values().forEach(body)
 
     @Test fun assetIsTheSuppliedSource() = each { env ->
-        assertEquals(File(docs(env), "Light_Path_${if (env == LightEnvironment.EMERALD) "Emerald_Island" else "Amber_Desert"}.json").readText(), asset(env).readText())
-        assertEquals(10, model(env).meshes.size)
-        assertEquals(if (env == LightEnvironment.EMERALD) 288 else 384, model(env).meshes.values.maxOf { it.faces.size })
+        assertEquals(File(docs(env), "Light_Path_${stem(env)}.json").readText(), asset(env).readText())
+        assertEquals(if (env == LightEnvironment.SANCTUARY) 13 else 10, model(env).meshes.size)
+        assertEquals(when (env) { LightEnvironment.EMERALD -> 288; LightEnvironment.AMBER -> 384; LightEnvironment.SANCTUARY -> 585 }, model(env).meshes.values.maxOf { it.faces.size })
     }
 
     @Test fun terrainReproducesTheReferenceColours() = each { env ->
         val t = LightGenerator.generate(3, 1L).let { LightTask(it.ref, 6, 6, it.levels, it.pedestals, it.rocks, it.source, it.receiver, it.gems, it.canMove) }
         val sc = EnvironmentScene(model(env), t, env.layout)
         val faces = IslandProjection.project(model(env), listOf(sc.terrain), 0.0, 3.0, 3.0)
-        val svg = Regex("<polygon[^>]*fill=\"(#\\w+)\"").findAll(File(docs(env), "Light_Path_${if (env == LightEnvironment.EMERALD) "Emerald_Island" else "Amber_Desert"}_Terrain.svg").readText()).map { it.groupValues[1] }.groupingBy { it }.eachCount()
+        val svg = Regex("<polygon[^>]*fill=\"(#\\w+)\"").findAll(File(docs(env), "Light_Path_${stem(env)}_Terrain.svg").readText()).map { it.groupValues[1] }.groupingBy { it }.eachCount()
         val mine = faces.map { "#%06x".format(it.argb and 0xFFFFFF) }.groupingBy { it }.eachCount()
         val matched = mine.entries.sumOf { minOf(it.value, svg[it.key] ?: 0) }
         // rounding of channels may differ by one step on a few faces
@@ -104,5 +105,28 @@ class EnvironmentTest {
             changed += plain.faces.indices.count { plain.faces[it].argb != glass.faces[it].argb }
         }
         assertTrue(changed > 0)
+    }
+
+    @Test fun shuffleBagNeverRepeatsAndUsesEveryMapPerCycle() {
+        for (seed in 0L until 200L) {
+            val r = EnvironmentRotation(java.util.Random(seed))
+            val seq = List(300) { r.next() }
+            for (i in 1 until seq.size) assertNotEquals("seed $seed at $i", seq[i - 1], seq[i])
+            seq.chunked(3).filter { it.size == 3 }.forEach { assertEquals(LightEnvironment.values().toSet(), it.toSet()) }
+        }
+        assertEquals(List(30) { EnvironmentRotation(java.util.Random(7)).let { r -> List(30) { r.next() } } }.distinct().size, 1)
+    }
+
+    @Test fun rotationStartsWithADifferentMapThanTheCurrentOne() {
+        for (seed in 0L until 100L) assertNotEquals(LightEnvironment.AMBER, EnvironmentRotation(java.util.Random(seed), start = LightEnvironment.AMBER).next())
+    }
+
+    @Test fun sanctuaryPedestalVariantsFollowTheHeight() {
+        fun variant(h: Int, seed: Long) = LightLayout.capTop(h).let { AncientSanctuaryLayout.stack(seed, 1, 1, it, it, false, 0.92).first().meshId }
+        assertEquals("sanctuary_plinth", variant(0, 3L))
+        for (seed in 1L..30L) {
+            assertTrue(variant(1, seed) in setOf("mask_tower", "pyramid_3"))
+            assertTrue(variant(3, seed) in setOf("mask_tower", "pyramid_4"))
+        }
     }
 }

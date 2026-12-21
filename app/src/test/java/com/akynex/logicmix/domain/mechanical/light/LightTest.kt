@@ -266,7 +266,7 @@ class LightLayoutTest {
                 t.pedestals.forEach { check(V3(it.x.toDouble(), it.y.toDouble(), 0.0)); check(V3(it.x + 1.0, it.y + 1.0, l.top(it.h))) }
                 run {
                     val sp = t.pedestals[t.source.slot]
-                    l.stub(sp).let { check(it.first); check(it.second) }
+                    l.stub(t.source).let { check(it.first); check(it.second) }
                     val rp = t.pedestals[t.receiver.slot]
                     l.portArrow(rp, t.receiver.port, true).let { check(it.first); check(it.second) }
                 }
@@ -464,7 +464,7 @@ class OpticalDevicesTest {
             val out = l.drawnDir(LightWorld.centre(rp.x, rp.y, rp.h), t.receiver.port)
             val e = segs.last().second; val c = l.centre(rp)
             assertEquals(LightLayout.ORB_ANCHOR, (e.x - c.x) * out.x + (e.y - c.y) * out.y + (e.z - c.z) * out.z, 1e-9)
-            val st = l.stub(sp)
+            val st = l.stub(t.source)
             assertEquals(LightLayout.SUN_ANCHOR, dist(st.first, l.centre(sp)), 1e-9)
         }
     }

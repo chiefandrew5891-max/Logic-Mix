@@ -48,6 +48,7 @@ import com.akynex.logicmix.domain.mechanical.light.LightGenerator
 import com.akynex.logicmix.domain.mechanical.light.LightHint
 import com.akynex.logicmix.domain.mechanical.light.LightKind
 import com.akynex.logicmix.domain.mechanical.light.LightMechanism
+import com.akynex.logicmix.domain.mechanical.light.EnvironmentRotation
 import com.akynex.logicmix.domain.mechanical.light.LightEnvironment
 import com.akynex.logicmix.domain.mechanical.light.LightStatus
 import com.akynex.logicmix.domain.mechanical.light.LightTask
@@ -67,8 +68,6 @@ private object LightUi {
     val newTask = loc("New", "Нове", "Новое", "Nuovo", "Nuevo", "Neu", "Nouveau")
     val loading = loc("Generating…", "Генерація…", "Генерация…", "Generazione…", "Generando…", "Erzeugung…", "Génération…")
     val board = loc("Light Path field with gems on pedestals", "Поле шляху світла із самоцвітами на постаментах", "Поле пути света с самоцветами на постаментах", "Campo del percorso della luce con gemme sui piedistalli", "Campo del camino de la luz con gemas sobre pedestales", "Lichtweg-Feld mit Edelsteinen auf Sockeln", "Terrain du trajet de la lumière avec des gemmes sur des socles")
-    val envEmerald = loc("Emerald Island", "Смарагдовий острів", "Изумрудный остров", "Isola di smeraldo", "Isla Esmeralda", "Smaragdinsel", "Île d'émeraude")
-    val envAmber = loc("Amber Desert", "Бурштинова пустеля", "Янтарная пустыня", "Deserto d'ambra", "Desierto de ámbar", "Bernsteinwüste", "Désert d'ambre")
     val kindNames = mapOf(
         LightKind.CLASSIC to loc("Classic", "Класика", "Классика", "Classico", "Clásico", "Klassisch", "Classique"),
         LightKind.SPLITTER to loc("Splitter", "Розділення", "Разделение", "Divisione", "División", "Teilung", "Division"),
@@ -115,7 +114,10 @@ private class Saved(val taskId: String, val game: String)
 fun LightMechanismRoute(onBack: () -> Unit) {
     val lang = currentAppLanguageTag()
     val context = LocalContext.current
+    // The map is chosen once per new task by the shuffle bag; restart, restore, hints and camera never change it
     var environment by rememberSaveable { mutableStateOf(LightEnvironment.EMERALD) }
+    val rotation = remember { EnvironmentRotation(start = environment) }
+    fun nextMap() { environment = rotation.next() }
     var kind by rememberSaveable { mutableStateOf(LightKind.CLASSIC) }
     var difficulty by rememberSaveable { mutableStateOf(1) }
     var index by rememberSaveable { mutableStateOf(0) }
@@ -148,23 +150,16 @@ fun LightMechanismRoute(onBack: () -> Unit) {
             help = HelpSpec(LightMechanism.ID, persist = false),
         )
         InfoNote(LightUi.testNote[lang])
-        // Test Mode: the skin of the field only; the task, gems, attempts and hints are untouched
-        GameToolRow(
-            LightEnvironment.values().map { env ->
-                val name = (if (env == LightEnvironment.EMERALD) LightUi.envEmerald else LightUi.envAmber)[lang]
-                GameTool(name, { environment = env }, selected = env == environment)
-            },
-        )
         // Test Mode: the kinds of Light Path; all of them share the same field, gems and environments
         GameToolRow(
             LightKind.values().map { k ->
-                GameTool(LightUi.kindNames.getValue(k)[lang], { kind = k; difficulty = LightCatalog.levels(k).first(); freshSeed = -1L; index = 0 }, selected = k == kind)
+                GameTool(LightUi.kindNames.getValue(k)[lang], { nextMap(); kind = k; difficulty = LightCatalog.levels(k).first(); freshSeed = -1L; index = 0 }, selected = k == kind)
             },
         )
-        GameToolRow(LightCatalog.levels(kind).map { d -> GameTool("D$d", { difficulty = d; freshSeed = -1L; index = 0 }, selected = d == difficulty) })
+        GameToolRow(LightCatalog.levels(kind).map { d -> GameTool("D$d", { nextMap(); difficulty = d; freshSeed = -1L; index = 0 }, selected = d == difficulty) })
         GameToolRow(
-            (0 until LightCatalog.count(kind, difficulty)).map { i -> GameTool("${i + 1}", { index = i; freshSeed = -1L }, selected = freshSeed < 0 && i == index) } +
-                GameTool(LightUi.newTask[lang], { freshSeed = System.nanoTime() and 0xFFFFFFL }, selected = freshSeed >= 0),
+            (0 until LightCatalog.count(kind, difficulty)).map { i -> GameTool("${i + 1}", { nextMap(); index = i; freshSeed = -1L }, selected = freshSeed < 0 && i == index) } +
+                GameTool(LightUi.newTask[lang], { nextMap(); freshSeed = System.nanoTime() and 0xFFFFFFL }, selected = freshSeed >= 0),
         )
         if (current == null || gems == null) {
             InfoNote(LightUi.loading[lang])
@@ -179,7 +174,7 @@ fun LightMechanismRoute(onBack: () -> Unit) {
                     environment = environment,
                     onSave = { g -> savedTaskId = current.ref.taskId; savedGame = g },
                     // next task of the same difficulty, generated locally
-                    onNext = { savedTaskId = ""; freshSeed = System.nanoTime() and 0xFFFFFFL },
+                    onNext = { savedTaskId = ""; nextMap(); freshSeed = System.nanoTime() and 0xFFFFFFL },
                 )
             }
         }

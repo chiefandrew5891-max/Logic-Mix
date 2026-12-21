@@ -6,7 +6,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-// The Light Path environments (Emerald Island, Amber Desert): one parametric renderer model. Geometry, materials, the
+// The Light Path environments (Emerald Island, Amber Desert, Ancient Sanctuary): one parametric renderer model. Geometry, materials, the
 // lighting formula and the stack / decoration algorithms come from the supplied JSON and layout files of each skin. Purely visual:
 // nothing here takes part in tracing, hit testing or the puzzle state.
 
@@ -39,10 +39,38 @@ private object AmberLayoutAdapter : EnvironmentLayout {
         AmberDesertLayout.decorations(seed, width, depth, anchors.map { AmberDesertLayout.Anchor(it.id, AmberDesertLayout.Vec3(it.x, it.y, it.z)) }).map { it.neutral() }
 }
 
+private object SanctuaryLayoutAdapter : EnvironmentLayout {
+    private fun AncientSanctuaryLayout.Instance.neutral() = EnvInstance(meshId, position.x, position.y, position.z, scale.x, scale.y, scale.z, yawDeg)
+    override fun terrain(width: Int, depth: Int) = AncientSanctuaryLayout.terrain(width, depth).neutral()
+    override fun stack(seed: Long, x: Int, y: Int, visualCapTop: Double, visualSeatZ: Double, isEmpty: Boolean, footprintScale: Double) =
+        AncientSanctuaryLayout.stack(seed, x, y, visualCapTop, visualSeatZ, isEmpty, footprintScale).map { it.neutral() }
+    override fun decorations(seed: Long, width: Int, depth: Int, anchors: List<EnvAnchor>) =
+        AncientSanctuaryLayout.decorations(seed, width, depth, anchors.map { AncientSanctuaryLayout.Anchor(it.id, AncientSanctuaryLayout.Vec3(it.x, it.y, it.z)) }).map { it.neutral() }
+}
+
 /** The available environments. A new skin needs only its JSON, a layout file and an entry here. */
 enum class LightEnvironment(val asset: String, val layout: EnvironmentLayout) {
     EMERALD("emerald_island.json", EmeraldLayoutAdapter),
     AMBER("amber_desert.json", AmberLayoutAdapter),
+    SANCTUARY("ancient_sanctuary.json", SanctuaryLayoutAdapter),
+}
+
+/**
+ * Shuffle bag over the environments: each cycle uses all of them in a random order, and a cycle never starts with the
+ * environment that ended the previous one, so the same map never comes twice in a row. Independent of the puzzle maths.
+ */
+class EnvironmentRotation(private val random: java.util.Random = java.util.Random(), private val all: List<LightEnvironment> = LightEnvironment.values().toList(), start: LightEnvironment? = null) {
+    private val bag = ArrayDeque<LightEnvironment>()
+    private var last: LightEnvironment? = start
+
+    fun next(): LightEnvironment {
+        if (bag.isEmpty()) {
+            var order = all.shuffled(random)
+            if (all.size > 1 && order.first() == last) order = order.drop(1) + order.first()
+            bag.addAll(order)
+        }
+        return bag.removeFirst().also { last = it }
+    }
 }
 
 class IslandMaterial(val base: Int, val light: Int, val dark: Int)
