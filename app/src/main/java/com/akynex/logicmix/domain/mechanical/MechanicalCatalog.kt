@@ -50,6 +50,12 @@ internal object MechanicalCatalog {
             MechanicalStatus.DEBUG_READY,
         ),
         MechanicalMechanic(
+            "ml.liquid_maze", 47, FLUIDS,
+            loc("Liquid Maze", "Лабіринт рідини", "Лабиринт жидкости", "Labirinto del liquido", "Laberinto de líquido", "Flüssigkeitslabyrinth", "Labyrinthe de liquide"),
+            loc("Follow the liquid through tubes and overflows: which vessel fills first?", "Простежте рух рідини трубками та переливами: яка посудина наповниться першою?", "Проследите движение жидкости по трубкам и переливам: какой сосуд наполнится первым?", "Segui il liquido tra tubi e travasi: quale recipiente si riempie per primo?", "Sigue el líquido por tubos y rebosaderos: ¿qué recipiente se llena primero?", "Verfolge die Flüssigkeit durch Rohre und Überläufe: Welches Gefäß füllt sich zuerst?", "Suivez le liquide dans les tuyaux et les trop-pleins : quel récipient se remplit en premier ?"),
+            MechanicalStatus.DEBUG_READY,
+        ),
+        MechanicalMechanic(
             "ml.pin_logic", 43, FLUIDS,
             loc("Pin Logic", "Витягни штифт", "Вытащи штифт", "Estrai il perno", "Saca el pasador", "Zieh den Stift", "Retirez la goupille"),
             loc("Pull out the pins in the right order.", "Витягніть штифти в правильному порядку.", "Вытащите штифты в правильном порядке.", "Estrai i perni nell'ordine giusto.", "Saca los pasadores en el orden correcto.", "Ziehe die Stifte in der richtigen Reihenfolge.", "Retirez les goupilles dans le bon ordre."),

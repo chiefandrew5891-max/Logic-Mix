@@ -13,6 +13,7 @@
 | 7 | `ml.mirror_beam` | Light Path | Путь света | B. Оптика и свет | DEBUG_READY (ML-04 + ML-04.1 переработка, см. `tasks/MECHANICAL_LOGIC_ML04_1_LIGHT_PATH_REDESIGN.md`, только Test Mode; не в Career/Endless/Arcade/Trainer, без ограничений по уровню) |
 | 11 | `ml.sun_dial` | Sun Dial | Солнечные часы | B | PLANNED |
 | 3 | `ml.water_control` | Hydraulic Mechanisms | Гидравлические механизмы | C. Жидкости и гидравлика | DEBUG_READY (ML-08, только Test Mode; идентификатор сохранён, `ml.pipe_connection` (№ 29) удалён и объединён с этой механикой; см. `MECHANICAL_LOGIC_ML08_REPORT.md`; не в Career/Endless/Arcade/Trainer) |
+| 47 | `ml.liquid_maze` | Liquid Maze | Лабиринт жидкости | C | DEBUG_READY (только Test Mode; см. `MECHANICAL_LOGIC_LIQUID_MAZE_REPORT.md`) |
 | 43 | `ml.pin_logic` | Pin Logic | Вытащи штифт | C | PLANNED |
 | 30 | `ml.power_circuit` | Power Circuit | Электрическая цепь | D. Электричество и сети | PLANNED |
 | 31 | `ml.logic_gates` | Logic Gates | Логические схемы | D | PLANNED |

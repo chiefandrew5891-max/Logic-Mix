@@ -14,6 +14,9 @@ import com.akynex.logicmix.domain.mechanical.lever.LeverVerifier
 import com.akynex.logicmix.domain.mechanical.hydraulic.HydraulicGenerator
 import com.akynex.logicmix.domain.mechanical.hydraulic.HydraulicMechanism
 import com.akynex.logicmix.domain.mechanical.hydraulic.HydraulicVerifier
+import com.akynex.logicmix.domain.mechanical.liquidmaze.LiquidMazeGenerator
+import com.akynex.logicmix.domain.mechanical.liquidmaze.LiquidMazeMechanism
+import com.akynex.logicmix.domain.mechanical.liquidmaze.LiquidMazeVerifier
 
 /**
  * What a mechanic has registered so far. A mechanic gains a module when its generator and validator exist; the UI part
@@ -50,6 +53,10 @@ object MechanicalRegistry {
         LightMechanism.ID to MechanicalModule(
             LightMechanism.ID, MechanicalDifficulty.LEVELS.toSet(), LightGenerator, LightVerifier,
             helpTopicId = LightMechanism.ID, hasTestMode = true,
+        ),
+        LiquidMazeMechanism.ID to MechanicalModule(
+            LiquidMazeMechanism.ID, MechanicalDifficulty.LEVELS.toSet(), LiquidMazeGenerator, LiquidMazeVerifier,
+            helpTopicId = LiquidMazeMechanism.ID, hasTestMode = true,
         ),
         HydraulicMechanism.ID to MechanicalModule(
             HydraulicMechanism.ID, MechanicalDifficulty.LEVELS.toSet(), HydraulicGenerator, HydraulicVerifier,

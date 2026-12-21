@@ -20,16 +20,16 @@ class MechanicalFoundationTest {
         HelpLanguages.ALL.forEach { assertTrue("$where [$it] blank", l[it].isNotBlank()) }
     }
 
-    @Test fun registryHoldsAll15() = assertEquals(15, all.size)
+    @Test fun registryHoldsAll16() = assertEquals(16, all.size)
 
     @Test fun idsAndCatalogNumbersAreUnique() {
-        assertEquals(15, all.map { it.id }.toSet().size)
-        assertEquals(15, all.map { it.catalogNo }.toSet().size)
+        assertEquals(16, all.map { it.id }.toSet().size)
+        assertEquals(16, all.map { it.catalogNo }.toSet().size)
         assertTrue(all.all { it.id.startsWith("ml.") })
     }
 
     @Test fun catalogNumbersMatchTheOwnerCatalog() {
-        val expected = setOf(14, 18, 20, 7, 11, 3, 43, 30, 31, 33, 42, 44, 45, 46, 19)
+        val expected = setOf(14, 18, 20, 7, 11, 3, 43, 30, 31, 33, 42, 44, 45, 46, 19, 47)
         assertEquals(expected, all.map { it.catalogNo }.toSet())
     }
 
@@ -37,7 +37,7 @@ class MechanicalFoundationTest {
         val sizes = MechanicalRegistry.byGroup().mapValues { it.value.size }
         assertEquals(
             mapOf(
-                MechanicalGroup.DEVICES to 3, MechanicalGroup.OPTICS to 2, MechanicalGroup.FLUIDS to 2,
+                MechanicalGroup.DEVICES to 3, MechanicalGroup.OPTICS to 2, MechanicalGroup.FLUIDS to 3,
                 MechanicalGroup.ELECTRICITY to 3, MechanicalGroup.PHYSICS to 3, MechanicalGroup.SPATIAL to 2,
             ),
             sizes,
@@ -55,7 +55,7 @@ class MechanicalFoundationTest {
     }
 
     @Test fun onlyGearLeverAndClockworkAreDebugReadyAndNothingIsInGameModes() {
-        val ready = setOf("ml.gear_mechanism", "ml.lever_logic", "ml.clockwork", "ml.mirror_beam", "ml.water_control")
+        val ready = setOf("ml.gear_mechanism", "ml.lever_logic", "ml.clockwork", "ml.mirror_beam", "ml.water_control", "ml.liquid_maze")
         assertTrue(all.filter { it.id in ready }.all { it.status == MechanicalStatus.DEBUG_READY })
         assertTrue(all.filter { it.id !in ready }.all { it.status == MechanicalStatus.PLANNED })
         assertTrue(MechanicalRegistry.forGameModes().isEmpty())

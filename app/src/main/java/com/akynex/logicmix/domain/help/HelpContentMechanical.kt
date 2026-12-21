@@ -281,6 +281,7 @@ internal object HelpContentMechanical {
         clock,
         light,
         HelpContentHydraulic.topic,
+        HelpContentLiquidMaze.topic,
         topic(
             HelpTopics.MECHANICAL_CATEGORY,
             loc("Mechanical Logic", "Механічна логіка", "Механическая логика", "Logica meccanica", "Lógica mecánica", "Mechanische Logik", "Logique mécanique"),

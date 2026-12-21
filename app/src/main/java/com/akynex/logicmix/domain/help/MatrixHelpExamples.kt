@@ -56,5 +56,6 @@ object MatrixHelpExamples {
         HelpExample.CLOCK_INTERVAL, HelpExample.CLOCK_ANGLE, HelpExample.CLOCK_SPEED, HelpExample.CLOCK_SYNC,
         HelpExample.LIGHT_BEAM, HelpExample.LIGHT_CUTS, HelpExample.LIGHT_HEIGHT,
         HelpExample.HYD_FORCE, HelpExample.HYD_FILL, HelpExample.HYD_VALVE -> emptyList() // drawn by the gear / lever example views
+        HelpExample.LM_FLOW, HelpExample.LM_OVERFLOW -> emptyList() // drawn by the Liquid Maze example view
     }
 }
