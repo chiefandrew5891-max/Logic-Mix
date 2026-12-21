@@ -47,6 +47,7 @@ import com.akynex.logicmix.domain.mechanical.light.LightGame
 import com.akynex.logicmix.domain.mechanical.light.LightGenerator
 import com.akynex.logicmix.domain.mechanical.light.LightHint
 import com.akynex.logicmix.domain.mechanical.light.LightMechanism
+import com.akynex.logicmix.domain.mechanical.light.LightEnvironment
 import com.akynex.logicmix.domain.mechanical.light.LightStatus
 import com.akynex.logicmix.domain.mechanical.light.LightTask
 import com.akynex.logicmix.domain.mechanical.light.LightVerdict
@@ -65,6 +66,8 @@ private object LightUi {
     val newTask = loc("New", "Нове", "Новое", "Nuovo", "Nuevo", "Neu", "Nouveau")
     val loading = loc("Generating…", "Генерація…", "Генерация…", "Generazione…", "Generando…", "Erzeugung…", "Génération…")
     val board = loc("Light Path field with gems on pedestals", "Поле шляху світла із самоцвітами на постаментах", "Поле пути света с самоцветами на постаментах", "Campo del percorso della luce con gemme sui piedistalli", "Campo del camino de la luz con gemas sobre pedestales", "Lichtweg-Feld mit Edelsteinen auf Sockeln", "Terrain du trajet de la lumière avec des gemmes sur des socles")
+    val envEmerald = loc("Emerald Island", "Смарагдовий острів", "Изумрудный остров", "Isola di smeraldo", "Isla Esmeralda", "Smaragdinsel", "Île d'émeraude")
+    val envAmber = loc("Amber Desert", "Бурштинова пустеля", "Янтарная пустыня", "Deserto d'ambra", "Desierto de ámbar", "Bernsteinwüste", "Désert d'ambre")
     val resetView = loc("Reset view", "Скинути вигляд", "Сбросить вид", "Ripristina la vista", "Restablecer vista", "Ansicht zurücksetzen", "Réinitialiser la vue")
     val check = loc("Check", "Перевірити", "Проверить", "Verifica", "Comprobar", "Prüfen", "Vérifier")
     val wrong = loc("The light does not reach the receiver. Rearrange the gems.", "Світло не досягає приймача. Переставте самоцвіти.", "Свет не доходит до приёмника. Переставьте самоцветы.", "La luce non raggiunge il ricevitore. Riordina le gemme.", "La luz no llega al receptor. Reorganiza las gemas.", "Das Licht erreicht den Empfänger nicht. Ordne die Steine neu.", "La lumière n'atteint pas le récepteur. Réorganisez les gemmes.")
@@ -102,6 +105,7 @@ private class Saved(val taskId: String, val game: String)
 fun LightMechanismRoute(onBack: () -> Unit) {
     val lang = currentAppLanguageTag()
     val context = LocalContext.current
+    var environment by rememberSaveable { mutableStateOf(LightEnvironment.EMERALD) }
     var difficulty by rememberSaveable { mutableStateOf(1) }
     var index by rememberSaveable { mutableStateOf(0) }
     var freshSeed by rememberSaveable { mutableStateOf(-1L) }
@@ -131,6 +135,13 @@ fun LightMechanismRoute(onBack: () -> Unit) {
             help = HelpSpec(LightMechanism.ID, persist = false),
         )
         InfoNote(LightUi.testNote[lang])
+        // Test Mode: the skin of the field only; the task, gems, attempts and hints are untouched
+        GameToolRow(
+            LightEnvironment.values().map { env ->
+                val name = (if (env == LightEnvironment.EMERALD) LightUi.envEmerald else LightUi.envAmber)[lang]
+                GameTool(name, { environment = env }, selected = env == environment)
+            },
+        )
         GameToolRow((1..5).map { d -> GameTool("D$d", { difficulty = d; freshSeed = -1L; index = 0 }, selected = d == difficulty) })
         GameToolRow(
             (0 until LightCatalog.PER_LEVEL).map { i -> GameTool("${i + 1}", { index = i; freshSeed = -1L }, selected = freshSeed < 0 && i == index) } +
@@ -146,6 +157,7 @@ fun LightMechanismRoute(onBack: () -> Unit) {
                     library = gems,
                     restored = restored,
                     lang = lang,
+                    environment = environment,
                     onSave = { g -> savedTaskId = current.ref.taskId; savedGame = g },
                     // next task of the same difficulty, generated locally
                     onNext = { savedTaskId = ""; freshSeed = System.nanoTime() and 0xFFFFFFL },
@@ -156,7 +168,7 @@ fun LightMechanismRoute(onBack: () -> Unit) {
 }
 
 @Composable
-private fun LightPlay(task: LightTask, library: GemLibrary, restored: Saved?, lang: String, onSave: (String) -> Unit, onNext: () -> Unit) {
+private fun LightPlay(task: LightTask, library: GemLibrary, restored: Saved?, lang: String, environment: LightEnvironment, onSave: (String) -> Unit, onNext: () -> Unit) {
     val game = remember(task) { restored?.let { LightGame.restore(task, it.game) } ?: LightGame(task) }
     val sfx = LocalUiFeedback.current as? SoundEffectsController
     var state by remember(game) { mutableStateOf(game.state) }
@@ -261,6 +273,7 @@ private fun LightPlay(task: LightTask, library: GemLibrary, restored: Saved?, la
         solved = status == LightStatus.SOLVED,
         description = LightUi.board[lang],
         resetDescription = LightUi.resetView[lang],
+        environment = environment,
         onGem = { onGem(it) },
         onSlot = { onSlot(it) },
         onMove = { g, slot -> onMove(g, slot) },

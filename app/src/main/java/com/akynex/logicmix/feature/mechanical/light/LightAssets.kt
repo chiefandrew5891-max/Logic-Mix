@@ -2,14 +2,15 @@ package com.akynex.logicmix.feature.mechanical.light
 
 import android.content.Context
 import com.akynex.logicmix.domain.mechanical.light.DeviceModel
-import com.akynex.logicmix.domain.mechanical.light.EmeraldModel
+import com.akynex.logicmix.domain.mechanical.light.EnvironmentModel
+import com.akynex.logicmix.domain.mechanical.light.LightEnvironment
 import com.akynex.logicmix.domain.mechanical.light.GemLibrary
 import com.akynex.logicmix.domain.mechanical.light.OpticalDevices
 
 /** Loads the supplied `gem_models.json` once from the app assets. */
 internal object LightAssets {
     @Volatile private var cached: GemLibrary? = null
-    @Volatile private var cachedIsland: EmeraldModel? = null
+    private val environments = HashMap<LightEnvironment, EnvironmentModel>()
     @Volatile private var cachedDevices: OpticalDevices? = null
 
     fun library(context: Context): GemLibrary = cached ?: synchronized(this) {
@@ -25,8 +26,8 @@ internal object LightAssets {
         }.also { cachedDevices = it }
     }
 
-    /** The supplied Emerald Island terrain and stone modules. */
-    fun island(context: Context): EmeraldModel = cachedIsland ?: synchronized(this) {
-        cachedIsland ?: context.applicationContext.assets.open("light_path/emerald_island.json").bufferedReader().use { EmeraldModel.parse(it.readText()) }.also { cachedIsland = it }
+    /** The supplied terrain and stone modules of an environment, parsed once. */
+    fun environment(context: Context, env: LightEnvironment): EnvironmentModel = synchronized(environments) {
+        environments.getOrPut(env) { context.applicationContext.assets.open("light_path/${env.asset}").bufferedReader().use { EnvironmentModel.parse(it.readText()) } }
     }
 }

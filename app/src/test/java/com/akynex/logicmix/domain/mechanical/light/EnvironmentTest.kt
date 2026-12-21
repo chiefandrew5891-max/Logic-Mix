@@ -4,33 +4,36 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
 
-class EmeraldIslandTest {
+class EnvironmentTest {
     private fun first(vararg c: String) = c.map { File(it) }.first { it.exists() }
-    private val asset = first("src/main/assets/light_path/emerald_island.json", "app/src/main/assets/light_path/emerald_island.json", "/root/Logic-Mix/app/src/main/assets/light_path/emerald_island.json")
-    private val docs = first("docs/img/mechanical_logic/light_path/terrain/emerald", "../docs/img/mechanical_logic/light_path/terrain/emerald", "/root/Logic-Mix/docs/img/mechanical_logic/light_path/terrain/emerald")
-    private val model by lazy { EmeraldModel.parse(asset.readText()) }
-    private fun scene(d: Int, s: Long) = EmeraldScene(model, LightGenerator.generate(d, s))
+    private fun asset(e: LightEnvironment) = first("src/main/assets/light_path/${e.asset}", "app/src/main/assets/light_path/${e.asset}", "/root/Logic-Mix/app/src/main/assets/light_path/${e.asset}")
+    private fun docs(e: LightEnvironment) = if (e == LightEnvironment.EMERALD) first("docs/img/mechanical_logic/light_path/terrain/emerald", "../docs/img/mechanical_logic/light_path/terrain/emerald", "/root/Logic-Mix/docs/img/mechanical_logic/light_path/terrain/emerald")
+        else first("docs/img/mechanical_logic/light_path/amber_desert", "../docs/img/mechanical_logic/light_path/amber_desert", "/root/Logic-Mix/docs/img/mechanical_logic/light_path/amber_desert")
+    private val models = HashMap<LightEnvironment, EnvironmentModel>()
+    private fun model(e: LightEnvironment) = models.getOrPut(e) { EnvironmentModel.parse(asset(e).readText()) }
+    private fun scene(e: LightEnvironment, d: Int, s: Long) = EnvironmentScene(model(e), LightGenerator.generate(d, s), e.layout)
+    private fun each(body: (LightEnvironment) -> Unit) = LightEnvironment.values().forEach(body)
 
-    @Test fun assetIsTheSuppliedSource() {
-        assertEquals(File(docs, "Light_Path_Emerald_Island.json").readText(), asset.readText())
-        assertEquals(10, model.meshes.size)
-        assertEquals(288, model.meshes.getValue("emerald_island_base").faces.size)
+    @Test fun assetIsTheSuppliedSource() = each { env ->
+        assertEquals(File(docs(env), "Light_Path_${if (env == LightEnvironment.EMERALD) "Emerald_Island" else "Amber_Desert"}.json").readText(), asset(env).readText())
+        assertEquals(10, model(env).meshes.size)
+        assertEquals(if (env == LightEnvironment.EMERALD) 288 else 384, model(env).meshes.values.maxOf { it.faces.size })
     }
 
-    @Test fun terrainReproducesTheReferenceColours() {
+    @Test fun terrainReproducesTheReferenceColours() = each { env ->
         val t = LightGenerator.generate(3, 1L).let { LightTask(it.ref, 6, 6, it.levels, it.pedestals, it.rocks, it.source, it.receiver, it.gems, it.canMove) }
-        val sc = EmeraldScene(model, t)
-        val faces = IslandProjection.project(model, listOf(sc.terrain), 0.0, 3.0, 3.0)
-        val svg = Regex("<polygon[^>]*fill=\"(#\\w+)\"").findAll(File(docs, "Light_Path_Emerald_Island_Terrain.svg").readText()).map { it.groupValues[1] }.groupingBy { it }.eachCount()
+        val sc = EnvironmentScene(model(env), t, env.layout)
+        val faces = IslandProjection.project(model(env), listOf(sc.terrain), 0.0, 3.0, 3.0)
+        val svg = Regex("<polygon[^>]*fill=\"(#\\w+)\"").findAll(File(docs(env), "Light_Path_${if (env == LightEnvironment.EMERALD) "Emerald_Island" else "Amber_Desert"}_Terrain.svg").readText()).map { it.groupValues[1] }.groupingBy { it }.eachCount()
         val mine = faces.map { "#%06x".format(it.argb and 0xFFFFFF) }.groupingBy { it }.eachCount()
         val matched = mine.entries.sumOf { minOf(it.value, svg[it.key] ?: 0) }
         // rounding of channels may differ by one step on a few faces
         assertTrue("$matched of ${faces.size}", matched >= faces.size * 0.97)
     }
 
-    @Test fun capTopsMatchThePedestalsAndStonesStayInside() {
+    @Test fun capTopsMatchThePedestalsAndStonesStayInside() = each { env ->
         for (d in 1..5) for (s in 1L..10L) {
-            val sc = scene(d, s)
+            val sc = scene(env, d, s)
             sc.task.pedestals.forEachIndexed { i, p ->
                 val top = LightLayout.capTop(p.h)
                 val cap = sc.stacks[i].last()
@@ -44,16 +47,16 @@ class EmeraldIslandTest {
         }
     }
 
-    @Test fun compositionIsDeterministicByTask() {
-        val a = scene(4, 5L); val b = scene(4, 5L)
+    @Test fun compositionIsDeterministicByTask() = each { env ->
+        val a = scene(env, 4, 5L); val b = scene(env, 4, 5L)
         assertEquals(a.stacks.flatten().map { it.meshId }, b.stacks.flatten().map { it.meshId })
         assertEquals(a.stacks.flatten().flatMap { it.vertices.asList() }, b.stacks.flatten().flatMap { it.vertices.asList() })
         assertEquals(a.decorations.flatMap { it.vertices.asList() }, b.decorations.flatMap { it.vertices.asList() })
     }
 
-    @Test fun decorationsStayOutsideThePlayArea() {
+    @Test fun decorationsStayOutsideThePlayArea() = each { env ->
         for (d in 1..5) {
-            val sc = scene(d, 2L)
+            val sc = scene(env, d, 2L)
             assertTrue(sc.decorations.size <= 24)
             for (p in sc.decorations) {
                 val x = p.vertices.map { it.x }.average(); val y = p.vertices.map { it.y }.average()
@@ -62,8 +65,8 @@ class EmeraldIslandTest {
         }
     }
 
-    @Test fun holderAndSocketSitOnTheCap() {
-        val sc = scene(3, 3L)
+    @Test fun holderAndSocketSitOnTheCap() = each { env ->
+        val sc = scene(env, 3, 3L)
         val top = LightLayout.capTop(sc.task.pedestals[0].h)
         assertTrue(sc.holder(0, top).isEmpty())
         val h = sc.holder(0, top + 0.2)
@@ -72,10 +75,10 @@ class EmeraldIslandTest {
         assertEquals(top, sc.socket(0).single().vertices.minOf { it.z }, 0.01)
     }
 
-    @Test fun wholeIslandFitsTheFieldAtEveryAngle() {
+    @Test fun wholeIslandFitsTheFieldAtEveryAngle() = each { env ->
         val lib = GemLibrary.parse(first("src/main/assets/light_path/gem_models.json", "app/src/main/assets/light_path/gem_models.json", "/root/Logic-Mix/app/src/main/assets/light_path/gem_models.json").readText())
         for (d in 1..5) {
-            val sc = scene(d, 4L)
+            val sc = scene(env, d, 4L)
             val l = LightLayout(sc.task, lib, sc.bounds)
             val f = l.fit(400.0, 400.0, 10.0)
             for (yaw in 0 until 360 step 7) for (v in sc.bounds) {

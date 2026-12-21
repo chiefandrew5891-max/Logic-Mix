@@ -23,8 +23,9 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
 import com.akynex.logicmix.domain.mechanical.light.DeviceModel
-import com.akynex.logicmix.domain.mechanical.light.EmeraldModel
-import com.akynex.logicmix.domain.mechanical.light.EmeraldScene
+import com.akynex.logicmix.domain.mechanical.light.EnvironmentModel
+import com.akynex.logicmix.domain.mechanical.light.LightEnvironment
+import com.akynex.logicmix.domain.mechanical.light.EnvironmentScene
 import com.akynex.logicmix.domain.mechanical.light.IslandPiece
 import com.akynex.logicmix.domain.mechanical.light.IslandProjection
 import com.akynex.logicmix.domain.mechanical.light.ProjectedFace
@@ -136,7 +137,7 @@ private fun spriteOf(faces: List<ProjectedFace>) = GemSprite(
  * The static Emerald Island geometry seen from one camera angle (half-degree steps). It is projected only when the angle
  * changes; panning and zooming merely move the finished paths.
  */
-private class IslandFrames(private val model: EmeraldModel, private val scene: EmeraldScene) {
+private class IslandFrames(private val model: EnvironmentModel, private val scene: EnvironmentScene) {
     class Frame(val terrain: GemSprite, val decor: GemSprite, val stacks: List<GemSprite>)
 
     private val cx = scene.task.width / 2.0
@@ -196,6 +197,7 @@ internal fun LightBoard(
     solved: Boolean,
     description: String,
     resetDescription: String,
+    environment: LightEnvironment,
     onGem: (Int) -> Unit,
     onSlot: (Int) -> Unit,
     onMove: (Int, Int) -> Unit,
@@ -206,8 +208,8 @@ internal fun LightBoard(
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val gold = colors.gold
     val devices = LightAssets.devices(LocalContext.current)
-    val island = LightAssets.island(LocalContext.current)
-    val scene = remember(task, island) { EmeraldScene(island, task) }
+    val island = LightAssets.environment(LocalContext.current, environment)
+    val scene = remember(task, island) { EnvironmentScene(island, task, environment.layout) }
     val layout = remember(task, library, scene) { LightLayout(task, library, scene.bounds) }
     val frames = remember(scene) { IslandFrames(island, scene) }
     val deviceSprites = remember(devices) { HashMap<DeviceKey, GemSprite>() }
