@@ -1,6 +1,6 @@
 # Mechanical Logic — Master Plan
 
-Категория: `GameCategory.MECHANIC_LOGIC` (идентификатор не менялся). Статус на этапе ML-0: **все 16 механик (ML-05 Beam Splitter и ML-06 Color Beams объединены с ML-04 Light Path, см. ML-04.6) PLANNED**, категория в production остаётся Coming Soon.
+Категория: `GameCategory.MECHANIC_LOGIC` (идентификатор не менялся). Статус на этапе ML-0: **все механики PLANNED при старте (ML-05 Beam Splitter и ML-06 Color Beams объединены с ML-04 Light Path, см. ML-04.6; Pipe Connection объединена с Hydraulic Mechanisms, см. ML-08), на момент ML-08 их 15**, категория в production остаётся Coming Soon.
 Источник списка: каталог, восстановленный владельцем (ТЗ Stage ML-0). Оригинальные номера сохранены для связи с историческим каталогом из 50 головоломок.
 
 Краткие описания в приложении — **предварительные**; правила, математика, графика, число заданий и параметры D1–D5 утверждаются отдельными ТЗ.
@@ -12,8 +12,7 @@
 | 20 | `ml.clockwork` | Clockwork | Часовая логика | A | DEBUG_READY (ML-03, только Test Mode) |
 | 7 | `ml.mirror_beam` | Light Path | Путь света | B. Оптика и свет | DEBUG_READY (ML-04 + ML-04.1 переработка, см. `tasks/MECHANICAL_LOGIC_ML04_1_LIGHT_PATH_REDESIGN.md`, только Test Mode; не в Career/Endless/Arcade/Trainer, без ограничений по уровню) |
 | 11 | `ml.sun_dial` | Sun Dial | Солнечные часы | B | PLANNED |
-| 3 | `ml.water_control` | Water Control | Гидравлика | C. Жидкости и гидравлика | PLANNED |
-| 29 | `ml.pipe_connection` | Pipe Connection | Водопровод | C | PLANNED |
+| 3 | `ml.water_control` | Hydraulic Mechanisms | Гидравлические механизмы | C. Жидкости и гидравлика | DEBUG_READY (ML-08, только Test Mode; идентификатор сохранён, `ml.pipe_connection` (№ 29) удалён и объединён с этой механикой; см. `MECHANICAL_LOGIC_ML08_REPORT.md`; не в Career/Endless/Arcade/Trainer) |
 | 43 | `ml.pin_logic` | Pin Logic | Вытащи штифт | C | PLANNED |
 | 30 | `ml.power_circuit` | Power Circuit | Электрическая цепь | D. Электричество и сети | PLANNED |
 | 31 | `ml.logic_gates` | Logic Gates | Логические схемы | D | PLANNED |
@@ -47,3 +46,7 @@ ML-04.7: добавлено окружение Ancient Sanctuary; ручной �
 - окружение Crystal Island (не создаётся);
 - дальнейшая интеграция механики в игровые режимы.
 Новые окружения и следующие механики Mechanical Logic пока не разрабатываются.
+
+## ML-08: Hydraulic Mechanisms
+
+ТЗ заменяет прежнюю концепцию «Water Control»: механика не дублирует измерение объёмов Number Logic, а моделирует поршни, насосы, клапаны, дозаторы и давление (P = F/S, V = S·x, W = P·V, точная рациональная арифметика). Задачи по трубопроводам входят сюда, отдельная механика Pipe Connection не создаётся: число самостоятельных механик категории — **15**. Статус `ml.water_control` — DEBUG_READY; подключение к Career, Endless, Arcade и Trainer — только после утверждения владельцем. Отчёт: `MECHANICAL_LOGIC_ML08_REPORT.md`.

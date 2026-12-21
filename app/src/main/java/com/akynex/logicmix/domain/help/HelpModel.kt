@@ -25,6 +25,7 @@ enum class HelpExample {
     LEVER_BALANCE, LEVER_ARMS, LEVER_LINKED,
     CLOCK_INTERVAL, CLOCK_ANGLE, CLOCK_SPEED, CLOCK_SYNC,
     LIGHT_BEAM, LIGHT_CUTS, LIGHT_HEIGHT,
+    HYD_FORCE, HYD_FILL, HYD_VALVE,
 }
 
 class HelpSection(val title: Loc, val body: Loc, val examples: List<HelpExample> = emptyList())

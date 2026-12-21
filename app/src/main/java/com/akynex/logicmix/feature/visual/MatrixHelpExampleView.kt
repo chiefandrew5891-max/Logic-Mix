@@ -43,5 +43,6 @@ val helpExampleRenderer: com.akynex.logicmix.core.help.HelpExampleRenderer = { e
     else if (example.name.startsWith("LIGHT_")) com.akynex.logicmix.feature.mechanical.light.LightHelpExampleView(example, modifier)
     else if (example.name.startsWith("CLOCK_")) com.akynex.logicmix.feature.mechanical.clock.ClockHelpExampleView(example, modifier)
     else if (example.name.startsWith("LEVER_")) com.akynex.logicmix.feature.mechanical.lever.LeverHelpExampleView(example, modifier)
+    else if (example.name.startsWith("HYD_")) com.akynex.logicmix.feature.mechanical.hydraulic.HydraulicHelpExampleView(example, modifier)
     else MatrixHelpExampleView(example, modifier)
 }

@@ -54,6 +54,7 @@ object MatrixHelpExamples {
         HelpExample.GEAR_MESH, HelpExample.GEAR_REVERSE, HelpExample.GEAR_COMPOUND,
         HelpExample.LEVER_BALANCE, HelpExample.LEVER_ARMS, HelpExample.LEVER_LINKED,
         HelpExample.CLOCK_INTERVAL, HelpExample.CLOCK_ANGLE, HelpExample.CLOCK_SPEED, HelpExample.CLOCK_SYNC,
-        HelpExample.LIGHT_BEAM, HelpExample.LIGHT_CUTS, HelpExample.LIGHT_HEIGHT -> emptyList() // drawn by the gear / lever example views
+        HelpExample.LIGHT_BEAM, HelpExample.LIGHT_CUTS, HelpExample.LIGHT_HEIGHT,
+        HelpExample.HYD_FORCE, HelpExample.HYD_FILL, HelpExample.HYD_VALVE -> emptyList() // drawn by the gear / lever example views
     }
 }

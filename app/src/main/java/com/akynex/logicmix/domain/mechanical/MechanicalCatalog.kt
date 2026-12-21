@@ -9,8 +9,8 @@ import com.akynex.logicmix.domain.mechanical.MechanicalGroup.PHYSICS
 import com.akynex.logicmix.domain.mechanical.MechanicalGroup.SPATIAL
 
 /**
- * The 16 planned mechanics (Beam Splitter and Color Optics, formerly 8 and 9, are task kinds of Light Path since ML-04.6) (owner's recovered catalog). Summaries are preliminary one-line principles; the real rules,
- * mathematics and difficulty parameters are approved per mechanic in later tasks. Every status is PLANNED except Gear Mechanism (DEBUG_READY since ML-01) Lever Logic (DEBUG_READY since ML-02), Clockwork (DEBUG_READY since ML-03) and Light Path (DEBUG_READY since ML-04).
+ * The 15 mechanics (Beam Splitter and Color Optics are task kinds of Light Path since ML-04.6; Pipe Connection is folded into Hydraulic Mechanisms since ML-08) (owner's recovered catalog). Summaries are preliminary one-line principles; the real rules,
+ * mathematics and difficulty parameters are approved per mechanic in later tasks. Every status is PLANNED except Gear Mechanism (DEBUG_READY since ML-01) Lever Logic (DEBUG_READY since ML-02), Clockwork (DEBUG_READY since ML-03) Light Path (DEBUG_READY since ML-04) and Hydraulic Mechanisms (DEBUG_READY since ML-08).
  */
 internal object MechanicalCatalog {
     val all: List<MechanicalMechanic> = listOf(
@@ -45,13 +45,9 @@ internal object MechanicalCatalog {
         ),
         MechanicalMechanic(
             "ml.water_control", 3, FLUIDS,
-            loc("Water Control", "Гідравліка", "Гидравлика", "Idraulica", "Hidráulica", "Hydraulik", "Hydraulique"),
-            loc("Control valves and liquid levels in a hydraulic system.", "Керуйте вентилями та рівнями рідини в гідравлічній системі.", "Управляйте вентилями и уровнями жидкости в гидравлической системе.", "Controlla valvole e livelli del liquido in un sistema idraulico.", "Controla válvulas y niveles de líquido en un sistema hidráulico.", "Steuere Ventile und Flüssigkeitsstände in einem Hydrauliksystem.", "Commandez les vannes et les niveaux de liquide d'un système hydraulique."),
-        ),
-        MechanicalMechanic(
-            "ml.pipe_connection", 29, FLUIDS,
-            loc("Pipe Connection", "Водогін", "Водопровод", "Tubature", "Fontanería", "Wasserleitung", "Plomberie"),
-            loc("Connect pipes so the water flows where it should.", "З'єднайте труби так, щоб вода потекла куди потрібно.", "Соедините трубы так, чтобы вода пошла куда нужно.", "Collega i tubi perché l'acqua scorra dove serve.", "Conecta las tuberías para que el agua fluya donde debe.", "Verbinde Rohre, damit das Wasser dorthin fließt, wo es soll.", "Raccordez les tuyaux pour que l'eau aille où il faut."),
+            loc("Hydraulic Mechanisms", "Гідравлічні механізми", "Гидравлические механизмы", "Meccanismi idraulici", "Mecanismos hidráulicos", "Hydraulische Mechanismen", "Mécanismes hydrauliques"),
+            loc("Pistons, valves and pressure: predict, size and drive hydraulic systems.", "Поршні, клапани й тиск: прогнозуйте, підбирайте та керуйте гідравлічними системами.", "Поршни, клапаны и давление: прогнозируйте, подбирайте и управляйте гидравлическими системами.", "Pistoni, valvole e pressione: prevedi, dimensiona e comanda sistemi idraulici.", "Pistones, válvulas y presión: predice, dimensiona y controla sistemas hidráulicos.", "Kolben, Ventile und Druck: Hydrauliksysteme vorhersagen, auslegen und steuern.", "Pistons, vannes et pression : prévoyez, dimensionnez et pilotez des systèmes hydrauliques."),
+            MechanicalStatus.DEBUG_READY,
         ),
         MechanicalMechanic(
             "ml.pin_logic", 43, FLUIDS,

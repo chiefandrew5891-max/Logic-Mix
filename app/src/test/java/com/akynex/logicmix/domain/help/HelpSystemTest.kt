@@ -28,7 +28,7 @@ class HelpSystemTest {
             WordLogicType.values().map(HelpTopics::wordLegacy) +
             MechanicType.values().map(HelpTopics::wordMech) +
             MatchShapeKind.values().map(HelpTopics::matchShape) +
-            listOf(HelpTopics.matchEquations(), HelpTopics.matchFigures(), "ml.gear_mechanism", "ml.lever_logic", "ml.clockwork", "ml.mirror_beam") +
+            listOf(HelpTopics.matchEquations(), HelpTopics.matchFigures(), "ml.gear_mechanism", "ml.lever_logic", "ml.clockwork", "ml.mirror_beam", "ml.water_control") +
             GeoFamily.values().map(HelpTopics::geo) +
             InteractiveFamily.values().map(HelpTopics::interactive) +
             listOf(
@@ -99,6 +99,11 @@ class HelpSystemTest {
     @Test fun leverTopicShowsEveryLeverExample() {
         val shown = HelpRegistry.get("ml.lever_logic")!!.sections.flatMap { it.examples }.toSet()
         assertEquals(HelpExample.values().filter { it.name.startsWith("LEVER_") }.toSet(), shown)
+    }
+
+    @Test fun hydraulicTopicShowsEveryHydraulicExample() {
+        val shown = HelpRegistry.get("ml.water_control")!!.sections.flatMap { it.examples }.toSet()
+        assertEquals(HelpExample.values().filter { it.name.startsWith("HYD_") }.toSet(), shown)
     }
 
     @Test fun clockTopicShowsEveryClockExample() {

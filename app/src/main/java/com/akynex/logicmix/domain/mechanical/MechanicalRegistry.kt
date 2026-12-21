@@ -11,6 +11,9 @@ import com.akynex.logicmix.domain.mechanical.light.LightVerifier
 import com.akynex.logicmix.domain.mechanical.lever.LeverGenerator
 import com.akynex.logicmix.domain.mechanical.lever.LeverMechanism
 import com.akynex.logicmix.domain.mechanical.lever.LeverVerifier
+import com.akynex.logicmix.domain.mechanical.hydraulic.HydraulicGenerator
+import com.akynex.logicmix.domain.mechanical.hydraulic.HydraulicMechanism
+import com.akynex.logicmix.domain.mechanical.hydraulic.HydraulicVerifier
 
 /**
  * What a mechanic has registered so far. A mechanic gains a module when its generator and validator exist; the UI part
@@ -25,7 +28,7 @@ class MechanicalModule(
     val hasTestMode: Boolean = false,
 )
 
-/** Single registry of the Mechanical Logic mechanics. Gear Mechanism (ML-01), Lever Logic (ML-02) and Clockwork (ML-03) are registered; the other 15 are PLANNED. */
+/** Single registry of the Mechanical Logic mechanics. Gear Mechanism (ML-01), Lever Logic (ML-02) and Clockwork (ML-03), Light Path (ML-04) and Hydraulic Mechanisms (ML-08) are registered; the rest are PLANNED. */
 object MechanicalRegistry {
     val mechanics: List<MechanicalMechanic> get() = MechanicalCatalog.all
     private val byId: Map<String, MechanicalMechanic> by lazy { mechanics.associateBy { it.id } }
@@ -47,6 +50,10 @@ object MechanicalRegistry {
         LightMechanism.ID to MechanicalModule(
             LightMechanism.ID, MechanicalDifficulty.LEVELS.toSet(), LightGenerator, LightVerifier,
             helpTopicId = LightMechanism.ID, hasTestMode = true,
+        ),
+        HydraulicMechanism.ID to MechanicalModule(
+            HydraulicMechanism.ID, MechanicalDifficulty.LEVELS.toSet(), HydraulicGenerator, HydraulicVerifier,
+            helpTopicId = HydraulicMechanism.ID, hasTestMode = true,
         ),
     )
 
