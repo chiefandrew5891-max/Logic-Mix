@@ -45,7 +45,7 @@ internal fun DrawScope.cylinder(x: Float, top: Float, w: Float, h: Float, fill: 
 /** A connected pipe network: every polyline is drawn in the same layered passes, so joints and tees have no end-cap overlaps. */
 internal class PipeNet(val thickness: Float) {
     val lines = mutableListOf<List<Offset>>()
-    fun add(vararg points: Offset): PipeNet { lines += points.toList(); return this }
+    fun add(a: Offset, b: Offset, c: Offset? = null, d: Offset? = null): PipeNet { lines += listOfNotNull(a, b, c, d); return this }
 }
 
 private fun roundedPath(pts: List<Offset>, radius: Float): Path {
