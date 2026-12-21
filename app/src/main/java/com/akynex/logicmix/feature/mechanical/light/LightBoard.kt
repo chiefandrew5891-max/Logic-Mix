@@ -32,6 +32,12 @@ import com.akynex.logicmix.domain.mechanical.light.ProjectedFace
 import com.akynex.logicmix.domain.mechanical.light.DeviceProjection
 import com.akynex.logicmix.domain.mechanical.light.LightCamera
 import com.akynex.logicmix.domain.mechanical.light.V2
+import com.akynex.logicmix.domain.mechanical.light.P3
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -113,7 +119,7 @@ private object LightLooks {
 private class GemSprite(val faces: List<Pair<Path, Color>>)
 
 private fun buildSprite(library: GemLibrary, cut: GemCut, palette: Int, deg: Double): GemSprite {
-    val pm = GemProjection.build(library.mesh(cut), library.palette(palette), deg, 0.0, 0.0, 1.0)
+    val pm = GemProjection.build(library.mesh(cut), library.palette(palette), deg, 0.0, 0.0, 1.0, glass = true)
     return GemSprite(
         pm.faces.map { f ->
             val path = Path()
@@ -238,6 +244,9 @@ internal fun LightBoard(
 
     val trace = remember(task, state, solved) { if (solved) LightOptics.trace(task, state) else null }
     val progress = remember(task) { Animatable(if (solved) 1f else 0f) }
+    // The emitter breathes; the value is quantised so the field is redrawn only a few times a second.
+    val breath = rememberInfiniteTransition(label = "sunstar").animateFloat(0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Restart), label = "breath")
+    val breathStep by remember { derivedStateOf { (breath.value * 16).toInt() } }
     LaunchedEffect(solved, task) {
         if (solved) progress.animateTo(1f, tween(durationMillis = max(900, 380 * (trace?.points?.size ?: 4)), easing = LinearEasing)) else progress.snapTo(0f)
     }
@@ -379,12 +388,15 @@ internal fun LightBoard(
                 val style = devices.emitter.beam
                 val cellPx = (zsc * 1.732).toFloat()
                 // three layers: soft golden aura, translucent glow and a thin white-gold core
-                fun glowPath(path: Path) {
-                    val layers = listOf(style.outer, style.middle, style.core)
+                val pulse = 0.88f + 0.12f * sin(2 * PI * breathStep / 16.0).toFloat()
+                fun glowPath(path: Path, tint: Color? = null, alpha: Float = 1f, thin: Float = 1f) {
+                    val layers = if (tint == null) listOf(Color(style.outer), Color(style.middle), Color(style.core)) else listOf(tint, tint, Color.White)
                     for (k in 0..2) {
-                        val w = max(style.widths[k].toFloat() * cellPx, if (k == 0) 3f * px else if (k == 1) 1.8f * px else 1f * px)
-                        drawPath(path, Color(layers[k]).copy(alpha = style.opacities[k].toFloat()), style = Stroke(width = w, cap = StrokeCap.Round))
+                        val w = max(style.widths[k].toFloat() * cellPx, if (k == 0) 3f * px else if (k == 1) 1.8f * px else 1f * px) * thin
+                        drawPath(path, layers[k].copy(alpha = (style.opacities[k].toFloat() * alpha).coerceIn(0f, 1f)), style = Stroke(width = w, cap = StrokeCap.Round))
                     }
+                    // thin bright white core on top of every layer
+                    drawPath(path, Color.White.copy(alpha = 0.75f * alpha), style = Stroke(width = 0.9f * px * thin, cap = StrokeCap.Round))
                 }
                 fun glowLine(a: Offset, b: Offset) = glowPath(Path().apply { moveTo(a.x, a.y); lineTo(b.x, b.y) })
                 fun drawHalo(model: DeviceModel, centre: Offset, strength: Float) {
@@ -450,8 +462,13 @@ internal fun LightBoard(
                         val (s0, s1) = layout.stub(p)
                         val facing = GemProjection.rotateYaw(fwd, cam.yaw).dot(devices.emitter.cameraToward) > 0
                         if (!facing) glowLine(at(s0.x, s0.y, s0.z), at(s1.x, s1.y, s1.z))
-                        drawHalo(devices.emitter, anchor, 1f)
+                        drawHalo(devices.emitter, anchor, pulse)
                         drawDevice(devices.emitter, false, fwd, o, 0f)
+                        // bright core of the lens
+                        if (facing) {
+                            drawCircle(Color.White.copy(alpha = 0.55f * pulse), radius = (zsc * 0.045).toFloat(), center = anchor)
+                            drawCircle(Color(devices.emitter.halo.color).copy(alpha = 0.35f * pulse), radius = (zsc * 0.085).toFloat(), center = anchor)
+                        }
                         if (facing) glowLine(at(s0.x, s0.y, s0.z), at(s1.x, s1.y, s1.z))
                     }
                     if (i == task.receiver.slot) {
@@ -461,7 +478,11 @@ internal fun LightBoard(
                         val o = layout.centre(p).let { at(it.x, it.y, it.z) }
                         frames.holder(i, layout.centre(p).z + DeviceProjection.minZ(devices.receiver, fwd), cam.yaw)?.let { drawSprite(it) }
                         val anchor = (layout.centre(p) + fwd * LightLayout.ORB_ANCHOR).let { at(it.x, it.y, it.z) }
-                        if (glow > 0f) drawHalo(devices.receiver, anchor, glow)
+                        // calm weak glow at rest, filling with light as the beam arrives
+                        drawHalo(devices.receiver, anchor, 0.2f + 0.8f * glow)
+                        if (glow > 0f && glow < 1f) {
+                            drawCircle(Color(devices.receiver.halo.color).copy(alpha = 0.7f * (1f - glow)), radius = (zsc * (0.12 + 0.5 * glow)).toFloat(), center = anchor, style = Stroke(width = 1.6f * px))
+                        }
                         drawDevice(devices.receiver, true, fwd, o, glow)
                     }
                     val g = gemAt[i]
@@ -543,6 +564,7 @@ internal fun LightBoard(
                         val lens = pts.zipWithNext { a, b -> (b - a).getDistance() }
                         val total = lens.sum()
                         var left = total * progress.value
+                        var head = pts[0]
                         val path = Path()
                         path.moveTo(pts[0].x, pts[0].y)
                         for (k in lens.indices) {
@@ -550,9 +572,39 @@ internal fun LightBoard(
                             val f = if (lens[k] <= 0f) 1f else minOf(1f, left / lens[k])
                             val end = Offset(pts[k].x + (pts[k + 1].x - pts[k].x) * f, pts[k].y + (pts[k + 1].y - pts[k].y) * f)
                             path.lineTo(end.x, end.y)
+                            head = end
                             left -= lens[k]
                         }
                         glowPath(path)
+                        // the travelling pulse of light
+                        if (progress.value < 1f) {
+                            drawCircle(Color(style.outer).copy(alpha = 0.35f), radius = 9f * px, center = head)
+                            drawCircle(Color.White.copy(alpha = 0.9f), radius = 3.2f * px, center = head)
+                        }
+                    }
+                    // inside every gem the beam takes the colour of the stone; purely visual, the trace is not touched
+                    fun scr(q: P3) = layout.point(q).let { at(it.x, it.y, it.z) }
+                    fun toward(c: P3, o: P3): P3 {
+                        val dx = o.x - c.x; val dy = o.y - c.y; val dz = o.z - c.z
+                        val l = Math.sqrt(dx * dx + dy * dy + dz * dz).coerceAtLeast(1e-9)
+                        return P3(c.x + dx / l * 0.3, c.y + dy / l * 0.3, c.z + dz / l * 0.3)
+                    }
+                    val legs = (t.points.size - 1).coerceAtLeast(1)
+                    for (k in 1..t.hits.size) {
+                        val gem = task.gems.firstOrNull { it.id == t.hits[k - 1] } ?: continue
+                        val reveal = (progress.value * legs - (k - 0.5f)).coerceIn(0f, 1f)
+                        if (reveal <= 0f) continue
+                        val pal = library.palette(gem.palette)
+                        val tint = Color(pal.light)
+                        val mid = scr(t.points[k])
+                        drawCircle(Color(pal.base).copy(alpha = 0.22f * reveal), radius = (zsc * 0.30).toFloat(), center = mid)
+                        drawCircle(tint.copy(alpha = 0.30f * reveal), radius = (zsc * 0.15).toFloat(), center = mid)
+                        val inner = Path().apply {
+                            val a = scr(toward(t.points[k], t.points[k - 1]))
+                            val b = scr(toward(t.points[k], t.points[k + 1]))
+                            moveTo(a.x, a.y); lineTo(mid.x, mid.y); lineTo(b.x, b.y)
+                        }
+                        glowPath(inner, tint, reveal, 0.7f)
                     }
                 }
             }

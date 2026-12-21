@@ -92,4 +92,17 @@ class EnvironmentTest {
         val dev = DeviceModel.parse(first("src/main/assets/light_path/sunstar_emitter.json", "app/src/main/assets/light_path/sunstar_emitter.json", "/root/Logic-Mix/app/src/main/assets/light_path/sunstar_emitter.json").readText())
         assertTrue(DeviceProjection.minZ(dev, V3(1.0, 0.0, 0.0)) < 0)
     }
+
+    @Test fun glassKeepsTheCutAndOnlyShadesTheFacets() {
+        val lib = GemLibrary.parse(first("src/main/assets/light_path/gem_models.json", "app/src/main/assets/light_path/gem_models.json", "/root/Logic-Mix/app/src/main/assets/light_path/gem_models.json").readText())
+        var changed = 0
+        for (cut in GemCut.values()) for (pal in 0 until 8) for (yaw in 0 until 360 step 45) {
+            val plain = GemProjection.build(lib.mesh(cut), lib.palette(pal), yaw.toDouble(), 0.0, 0.0, 1.0)
+            val glass = GemProjection.build(lib.mesh(cut), lib.palette(pal), yaw.toDouble(), 0.0, 0.0, 1.0, glass = true)
+            assertEquals(plain.faces.map { it.faceIndex }, glass.faces.map { it.faceIndex })
+            assertEquals(plain.faces.map { it.points }, glass.faces.map { it.points })
+            changed += plain.faces.indices.count { plain.faces[it].argb != glass.faces[it].argb }
+        }
+        assertTrue(changed > 0)
+    }
 }

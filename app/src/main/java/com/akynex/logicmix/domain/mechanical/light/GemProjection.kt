@@ -6,6 +6,7 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.max
+import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -45,13 +46,14 @@ object GemProjection {
     fun project(v: V3, cx: Double, cy: Double, scale: Double) =
         V2(cx + scale * cos30 * (v.x - v.y), cy + scale * (.5 * (v.x + v.y) - v.z))
 
-    fun build(mesh: Mesh, palette: Palette, yaw: Double = DEFAULT_YAW, cx: Double = 128.0, cy: Double = 128.0, scale: Double = 82.0): ProjectedMesh {
+    /** With [glass] the facets get soft highlights and a light rim, so the cut reads as transparent; shapes and visibility stay the same. */
+    fun build(mesh: Mesh, palette: Palette, yaw: Double = DEFAULT_YAW, cx: Double = 128.0, cy: Double = 128.0, scale: Double = 82.0, glass: Boolean = false): ProjectedMesh {
         val v = mesh.vertices.map { rotateYaw(it, yaw) }
         val points = v.map { project(it, cx, cy, scale) }
         val faces = mesh.faces.mapIndexedNotNull { i, f ->
             val n = rotateYaw(f.normal, yaw)
             if (n.dot(camera) <= 1e-7) null
-            else ProjectedFace(i, f.vertices.map { points[it] }, shade(n, palette), f.vertices.map { v[it].dot(camera) }.average())
+            else ProjectedFace(i, f.vertices.map { points[it] }, shade(n, palette).let { c -> if (glass) glassify(c, n, palette) else c }, f.vertices.map { v[it].dot(camera) }.average())
         }.sortedBy { it.depth }
         return ProjectedMesh(faces, points)
     }
@@ -61,6 +63,17 @@ object GemProjection {
         val bounce = .12 * sin(2 * atan2(n.y, n.x) + .3)
         val q = if (n.z > .98) -.20 else (1.02 * n.dot(light) + .08 * rim + bounce - .08).coerceIn(-.88, .96)
         return blend(p.base, if (q >= 0) p.light else p.dark, abs(q))
+    }
+
+    private val half = (light + camera).let { it * (1 / sqrt(it.dot(it))) }
+
+    /** Soft specular glint on facets that face the light, a pale rim on facets seen at a slant and a faint tint of the stone. */
+    internal fun glassify(argb: Int, n: V3, p: Palette): Int {
+        val spec = max(0.0, n.dot(half)).pow(18)
+        val slant = (1.0 - abs(n.dot(camera))).pow(2)
+        var c = blend(argb, p.light, 0.16 * slant + 0.10)
+        c = blend(c, 0xFFFFFFFF.toInt(), (0.5 * spec).coerceAtMost(0.5))
+        return c
     }
 
     private fun blend(a: Int, b: Int, t: Double): Int {
