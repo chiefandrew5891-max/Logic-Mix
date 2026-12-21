@@ -72,6 +72,13 @@ fun TwoDotsRoute(onBack: () -> Unit, viewModel: TwoDotsViewModel = hiltViewModel
                     Stat(Modifier.weight(1f), stringResource(R.string.td_best), state.bestScore.toString(), null) { GoldTrophy(size = 22.dp) }
                 }
             }
+            Text(
+                stringResource(R.string.td_rules),
+                style = LogicMixTokens.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
             TwoDotsBoard(state, viewModel::begin, viewModel::drag, viewModel::end, viewModel::cancel)
             if (game.over) {
                 Card {
@@ -87,13 +94,6 @@ fun TwoDotsRoute(onBack: () -> Unit, viewModel: TwoDotsViewModel = hiltViewModel
                 if (state.reshuffled) Note(stringResource(R.string.td_no_moves))
                 if (state.noHint) Note(stringResource(R.string.td_no_hint))
                 GameToolRow(listOf(GameTool(stringResource(R.string.td_hint), viewModel::hint, !state.busy)))
-                Text(
-                    stringResource(R.string.td_rules),
-                    style = LogicMixTokens.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
             }
         }
     }

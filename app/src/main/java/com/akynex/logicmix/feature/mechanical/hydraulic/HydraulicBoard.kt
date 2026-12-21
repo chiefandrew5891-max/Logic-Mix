@@ -1,11 +1,41 @@
 package com.akynex.logicmix.feature.mechanical.hydraulic
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.unit.sp
+import com.akynex.logicmix.domain.help.loc
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -25,148 +55,293 @@ import com.akynex.logicmix.domain.mechanical.hydraulic.HydraulicPhysics
 import com.akynex.logicmix.domain.mechanical.hydraulic.Rat
 import kotlin.math.floor
 
+/** Localized units of the drawing. */
+class HydUnits(lang: String) {
+    val cm = CM[lang]
+    val cm2 = "$cm²"
+    val cm3 = "$cm³"
+    val n = N[lang]
+    val work = "$n·$cm"
+
+    private companion object {
+        val CM = loc("cm", "см", "см", "cm", "cm", "cm", "cm")
+        val N = loc("N", "Н", "Н", "N", "N", "N", "N")
+    }
+}
+
+/** Positions of the valves and pressure selectors of a drive scheme; the same numbers are used to draw and to hit-test. */
+internal class DriveLayout(val w: Float, val h: Float, val n: Int) {
+    val unit = w / 360f
+    val firstX = w * 0.27f
+    val colW = w * 0.71f / n
+    val valveY = h * 0.775f
+    val manifoldY = h * 0.85f
+    val radius = unit * 10f
+    fun cx(i: Int) = firstX + colW * (i + 0.5f)
+    fun valve(i: Int) = Offset(cx(i), valveY)
+    fun chip(i: Int) = Rect(cx(i) + radius * 2.4f, valveY - unit * 13f, cx(i) + radius * 2.4f + unit * 34f, valveY + unit * 13f)
+    fun hitValve(p: Offset, i: Int) = (p - valve(i)).getDistance() <= unit * 17f
+    fun hitChip(p: Offset, i: Int) = chip(i).inflate(unit * 6f).contains(p)
+}
+
 /**
- * Display-only board of a hydraulic task: every picture is computed from the same exact model as the check (levels per stroke
- * come from [HydraulicPhysics]); doubles are used only to draw. [progress] runs 0..1 after "Check" and plays the computed result.
- * Nothing here marks the setting as right or wrong before that.
+ * Board of a hydraulic task inside a fixed, clipped frame: every picture is computed from the same exact model as the check
+ * (doubles are used only to draw). Pinch zooms 1x-3x and one finger pans the zoomed scheme; touches are mapped back to scene
+ * coordinates, and a tap never fires during or after a two-finger gesture. [progress] runs 0..1 after "Check" and plays the
+ * computed result. For drive tasks ([interactive]) a tap on a valve calls [onToggle] and a tap on its selector [onPressure];
+ * both only change the mechanical setting and never reveal whether it is right.
  */
 @Composable
-fun HydraulicBoard(task: HydTask, state: HydState, progress: () -> Float, description: String, closedText: String, modifier: Modifier = Modifier) {
+fun HydraulicBoard(
+    task: HydTask,
+    state: HydState,
+    progress: () -> Float,
+    description: String,
+    units: HydUnits,
+    closedText: String,
+    resetText: String,
+    interactive: Boolean,
+    onToggle: (Int) -> Unit,
+    onPressure: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val measurer = rememberTextMeasurer()
     val colors = LogicMixTokens.colors
     val strokes = remember(task) { HydraulicPhysics.showStrokes(task).coerceAtLeast(1) }
     val levels = remember(task) { (0..strokes).map { k -> HydraulicPhysics.levelsAfter(task, k).mapIndexed { i, l -> (l / task.vessels[i].capacity).toDouble().toFloat() } } }
     val ink = if (colors.isDark) Color(0xFFE8F1F6) else Color(0xFF16324A)
-    Canvas(modifier.fillMaxWidth().aspectRatio(1.1f).semantics { contentDescription = description }) {
-        val w = size.width
-        val h = size.height
-        drawRoundRect(colors.cardBrush, Offset.Zero, size, CornerRadius(16.dp.toPx()))
-        drawRoundRect(colors.cardBorder, Offset.Zero, size, CornerRadius(16.dp.toPx()), style = Stroke(1.5.dp.toPx()))
-        val ts = (w / density) / 360f * 11f
-        val t = progress()
-        when (task.kind) {
-            HydKind.FILL_FORECAST, HydKind.EVENT_ORDER -> drawFill(task, levels, strokes, t, measurer, ink, ts)
-            HydKind.PISTON_AREA -> drawPiston(task, state, t, measurer, ink, ts)
-            else -> drawDrives(task, state, t, measurer, ink, ts, closedText)
+    val driveKind = task.kind == HydKind.DRIVE_PLAN || task.kind == HydKind.ENERGY_BUDGET
+    // the handle turns 90 degrees into the picture when a valve is closed
+    val closedAnim = if (driveKind) task.drives.indices.map { i -> animateFloatAsState(if (state.modes.getOrElse(i) { 0 } > 0) 0f else 1f, tween(280), label = "valve$i").value } else emptyList()
+    var zoom by remember(task) { mutableFloatStateOf(1f) }
+    var tx by remember(task) { mutableFloatStateOf(0f) }
+    var ty by remember(task) { mutableFloatStateOf(0f) }
+    val stateNow by rememberUpdatedState(state)
+    val toggleNow by rememberUpdatedState(onToggle)
+    val pressureNow by rememberUpdatedState(onPressure)
+    val shape = RoundedCornerShape(16.dp)
+    Box(
+        modifier.fillMaxWidth().aspectRatio(1.1f).clip(shape).background(colors.cardBrush).border(1.5.dp, colors.cardBorder, shape)
+            .semantics { contentDescription = description }
+            .pointerInput(task, interactive) {
+                val w = size.width.toFloat()
+                val h = size.height.toFloat()
+                fun clampT() {
+                    tx = tx.coerceIn(w - w * zoom, 0f)
+                    ty = ty.coerceIn(h - h * zoom, 0f)
+                }
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    var multi = false
+                    var moved = false
+                    do {
+                        val event = awaitPointerEvent()
+                        if (event.changes.count { it.pressed } >= 2) {
+                            multi = true
+                            val c = event.calculateCentroid()
+                            val z0 = zoom
+                            val z1 = (z0 * event.calculateZoom()).coerceIn(1f, 3f)
+                            val pan = event.calculatePan()
+                            val sx = (c.x - tx) / z0
+                            val sy = (c.y - ty) / z0
+                            zoom = z1
+                            tx = c.x - sx * z1 + pan.x
+                            ty = c.y - sy * z1 + pan.y
+                            clampT()
+                            event.changes.forEach { if (it.positionChanged()) it.consume() }
+                        } else if (!multi) {
+                            val ch = event.changes.first()
+                            if (!moved && (ch.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
+                            if (moved) {
+                                if (zoom > 1f) {
+                                    val d = ch.positionChange()
+                                    tx += d.x
+                                    ty += d.y
+                                    clampT()
+                                }
+                                ch.consume()
+                            }
+                        }
+                    } while (event.changes.any { it.pressed })
+                    if (!multi && !moved && interactive && driveKind) {
+                        val p = Offset((down.position.x - tx) / zoom, (down.position.y - ty) / zoom)
+                        val lay = DriveLayout(w, h, task.drives.size)
+                        for (i in task.drives.indices) {
+                            if (lay.hitValve(p, i)) { toggleNow(i); break }
+                            if (lay.hitChip(p, i)) { pressureNow(i); break }
+                        }
+                    }
+                }
+            },
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val ts = (size.width / density) / 360f * 11f
+            val t = progress()
+            withTransform({ translate(tx, ty); scale(zoom, zoom, Offset.Zero) }) {
+                when (task.kind) {
+                    HydKind.FILL_FORECAST, HydKind.EVENT_ORDER -> drawFill(task, levels, strokes, t, measurer, ink, ts, units, colors.isDark)
+                    HydKind.PISTON_AREA -> drawPiston(task, stateNow, t, measurer, ink, ts, units, colors.isDark)
+                    else -> drawDrives(task, stateNow, t, closedAnim, measurer, ink, ts, units, closedText, colors.isDark)
+                }
+            }
+        }
+        if (zoom > 1.02f) {
+            Text(
+                resetText,
+                fontSize = 13.sp,
+                color = ink,
+                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).clip(RoundedCornerShape(10.dp)).background(colors.cardBorder.copy(alpha = 0.55f))
+                    .clickable { zoom = 1f; tx = 0f; ty = 0f }.padding(horizontal = 12.dp, vertical = 10.dp),
+            )
         }
     }
 }
 
 private fun Rat.f(): Float = toDouble().toFloat()
 
-private fun DrawScope.drawFill(task: HydTask, levels: List<List<Float>>, strokes: Int, t: Float, m: TextMeasurer, ink: Color, ts: Float) {
+private fun DrawScope.drawFill(task: HydTask, levels: List<List<Float>>, strokes: Int, t: Float, m: TextMeasurer, ink: Color, ts: Float, un: HydUnits, dark: Boolean) {
     val w = size.width
     val h = size.height
+    val u = w / 360f
     val n = task.vessels.size
     val pos = t * strokes
     val k = floor(pos).toInt().coerceIn(0, strokes)
     val frac = if (k >= strokes) 0f else pos - k
     val nextK = (k + 1).coerceAtMost(strokes)
-    val manifoldY = h * 0.36f
+    val manifoldY = h * 0.85f
     val pumpX = w * 0.04f
     val pumpW = w * 0.16f
-    val pumpTop = h * 0.08f
-    val pumpH = h * 0.24f
-    // pump: its piston goes down during every stroke
-    cylinder(pumpX, pumpTop, pumpW, pumpH, 0.55f)
-    piston(pumpX + pumpW / 2, pumpTop + pumpH * (0.2f + 0.45f * (if (t > 0f && t < 1f) frac else 0f)), pumpW * 0.8f, pumpH * 0.2f)
-    label(m, "${task.pump.label()} cm³", pumpX + pumpW / 2, pumpTop + pumpH + ts * 1.6f, ink, ts)
+    val pumpTop = h * 0.12f
+    val pumpH = h * 0.28f
     val firstX = w * 0.30f
     val colW = (w * 0.68f) / n
-    pipe(Offset(pumpX + pumpW, pumpTop + pumpH * 0.8f), Offset(w * 0.24f, manifoldY), h * 0.03f, t > 0f)
-    pipe(Offset(w * 0.24f, manifoldY), Offset(firstX + colW * (n - 0.5f), manifoldY), h * 0.03f, t > 0f)
+    val running = t > 0f && t < 1f
+    val pumpC = pumpX + pumpW / 2
+    val net = PipeNet(h * 0.03f).add(Offset(pumpC, pumpTop + pumpH), Offset(pumpC, manifoldY), Offset(firstX + colW * (n - 0.5f), manifoldY))
+    val vesselTop = h * 0.20f
+    val vesselH = h * 0.46f
+    task.vessels.forEachIndexed { i, _ -> net.add(Offset(firstX + colW * (i + 0.5f), manifoldY), Offset(firstX + colW * (i + 0.5f), vesselTop + vesselH)) }
     val open = HydraulicPhysics.openAt(task, (k + 1).coerceAtLeast(1))
+    val flowing = if (running) buildSet { add(0); task.vessels.forEachIndexed { i, v -> if (v.id in open) add(i + 1) } } else emptySet()
+    drawPipeNet(net, flowing, t * strokes * 2f, dark)
+    // pump: its piston goes down during every stroke
+    cylinder(pumpX, pumpTop, pumpW, pumpH, 0.62f)
+    piston(pumpC, pumpTop + pumpH * (0.25f + 0.4f * (if (running) frac else 0f)), pumpW * 0.8f, pumpH * 0.22f)
+    label(m, "${task.pump.label()} ${un.cm3}", pumpC, pumpTop - ts * 1.2f, ink, ts)
     task.vessels.forEachIndexed { i, v ->
         val cx = firstX + colW * (i + 0.5f)
         val cw = colW * 0.55f
-        val top = h * 0.56f
-        val ch = h * 0.34f
-        pipe(Offset(cx, manifoldY), Offset(cx, top), h * 0.025f, t > 0f && v.id in open)
         val level = levels[k][i] + (levels[nextK][i] - levels[k][i]) * frac
-        cylinder(cx - cw / 2, top, cw, ch, if (t > 0f) level else levels[0][i])
-        valve(Offset(cx, h * 0.46f), ts * 1.3f, v.id in open)
-        label(m, "+${v.rate.label()}", cx + ts * 3.2f, h * 0.46f, ink, ts)
-        label(m, "${v.capacity.label()} cm³", cx, top - ts * 0.9f, ink, ts)
-        label(m, v.initial.label(), cx, top + ch - ts, ink.copy(alpha = 0.9f), ts)
-        label(m, ('A' + i).toString(), cx, h * 0.96f, HydLooks.gold, ts * 1.2f)
+        cylinder(cx - cw / 2, vesselTop, cw, vesselH, if (t > 0f) level else levels[0][i])
+        val isOpen = v.id in open
+        ballValve(Offset(cx, h * 0.775f), u * 10f, Offset(0f, -1f), Offset(-1f, 0f), if (isOpen) 0f else 1f)
+        label(m, "+${v.rate.label()}", cx + u * 30f, h * 0.775f, ink, ts)
+        label(m, "${v.capacity.label()} ${un.cm3}", cx, vesselTop - ts * 1.2f, ink, ts)
+        label(m, v.initial.label(), cx, vesselTop + vesselH - ts * 1.1f, Color.White, ts)
+        label(m, ('A' + i).toString(), cx, h * 0.95f, HydLooks.gold, ts * 1.2f)
     }
 }
 
-private fun DrawScope.drawPiston(task: HydTask, state: HydState, t: Float, m: TextMeasurer, ink: Color, ts: Float) {
+private fun DrawScope.drawPiston(task: HydTask, state: HydState, t: Float, m: TextMeasurer, ink: Color, ts: Float, un: HydUnits, dark: Boolean) {
     val w = size.width
     val h = size.height
+    val u = w / 360f
     val drive = task.drives.first()
     val p = task.pressures.first()
     val maxArea = task.areas.maxOrNull() ?: Rat.ONE
     val area = task.areas.getOrNull(state.choice)
     val shown = area ?: task.areas.minOrNull() ?: Rat.ONE
-    val cw = w * 0.14f + w * 0.26f * (shown / maxArea).f()
-    val cx = w * 0.64f
+    val cw = w * 0.14f + w * 0.24f * (shown / maxArea).f()
+    val cx = w * 0.66f
     val top = h * 0.40f
-    val ch = h * 0.50f
-    // pressure source and liquid supply
-    drawCircle(HydLooks.brass[1], w * 0.09f, Offset(w * 0.16f, h * 0.2f))
-    drawCircle(HydLooks.pipeEdge, w * 0.09f, Offset(w * 0.16f, h * 0.2f), style = Stroke(3f))
-    label(m, "p=${p.label()}", w * 0.16f, h * 0.2f, Color.White, ts)
-    cylinder(w * 0.08f, h * 0.52f, w * 0.16f, h * 0.38f, 1f)
-    label(m, "${task.supply.label()} cm³", w * 0.16f, h * 0.52f + h * 0.19f, Color.White, ts)
-    pipe(Offset(w * 0.16f, h * 0.29f), Offset(w * 0.16f, h * 0.52f), h * 0.025f, t > 0f)
-    pipe(Offset(w * 0.24f, h * 0.88f), Offset(cx, h * 0.88f), h * 0.025f, t > 0f)
+    val ch = h * 0.30f
+    val bottom = top + ch
+    val manifoldY = h * 0.85f
+    // source tank with a bottom intake, a pump and a pipe to the lower pressure chamber
+    val tankX = w * 0.05f
+    val tankW = w * 0.16f
+    val tankTop = h * 0.40f
+    val tankH = h * 0.38f
+    val tankC = tankX + tankW / 2
+    val net = PipeNet(h * 0.03f).add(Offset(tankC, tankTop + tankH), Offset(tankC, manifoldY), Offset(cx, manifoldY), Offset(cx, bottom))
     val stroke = drive.stroke.f()
-    val scaleY = ch * 0.5f / stroke
-    var lift = 0f
-    if (area != null && t > 0f) {
-        val force = HydraulicPhysics.force(p, area) >= drive.load
-        val reach = if (force) minOf(drive.stroke, task.supply / area) else Rat.ZERO
-        lift = reach.f() * scaleY * t
-    }
-    cylinder(cx - cw / 2, top, cw, ch, 0.12f + 0.3f * (lift / (ch * 0.5f)).coerceIn(0f, 1f))
-    val headY = top + ch * 0.62f - lift
-    piston(cx, headY, cw, ch * 0.35f)
-    weight(cx, headY - ch * 0.35f, cw * 0.8f, ts * 3.2f, "${drive.load.label()} N", m, ts)
-    // target height
-    val goalY = top + ch * 0.62f - drive.stroke.f() * scaleY
+    val travel = ch * 0.75f
+    val scaleY = travel / stroke
+    val reach = if (area != null && HydraulicPhysics.force(p, area) >= drive.load) minOf(drive.stroke, task.supply / area) else Rat.ZERO
+    val lift = if (t > 0f) reach.f() * scaleY * t else 0f
+    drawPipeNet(net, if (t > 0f && t < 1f && lift > 0f) setOf(0) else emptySet(), t * 2f, dark)
+    val used = if (area != null && t > 0f) (reach.f() * area.f() * t) else 0f
+    val supply = task.supply.f()
+    cylinder(tankX, tankTop, tankW, tankH, ((supply - used) / supply).coerceIn(0f, 1f))
+    label(m, "${task.supply.label()} ${un.cm3}", tankC, tankTop - ts * 1.2f, ink, ts)
+    drawCircle(Brush.radialGradient(HydLooks.brass, Offset(w * 0.3f, manifoldY - u * 4f), u * 20f), u * 13f, Offset(w * 0.33f, manifoldY))
+    drawCircle(HydLooks.pipeEdge, u * 13f, Offset(w * 0.33f, manifoldY), style = Stroke(2f))
+    label(m, "P", w * 0.33f, manifoldY, HydLooks.pipeEdge, ts * 1.1f)
+    label(m, "p = ${p.label()} ${un.n}/${un.cm2}", w * 0.33f, manifoldY + u * 24f, ink, ts)
+    val headBase = bottom - h * 0.05f
+    val loadRest = top - h * 0.01f
+    val loadH = h * 0.07f
+    workingCylinder(cx - cw / 2, top, cw, ch, headBase - lift, loadRest - lift - loadH)
+    weight(cx, loadRest - lift, cw * 0.8f, loadH, "${drive.load.label()} ${un.n}", m, ts)
+    val goalY = loadRest - stroke * scaleY
     drawLine(HydLooks.gold, Offset(cx - cw * 0.75f, goalY), Offset(cx + cw * 0.75f, goalY), 2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
-    label(m, "x=${drive.stroke.label()} cm", cx + cw * 0.75f + ts * 2.6f, goalY, HydLooks.gold, ts)
-    label(m, if (area != null) "S=${area.label()} cm²" else "S=?", cx, top + ch + ts * 1.2f, ink, ts)
+    label(m, "x = ${drive.stroke.label()} ${un.cm}", cx, goalY - ts * 1.1f, HydLooks.gold, ts)
+    label(m, if (area != null) "S = ${area.label()} ${un.cm2}" else "S = ?", cx, manifoldY + u * 24f, ink, ts)
 }
 
-private fun DrawScope.drawDrives(task: HydTask, state: HydState, t: Float, m: TextMeasurer, ink: Color, ts: Float, closedText: String) {
+private fun DrawScope.drawDrives(task: HydTask, state: HydState, t: Float, closed: List<Float>, m: TextMeasurer, ink: Color, ts: Float, un: HydUnits, closedText: String, dark: Boolean) {
     val w = size.width
     val h = size.height
     val n = task.drives.size
+    val lay = DriveLayout(w, h, n)
+    val u = lay.unit
     val report = HydraulicPhysics.drives(task, state.modes)
     val used = report.volume.f()
     val supply = task.supply.f()
-    // reservoir
-    cylinder(w * 0.04f, h * 0.22f, w * 0.13f, h * 0.62f, ((supply - used * t) / supply).coerceIn(0f, 1f))
-    label(m, "${task.supply.label()} cm³", w * 0.105f, h * 0.88f, ink, ts)
-    val manifoldY = h * 0.18f
-    val firstX = w * 0.26f
-    val colW = (w * 0.72f) / n
-    pipe(Offset(w * 0.105f, h * 0.22f), Offset(w * 0.105f, manifoldY), h * 0.03f, t > 0f)
-    pipe(Offset(w * 0.105f, manifoldY), Offset(firstX + colW * (n - 0.5f), manifoldY), h * 0.03f, t > 0f)
+    val running = t > 0f && t < 1f
+    val top = h * 0.40f
+    val ch = h * 0.30f
+    val bottom = top + ch
+    val tankX = w * 0.04f
+    val tankW = w * 0.13f
+    val tankTop = h * 0.40f
+    val tankH = h * 0.38f
+    val tankC = tankX + tankW / 2
+    // bottom intake from the tank, one common pressure line, and one branch to the lower chamber of every cylinder
+    val net = PipeNet(h * 0.03f).add(Offset(tankC, tankTop + tankH), Offset(tankC, lay.manifoldY), Offset(lay.cx(n - 1), lay.manifoldY))
+    for (i in 0 until n) net.add(Offset(lay.cx(i), lay.manifoldY), Offset(lay.cx(i), bottom))
+    val flowing = if (running) buildSet { if (report.moved.any { it }) add(0); report.moved.forEachIndexed { i, mv -> if (mv) add(i + 1) } } else emptySet()
+    drawPipeNet(net, flowing, t * 2f, dark)
+    cylinder(tankX, tankTop, tankW, tankH, ((supply - used * t) / supply).coerceIn(0f, 1f))
+    label(m, "${task.supply.label()} ${un.cm3}", tankC, tankTop - ts * 1.2f, ink, ts)
+    val pumpC = Offset(w * 0.215f, lay.manifoldY)
+    drawCircle(Brush.radialGradient(HydLooks.brass, pumpC - Offset(u * 4f, u * 4f), u * 20f), u * 12f, pumpC)
+    drawCircle(HydLooks.pipeEdge, u * 12f, pumpC, style = Stroke(2f))
+    label(m, "P", pumpC.x, pumpC.y, HydLooks.pipeEdge, ts * 1.1f)
+    val maxStroke = task.drives.maxOf { it.stroke.f() }.coerceAtLeast(1f)
+    val scale = ch * 0.75f / maxStroke
     task.drives.forEachIndexed { i, d ->
-        val cx = firstX + colW * (i + 0.5f)
-        val cw = colW * (0.35f + 0.1f * d.area.f() / 5f)
+        val cx = lay.cx(i)
+        val cw = lay.colW * (0.36f + 0.1f * d.area.f() / 5f)
         val mode = state.modes.getOrElse(i) { 0 }
-        val top = h * 0.40f
-        val ch = h * 0.40f
-        pipe(Offset(cx, manifoldY), Offset(cx, top), h * 0.025f, t > 0f && report.moved[i])
-        valve(Offset(cx, h * 0.29f), ts * 1.3f, mode > 0)
-        label(m, if (mode > 0) "p=${task.pressures[mode - 1].label()}" else closedText, cx, h * 0.355f, if (mode > 0) HydLooks.gold else ink.copy(alpha = 0.7f), ts)
         val stroke = d.stroke.f()
-        val scale = ch * 0.5f / maxOf(stroke, 1f)
         val lift = if (report.moved[i]) stroke * scale * t else 0f
-        cylinder(cx - cw / 2, top, cw, ch, 0.15f + (if (report.moved[i]) 0.45f * t else 0f))
-        val headY = top + ch * 0.65f - lift
-        piston(cx, headY, cw, ch * 0.3f)
-        weight(cx, headY - ch * 0.3f, cw * 0.85f, ts * 2.8f, "${d.load.label()} N", m, ts)
-        val goalY = top + ch * 0.65f - stroke * scale
+        val headBase = bottom - h * 0.05f
+        val loadRest = top - h * 0.01f
+        val loadH = h * 0.07f
+        workingCylinder(cx - cw / 2, top, cw, ch, headBase - lift, loadRest - lift - loadH)
+        weight(cx, loadRest - lift, cw * 0.9f, loadH, "${d.load.label()} ${un.n}", m, ts)
+        val goalY = loadRest - stroke * scale
         drawLine(HydLooks.gold.copy(alpha = if (d.required) 1f else 0.35f), Offset(cx - cw * 0.7f, goalY), Offset(cx + cw * 0.7f, goalY), 2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
-        label(m, "S=${d.area.label()} · x=${d.stroke.label()}", cx, top + ch + ts * 1.1f, ink, ts)
-        d.maxForce?.let { label(m, "F≤${it.label()}", cx, top + ch + ts * 2.6f, ink.copy(alpha = 0.8f), ts) }
-        label(m, ('A' + i).toString(), cx, h * 0.96f, HydLooks.gold, ts * 1.2f)
+        ballValve(lay.valve(i), lay.radius, Offset(0f, -1f), Offset(-1f, 0f), closed.getOrElse(i) { 1f })
+        val chip = lay.chip(i)
+        val chipShape = CornerRadius(chip.height / 2f)
+        drawRoundRect(if (mode > 0) HydLooks.gold.copy(alpha = 0.25f) else Color.Black.copy(alpha = 0.18f), chip.topLeft, chip.size, chipShape)
+        drawRoundRect(if (mode > 0) HydLooks.gold else ink.copy(alpha = 0.5f), chip.topLeft, chip.size, chipShape, style = Stroke(1.5f))
+        label(m, if (mode > 0) "P=${task.pressures[mode - 1].label()} ▾" else "$closedText ▾", chip.center.x, chip.center.y, if (mode > 0) HydLooks.gold else ink.copy(alpha = 0.8f), ts * 0.95f)
+        label(m, "${'A' + i} · S=${d.area.label()} ${un.cm2}", cx, h * 0.915f, ink, ts)
+        val sub = "x=${d.stroke.label()} ${un.cm}" + (d.maxForce?.let { " · F≤${it.label()} ${un.n}" } ?: "")
+        label(m, sub, cx, h * 0.965f, ink.copy(alpha = 0.85f), ts * 0.95f)
     }
-    task.budget?.let { label(m, "W≤${it.label()} N·cm", w * 0.62f, h * 0.06f, HydLooks.gold, ts * 1.1f) }
+    task.budget?.let { label(m, "W ≤ ${it.label()} ${un.work}", w * 0.62f, h * 0.035f, HydLooks.gold, ts * 1.1f) }
 }

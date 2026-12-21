@@ -93,12 +93,12 @@ fun CrosswordRoute(onBack: () -> Unit, viewModel: CrosswordViewModel = hiltViewM
             ActionButton(stringResource(R.string.cat_play_again), viewModel::playAgain, filled = true)
         }
         if (game == null) return@CategoryScaffold
-        Grid(game, viewModel::selectCell)
         val active = game.activeEntry
         Text(
             active?.let { "${game.puzzle.numberOf(it)}. ${it.clue}" } ?: stringResource(R.string.cw_pick_clue),
             color = LogicMixTokens.colors.gold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
         )
+        Grid(game, viewModel::selectCell)
         when (state.check) {
             CheckResult.MISTAKES -> Text(stringResource(R.string.cw_incorrect), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             CheckResult.OK -> Text(stringResource(R.string.cw_check_ok), color = LogicMixTokens.colors.success, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())

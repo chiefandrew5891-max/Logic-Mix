@@ -41,6 +41,7 @@ import com.akynex.logicmix.core.designsystem.GameTool
 import com.akynex.logicmix.core.designsystem.GameToolRow
 import com.akynex.logicmix.core.designsystem.HelpSpec
 import com.akynex.logicmix.core.designsystem.InfoNote
+import com.akynex.logicmix.core.designsystem.TaskCondition
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.core.help.currentAppLanguageTag
 import com.akynex.logicmix.domain.help.loc
@@ -247,6 +248,7 @@ private fun GearPlay(task: GearTask, restored: Saved?, lang: String, onSave: (St
     if (status == GearStatus.LOST) {
         Text(stringResource(R.string.k3_lost), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
+    if (status != GearStatus.SOLVED) TaskCondition(GearUi.idle[lang])
     GearBoard(
         task = task,
         placed = state.placed,
@@ -283,7 +285,7 @@ private fun GearPlay(task: GearTask, restored: Saved?, lang: String, onSave: (St
             ),
         )
         ActionButton(GearUi.check[lang], { check() }, filled = false, enabled = !locked)
-        InfoNote(message ?: GearUi.idle[lang])
+        message?.let { InfoNote(it) }
     }
     InfoNote("${task.ref.taskId} · seed ${task.ref.seed} · gen v${task.ref.generatorVersion}")
 }

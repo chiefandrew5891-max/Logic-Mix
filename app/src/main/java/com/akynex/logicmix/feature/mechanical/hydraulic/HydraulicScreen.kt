@@ -57,7 +57,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 private object HydUi {
-    val title = loc("Hydraulic Mechanisms", "Гідравлічні механізми", "Гидравлические механизмы", "Meccanismi idraulici", "Mecanismos hidráulicos", "Hydraulische Mechanismen", "Mécanismes hydrauliques")
+    val title = loc("Hydraulics", "Гідравліка", "Гидравлика", "Idraulica", "Hidráulica", "Hydraulik", "Hydraulique")
     val testNote = loc("Test Mode (debug): progress is not saved", "Тестовий режим (debug): прогрес не зберігається", "Тестовый режим (debug): прогресс не сохраняется", "Modalità test (debug): il progresso non viene salvato", "Modo de prueba (debug): el progreso no se guarda", "Testmodus (Debug): Fortschritt wird nicht gespeichert", "Mode test (debug) : la progression n'est pas enregistrée")
     val undo = loc("Undo", "Скасувати", "Отменить", "Annulla", "Deshacer", "Zurück", "Annuler")
     val hint = loc("Hint", "Підказка", "Подсказка", "Indizio", "Pista", "Tipp", "Indice")
@@ -76,8 +76,15 @@ private object HydUi {
     val hintChoose = loc("Look closely at option", "Придивіться до варіанта", "Присмотритесь к варианту", "Guarda bene l'opzione", "Fíjate en la opción", "Sieh dir Option", "Regardez bien l'option")
     val hintDrive = loc("Change the setting of drive", "Змініть налаштування приводу", "Измените настройку привода", "Cambia l'impostazione dell'azionamento", "Cambia el ajuste del accionamiento", "Ändere die Einstellung von Antrieb", "Modifiez le réglage du vérin")
     val hintCheck = loc("Everything is set: press Check.", "Усе виставлено: натисніть «Перевірити».", "Всё выставлено: нажмите «Проверить».", "Tutto è impostato: premi «Verifica».", "Todo está ajustado: pulsa «Comprobar».", "Alles eingestellt: drücke «Prüfen».", "Tout est réglé : appuyez sur « Vérifier ».")
-    val idleChoice = loc("Work out the answer from the numbers, pick it and press Check.", "Обчисліть відповідь за числами, оберіть її й натисніть «Перевірити».", "Вычислите ответ по числам, выберите его и нажмите «Проверить».", "Calcola la risposta dai numeri, sceglila e premi «Verifica».", "Calcula la respuesta con los números, elígela y pulsa «Comprobar».", "Rechne die Antwort aus den Zahlen, wähle sie und drücke «Prüfen».", "Calculez la réponse avec les nombres, choisissez-la et appuyez sur « Vérifier ».")
-    val idleDrives = loc("Set each drive: valve closed or a pressure. Lift what must be lifted, keep the rest still, then press Check.", "Налаштуйте кожен привід: клапан закритий або тиск. Підніміть що потрібно, решту залиште, потім натисніть «Перевірити».", "Настройте каждый привод: клапан закрыт или давление. Поднимите что нужно, остальное оставьте, затем нажмите «Проверить».", "Imposta ogni azionamento: valvola chiusa o una pressione. Solleva ciò che serve, lascia fermo il resto, poi premi «Verifica».", "Ajusta cada accionamiento: válvula cerrada o una presión. Levanta lo necesario, deja quieto el resto y pulsa «Comprobar».", "Stelle jeden Antrieb ein: Ventil zu oder ein Druck. Hebe, was gehoben werden muss, lass den Rest stehen und drücke «Prüfen».", "Réglez chaque vérin : vanne fermée ou une pression. Levez ce qu'il faut, laissez le reste, puis appuyez sur « Vérifier ».")
+    val condFirst = loc("Which vessel will fill first?", "Яка посудина наповниться першою?", "Какой сосуд наполнится первым?", "Quale recipiente si riempirà per primo?", "¿Qué recipiente se llenará primero?", "Welches Gefäß füllt sich zuerst?", "Quel récipient se remplira en premier ?")
+    val condOrder = loc("In what order will the vessels fill?", "У якому порядку наповняться посудини?", "В каком порядке наполнятся сосуды?", "In quale ordine si riempiranno i recipienti?", "¿En qué orden se llenarán los recipientes?", "In welcher Reihenfolge füllen sich die Gefäße?", "Dans quel ordre les récipients se rempliront-ils ?")
+    val condPiston = loc("Choose a piston to lift the load by {x} {u}", "Підберіть поршень, щоб підняти вантаж на {x} {u}", "Подберите поршень для подъёма груза на {x} {u}", "Scegli il pistone per sollevare il carico di {x} {u}", "Elige el pistón para subir la carga {x} {u}", "Wähle einen Kolben, der die Last um {x} {u} hebt", "Choisissez le piston pour lever la charge de {x} {u}")
+    val condPlan = loc("Raise the loads to the target marks", "Підніміть вантажі до цільових позначок", "Поднимите грузы до целевых отметок", "Solleva i carichi fino ai segni di destinazione", "Sube las cargas hasta las marcas objetivo", "Hebe die Lasten bis zu den Zielmarken", "Levez les charges jusqu'aux repères cibles")
+    val condBudget = loc("Complete the task without exceeding the liquid supply and the work budget", "Виконайте завдання, не перевищуючи запас рідини та бюджет роботи", "Выполните задачу, не превышая запас жидкости и бюджет работы", "Completa il compito senza superare la scorta di liquido e il budget di lavoro", "Completa la tarea sin superar la reserva de líquido ni el presupuesto de trabajo", "Löse die Aufgabe, ohne den Flüssigkeitsvorrat und das Arbeitsbudget zu überschreiten", "Réalisez la tâche sans dépasser la réserve de liquide ni le budget de travail")
+    val subChoice = loc("Work it out from the numbers, choose an answer and press Check.", "Обчисліть за числами, оберіть відповідь і натисніть «Перевірити».", "Вычислите по числам, выберите ответ и нажмите «Проверить».", "Calcola dai numeri, scegli una risposta e premi «Verifica».", "Calcula con los números, elige una respuesta y pulsa «Comprobar».", "Rechne mit den Zahlen, wähle eine Antwort und drücke «Prüfen».", "Calculez avec les nombres, choisissez une réponse et appuyez sur « Vérifier ».")
+    val subDrives = loc("Tap a valve to open or close it, tap its selector to set the pressure, then press Check.", "Торкніться клапана, щоб відкрити чи закрити його, а селектора — щоб задати тиск, потім натисніть «Перевірити».", "Нажмите на кран, чтобы открыть или закрыть его, и на селектор, чтобы задать давление, затем нажмите «Проверить».", "Tocca la valvola per aprirla o chiuderla, tocca il selettore per la pressione, poi premi «Verifica».", "Toca la válvula para abrirla o cerrarla, toca el selector para la presión y pulsa «Comprobar».", "Tippe auf das Ventil zum Öffnen oder Schließen, auf den Wähler für den Druck, dann «Prüfen».", "Touchez la vanne pour l'ouvrir ou la fermer, le sélecteur pour la pression, puis « Vérifier ».")
+    val zoomHint = loc("Pinch to zoom, drag to move", "Двома пальцями — масштаб, тягніть — переміщення", "Двумя пальцами — масштаб, перетаскивание — перемещение", "Pizzica per zoomare, trascina per spostare", "Pellizca para ampliar, arrastra para mover", "Zum Zoomen zwei Finger, zum Verschieben ziehen", "Pincez pour zoomer, glissez pour déplacer")
+    val reset = loc("⤢ ×1", "⤢ ×1", "⤢ ×1", "⤢ ×1", "⤢ ×1", "⤢ ×1", "⤢ ×1")
 }
 
 private class Saved(val taskId: String, val game: String)
@@ -225,7 +232,37 @@ private fun HydraulicPlay(task: HydTask, restored: Saved?, lang: String, onSave:
     if (status == HydStatus.LOST) {
         Text(stringResource(R.string.k3_lost), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
-    HydraulicBoard(task, state, { progress }, HydUi.board[lang], HydUi.closed[lang])
+    if (status != HydStatus.SOLVED) {
+        val cond = when (task.kind) {
+            HydKind.FILL_FORECAST -> HydUi.condFirst[lang]
+            HydKind.EVENT_ORDER -> HydUi.condOrder[lang]
+            HydKind.PISTON_AREA -> HydUi.condPiston[lang].replace("{x}", task.drives.first().stroke.label()).replace("{u}", HydUnits(lang).cm)
+            HydKind.DRIVE_PLAN -> HydUi.condPlan[lang]
+            else -> HydUi.condBudget[lang]
+        }
+        Card {
+            Text(cond, style = LogicMixTokens.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text(if (task.kind.isChoice || task.kind == HydKind.PISTON_AREA) HydUi.subChoice[lang] else HydUi.subDrives[lang], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        }
+    }
+    val lastPressure = remember(game) { IntArray(task.drives.size) { 1 } }
+    val driveControl = !task.kind.isChoice
+    HydraulicBoard(
+        task, state, { progress }, HydUi.board[lang], HydUnits(lang), HydUi.closed[lang], HydUi.reset[lang],
+        interactive = driveControl && !locked,
+        onToggle = { d ->
+            val mode = state.modes.getOrElse(d) { 0 }
+            val next = if (mode > 0) 0 else lastPressure[d]
+            if (game.setDrive(d, next)) { message = null; sync() }
+        },
+        onPressure = { d ->
+            val mode = state.modes.getOrElse(d) { 0 }
+            val next = if (mode <= 0) lastPressure[d] else mode % task.pressures.size + 1
+            lastPressure[d] = next
+            if (game.setDrive(d, next)) { message = null; sync() }
+        },
+    )
+    Text(HydUi.zoomHint[lang], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
 
     if (status == HydStatus.SOLVED) {
         Card {
@@ -240,16 +277,6 @@ private fun HydraulicPlay(task: HydTask, restored: Saved?, lang: String, onSave:
             GameToolRow((0 until task.optionCount).map { i ->
                 GameTool(optionLabel(task, i, lang), { if (game.choose(i)) { message = null; sync() } }, enabled = !locked && i !in state.struck, selected = state.choice == i)
             })
-        } else {
-            for (d in task.drives.indices) {
-                val mode = state.modes.getOrElse(d) { 0 }
-                GameToolRow(
-                    (0..task.pressures.size).map { m ->
-                        val text = if (m == 0) "${'A' + d} ✕" else "${'A' + d} ${task.pressures[m - 1].label()}"
-                        GameTool(text, { if (game.setDrive(d, m)) { message = null; sync() } }, enabled = !locked, selected = mode == m)
-                    },
-                )
-            }
         }
         GameToolRow(
             listOf(
@@ -258,7 +285,7 @@ private fun HydraulicPlay(task: HydTask, restored: Saved?, lang: String, onSave:
             ),
         )
         ActionButton(HydUi.check[lang], { check() }, filled = false, enabled = !locked)
-        InfoNote(message ?: if (task.kind.isChoice) HydUi.idleChoice[lang] else HydUi.idleDrives[lang])
+        message?.let { InfoNote(it) }
     }
     InfoNote("${task.ref.taskId} · seed ${task.ref.seed} · gen v${task.ref.generatorVersion}")
 }

@@ -34,6 +34,7 @@ import com.akynex.logicmix.core.designsystem.GameTool
 import com.akynex.logicmix.core.designsystem.GameToolRow
 import com.akynex.logicmix.core.designsystem.HelpSpec
 import com.akynex.logicmix.core.designsystem.InfoNote
+import com.akynex.logicmix.core.designsystem.TaskCondition
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.core.designsystem.XpLine
 import com.akynex.logicmix.core.help.currentAppLanguageTag
@@ -233,6 +234,7 @@ private fun LeverPlay(task: LeverTask, restored: Saved?, lang: String, onSave: (
     if (status == LeverStatus.LOST) {
         Text(stringResource(R.string.k3_lost), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
+    if (status != LeverStatus.SOLVED) TaskCondition(LeverUi.idle[lang])
     LeverBoard(
         task = task,
         state = state,
@@ -273,7 +275,7 @@ private fun LeverPlay(task: LeverTask, restored: Saved?, lang: String, onSave: (
             ),
         )
         ActionButton(LeverUi.check[lang], { check() }, filled = false, enabled = !locked)
-        InfoNote(message ?: LeverUi.idle[lang])
+        message?.let { InfoNote(it) }
     }
     InfoNote("${task.ref.taskId} · seed ${task.ref.seed} · gen v${task.ref.generatorVersion}")
 }

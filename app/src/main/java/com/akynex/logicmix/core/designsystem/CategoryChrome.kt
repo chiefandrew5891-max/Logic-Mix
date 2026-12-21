@@ -93,6 +93,12 @@ fun InfoNote(text: String) {
     Text(text, style = LogicMixTokens.typography.labelMedium, color = LogicMixTokens.colors.gold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
 }
 
+/** The task condition of a puzzle. Global standard: it sits directly above the game field, never under the Check button. */
+@Composable
+fun TaskCondition(text: String) {
+    Text(text, style = LogicMixTokens.typography.titleSmall, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+}
+
 @Composable
 fun XpLine(xpAwarded: Int) {
     Text(

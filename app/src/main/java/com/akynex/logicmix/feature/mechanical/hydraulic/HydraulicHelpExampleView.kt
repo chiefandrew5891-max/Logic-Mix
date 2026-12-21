@@ -45,23 +45,23 @@ fun HydraulicHelpExampleView(example: HelpExample, modifier: Modifier = Modifier
                 cylinder(w * 0.05f, h * 0.1f, w * 0.15f, h * 0.35f, 0.6f)
                 piston(w * 0.125f, h * 0.3f, w * 0.12f, h * 0.15f)
                 label(measurer, "3 cm³", w * 0.125f, h * 0.52f, ink, ts)
-                pipe(Offset(w * 0.2f, h * 0.2f), Offset(w * 0.4f, h * 0.2f), h * 0.04f, true)
+                val net = PipeNet(h * 0.04f).add(Offset(w * 0.2f, h * 0.2f), Offset(w * 0.4f, h * 0.2f), Offset(w * 0.5f, h * 0.2f), Offset(w * 0.5f, h * 0.55f))
+                net.add(Offset(w * 0.4f, h * 0.2f), Offset(w * 0.8f, h * 0.2f), Offset(w * 0.8f, h * 0.55f))
+                drawPipeNet(net, emptySet(), 0f, LogicMixTokens.colors.isDark)
                 for (i in 0..1) {
                     val cx = w * (0.5f + 0.3f * i)
-                    pipe(Offset(w * 0.4f, h * 0.2f), Offset(cx, h * 0.2f), h * 0.04f, true)
-                    pipe(Offset(cx, h * 0.2f), Offset(cx, h * 0.45f), h * 0.04f, true)
                     cylinder(cx - w * 0.07f, h * 0.55f, w * 0.14f, h * 0.35f, if (i == 0) 0.3f else 0.55f)
                     label(measurer, "+${i + 1} cm³", cx + w * 0.11f, h * 0.33f, HydLooks.gold, ts)
                     label(measurer, ('A' + i).toString(), cx, h * 0.96f, ink, ts)
                 }
             }
             else -> {
-                // open: handle along the pipe; closed: handle across it
-                pipe(Offset(w * 0.08f, h * 0.3f), Offset(w * 0.92f, h * 0.3f), h * 0.06f, true)
-                valve(Offset(w * 0.3f, h * 0.3f), ts * 2f, true)
-                valve(Offset(w * 0.7f, h * 0.3f), ts * 2f, false)
-                label(measurer, "open", w * 0.3f, h * 0.62f, ink, ts)
-                label(measurer, "closed", w * 0.7f, h * 0.62f, ink, ts)
+                // open: handle along the pipe, channel visible; closed: handle turned 90 degrees towards the viewer, solid ball
+                drawPipeNet(PipeNet(h * 0.06f).add(Offset(w * 0.08f, h * 0.4f), Offset(w * 0.92f, h * 0.4f)), emptySet(), 0f, LogicMixTokens.colors.isDark)
+                ballValve(Offset(w * 0.3f, h * 0.4f), ts * 2.2f, Offset(1f, 0f), Offset(0f, -1f), 0f)
+                ballValve(Offset(w * 0.7f, h * 0.4f), ts * 2.2f, Offset(1f, 0f), Offset(0f, -1f), 1f)
+                label(measurer, "open", w * 0.3f, h * 0.68f, ink, ts)
+                label(measurer, "closed", w * 0.7f, h * 0.68f, ink, ts)
                 label(measurer, "W = p × V", w * 0.5f, h * 0.85f, HydLooks.gold, ts * 1.1f)
             }
         }

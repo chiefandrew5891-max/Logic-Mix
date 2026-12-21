@@ -5,7 +5,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextMeasurer
@@ -39,20 +42,89 @@ internal fun DrawScope.cylinder(x: Float, top: Float, w: Float, h: Float, fill: 
     drawLine(Color.White.copy(alpha = 0.25f), Offset(x + w * 0.2f, top + 6f), Offset(x + w * 0.2f, top + h - 6f), 2f, StrokeCap.Round)
 }
 
-internal fun DrawScope.pipe(a: Offset, b: Offset, thickness: Float, wet: Boolean) {
-    drawLine(HydLooks.pipeEdge, a, b, thickness + 3f, StrokeCap.Round)
-    drawLine(Brush.verticalGradient(HydLooks.steel, startY = minOf(a.y, b.y) - thickness, endY = maxOf(a.y, b.y) + thickness), a, b, thickness, StrokeCap.Round)
-    if (wet) drawLine(HydLooks.water[1].copy(alpha = 0.85f), a, b, thickness * 0.45f, StrokeCap.Round)
+/** A connected pipe network: every polyline is drawn in the same layered passes, so joints and tees have no end-cap overlaps. */
+internal class PipeNet(val thickness: Float) {
+    val lines = mutableListOf<List<Offset>>()
+    fun add(vararg points: Offset): PipeNet { lines += points.toList(); return this }
 }
 
-/** A brass valve; the handle lies along the pipe when open and across it when closed (it never shows whether this is right). */
-internal fun DrawScope.valve(c: Offset, size: Float, open: Boolean) {
-    drawCircle(Brush.linearGradient(HydLooks.brass, Offset(c.x - size, c.y - size), Offset(c.x + size, c.y + size)), size, c)
-    drawCircle(HydLooks.pipeEdge, size, c, style = Stroke(2f))
-    val half = size * 1.5f
-    if (open) drawLine(HydLooks.gold, Offset(c.x - half, c.y), Offset(c.x + half, c.y), size * 0.45f, StrokeCap.Round)
-    else drawLine(HydLooks.gold, Offset(c.x, c.y - half), Offset(c.x, c.y + half), size * 0.45f, StrokeCap.Round)
-    drawCircle(HydLooks.pipeEdge, size * 0.3f, c)
+private fun roundedPath(pts: List<Offset>, radius: Float): Path {
+    val p = Path()
+    p.moveTo(pts[0].x, pts[0].y)
+    for (i in 1 until pts.size - 1) {
+        val a = pts[i - 1]
+        val b = pts[i]
+        val c = pts[i + 1]
+        val ab = (a - b).getDistance()
+        val cb = (c - b).getDistance()
+        val r = minOf(radius, ab / 2f, cb / 2f)
+        val p1 = b + (a - b) * (r / ab)
+        val p2 = b + (c - b) * (r / cb)
+        p.lineTo(p1.x, p1.y)
+        p.quadraticBezierTo(b.x, b.y, p2.x, p2.y)
+    }
+    p.lineTo(pts.last().x, pts.last().y)
+    return p
+}
+
+/**
+ * The whole network in layers: dark outer outline, steel wall, hollow channel, liquid, and (while a confirmed simulation runs)
+ * moving dashes along the flow direction of every line listed in [flowing]. The lines point from the source to the consumer.
+ */
+internal fun DrawScope.drawPipeNet(net: PipeNet, flowing: Set<Int>, flowPhase: Float, dark: Boolean) {
+    if (net.lines.isEmpty()) return
+    val t = net.thickness
+    val paths = net.lines.map { roundedPath(it, t * 1.6f) }
+    val round = Stroke(width = t + 6f, cap = StrokeCap.Butt, join = StrokeJoin.Round)
+    paths.forEach { drawPath(it, HydLooks.pipeEdge, style = round) }
+    paths.forEach { drawPath(it, HydLooks.steel[2], style = Stroke(width = t, cap = StrokeCap.Butt, join = StrokeJoin.Round)) }
+    paths.forEach { drawPath(it, HydLooks.steel[0].copy(alpha = 0.55f), style = Stroke(width = t * 0.55f, cap = StrokeCap.Butt, join = StrokeJoin.Round)) }
+    val channel = t * 0.6f
+    paths.forEach { drawPath(it, if (dark) Color(0xFF0E2433) else Color(0xFF21465A), style = Stroke(width = channel, cap = StrokeCap.Butt, join = StrokeJoin.Round)) }
+    paths.forEach { drawPath(it, HydLooks.water[1], style = Stroke(width = channel * 0.8f, cap = StrokeCap.Butt, join = StrokeJoin.Round)) }
+    paths.forEachIndexed { i, p ->
+        if (i in flowing) drawPath(p, Color.White.copy(alpha = 0.75f), style = Stroke(width = channel * 0.3f, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(t * 0.5f, t * 1.4f), -flowPhase * t * 3.8f)))
+    }
+}
+
+/**
+ * Brass ball valve with a pseudo-3D handle. [closed] runs 0 (open) .. 1 (closed): the lever turns 90 degrees about the stem towards the viewer,
+ * so its projected length shrinks to a small end-on circle while the through-channel fades out and the ball becomes solid brass.
+ * [axis] is the unit direction of the pipe, [stem] the unit direction in which the stem rises.
+ */
+internal fun DrawScope.ballValve(c: Offset, r: Float, axis: Offset, stem: Offset, closed: Float) {
+    val k = closed.coerceIn(0f, 1f)
+    val rad = k * (Math.PI.toFloat() / 2f)
+    // couplings on both sides
+    for (sign in listOf(-1f, 1f)) {
+        val a = c + axis * (sign * r * 1.05f)
+        val b = c + axis * (sign * r * 1.5f)
+        drawLine(HydLooks.pipeEdge, a, b, r * 1.35f + 3f, StrokeCap.Butt)
+        drawLine(HydLooks.steel[1], a, b, r * 1.35f, StrokeCap.Butt)
+    }
+    drawCircle(Brush.radialGradient(HydLooks.brass, c - Offset(r * 0.3f, r * 0.3f), r * 1.5f), r, c)
+    drawCircle(HydLooks.pipeEdge, r, c, style = Stroke(2f))
+    if (k < 0.98f) {
+        val a = c - axis * (r * 0.92f)
+        val b = c + axis * (r * 0.92f)
+        val alpha = 1f - k
+        drawLine(Color(0xFF3A2514).copy(alpha = alpha), a, b, r * 0.78f * alpha + 1f, StrokeCap.Butt)
+        drawLine(HydLooks.water[0].copy(alpha = alpha), a, b, r * 0.62f * alpha + 1f, StrokeCap.Butt)
+    }
+    // stem, then the lever: its in-plane length is cos(angle); at 90 degrees only the end-on grip remains
+    val stemEnd = c + stem * (r * 1.55f)
+    drawLine(HydLooks.pipeEdge, c + stem * (r * 0.8f), stemEnd, r * 0.38f + 2f, StrokeCap.Butt)
+    drawLine(HydLooks.steel[1], c + stem * (r * 0.8f), stemEnd, r * 0.38f, StrokeCap.Butt)
+    val lever = r * 2.1f * kotlin.math.cos(rad)
+    val tip = stemEnd + axis * lever
+    if (lever > 1f) {
+        drawLine(HydLooks.pipeEdge, stemEnd, tip, r * 0.5f + 2f, StrokeCap.Round)
+        drawLine(HydLooks.gold, stemEnd, tip, r * 0.5f, StrokeCap.Round)
+    }
+    val grip = r * (0.3f + 0.2f * kotlin.math.sin(rad))
+    drawCircle(HydLooks.pipeEdge, grip + 1.5f, tip)
+    drawCircle(HydLooks.gold, grip, tip)
+    drawCircle(Color.White.copy(alpha = 0.55f), grip * 0.35f, tip - Offset(grip * 0.25f, grip * 0.25f))
 }
 
 /** A piston head of width [w] with its rod rising [rod] above it. */
@@ -70,4 +142,23 @@ internal fun DrawScope.weight(cx: Float, bottom: Float, w: Float, h: Float, labe
 internal fun DrawScope.label(m: TextMeasurer, text: String, cx: Float, cy: Float, color: Color, sizeSp: Float) {
     val r = m.measure(text, TextStyle(color = color, fontSize = sizeSp.sp))
     drawText(r, topLeft = Offset(cx - r.size.width / 2f, cy - r.size.height / 2f))
+}
+
+/**
+ * Working cylinder with its pressure chamber at the bottom: liquid lies directly under the piston head (at [headY]),
+ * the rod leaves through the top cap and is drawn up to [rodTop]; the load stays outside.
+ */
+internal fun DrawScope.workingCylinder(x: Float, top: Float, w: Float, h: Float, headY: Float, rodTop: Float) {
+    val bottom = top + h
+    val r = CornerRadius(w * 0.1f, w * 0.1f)
+    drawRoundRect(Brush.horizontalGradient(HydLooks.glass, startX = x, endX = x + w), Offset(x, top), Size(w, h), r)
+    val liquidTop = headY.coerceIn(top + 4f, bottom - 2f)
+    fluid(x + 3f, liquidTop, w - 6f, bottom - 3f - liquidTop)
+    // rod, head, cap
+    drawRect(Brush.horizontalGradient(HydLooks.steel, startX = x + w * 0.44f, endX = x + w * 0.56f), Offset(x + w * 0.44f, rodTop), Size(w * 0.12f, headY - rodTop))
+    drawRoundRect(Brush.horizontalGradient(HydLooks.steel, startX = x, endX = x + w), Offset(x + 3f, headY - 6f), Size(w - 6f, 12f), CornerRadius(4f, 4f))
+    drawRoundRect(HydLooks.steel[0].copy(alpha = 0.85f), Offset(x, top), Size(w, h), r, style = Stroke(3f))
+    drawRoundRect(Brush.horizontalGradient(HydLooks.steel, startX = x - 3f, endX = x + w + 3f), Offset(x - 3f, top - 6f), Size(w + 6f, 12f), CornerRadius(4f, 4f))
+    drawRoundRect(HydLooks.pipeEdge, Offset(x - 3f, top - 6f), Size(w + 6f, 12f), CornerRadius(4f, 4f), style = Stroke(1.5f))
+    drawRect(Brush.horizontalGradient(HydLooks.steel, startX = x + w * 0.44f, endX = x + w * 0.56f), Offset(x + w * 0.44f, rodTop), Size(w * 0.12f, top - rodTop))
 }

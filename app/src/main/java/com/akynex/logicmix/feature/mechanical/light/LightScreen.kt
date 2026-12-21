@@ -34,6 +34,7 @@ import com.akynex.logicmix.core.designsystem.GameTool
 import com.akynex.logicmix.core.designsystem.GameToolRow
 import com.akynex.logicmix.core.designsystem.HelpSpec
 import com.akynex.logicmix.core.designsystem.InfoNote
+import com.akynex.logicmix.core.designsystem.TaskCondition
 import com.akynex.logicmix.core.designsystem.LogicMixTokens
 import com.akynex.logicmix.core.designsystem.XpLine
 import com.akynex.logicmix.core.help.currentAppLanguageTag
@@ -278,6 +279,7 @@ private fun LightPlay(task: LightTask, library: GemLibrary, restored: Saved?, la
     if (status == LightStatus.LOST) {
         Text(stringResource(R.string.k3_lost), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
+    if (status != LightStatus.SOLVED) TaskCondition((if (task.kind != LightKind.CLASSIC) LightUi.idleNet else if (task.canMove) LightUi.idleMove else LightUi.idleTurn)[lang])
     LightBoard(
         task = task,
         library = library,
@@ -311,7 +313,7 @@ private fun LightPlay(task: LightTask, library: GemLibrary, restored: Saved?, la
             ),
         )
         ActionButton(LightUi.check[lang], { check() }, filled = false, enabled = !locked)
-        InfoNote(message ?: (if (task.kind != LightKind.CLASSIC) LightUi.idleNet else if (task.canMove) LightUi.idleMove else LightUi.idleTurn)[lang])
+        message?.let { InfoNote(it) }
     }
     InfoNote("${task.ref.taskId} · seed ${task.ref.seed} · gen v${task.ref.generatorVersion}")
 }

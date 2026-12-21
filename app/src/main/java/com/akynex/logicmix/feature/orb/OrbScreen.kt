@@ -70,6 +70,13 @@ private fun OrbScreen(state: OrbUiState, onBack: () -> Unit, vm: OrbViewModel) {
                     ArcadeGoalBanner(pluralStringResource(R.plurals.arcade_goal_lines, goal, goal, shown), shown, goal)
                 }
                 InfoPanel(game.score, maxOf(state.best, game.score), game.next)
+                Text(
+                    stringResource(R.string.orb_rules),
+                    style = LogicMixTokens.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 OrbBoard(state, vm::tap)
                 if (game.over) {
                     Card {
@@ -97,13 +104,6 @@ private fun OrbScreen(state: OrbUiState, onBack: () -> Unit, vm: OrbViewModel) {
                         GameTool(stringResource(R.string.orb_undo), vm::undo, game.canUndo && !state.busy),
                         GameTool(stringResource(R.string.orb_hint), vm::hint, !game.over && !state.busy),
                     ),
-                )
-                Text(
-                    stringResource(R.string.orb_rules),
-                    style = LogicMixTokens.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
                 )
             }
             BrandFooter()
