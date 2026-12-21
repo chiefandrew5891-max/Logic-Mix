@@ -36,6 +36,10 @@ object LightGenerator : MechanicalGenerator<LightTask> {
 
     fun ref(d: Int, seed: Long) = MechanicalTaskRef(LightMechanism.ID, "light-D$d-$seed", seed, generatorVersion, d)
 
+    /** A task of any kind; CLASSIC is the original generator, untouched, so its 25 catalogue tasks never change. */
+    fun generate(kind: LightKind, difficulty: Int, seed: Long): LightTask =
+        if (kind == LightKind.CLASSIC) generate(difficulty, seed) else LightNetGenerator.generate(kind, difficulty, seed)
+
     override fun generate(difficulty: Int, seed: Long): LightTask {
         val d = difficulty.coerceIn(1, 5)
         val rnd = Random(seed * 1_000_003L + d * 7919L + generatorVersion)
@@ -53,13 +57,13 @@ object LightGenerator : MechanicalGenerator<LightTask> {
         else -> flatCuts.random(rnd)
     }
 
-    private object Heading {
+    internal object Heading {
         fun dx(h: Int) = intArrayOf(1, 0, -1, 0)[Math.floorMod(h, 4)]
         fun dy(h: Int) = intArrayOf(0, 1, 0, -1)[Math.floorMod(h, 4)]
         fun of(d: Dir3): Int = if (d.x > 0) 0 else if (d.y > 0) 1 else if (d.x < 0) 2 else 3
     }
 
-    private fun axis(heading: Int, slope: Pair<Int, Int>) = Dir3(Heading.dx(heading) * slope.first, Heading.dy(heading) * slope.first, slope.second)
+    internal fun axis(heading: Int, slope: Pair<Int, Int>) = Dir3(Heading.dx(heading) * slope.first, Heading.dy(heading) * slope.first, slope.second)
 
     private class Node(val x: Int, val y: Int, val h: Int)
 
@@ -204,16 +208,36 @@ object LightVerifier : MechanicalTaskVerifier<LightTask> {
         return d.horizontalLength > 0 && (d.x == 0 || d.y == 0) && gcd(gcd(d.x, d.y), d.h) == 1
     }
 
+    private fun portsOk(g: LightGem): Boolean {
+        val ins = g.entrances(0); val outs = g.exits(0)
+        if (!(ins + outs).all { primitive(it) } || (ins + outs).toSet().size != ins.size + outs.size) return false
+        return when (g.role) {
+            GemRole.PLAIN -> ins.size == 1 && outs.size == 1
+            GemRole.SPLITTER -> ins.size == 1 && outs.size in 2..3
+            GemRole.MERGER -> ins.size in 2..3 && outs.size == 1
+        }
+    }
+
     override fun problems(task: LightTask): List<String> = buildList {
         if (task.width !in 2..9 || task.depth !in 2..9 || task.levels !in 1..5) add("bad size")
         if (task.pedestals.any { it.x !in 0 until task.width || it.y !in 0 until task.depth || it.h !in 0 until task.levels }) add("pedestal outside")
         if (task.pedestals.map { it.x to it.y }.distinct().size != task.pedestals.size) add("two pedestals in one cell")
         if (task.rocks.any { r -> task.pedestals.any { it.x == r.x && it.y == r.y } }) add("rock on pedestal")
-        if (!primitive(task.source.dir) || !primitive(task.receiver.port)) add("bad end direction")
-        if (task.source.slot !in task.pedestals.indices || task.receiver.slot !in task.pedestals.indices || task.source.slot == task.receiver.slot) add("bad ends")
-        if (task.gems.withIndex().any { (i, g) -> g.id != i || g.startSlot !in task.pedestals.indices || g.startYaw !in 0..3 || g.palette !in 0 until GEM_PALETTES || !primitive(g.inPort) || !primitive(g.outPort) }) add("bad gem")
+        val ends = task.sources.map { it.slot } + task.receivers.map { it.slot }
+        if (task.sources.any { !primitive(it.dir) || it.color !in 1..LightColor.WHITE } || task.receivers.any { !primitive(it.port) || it.need !in 0..LightColor.WHITE }) add("bad end direction")
+        if (ends.any { it !in task.pedestals.indices } || ends.toSet().size != ends.size) add("bad ends")
+        if (task.gems.withIndex().any { (i, g) -> g.id != i || g.startSlot !in task.pedestals.indices || g.startYaw !in 0..3 || g.palette !in 0 until GEM_PALETTES || !portsOk(g) }) add("bad gem")
         if (task.gems.map { it.startSlot }.distinct().size != task.gems.size) add("two gems on one pedestal")
-        if (task.gems.any { it.startSlot == task.source.slot || it.startSlot == task.receiver.slot }) add("gem on an end pedestal")
+        if (task.gems.any { it.startSlot in ends }) add("gem on an end pedestal")
+        val splitters = task.gems.count { it.role == GemRole.SPLITTER }; val mergers = task.gems.count { it.role == GemRole.MERGER }
+        val kindOk = when (task.kind) {
+            LightKind.CLASSIC -> splitters + mergers == 0 && task.sources.size == 1 && task.receivers.size == 1 && task.source.color == LightColor.WHITE && task.receiver.need == 0
+            LightKind.SPLITTER -> splitters > 0 && mergers == 0 && task.sources.all { it.color == LightColor.WHITE } && task.receivers.all { it.need == 0 }
+            LightKind.COLOR -> mergers > 0 && splitters == 0 && task.receivers.all { it.need != 0 }
+            LightKind.COMBINED -> mergers > 0 && splitters > 0 && task.receivers.all { it.need != 0 }
+        }
+        if (!kindOk) add("kind does not match the content")
+        if (task.kind != LightKind.CLASSIC && !task.canMove) add("flow tasks need movable gems")
         if (isNotEmpty()) return@buildList
         if (LightOptics.isCorrect(task, LightPuzzle.initialState(task))) add("already solved at start")
     }
@@ -225,6 +249,7 @@ object LightVerifier : MechanicalTaskVerifier<LightTask> {
         listOf(task.pedestals[task.source.slot].h) + sol.route.map { task.pedestals[sol.state.slots[it]].h } + task.pedestals[task.receiver.slot].h
 
     override fun fitsDifficulty(task: LightTask, difficulty: Int): Boolean {
+        if (task.kind != LightKind.CLASSIC) return LightNetGenerator.fits(task, difficulty)
         val pr = LightProfiles.of(difficulty)
         val sol = LightSolver.solve(task) ?: return false
         val heights = routeHeights(task, sol).distinct().size
@@ -235,7 +260,8 @@ object LightVerifier : MechanicalTaskVerifier<LightTask> {
     }
 
     override fun fingerprint(task: LightTask) =
-        "${task.width}x${task.depth}x${task.levels};${task.pedestals};${task.rocks};${task.source};${task.receiver};${task.gems.map { listOf(it.cut, it.fixed, it.startSlot, it.startYaw, it.inPort, it.outPort) }}"
+        "${task.width}x${task.depth}x${task.levels};${task.pedestals};${task.rocks};${task.source};${task.receiver};${task.gems.map { listOf(it.cut, it.fixed, it.startSlot, it.startYaw, it.inPort, it.outPort) }}" +
+            if (task.kind == LightKind.CLASSIC) "" else ";${task.kind};${task.extraSources};${task.extraReceivers};${task.gems.map { listOf(it.role, it.extraIn, it.extraOut) }}"
 }
 
 object LightCatalog {
@@ -250,4 +276,30 @@ object LightCatalog {
     fun seed(difficulty: Int, index: Int): Long = seeds.getValue(difficulty.coerceIn(1, 5))[index.coerceIn(0, PER_LEVEL - 1)]
     fun task(difficulty: Int, index: Int): LightTask = LightGenerator.generate(difficulty.coerceIn(1, 5), seed(difficulty, index))
     fun all(): List<LightTask> = (1..5).flatMap { d -> (0 until PER_LEVEL).map { task(d, it) } }
+
+    /** The 15 curated tasks of the branching kinds (SPLITTER, COLOR, COMBINED); the 25 above are the classic ones. */
+    private val extraSeeds: Map<Pair<LightKind, Int>, LongArray> = mapOf(
+        (LightKind.SPLITTER to 2) to longArrayOf(2201, 2202),
+        (LightKind.SPLITTER to 3) to longArrayOf(2301, 2302),
+        (LightKind.SPLITTER to 4) to longArrayOf(2401),
+        (LightKind.COLOR to 3) to longArrayOf(3301, 3302),
+        (LightKind.COLOR to 4) to longArrayOf(3401, 3402),
+        (LightKind.COLOR to 5) to longArrayOf(3501),
+        (LightKind.COMBINED to 4) to longArrayOf(4401, 4402),
+        (LightKind.COMBINED to 5) to longArrayOf(4501, 4502, 4503),
+    )
+
+    /** Difficulty levels a kind has curated tasks at. */
+    fun levels(kind: LightKind): List<Int> = if (kind == LightKind.CLASSIC) (1..5).toList() else extraSeeds.keys.filter { it.first == kind }.map { it.second }.sorted()
+
+    fun count(kind: LightKind, difficulty: Int): Int = if (kind == LightKind.CLASSIC) PER_LEVEL else extraSeeds[kind to difficulty]?.size ?: 0
+
+    fun task(kind: LightKind, difficulty: Int, index: Int): LightTask {
+        if (kind == LightKind.CLASSIC) return task(difficulty, index)
+        val d = levels(kind).let { l -> if (difficulty in l) difficulty else l.minByOrNull { Math.abs(it - difficulty) }!! }
+        val seeds = extraSeeds.getValue(kind to d)
+        return LightGenerator.generate(kind, d, seeds[index.coerceIn(0, seeds.size - 1)])
+    }
+
+    fun extra(): List<LightTask> = extraSeeds.entries.sortedWith(compareBy({ it.key.first.ordinal }, { it.key.second })).flatMap { (k, v) -> v.indices.map { task(k.first, k.second, it) } }
 }

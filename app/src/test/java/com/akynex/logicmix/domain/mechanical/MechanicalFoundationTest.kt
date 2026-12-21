@@ -20,16 +20,16 @@ class MechanicalFoundationTest {
         HelpLanguages.ALL.forEach { assertTrue("$where [$it] blank", l[it].isNotBlank()) }
     }
 
-    @Test fun registryHoldsAll18() = assertEquals(18, all.size)
+    @Test fun registryHoldsAll16() = assertEquals(16, all.size)
 
     @Test fun idsAndCatalogNumbersAreUnique() {
-        assertEquals(18, all.map { it.id }.toSet().size)
-        assertEquals(18, all.map { it.catalogNo }.toSet().size)
+        assertEquals(16, all.map { it.id }.toSet().size)
+        assertEquals(16, all.map { it.catalogNo }.toSet().size)
         assertTrue(all.all { it.id.startsWith("ml.") })
     }
 
     @Test fun catalogNumbersMatchTheOwnerCatalog() {
-        val expected = setOf(14, 18, 20, 7, 8, 9, 11, 3, 29, 43, 30, 31, 33, 42, 44, 45, 46, 19)
+        val expected = setOf(14, 18, 20, 7, 11, 3, 29, 43, 30, 31, 33, 42, 44, 45, 46, 19)
         assertEquals(expected, all.map { it.catalogNo }.toSet())
     }
 
@@ -37,7 +37,7 @@ class MechanicalFoundationTest {
         val sizes = MechanicalRegistry.byGroup().mapValues { it.value.size }
         assertEquals(
             mapOf(
-                MechanicalGroup.DEVICES to 3, MechanicalGroup.OPTICS to 4, MechanicalGroup.FLUIDS to 3,
+                MechanicalGroup.DEVICES to 3, MechanicalGroup.OPTICS to 2, MechanicalGroup.FLUIDS to 3,
                 MechanicalGroup.ELECTRICITY to 3, MechanicalGroup.PHYSICS to 3, MechanicalGroup.SPATIAL to 2,
             ),
             sizes,
@@ -86,7 +86,7 @@ class MechanicalFoundationTest {
     @Test fun plannedMechanicCannotBeSelectedForTesting() {
         assertTrue(MechanicalTestSelection("ml.clockwork", 1, 0).isValid())
         assertTrue(MechanicalTestSelection("ml.mirror_beam", 1, 0).isValid())
-        assertFalse(MechanicalTestSelection("ml.beam_splitter", 1, 0).isValid())
+        assertFalse(MechanicalTestSelection("ml.sun_dial", 1, 0).isValid())
         assertTrue(MechanicalTestSelection("ml.lever_logic", 1, 0).isValid())
         assertTrue(MechanicalTestSelection("ml.gear_mechanism", 1, 0).isValid())
         assertFalse(MechanicalTestSelection("unknown", 1, 0).isValid())

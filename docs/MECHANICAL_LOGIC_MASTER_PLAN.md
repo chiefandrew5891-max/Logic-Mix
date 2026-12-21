@@ -1,6 +1,6 @@
 # Mechanical Logic — Master Plan
 
-Категория: `GameCategory.MECHANIC_LOGIC` (идентификатор не менялся). Статус на этапе ML-0: **все 18 механик PLANNED**, категория в production остаётся Coming Soon.
+Категория: `GameCategory.MECHANIC_LOGIC` (идентификатор не менялся). Статус на этапе ML-0: **все 16 механик (ML-05 Beam Splitter и ML-06 Color Beams объединены с ML-04 Light Path, см. ML-04.6) PLANNED**, категория в production остаётся Coming Soon.
 Источник списка: каталог, восстановленный владельцем (ТЗ Stage ML-0). Оригинальные номера сохранены для связи с историческим каталогом из 50 головоломок.
 
 Краткие описания в приложении — **предварительные**; правила, математика, графика, число заданий и параметры D1–D5 утверждаются отдельными ТЗ.
@@ -11,8 +11,6 @@
 | 18 | `ml.lever_logic` | Lever Logic | Система рычагов | A | DEBUG_READY (ML-02) |
 | 20 | `ml.clockwork` | Clockwork | Часовая логика | A | DEBUG_READY (ML-03, только Test Mode) |
 | 7 | `ml.mirror_beam` | Light Path | Путь света | B. Оптика и свет | DEBUG_READY (ML-04 + ML-04.1 переработка, см. `tasks/MECHANICAL_LOGIC_ML04_1_LIGHT_PATH_REDESIGN.md`, только Test Mode; не в Career/Endless/Arcade/Trainer, без ограничений по уровню) |
-| 8 | `ml.beam_splitter` | Beam Splitter | Разделение луча | B | PLANNED |
-| 9 | `ml.color_optics` | Color Optics | Цветные лучи | B | PLANNED |
 | 11 | `ml.sun_dial` | Sun Dial | Солнечные часы | B | PLANNED |
 | 3 | `ml.water_control` | Water Control | Гидравлика | C. Жидкости и гидравлика | PLANNED |
 | 29 | `ml.pipe_connection` | Pipe Connection | Водопровод | C | PLANNED |
@@ -38,7 +36,10 @@
 
 В смешанном Arcade механика рычагов должна появляться не ранее глобального D3. В самостоятельной категории доступны все пять внутренних уровней D1–D5. Сейчас механика не включена ни в Career, Endless, Arcade, ни в Trainer (только Test Mode, DEBUG_READY).
 
-## Light Path: статус и отложенные задачи (ML-04.5)
+## Light Path: статус и отложенные задачи (ML-04.5, ML-04.6)
+
+ML-04.6: ML-05 Beam Splitting и ML-06 Color Beams объединены с ML-04 как виды заданий SPLITTER, COLOR и COMBINED; число самостоятельных механик категории — 16.
+
 
 Light Path завершён по визуальной части (ML-04…ML-04.5, остаётся только в Test Mode). Отложено:
 - окружение Ancient Sanctuary;

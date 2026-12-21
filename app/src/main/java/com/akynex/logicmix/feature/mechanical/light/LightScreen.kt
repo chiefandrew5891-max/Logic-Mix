@@ -46,6 +46,7 @@ import com.akynex.logicmix.domain.mechanical.light.LightCatalog
 import com.akynex.logicmix.domain.mechanical.light.LightGame
 import com.akynex.logicmix.domain.mechanical.light.LightGenerator
 import com.akynex.logicmix.domain.mechanical.light.LightHint
+import com.akynex.logicmix.domain.mechanical.light.LightKind
 import com.akynex.logicmix.domain.mechanical.light.LightMechanism
 import com.akynex.logicmix.domain.mechanical.light.LightEnvironment
 import com.akynex.logicmix.domain.mechanical.light.LightStatus
@@ -68,6 +69,15 @@ private object LightUi {
     val board = loc("Light Path field with gems on pedestals", "Поле шляху світла із самоцвітами на постаментах", "Поле пути света с самоцветами на постаментах", "Campo del percorso della luce con gemme sui piedistalli", "Campo del camino de la luz con gemas sobre pedestales", "Lichtweg-Feld mit Edelsteinen auf Sockeln", "Terrain du trajet de la lumière avec des gemmes sur des socles")
     val envEmerald = loc("Emerald Island", "Смарагдовий острів", "Изумрудный остров", "Isola di smeraldo", "Isla Esmeralda", "Smaragdinsel", "Île d'émeraude")
     val envAmber = loc("Amber Desert", "Бурштинова пустеля", "Янтарная пустыня", "Deserto d'ambra", "Desierto de ámbar", "Bernsteinwüste", "Désert d'ambre")
+    val kindNames = mapOf(
+        LightKind.CLASSIC to loc("Classic", "Класика", "Классика", "Classico", "Clásico", "Klassisch", "Classique"),
+        LightKind.SPLITTER to loc("Splitter", "Розділення", "Разделение", "Divisione", "División", "Teilung", "Division"),
+        LightKind.COLOR to loc("Colour", "Колір", "Цвет", "Colore", "Color", "Farbe", "Couleur"),
+        LightKind.COMBINED to loc("Combined", "Комбо", "Комбо", "Combinato", "Combinado", "Kombi", "Combiné"),
+    )
+    val wrongNet = loc("Not every receiver is lit in its colour. Rearrange the gems.", "Не кожен приймач світиться потрібним кольором. Переставте самоцвіти.", "Не каждый приёмник светится нужным цветом. Переставьте самоцветы.", "Non tutti i ricevitori brillano del loro colore. Riordina le gemme.", "No todos los receptores brillan con su color. Reorganiza las gemas.", "Nicht jeder Empfänger leuchtet in seiner Farbe. Ordne die Steine neu.", "Tous les récepteurs ne brillent pas dans leur couleur. Réorganisez les gemmes.")
+    val solvedNet = loc("Every receiver is lit.", "Усі приймачі засвітилися.", "Все приёмники засветились.", "Tutti i ricevitori sono accesi.", "Todos los receptores están encendidos.", "Alle Empfänger leuchten.", "Tous les récepteurs sont allumés.")
+    val idleNet = loc("A fork symbol marks a splitter (one entrance, several exits), a funnel symbol a merger (several entrances, one exit). A ring on a receiver shows the colour it needs. Turn and move gems, then press Check.", "Символ вилки позначає розділювач (один вхід, кілька виходів), символ воронки — об'єднувач (кілька входів, один вихід). Кільце на приймачі показує потрібний колір. Повертайте й переставляйте самоцвіти та натисніть «Перевірити».", "Символ вилки обозначает разделитель (один вход, несколько выходов), символ воронки — объединитель (несколько входов, один выход). Кольцо на приёмнике показывает нужный цвет. Поворачивайте и переставляйте самоцветы и нажмите «Проверить».", "Il simbolo a forchetta indica un divisore (un ingresso, più uscite), quello a imbuto un unificatore (più ingressi, un'uscita). L'anello su un ricevitore mostra il colore richiesto. Gira e sposta le gemme, poi premi Verifica.", "El símbolo de horquilla marca un divisor (una entrada, varias salidas) y el de embudo un unificador (varias entradas, una salida). El anillo del receptor muestra el color que necesita. Gira y mueve las gemas y pulsa Comprobar.", "Das Gabelsymbol kennzeichnet einen Teiler (ein Eingang, mehrere Ausgänge), das Trichtersymbol einen Vereiniger (mehrere Eingänge, ein Ausgang). Der Ring am Empfänger zeigt die benötigte Farbe. Steine drehen und versetzen, dann Prüfen.", "Le symbole de fourche marque un diviseur (une entrée, plusieurs sorties), celui d'entonnoir un fusionneur (plusieurs entrées, une sortie). L'anneau d'un récepteur indique la couleur voulue. Tournez et déplacez les gemmes, puis Vérifier.")
     val resetView = loc("Reset view", "Скинути вигляд", "Сбросить вид", "Ripristina la vista", "Restablecer vista", "Ansicht zurücksetzen", "Réinitialiser la vue")
     val check = loc("Check", "Перевірити", "Проверить", "Verifica", "Comprobar", "Prüfen", "Vérifier")
     val wrong = loc("The light does not reach the receiver. Rearrange the gems.", "Світло не досягає приймача. Переставте самоцвіти.", "Свет не доходит до приёмника. Переставьте самоцветы.", "La luce non raggiunge il ricevitore. Riordina le gemme.", "La luz no llega al receptor. Reorganiza las gemas.", "Das Licht erreicht den Empfänger nicht. Ordne die Steine neu.", "La lumière n'atteint pas le récepteur. Réorganisez les gemmes.")
@@ -106,6 +116,7 @@ fun LightMechanismRoute(onBack: () -> Unit) {
     val lang = currentAppLanguageTag()
     val context = LocalContext.current
     var environment by rememberSaveable { mutableStateOf(LightEnvironment.EMERALD) }
+    var kind by rememberSaveable { mutableStateOf(LightKind.CLASSIC) }
     var difficulty by rememberSaveable { mutableStateOf(1) }
     var index by rememberSaveable { mutableStateOf(0) }
     var freshSeed by rememberSaveable { mutableStateOf(-1L) }
@@ -117,10 +128,12 @@ fun LightMechanismRoute(onBack: () -> Unit) {
 
     // Gem meshes and task generation run off the UI thread.
     LaunchedEffect(Unit) { library = withContext(Dispatchers.IO) { LightAssets.library(context) } }
-    LaunchedEffect(difficulty, index, freshSeed) {
+    LaunchedEffect(kind, difficulty, index, freshSeed) {
         task = null
         task = withContext(Dispatchers.Default) {
-            if (freshSeed >= 0) LightGenerator.generate(difficulty, freshSeed) else LightCatalog.task(difficulty, index)
+            if (freshSeed >= 0) {
+                if (kind == LightKind.CLASSIC) LightGenerator.generate(difficulty, freshSeed) else LightGenerator.generate(kind, difficulty, freshSeed)
+            } else LightCatalog.task(kind, difficulty, index)
         }
     }
 
@@ -142,9 +155,15 @@ fun LightMechanismRoute(onBack: () -> Unit) {
                 GameTool(name, { environment = env }, selected = env == environment)
             },
         )
-        GameToolRow((1..5).map { d -> GameTool("D$d", { difficulty = d; freshSeed = -1L; index = 0 }, selected = d == difficulty) })
+        // Test Mode: the kinds of Light Path; all of them share the same field, gems and environments
         GameToolRow(
-            (0 until LightCatalog.PER_LEVEL).map { i -> GameTool("${i + 1}", { index = i; freshSeed = -1L }, selected = freshSeed < 0 && i == index) } +
+            LightKind.values().map { k ->
+                GameTool(LightUi.kindNames.getValue(k)[lang], { kind = k; difficulty = LightCatalog.levels(k).first(); freshSeed = -1L; index = 0 }, selected = k == kind)
+            },
+        )
+        GameToolRow(LightCatalog.levels(kind).map { d -> GameTool("D$d", { difficulty = d; freshSeed = -1L; index = 0 }, selected = d == difficulty) })
+        GameToolRow(
+            (0 until LightCatalog.count(kind, difficulty)).map { i -> GameTool("${i + 1}", { index = i; freshSeed = -1L }, selected = freshSeed < 0 && i == index) } +
                 GameTool(LightUi.newTask[lang], { freshSeed = System.nanoTime() and 0xFFFFFFL }, selected = freshSeed >= 0),
         )
         if (current == null || gems == null) {
@@ -227,7 +246,7 @@ private fun LightPlay(task: LightTask, library: GemLibrary, restored: Saved?, la
     fun check() {
         when (game.check()) {
             LightVerdict.SOLVED -> { message = null; hintSlot = null }
-            LightVerdict.WRONG -> { sfx?.play(Sfx.WRONG); message = LightUi.wrong[lang] }
+            LightVerdict.WRONG -> { sfx?.play(Sfx.WRONG); message = (if (task.kind == LightKind.CLASSIC) LightUi.wrong else LightUi.wrongNet)[lang] }
             LightVerdict.LOST -> { sfx?.play(Sfx.WRONG); message = null }
             LightVerdict.UNCHANGED -> { sfx?.play(Sfx.WRONG); message = LightUi.unchanged[lang] }
             LightVerdict.LOCKED -> Unit
@@ -281,7 +300,7 @@ private fun LightPlay(task: LightTask, library: GemLibrary, restored: Saved?, la
     if (status == LightStatus.SOLVED) {
         Card {
             Text(stringResource(R.string.game_correct), style = LogicMixTokens.typography.headlineMedium, color = LogicMixTokens.colors.success, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            Text(LightUi.solved[lang], style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text((if (task.kind == LightKind.CLASSIC) LightUi.solved else LightUi.solvedNet)[lang], style = LogicMixTokens.typography.bodyMedium, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             XpLine(xp)
             Text(LightUi.testXp[lang], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
@@ -297,7 +316,7 @@ private fun LightPlay(task: LightTask, library: GemLibrary, restored: Saved?, la
             ),
         )
         ActionButton(LightUi.check[lang], { check() }, filled = false, enabled = !locked)
-        InfoNote(message ?: (if (task.canMove) LightUi.idleMove else LightUi.idleTurn)[lang])
+        InfoNote(message ?: (if (task.kind != LightKind.CLASSIC) LightUi.idleNet else if (task.canMove) LightUi.idleMove else LightUi.idleTurn)[lang])
     }
     InfoNote("${task.ref.taskId} · seed ${task.ref.seed} · gen v${task.ref.generatorVersion}")
 }

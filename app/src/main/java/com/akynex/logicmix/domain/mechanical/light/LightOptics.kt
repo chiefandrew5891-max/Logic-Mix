@@ -43,7 +43,7 @@ class Trace(val points: List<P3>, val hits: List<Int>, val end: TraceEnd)
 /** The first thing a straight beam meets. */
 sealed class Hit(val t: Double) {
     class Gem(val slot: Int, val onAxis: Boolean, t: Double) : Hit(t)
-    class Receiver(val onAxis: Boolean, t: Double) : Hit(t)
+    class Receiver(val slot: Int, val onAxis: Boolean, t: Double) : Hit(t)
     class Source(t: Double) : Hit(t)
     class Solid(t: Double) : Hit(t)
     class Edge(t: Double) : Hit(t)
@@ -116,15 +116,15 @@ object LightOptics {
         fun offer(h: Hit) { if (h.t < best.t) best = h }
         for ((slot, p) in task.pedestals.withIndex()) {
             if (slot == ownSlot) continue
-            val occupied = slot == task.receiver.slot || slot == task.source.slot || slot in gemAt
+            val occupied = task.isReceiver(slot) || task.isSource(slot) || slot in gemAt
             if (occupied) {
                 val b = ball(o, d, len, centreOf(task, slot))
                 if (b != null) {
                     val on = b.second <= LightWorld.CORE
                     offer(
-                        when (slot) {
-                            task.receiver.slot -> Hit.Receiver(on, b.first)
-                            task.source.slot -> Hit.Source(b.first)
+                        when {
+                            task.isReceiver(slot) -> Hit.Receiver(slot, on, b.first)
+                            task.isSource(slot) -> Hit.Source(b.first)
                             else -> Hit.Gem(slot, on, b.first)
                         },
                     )
@@ -190,5 +190,99 @@ object LightOptics {
         return Trace(points, hits, TraceEnd.LOOP)
     }
 
-    fun isCorrect(task: LightTask, state: LightState) = trace(task, state).end == TraceEnd.REACHED
+    fun isCorrect(task: LightTask, state: LightState) =
+        if (task.kind == LightKind.CLASSIC) trace(task, state).end == TraceEnd.REACHED else flow(task, state).solved
+
+    /** Bound on the beams and steps of one flow computation; a task never comes close to it. */
+    const val FLOW_BUDGET = 600
+
+    /**
+     * Every beam of the task at once, with branching, merging and logical colours. The result is the least fixed point of
+     * a monotone system (a beam only ever gains colour bits), so it does not depend on the order in which sources and
+     * branches are processed, and loops end by themselves. [lifo] only changes the processing order (used by tests).
+     */
+    fun flow(task: LightTask, state: LightState, lifo: Boolean = false) = flow(task, gemAt(task, state), state.yaws, lifo)
+
+    fun flow(task: LightTask, gemAt: Map<Int, Int>, yaws: List<Int>, lifo: Boolean = false): LightFlow {
+        class Beam(val slot: Int, val dir: Dir3) {
+            var colour = 0
+            var end: P3? = null
+            var origin: P3 = LightWorld.centre(0, 0, 0)
+            var accepted = false
+            var toSlot = -1
+        }
+        val beams = LinkedHashMap<Long, Beam>()
+        fun key(slot: Int, d: Dir3) = ((slot.toLong() * 41 + (d.x + 20)) * 41 + (d.y + 20)) * 41 + (d.h + 20)
+        val queue = ArrayDeque<Beam>()
+        val arrivals = HashMap<Long, Int>() // gem * 8 + entrance index -> colour
+        val lit = HashMap<Int, Int>()
+        val gemLit = LinkedHashSet<Int>()
+        var steps = 0
+
+        fun emit(slot: Int, d: Dir3, colour: Int) {
+            if (colour == 0) return
+            val b = beams.getOrPut(key(slot, d)) { Beam(slot, d).also { it.origin = task.pedestals[slot].let { p -> LightWorld.centre(p.x, p.y, p.h) } } }
+            val merged = b.colour or colour
+            if (merged != b.colour) {
+                val first = b.colour == 0
+                b.colour = merged
+                if (first || !queue.contains(b)) queue.addLast(b)
+            }
+        }
+
+        fun arrive(gem: Int, slot: Int, entrance: Int, colour: Int) {
+            val k = gem.toLong() * 8 + entrance
+            val old = arrivals[k] ?: 0
+            if (old or colour == old) return
+            arrivals[k] = old or colour
+            val g = task.gems[gem]
+            val yaw = yaws[gem]
+            val outs = g.exits(yaw)
+            val ins = g.entrances(yaw).size
+            val c = when (g.role) {
+                GemRole.MERGER -> (0 until ins).fold(0) { a, i -> a or (arrivals[gem.toLong() * 8 + i] ?: 0) }
+                else -> arrivals[gem.toLong() * 8] ?: 0
+            }
+            when (g.role) {
+                GemRole.SPLITTER -> outs.forEach { emit(slot, it, c) }
+                else -> emit(slot, outs[0], c)
+            }
+        }
+
+        for (s in task.sources.sortedBy { if (lifo) -it.slot else it.slot }) emit(s.slot, s.dir, s.color)
+        while (queue.isNotEmpty() && steps < FLOW_BUDGET) {
+            steps++
+            val b = if (lifo) queue.removeLast() else queue.removeFirst()
+            val hit = firstHit(task, gemAt, b.origin, b.slot, b.dir)
+            b.end = at(b.origin, b.dir, hit.t)
+            when (hit) {
+                is Hit.Receiver -> if (hit.onAxis && b.dir == -task.receiverAt(hit.slot)!!.port) {
+                    b.accepted = true; b.toSlot = hit.slot
+                    lit[hit.slot] = (lit[hit.slot] ?: 0) or b.colour
+                    task.pedestals[hit.slot].let { p -> b.end = LightWorld.centre(p.x, p.y, p.h) }
+                }
+                is Hit.Gem -> if (hit.onAxis) {
+                    val g = gemAt.getValue(hit.slot)
+                    val ins = task.gems[g].entrances(yaws[g])
+                    val k = ins.indexOfFirst { b.dir == -it }
+                    if (k >= 0) {
+                        b.accepted = true; b.toSlot = hit.slot
+                        task.pedestals[hit.slot].let { p -> b.end = LightWorld.centre(p.x, p.y, p.h) }
+                        gemLit.add(g)
+                        arrive(g, hit.slot, k, b.colour)
+                    }
+                }
+                else -> Unit
+            }
+        }
+        val segments = beams.values.map { FlowSeg(it.origin, it.end ?: it.origin, it.colour, it.slot, it.dir, it.accepted, it.toSlot) }
+        val solved = task.receivers.all { r -> (lit[r.slot] ?: 0).let { c -> c != 0 && (r.need == 0 || c == r.need) } }
+        return LightFlow(segments, lit, gemLit.toList(), solved, steps >= FLOW_BUDGET)
+    }
 }
+
+/** One straight piece of a beam: it starts at the centre of the device on [fromSlot]; [accepted] means it ended inside a gem or receiver on [toSlot]. */
+class FlowSeg(val from: P3, val to: P3, val colour: Int, val fromSlot: Int, val dir: Dir3, val accepted: Boolean, val toSlot: Int)
+
+/** The complete light of a task: [lit] maps a receiver slot to the colour that reached it; [gemsLit] lists the gems that took light in. */
+class LightFlow(val segments: List<FlowSeg>, val lit: Map<Int, Int>, val gemsLit: List<Int>, val solved: Boolean, val truncated: Boolean)

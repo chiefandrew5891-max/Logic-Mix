@@ -9,7 +9,7 @@ import com.akynex.logicmix.domain.mechanical.MechanicalGroup.PHYSICS
 import com.akynex.logicmix.domain.mechanical.MechanicalGroup.SPATIAL
 
 /**
- * The 18 planned mechanics (owner's recovered catalog). Summaries are preliminary one-line principles; the real rules,
+ * The 16 planned mechanics (Beam Splitter and Color Optics, formerly 8 and 9, are task kinds of Light Path since ML-04.6) (owner's recovered catalog). Summaries are preliminary one-line principles; the real rules,
  * mathematics and difficulty parameters are approved per mechanic in later tasks. Every status is PLANNED except Gear Mechanism (DEBUG_READY since ML-01) Lever Logic (DEBUG_READY since ML-02), Clockwork (DEBUG_READY since ML-03) and Light Path (DEBUG_READY since ML-04).
  */
 internal object MechanicalCatalog {
@@ -37,16 +37,6 @@ internal object MechanicalCatalog {
             loc("Light Path", "Шлях світла", "Путь света", "Percorso della luce", "Camino de la luz", "Lichtweg", "Trajet de la lumière"),
             loc("Direct a beam of light with mirrors.", "Спрямуйте промінь світла за допомогою дзеркал.", "Направьте луч света с помощью зеркал.", "Dirigi un raggio di luce con gli specchi.", "Dirige un haz de luz con espejos.", "Lenke einen Lichtstrahl mit Spiegeln.", "Dirigez un rayon de lumière avec des miroirs."),
             MechanicalStatus.DEBUG_READY,
-        ),
-        MechanicalMechanic(
-            "ml.beam_splitter", 8, OPTICS,
-            loc("Beam Splitter", "Розділення променя", "Разделение луча", "Divisione del raggio", "División del haz", "Strahlteilung", "Séparation du faisceau"),
-            loc("Split a beam of light and guide the parts.", "Розділіть промінь світла та спрямуйте його частини.", "Разделите луч света и направьте его части.", "Dividi un raggio di luce e guida le parti.", "Divide un haz de luz y guía sus partes.", "Teile einen Lichtstrahl und lenke die Teile.", "Séparez un rayon de lumière et guidez ses parties."),
-        ),
-        MechanicalMechanic(
-            "ml.color_optics", 9, OPTICS,
-            loc("Color Optics", "Кольорові промені", "Цветные лучи", "Raggi colorati", "Rayos de color", "Farbige Strahlen", "Rayons colorés"),
-            loc("Guide coloured light beams.", "Спрямовуйте кольорові промені світла.", "Направляйте цветные лучи света.", "Guida raggi di luce colorati.", "Guía rayos de luz de colores.", "Lenke farbige Lichtstrahlen.", "Guidez des rayons de lumière colorés."),
         ),
         MechanicalMechanic(
             "ml.sun_dial", 11, OPTICS,

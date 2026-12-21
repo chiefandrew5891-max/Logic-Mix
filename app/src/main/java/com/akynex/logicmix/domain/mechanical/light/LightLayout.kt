@@ -55,9 +55,10 @@ class LightLayout(val task: LightTask, val library: GemLibrary, private val extr
     }
 
     /** The short static stub of the source: from the surface of its lens a little way along its direction. */
-    fun stub(p: Pedestal): Pair<V3, V3> {
+    fun stub(src: LightSource): Pair<V3, V3> {
+        val p = task.pedestals[src.slot]
         val c = LightWorld.centre(p.x, p.y, p.h)
-        return centre(p) + drawnDir(c, task.source.dir) * SUN_ANCHOR to point(along(c, task.source.dir, STUB_TO))
+        return centre(p) + drawnDir(c, src.dir) * SUN_ANCHOR to point(along(c, src.dir, STUB_TO))
     }
 
     /** The marker of a port on pedestal [p]: an arrow from [from] to [to]; an entrance points into the gem, an exit away from it. */
@@ -90,13 +91,16 @@ class LightLayout(val task: LightTask, val library: GemLibrary, private val extr
             slots.forEach { s ->
                 val p = task.pedestals[s]
                 cube(p.x + 0.5 - r, p.y + 0.5 - r, p.x + 0.5 + r, p.y + 0.5 + r, beamZ(p.h) + m.minZ * GEM, beamZ(p.h) + m.maxZ * GEM)
-                for (yaw in 0..3) { arrowBox(p, g.entrance(yaw)); arrowBox(p, g.exit(yaw)) }
+                for (yaw in 0..3) { g.entrances(yaw).forEach { arrowBox(p, it) }; g.exits(yaw).forEach { arrowBox(p, it) } }
             }
         }
-        arrowBox(task.pedestals[task.source.slot], task.source.dir)
-        pts.add(unit(point(along(LightWorld.centre(task.pedestals[task.source.slot].x, task.pedestals[task.source.slot].y, task.pedestals[task.source.slot].h), task.source.dir, STUB_TO + 0.1))))
-        arrowBox(task.pedestals[task.receiver.slot], task.receiver.port)
-        listOf(task.source.slot, task.receiver.slot).forEach { s ->
+        task.sources.forEach { src ->
+            val p = task.pedestals[src.slot]
+            arrowBox(p, src.dir)
+            pts.add(unit(point(along(LightWorld.centre(p.x, p.y, p.h), src.dir, STUB_TO + 0.1))))
+        }
+        task.receivers.forEach { arrowBox(task.pedestals[it.slot], it.port) }
+        (task.sources.map { it.slot } + task.receivers.map { it.slot }).forEach { s ->
             val p = task.pedestals[s]
             cube(p.x + 0.5 - 0.42, p.y + 0.5 - 0.42, p.x + 0.5 + 0.42, p.y + 0.5 + 0.42, beamZ(p.h) - 0.5, beamZ(p.h) + 0.5)
         }
@@ -137,6 +141,35 @@ class LightLayout(val task: LightTask, val library: GemLibrary, private val extr
             val e = if (!endsOnCentre) 1.0 else if (trace.end == TraceEnd.REACHED && last) 1 - ORB_ANCHOR / drawn else 1 - 0.3 / l
             if (s >= e) continue
             out.add(point(P3(a.x + dx * s, a.y + dy * s, a.z + dz * s)) to point(P3(a.x + dx * e, a.y + dy * e, a.z + dz * e)))
+        }
+        return out
+    }
+
+    /** A drawn piece of light: the two ends of the straight piece and the logical colour mask it carries. */
+    class FlowPiece(val a: V3, val b: V3, val colour: Int)
+
+    /**
+     * The drawn branches of a [flow]: every beam leaves the lens of its emitter or the surface of a gem and ends on a
+     * gem, on the aperture of a receiver, or where an obstacle or the field edge stops it.
+     */
+    fun flowPieces(flow: LightFlow): List<FlowPiece> {
+        val out = ArrayList<FlowPiece>()
+        for (sg in flow.segments) {
+            val a = sg.from; val b = sg.to
+            val dx = b.x - a.x; val dy = b.y - a.y; val dz = b.z - a.z
+            val l = Math.sqrt(dx * dx + dy * dy + dz * dz)
+            if (l < 1e-9) continue
+            val a3 = point(a); val b3 = point(b)
+            val drawn = Math.sqrt((b3.x - a3.x).let { it * it } + (b3.y - a3.y).let { it * it } + (b3.z - a3.z).let { it * it })
+            val fromSource = task.sources.any { it.slot == sg.fromSlot && it.dir == sg.dir }
+            val s = if (fromSource) SUN_ANCHOR / drawn else 0.3 / l
+            val e = when {
+                !sg.accepted -> 1.0
+                task.isReceiver(sg.toSlot) -> 1 - ORB_ANCHOR / drawn
+                else -> 1 - 0.3 / l
+            }
+            if (s >= e) continue
+            out.add(FlowPiece(point(P3(a.x + dx * s, a.y + dy * s, a.z + dz * s)), point(P3(a.x + dx * e, a.y + dy * e, a.z + dz * e)), sg.colour))
         }
         return out
     }

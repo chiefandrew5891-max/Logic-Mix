@@ -75,6 +75,9 @@ import com.akynex.logicmix.domain.mechanical.light.GemProjection
 import com.akynex.logicmix.domain.mechanical.light.Dir3
 import com.akynex.logicmix.domain.mechanical.light.LightWorld
 import com.akynex.logicmix.domain.mechanical.light.LightLayout
+import com.akynex.logicmix.domain.mechanical.light.GemRole
+import com.akynex.logicmix.domain.mechanical.light.LightColor
+import com.akynex.logicmix.domain.mechanical.light.LightKind
 import com.akynex.logicmix.domain.mechanical.light.LightOptics
 import com.akynex.logicmix.domain.mechanical.light.LightState
 import com.akynex.logicmix.domain.mechanical.light.LightTask
@@ -242,13 +245,15 @@ internal fun LightBoard(
         }
     }
 
-    val trace = remember(task, state, solved) { if (solved) LightOptics.trace(task, state) else null }
+    // single beam for CLASSIC, branching flow for the other kinds; both are computed once per successful check
+    val trace = remember(task, state, solved) { if (solved && task.kind == LightKind.CLASSIC) LightOptics.trace(task, state) else null }
+    val flow = remember(task, state, solved) { if (solved && task.kind != LightKind.CLASSIC) LightOptics.flow(task, state) else null }
     val progress = remember(task) { Animatable(if (solved) 1f else 0f) }
     // The emitter breathes; the value is quantised so the field is redrawn only a few times a second.
     val breath = rememberInfiniteTransition(label = "sunstar").animateFloat(0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Restart), label = "breath")
     val breathStep by remember { derivedStateOf { (breath.value * 16).toInt() } }
     LaunchedEffect(solved, task) {
-        if (solved) progress.animateTo(1f, tween(durationMillis = max(900, 380 * (trace?.points?.size ?: 4)), easing = LinearEasing)) else progress.snapTo(0f)
+        if (solved) progress.animateTo(1f, tween(durationMillis = max(900, 380 * (trace?.points?.size ?: ((flow?.segments?.size ?: 3) + 1))), easing = LinearEasing)) else progress.snapTo(0f)
     }
 
     val sel by rememberUpdatedState(selected)
@@ -398,7 +403,7 @@ internal fun LightBoard(
                     // thin bright white core on top of every layer
                     drawPath(path, Color.White.copy(alpha = 0.75f * alpha), style = Stroke(width = 0.9f * px * thin, cap = StrokeCap.Round))
                 }
-                fun glowLine(a: Offset, b: Offset) = glowPath(Path().apply { moveTo(a.x, a.y); lineTo(b.x, b.y) })
+                fun glowLine(a: Offset, b: Offset, tint: Color? = null) = glowPath(Path().apply { moveTo(a.x, a.y); lineTo(b.x, b.y) }, tint)
                 fun drawHalo(model: DeviceModel, centre: Offset, strength: Float) {
                     for (k in model.halo.opacities.indices) {
                         drawCircle(Color(model.halo.color).copy(alpha = (model.halo.opacities[k] * strength).toFloat()), radius = (zsc * model.halo.radius * model.scale * model.halo.multipliers[k]).toFloat(), center = centre)
@@ -452,16 +457,17 @@ internal fun LightBoard(
                     val cx = p.x + 0.5; val cy = p.y + 0.5
                     if (i == hintAt) drawPath(ringPath(cx, cy, top, 0.47), LightLooks.beam, style = Stroke(width = 2.4f * px))
                     if (i in task.freeSlots && i !in gemAt) drawSprite(frames.socket(i, cam.yaw))
-                    if (i == task.source.slot) {
+                    task.sourceAt(i)?.let { src ->
                         // Sunstar emitter: its lens shoots along the source direction; the halo is always on
                         val c = LightWorld.centre(p.x, p.y, p.h)
-                        val fwd = layout.drawnDir(c, task.source.dir)
+                        val fwd = layout.drawnDir(c, src.dir)
+                        val srcTint = if (task.coloured) Color(LightColor.argb(src.color)) else null
                         val o = layout.centre(p).let { at(it.x, it.y, it.z) }
                         frames.holder(i, layout.centre(p).z + DeviceProjection.minZ(devices.emitter, fwd), cam.yaw)?.let { drawSprite(it) }
                         val anchor = (layout.centre(p) + fwd * LightLayout.SUN_ANCHOR).let { at(it.x, it.y, it.z) }
-                        val (s0, s1) = layout.stub(p)
+                        val (s0, s1) = layout.stub(src)
                         val facing = GemProjection.rotateYaw(fwd, cam.yaw).dot(devices.emitter.cameraToward) > 0
-                        if (!facing) glowLine(at(s0.x, s0.y, s0.z), at(s1.x, s1.y, s1.z))
+                        if (!facing) glowLine(at(s0.x, s0.y, s0.z), at(s1.x, s1.y, s1.z), srcTint)
                         drawHalo(devices.emitter, anchor, pulse)
                         drawDevice(devices.emitter, false, fwd, o, 0f)
                         // bright core of the lens
@@ -469,12 +475,13 @@ internal fun LightBoard(
                             drawCircle(Color.White.copy(alpha = 0.55f * pulse), radius = (zsc * 0.045).toFloat(), center = anchor)
                             drawCircle(Color(devices.emitter.halo.color).copy(alpha = 0.35f * pulse), radius = (zsc * 0.085).toFloat(), center = anchor)
                         }
-                        if (facing) glowLine(at(s0.x, s0.y, s0.z), at(s1.x, s1.y, s1.z))
+                        if (srcTint != null) drawCircle(srcTint.copy(alpha = 0.85f), radius = (zsc * 0.11).toFloat(), center = anchor, style = Stroke(width = 2f * px))
+                        if (facing) glowLine(at(s0.x, s0.y, s0.z), at(s1.x, s1.y, s1.z), srcTint)
                     }
-                    if (i == task.receiver.slot) {
+                    task.receiverAt(i)?.let { rcv ->
                         // Aether Orb receiver: its aperture faces the direction light arrives from and lights up on success
                         val c = LightWorld.centre(p.x, p.y, p.h)
-                        val fwd = layout.drawnDir(c, task.receiver.port)
+                        val fwd = layout.drawnDir(c, rcv.port)
                         val o = layout.centre(p).let { at(it.x, it.y, it.z) }
                         frames.holder(i, layout.centre(p).z + DeviceProjection.minZ(devices.receiver, fwd), cam.yaw)?.let { drawSprite(it) }
                         val anchor = (layout.centre(p) + fwd * LightLayout.ORB_ANCHOR).let { at(it.x, it.y, it.z) }
@@ -484,6 +491,8 @@ internal fun LightBoard(
                             drawCircle(Color(devices.receiver.halo.color).copy(alpha = 0.7f * (1f - glow)), radius = (zsc * (0.12 + 0.5 * glow)).toFloat(), center = anchor, style = Stroke(width = 1.6f * px))
                         }
                         drawDevice(devices.receiver, true, fwd, o, glow)
+                        // the colour the receiver asks for is shown in advance; it only lights after a successful check
+                        if (rcv.need != 0) drawCircle(Color(LightColor.argb(rcv.need)).copy(alpha = 0.6f + 0.4f * glow), radius = (zsc * 0.17).toFloat(), center = anchor, style = Stroke(width = (2.4f + 1.4f * glow) * px))
                     }
                     val g = gemAt[i]
                     if (g != null) {
@@ -517,10 +526,30 @@ internal fun LightBoard(
                     val slot = state.slots[g]
                     val p = task.pedestals[slot]
                     val shift = if (g == dragGem) dragPos - layout.centre(p).let { at(it.x, it.y, it.z) } else Offset.Zero
-                    val (ei, eo) = layout.portArrow(p, task.gems[g].entrance(state.yaws[g]), true)
-                    val (xi, xo) = layout.portArrow(p, task.gems[g].exit(state.yaws[g]), false)
-                    arrow(at(ei.x, ei.y, ei.z) + shift, at(eo.x, eo.y, eo.z) + shift, LightLooks.entrance)
-                    arrow(at(xi.x, xi.y, xi.z) + shift, at(xo.x, xo.y, xo.z) + shift, LightLooks.exit)
+                    val gm = task.gems[g]
+                    for (d in gm.entrances(state.yaws[g])) {
+                        val (ei, eo) = layout.portArrow(p, d, true)
+                        arrow(at(ei.x, ei.y, ei.z) + shift, at(eo.x, eo.y, eo.z) + shift, LightLooks.entrance)
+                    }
+                    for (d in gm.exits(state.yaws[g])) {
+                        val (xi, xo) = layout.portArrow(p, d, false)
+                        arrow(at(xi.x, xi.y, xi.z) + shift, at(xo.x, xo.y, xo.z) + shift, LightLooks.exit)
+                    }
+                    // splitters and mergers are told apart by a small symbol as well as by their cut: a fork opens, a funnel closes
+                    if (gm.role != GemRole.PLAIN) {
+                        val c = layout.centre(p).let { at(it.x, it.y, it.z) } + shift + Offset(0f, -(zsc * 0.5).toFloat())
+                        val r = 8.5f * px
+                        drawCircle(Color(0xE0101820), r + 1.5f * px, c)
+                        drawCircle(Color.White.copy(alpha = 0.9f), r + 1.5f * px, c, style = Stroke(width = 1f * px))
+                        val up = if (gm.role == GemRole.SPLITTER) 1f else -1f
+                        val stem = Offset(c.x, c.y + up * r * 0.75f)
+                        val fork = Offset(c.x, c.y)
+                        val w = StrokeCap.Round
+                        drawLine(Color.White, stem, fork, strokeWidth = 1.8f * px, cap = w)
+                        drawLine(Color.White, fork, Offset(c.x - r * 0.7f, c.y - up * r * 0.75f), strokeWidth = 1.8f * px, cap = w)
+                        drawLine(Color.White, fork, Offset(c.x + r * 0.7f, c.y - up * r * 0.75f), strokeWidth = 1.8f * px, cap = w)
+                        if (gm.exits(0).size + gm.entrances(0).size > 3) drawLine(Color.White, fork, Offset(c.x, c.y - up * r * 0.9f), strokeWidth = 1.8f * px, cap = w)
+                    }
                 }
                 dragGem?.let { g -> drawGem(g, dragPos) }
 
@@ -550,11 +579,37 @@ internal fun LightBoard(
                             if (entrance) arrow(far, near, color) else arrow(near, far, color)
                         }
                     }
-                    drawPorts(gem.entrance(state.yaws[chosen]), true)
-                    drawPorts(gem.exit(state.yaws[chosen]), false)
+                    gem.entrances(state.yaws[chosen]).forEach { drawPorts(it, true) }
+                    gem.exits(state.yaws[chosen]).forEach { drawPorts(it, false) }
                 }
 
-                // the beam is revealed only by a successful check
+                // every branch of the light is revealed only by a successful check; logical colours, the pulse runs branch by branch
+                val fl = flow
+                if (fl != null) {
+                    val pieces = layout.flowPieces(fl).map { Triple(at(it.a.x, it.a.y, it.a.z), at(it.b.x, it.b.y, it.b.z), it.colour) }
+                    val lens = pieces.map { (a, b, _) -> (b - a).getDistance() }
+                    var left = lens.sum() * progress.value
+                    for ((k, pc) in pieces.withIndex()) {
+                        if (left <= 0f) break
+                        val f = if (lens[k] <= 0f) 1f else minOf(1f, left / lens[k])
+                        val end = Offset(pc.first.x + (pc.second.x - pc.first.x) * f, pc.first.y + (pc.second.y - pc.first.y) * f)
+                        glowLine(pc.first, end, if (task.coloured) Color(LightColor.argb(pc.third)) else null)
+                        if (progress.value < 1f && f < 1f) {
+                            drawCircle(Color(style.outer).copy(alpha = 0.35f), radius = 9f * px, center = end)
+                            drawCircle(Color.White.copy(alpha = 0.9f), radius = 3.2f * px, center = end)
+                        }
+                        left -= lens[k]
+                    }
+                    // a gem that takes light in glows softly in its own palette; purely visual
+                    val reveal = progress.value.coerceIn(0f, 1f)
+                    for (g in fl.gemsLit) {
+                        val gem = task.gems[g]
+                        val pal = library.palette(gem.palette)
+                        val mid = layout.centre(task.pedestals[state.slots[g]]).let { at(it.x, it.y, it.z) }
+                        drawCircle(Color(pal.base).copy(alpha = 0.22f * reveal), radius = (zsc * 0.30).toFloat(), center = mid)
+                        drawCircle(Color(pal.light).copy(alpha = 0.30f * reveal), radius = (zsc * 0.15).toFloat(), center = mid)
+                    }
+                }
                 val t = trace
                 if (t != null) {
                     val segs = layout.beamSegments(t).map { (a, b) -> at(a.x, a.y, a.z) to at(b.x, b.y, b.z) }
