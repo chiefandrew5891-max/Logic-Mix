@@ -17,7 +17,8 @@ import com.akynex.logicmix.domain.help.HelpExample
 @Composable
 fun HydraulicHelpExampleView(example: HelpExample, modifier: Modifier = Modifier) {
     val measurer = rememberTextMeasurer()
-    val ink = if (LogicMixTokens.colors.isDark) Color(0xFFE8F1F6) else Color(0xFF16324A)
+    val dark = LogicMixTokens.colors.isDark
+    val ink = if (dark) Color(0xFFE8F1F6) else Color(0xFF16324A)
     Canvas(modifier.fillMaxWidth().widthIn(max = 320.dp).aspectRatio(1.5f)) {
         val w = size.width
         val h = size.height
@@ -47,7 +48,7 @@ fun HydraulicHelpExampleView(example: HelpExample, modifier: Modifier = Modifier
                 label(measurer, "3 cm³", w * 0.125f, h * 0.52f, ink, ts)
                 val net = PipeNet(h * 0.04f).add(Offset(w * 0.2f, h * 0.2f), Offset(w * 0.4f, h * 0.2f), Offset(w * 0.5f, h * 0.2f), Offset(w * 0.5f, h * 0.55f))
                 net.add(Offset(w * 0.4f, h * 0.2f), Offset(w * 0.8f, h * 0.2f), Offset(w * 0.8f, h * 0.55f))
-                drawPipeNet(net, emptySet(), 0f, LogicMixTokens.colors.isDark)
+                drawPipeNet(net, emptySet(), 0f, dark)
                 for (i in 0..1) {
                     val cx = w * (0.5f + 0.3f * i)
                     cylinder(cx - w * 0.07f, h * 0.55f, w * 0.14f, h * 0.35f, if (i == 0) 0.3f else 0.55f)
@@ -57,7 +58,7 @@ fun HydraulicHelpExampleView(example: HelpExample, modifier: Modifier = Modifier
             }
             else -> {
                 // open: handle along the pipe, channel visible; closed: handle turned 90 degrees towards the viewer, solid ball
-                drawPipeNet(PipeNet(h * 0.06f).add(Offset(w * 0.08f, h * 0.4f), Offset(w * 0.92f, h * 0.4f)), emptySet(), 0f, LogicMixTokens.colors.isDark)
+                drawPipeNet(PipeNet(h * 0.06f).add(Offset(w * 0.08f, h * 0.4f), Offset(w * 0.92f, h * 0.4f)), emptySet(), 0f, dark)
                 ballValve(Offset(w * 0.3f, h * 0.4f), ts * 2.2f, Offset(1f, 0f), Offset(0f, -1f), 0f)
                 ballValve(Offset(w * 0.7f, h * 0.4f), ts * 2.2f, Offset(1f, 0f), Offset(0f, -1f), 1f)
                 label(measurer, "open", w * 0.3f, h * 0.68f, ink, ts)
