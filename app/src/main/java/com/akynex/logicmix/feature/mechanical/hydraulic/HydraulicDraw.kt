@@ -11,6 +11,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
@@ -28,19 +31,35 @@ internal object HydLooks {
     val load = listOf(Color(0xFF8B9AA3), Color(0xFF4C5C66))
 }
 
-internal fun DrawScope.fluid(x: Float, top: Float, w: Float, h: Float) {
-    if (h <= 0f) return
-    drawRect(Brush.verticalGradient(HydLooks.water, startY = top, endY = top + h), Offset(x, top), Size(w, h))
+/** Runs [block] clipped to a rounded rectangle (anti-aliased), so anything drawn inside never leaves the exact vessel contour. */
+internal inline fun DrawScope.clipRounded(x: Float, y: Float, w: Float, h: Float, radius: Float, block: DrawScope.() -> Unit) {
+    if (w <= 0f || h <= 0f) return
+    val r = minOf(radius, w / 2f, h / 2f).coerceAtLeast(0f)
+    val path = Path().apply { addRoundRect(RoundRect(Rect(x, y, x + w, y + h), CornerRadius(r, r))) }
+    clipPath(path) { block() }
+}
+
+/** Liquid spanning the horizontal band [top]..[bottom] of the (already clipped) vessel interior. */
+internal fun DrawScope.fluid(x: Float, top: Float, w: Float, bottom: Float) {
+    if (bottom - top <= 0f) return
+    drawRect(Brush.verticalGradient(HydLooks.water, startY = top, endY = bottom), Offset(x, top), Size(w, bottom - top))
     drawLine(Color.White.copy(alpha = 0.5f), Offset(x, top), Offset(x + w, top), 2f)
 }
 
-/** Transparent cylinder with its liquid filled to [fill] (0..1). */
+private val glassTone = listOf(HydLooks.glass[2], HydLooks.glass[1], HydLooks.glass[2])
+
+/** Transparent cylinder with its liquid filled to [fill] (0..1) of the inner height, clipped to the inner contour. */
 internal fun DrawScope.cylinder(x: Float, top: Float, w: Float, h: Float, fill: Float) {
     val r = CornerRadius(w * 0.12f, w * 0.12f)
-    drawRoundRect(Brush.horizontalGradient(HydLooks.glass, startX = x, endX = x + w), Offset(x, top), Size(w, h), r)
-    fluid(x + 2f, top + h * (1f - fill.coerceIn(0f, 1f)), w - 4f, h * fill.coerceIn(0f, 1f) - 1f)
+    val edge = 1.5f
+    drawRoundRect(Brush.horizontalGradient(glassTone, startX = x, endX = x + w), Offset(x, top), Size(w, h), r)
+    val innerTop = top + edge
+    val innerH = h - 2 * edge
+    clipRounded(x + edge, innerTop, w - 2 * edge, innerH, r.x - edge) {
+        val f = fill.coerceIn(0f, 1f)
+        if (f > 0f) fluid(x, innerTop + innerH * (1f - f), w, innerTop + innerH)
+    }
     drawRoundRect(HydLooks.steel[0].copy(alpha = 0.85f), Offset(x, top), Size(w, h), r, style = Stroke(3f))
-    drawLine(Color.White.copy(alpha = 0.25f), Offset(x + w * 0.2f, top + 6f), Offset(x + w * 0.2f, top + h - 6f), 2f, StrokeCap.Round)
 }
 
 /** A connected pipe network: every polyline is drawn in the same layered passes, so joints and tees have no end-cap overlaps. */
@@ -154,9 +173,12 @@ internal fun DrawScope.plateLabel(m: TextMeasurer, lines: List<String>, cx: Floa
     val wMax = rs.maxOf { it.size.width }
     val hSum = rs.sumOf { it.size.height }
     val pad = sizeSp.sp.toPx() * 0.3f
-    drawRoundRect(Color.Black.copy(alpha = 0.55f), Offset(cx - wMax / 2f - pad, cy - hSum / 2f - pad), Size(wMax + pad * 2, hSum + pad * 2), CornerRadius(pad, pad))
-    var y = cy - hSum / 2f
-    for (r in rs) { drawText(r, topLeft = Offset(cx - r.size.width / 2f, y)); y += r.size.height }
+    // the plate is kept inside the board frame so nothing is cut off
+    val cxc = cx.coerceIn(wMax / 2f + pad, (size.width - wMax / 2f - pad).coerceAtLeast(wMax / 2f + pad))
+    val cyc = cy.coerceIn(hSum / 2f + pad, (size.height - hSum / 2f - pad).coerceAtLeast(hSum / 2f + pad))
+    drawRoundRect(Color.Black.copy(alpha = 0.55f), Offset(cxc - wMax / 2f - pad, cyc - hSum / 2f - pad), Size(wMax + pad * 2, hSum + pad * 2), CornerRadius(pad, pad))
+    var y = cyc - hSum / 2f
+    for (r in rs) { drawText(r, topLeft = Offset(cxc - r.size.width / 2f, y)); y += r.size.height }
 }
 
 /**
@@ -166,9 +188,11 @@ internal fun DrawScope.plateLabel(m: TextMeasurer, lines: List<String>, cx: Floa
 internal fun DrawScope.workingCylinder(x: Float, top: Float, w: Float, h: Float, headY: Float, rodTop: Float) {
     val bottom = top + h
     val r = CornerRadius(w * 0.1f, w * 0.1f)
-    drawRoundRect(Brush.horizontalGradient(HydLooks.glass, startX = x, endX = x + w), Offset(x, top), Size(w, h), r)
-    val liquidTop = headY.coerceIn(top + 4f, bottom - 2f)
-    fluid(x + 3f, liquidTop, w - 6f, bottom - 3f - liquidTop)
+    drawRoundRect(Brush.horizontalGradient(glassTone, startX = x, endX = x + w), Offset(x, top), Size(w, h), r)
+    val edge = 1.5f
+    clipRounded(x + edge, top + edge, w - 2 * edge, h - 2 * edge, r.x - edge) {
+        fluid(x, headY.coerceIn(top + 4f, bottom - 2f), w, bottom - edge)
+    }
     // rod, head, cap
     drawRect(Brush.horizontalGradient(HydLooks.steel, startX = x + w * 0.44f, endX = x + w * 0.56f), Offset(x + w * 0.44f, rodTop), Size(w * 0.12f, headY - rodTop))
     drawRoundRect(Brush.horizontalGradient(HydLooks.steel, startX = x, endX = x + w), Offset(x + 3f, headY - 6f), Size(w - 6f, 12f), CornerRadius(4f, 4f))

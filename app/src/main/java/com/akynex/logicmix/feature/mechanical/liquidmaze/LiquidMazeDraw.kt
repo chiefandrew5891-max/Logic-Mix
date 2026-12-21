@@ -2,13 +2,19 @@ package com.akynex.logicmix.feature.mechanical.liquidmaze
 
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.unit.sp
@@ -19,6 +25,7 @@ import com.akynex.logicmix.domain.mechanical.liquidmaze.LmPipeKind
 import com.akynex.logicmix.domain.mechanical.liquidmaze.LmSolution
 import com.akynex.logicmix.domain.mechanical.liquidmaze.LmTask
 import com.akynex.logicmix.domain.mechanical.liquidmaze.LiquidMazeLayout
+import com.akynex.logicmix.feature.mechanical.hydraulic.clipRounded
 import com.akynex.logicmix.feature.mechanical.hydraulic.label
 import com.akynex.logicmix.feature.mechanical.hydraulic.plateLabel
 
@@ -27,7 +34,7 @@ class LmLook(dark: Boolean) {
     val ink = if (dark) Color(0xFFE8F1F6) else Color(0xFF16324A)
     val glass = if (dark) Color(0xFFD6E8F3) else Color(0xFF5E88A6)
     val glassFill = if (dark) Color(0xFFFFFFFF).copy(alpha = 0.07f) else Color(0xFFFFFFFF).copy(alpha = 0.55f)
-    val channel = if (dark) Color(0xFF0E2233) else Color(0xFFE6F2F9)
+    val tint = glass.copy(alpha = if (dark) 0.12f else 0.14f)
     val water = Color(0xFF2BB5F2)
     val waterDeep = Color(0xFF1C8FD0)
     val stopper = Color(0xFF6F8796)
@@ -101,6 +108,23 @@ internal fun DrawScope.drawLiquidMaze(
     val mp = Mapper(s, x0, (size.height - used) / 2f + 0.3f * s, layout.maxY)
     val line = maxOf(1.5f, s * 0.085f)
 
+    // open joints: the wall of a vessel or of the source is cut where a tube is attached, so the channel flows straight through
+    val hole = s * 0.135f
+    val cut = line * 1.2f
+    val sideGaps = HashMap<Int, MutableList<Rect>>()
+    val topGaps = HashMap<Int, MutableList<Rect>>()
+    val sourceGaps = ArrayList<Rect>()
+    for (pipe in layout.pipes) {
+        val a = mp.pt(pipe.pts.first())
+        val b = mp.pt(pipe.pts.last())
+        if (pipe.kind == LmPipeKind.FEED) {
+            sourceGaps.add(Rect(a.x - hole, a.y - cut, a.x + hole, a.y + cut))
+        } else {
+            sideGaps.getOrPut(pipe.from) { ArrayList() }.add(Rect(a.x - cut, a.y - hole, a.x + cut, a.y + hole))
+        }
+        if (pipe.to >= 0) topGaps.getOrPut(pipe.to) { ArrayList() }.add(Rect(b.x - hole, b.y - cut, b.x + hole, b.y + cut))
+    }
+
     // floor
     drawLine(look.ink.copy(alpha = 0.35f), Offset(mp.x(-0.3), mp.y(0.0)), Offset(mp.x(layout.width + 0.3), mp.y(0.0)), strokeWidth = line * 1.6f)
 
@@ -111,8 +135,10 @@ internal fun DrawScope.drawLiquidMaze(
     val sH = (layout.sourceH * s).toFloat()
     val sourceFrac = (frame.supply / task.supply).coerceIn(0.0, 1.0).toFloat()
     drawRoundRect(look.glassFill, Offset(sx, sTop), Size(sw, sH), CornerRadius(s * 0.25f))
-    if (sourceFrac > 0f) drawRect(look.water, Offset(sx + line, sTop + sH * (1 - sourceFrac)), Size(sw - 2 * line, sH * sourceFrac - line / 2))
-    drawRoundRect(look.glass, Offset(sx, sTop), Size(sw, sH), CornerRadius(s * 0.25f), style = Stroke(line))
+    if (sourceFrac > 0f) clipRounded(sx + line / 2, sTop + line / 2, sw - line, sH - line, s * 0.25f) {
+        drawRect(look.water, Offset(sx, sTop + sH * (1 - sourceFrac)), Size(sw, sH * sourceFrac))
+    }
+    withoutRects(sourceGaps) { drawRoundRect(look.glass, Offset(sx, sTop), Size(sw, sH), CornerRadius(s * 0.25f), style = Stroke(line)) }
     val supplyNow = Math.round(frame.supply * 10.0) / 10.0
     val supplyText = (if (supplyNow == Math.floor(supplyNow)) supplyNow.toLong().toString() else supplyNow.toString()) + "/" + task.supply
     plateLabel(m, listOf(text.source, "$supplyText ${text.vesselUnit}"), sx + sw / 2f, sTop + sH / 2f, Color.White, ts)
@@ -128,14 +154,16 @@ internal fun DrawScope.drawLiquidMaze(
         val liquidH = (level / v.capacity * vh).toFloat()
         val full = level >= v.capacity - 1e-9 && tau > 0.0
         drawRoundRect(look.glassFill, Offset(vx, top), Size(vw, vh), CornerRadius(s * 0.12f))
-        if (liquidH > 0f) drawRect(look.water, Offset(vx + line, bottom - liquidH), Size(vw - 2 * line, liquidH - line / 2))
-        if (liquidH > 2f) drawLine(look.waterDeep, Offset(vx + line, bottom - liquidH), Offset(vx + vw - line, bottom - liquidH), strokeWidth = line)
+        if (liquidH > 0f) clipRounded(vx + line / 2, top + line / 2, vw - line, vh - line, s * 0.12f) {
+            drawRect(look.water, Offset(vx, bottom - liquidH), Size(vw, liquidH))
+            if (liquidH > 2f) drawLine(look.waterDeep, Offset(vx, bottom - liquidH), Offset(vx + vw, bottom - liquidH), strokeWidth = line)
+        }
         for (k in 1 until v.capacity) {
             val ty = mp.y((v.base + k).toDouble())
             drawLine(look.glass.copy(alpha = 0.8f), Offset(vx, ty), Offset(vx + s * (if (k % 5 == 0) 0.5f else 0.28f), ty), strokeWidth = line * 0.8f)
         }
-        drawLine(look.shine, Offset(vx + s * 1.55f, top + s * 0.3f), Offset(vx + s * 1.55f, top + minOf(vh * 0.6f, s * 2.2f)), strokeWidth = line * 0.9f, cap = StrokeCap.Round)
-        drawRoundRect(if (full) look.water else look.glass, Offset(vx, top), Size(vw, vh), CornerRadius(s * 0.12f), style = Stroke(if (full) line * 2.2f else line * 1.3f))
+        val gaps = (sideGaps[i] ?: emptyList<Rect>()) + (topGaps[i] ?: emptyList())
+        withoutRects(gaps) { drawRoundRect(if (full) look.water else look.glass, Offset(vx, top), Size(vw, vh), CornerRadius(s * 0.12f), style = Stroke(if (full) line * 2.2f else line * 1.3f)) }
         // a bracket under a vessel that does not stand on the floor
         if (v.base > 0) drawLine(look.ink.copy(alpha = 0.55f), Offset(vx - s * 0.3f, bottom + line), Offset(vx + vw + s * 0.3f, bottom + line), strokeWidth = line * 1.6f, cap = StrokeCap.Round)
         val ly = bottom + linePx * 0.9f
@@ -154,13 +182,21 @@ internal fun DrawScope.drawLiquidMaze(
         }
     }
 
-    // tubes drawn over the vessel walls so each starts exactly at its outlet
-    for (pipe in layout.pipes) {
-        val flowing = tau > 0.0 && frame.feeding && when (pipe.kind) {
-            LmPipeKind.FEED -> frame.supply > 1e-9
-            else -> frame.out.getOrElse(pipe.from) { 0.0 } > 1e-9
+    // tubes: glass walls with a clear, lightly tinted channel; one layer so the channel can be punched out of the wall strokes
+    drawIntoCanvas { canvas ->
+        canvas.saveLayer(Rect(Offset.Zero, size), Paint())
+        val paths = layout.pipes.map { pipePath(it, mp) }
+        paths.forEach { drawPath(it, look.glass, style = Stroke(s * 0.4f, cap = StrokeCap.Butt, join = StrokeJoin.Round)) }
+        paths.forEach { drawPath(it, Color.Black, style = Stroke(s * 0.27f, cap = StrokeCap.Butt, join = StrokeJoin.Round), blendMode = BlendMode.Clear) }
+        paths.forEach { drawPath(it, look.tint, style = Stroke(s * 0.27f, cap = StrokeCap.Butt, join = StrokeJoin.Round)) }
+        layout.pipes.forEachIndexed { k, pipe ->
+            val flowing = tau > 0.0 && frame.feeding && when (pipe.kind) {
+                LmPipeKind.FEED -> frame.supply > 1e-9
+                else -> frame.out.getOrElse(pipe.from) { 0.0 } > 1e-9
+            }
+            if (flowing) drawFlow(paths[k], look, s, tau)
         }
-        drawTube(pipe, mp, look, s, flowing, tau)
+        canvas.restore()
     }
     run {
         for (pipe in layout.pipes) if (pipe.kind == LmPipeKind.FEED) {
@@ -175,17 +211,27 @@ internal fun DrawScope.drawLiquidMaze(
     }
 }
 
-private fun DrawScope.drawTube(pipe: LmPipe, mp: Mapper, look: LmLook, s: Float, flowing: Boolean, tau: Double) {
+private fun pipePath(pipe: LmPipe, mp: Mapper): Path {
     val path = Path()
     pipe.pts.forEachIndexed { k, p ->
         val o = mp.pt(p)
         if (k == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y)
     }
-    drawPath(path, look.glass, style = Stroke(s * 0.4f, cap = StrokeCap.Butt, join = StrokeJoin.Round))
-    drawPath(path, look.channel, style = Stroke(s * 0.27f, cap = StrokeCap.Butt, join = StrokeJoin.Round))
-    if (flowing) {
-        drawPath(path, look.water, style = Stroke(s * 0.23f, cap = StrokeCap.Butt, join = StrokeJoin.Round))
-        val dash = PathEffect.dashPathEffect(floatArrayOf(s * 0.45f, s * 0.6f), (-(tau * s * 1.5)).toFloat())
-        drawPath(path, look.shine, style = Stroke(s * 0.06f, cap = StrokeCap.Butt, join = StrokeJoin.Round, pathEffect = dash))
+    return path
+}
+
+private fun DrawScope.drawFlow(path: Path, look: LmLook, s: Float, tau: Double) {
+    drawPath(path, look.water, style = Stroke(s * 0.23f, cap = StrokeCap.Butt, join = StrokeJoin.Round))
+    val dash = PathEffect.dashPathEffect(floatArrayOf(s * 0.45f, s * 0.6f), (-(tau * s * 1.5)).toFloat())
+    drawPath(path, look.shine, style = Stroke(s * 0.06f, cap = StrokeCap.Butt, join = StrokeJoin.Round, pathEffect = dash))
+}
+
+/** Draws [block] with the given rectangles cut out, so a wall stroke has real openings instead of lines across them. */
+private inline fun DrawScope.withoutRects(rects: List<Rect>, block: DrawScope.() -> Unit) {
+    if (rects.isEmpty()) {
+        block()
+        return
     }
+    val hole = Path().apply { rects.forEach { addRect(it) } }
+    clipPath(hole, ClipOp.Difference) { block() }
 }

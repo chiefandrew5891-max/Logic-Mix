@@ -56,6 +56,9 @@ import com.akynex.logicmix.domain.mechanical.hydraulic.HydraulicPhysics
 import com.akynex.logicmix.domain.mechanical.hydraulic.Rat
 import kotlin.math.floor
 
+/** The scene is drawn slightly smaller than the frame so outlines and plates at its edges are never cut at zoom 1x. */
+private const val SCENE_INSET = 0.96f
+
 /** Localized units of the drawing. */
 class HydUnits(lang: String) {
     val cm = CM[lang]
@@ -172,7 +175,8 @@ fun HydraulicBoard(
                         }
                     } while (event.changes.any { it.pressed })
                     if (!multi && !moved && interactive && driveKind) {
-                        val p = Offset((down.position.x - tx) / zoom, (down.position.y - ty) / zoom)
+                        val c = Offset(w / 2f, h / 2f)
+                        val p = Offset((down.position.x - tx) / zoom, (down.position.y - ty) / zoom).let { c + (it - c) / SCENE_INSET }
                         val lay = DriveLayout(w, h, task.drives.size)
                         for (i in task.drives.indices) {
                             if (lay.hitValve(p, i)) { toggleNow(i); break }
@@ -185,7 +189,8 @@ fun HydraulicBoard(
         Canvas(Modifier.fillMaxSize()) {
             val ts = (size.width / density) / 360f * 11f
             val t = progress()
-            withTransform({ translate(tx, ty); scale(zoom, zoom, Offset.Zero) }) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            withTransform({ translate(tx, ty); scale(zoom, zoom, Offset.Zero); scale(SCENE_INSET, SCENE_INSET, center) }) {
                 when (task.kind) {
                     HydKind.FILL_FORECAST, HydKind.EVENT_ORDER -> drawFill(task, levels, strokes, t, measurer, ink, ts, units, colors.isDark)
                     HydKind.PISTON_AREA -> drawPiston(task, stateNow, t, measurer, ink, ts, units, colors.isDark)
