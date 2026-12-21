@@ -35,7 +35,8 @@ private fun demo(vessels: List<LmVessel>, feeds: List<LmFeed>, supply: Int) =
 fun LiquidMazeHelpExampleView(example: HelpExample, modifier: Modifier = Modifier) {
     val measurer = rememberTextMeasurer()
     val lang = currentAppLanguageTag()
-    val look = remember(LogicMixTokens.colors.isDark) { LmLook(LogicMixTokens.colors.isDark) }
+    val dark = LogicMixTokens.colors.isDark
+    val look = remember(dark) { LmLook(dark) }
     // FLOW: a vessel reaches its side outlet and passes the flow on to the lower vessel; OVERFLOW: a plug keeps the liquid in, a drain takes it away.
     val task = remember(example) {
         if (example == HelpExample.LM_FLOW) {
